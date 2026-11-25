@@ -72,6 +72,7 @@ function feature(row, kind) {
 }
 
 function validateCatalog(countries, cities) {
+  const expectedCodes = new Set(['BF','BJ','CI','CV','GH','GM','GN','GW','LR','ML','MR','NE','NG','SL','SN','TG']);
   const codes = new Set(countries.map(row => row.country_code));
   const normalizeCity = name => String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ').toLowerCase();
   const namedCountries = countries.filter(row => row.country_name != null);
@@ -82,7 +83,7 @@ function validateCatalog(countries, cities) {
     cities.some(row => typeof row.city_name !== 'string' || !normalizeCity(row.city_name));
   const cityKeys = new Set(cities.map(row => JSON.stringify([row.country_code, normalizeCity(row.city_name)])));
   if (countries.length !== 16 || codes.size !== 16 || countryNames.size !== namedCountries.length || invalidNames || cities.length !== 24 ||
-      countries.some(row => !/^[A-Z]{2}$/.test(row.country_code)) ||
+      countries.some(row => typeof row.country_code !== 'string' || !expectedCodes.has(row.country_code)) ||
       cities.some(row => !codes.has(row.country_code)) ||
       cityKeys.size !== cities.length) {
     throw new Error('Catalogue de pays ou villes incohérent');
