@@ -9,6 +9,8 @@ const root = path.resolve(__dirname, '..');
 const dataDir = path.join(root, 'data', 'arcgis');
 const outputPath = path.join(dataDir, 'centers.geojson');
 
+const expectedCodes = new Set(['BF','BJ','CI','CV','GH','GM','GN','GW','LR','ML','MR','NE','NG','SL','SN','TG']);
+
 function rows(filename, columns) {
   const content = fs.readFileSync(path.join(dataDir, filename), 'utf8');
   if (content.startsWith('\uFEFF')) throw new Error(filename + ' : BOM inattendu');
@@ -32,8 +34,8 @@ function feature(row, kind) {
   if (typeof name !== 'string' || !name.trim()) {
     throw new Error('Nom géographique invalide pour ' + kind);
   }
-  // Garantir un code ISO alpha-2 exploitable même lors d'un appel direct à feature().
-  if (typeof row.country_code !== 'string' || !/^[A-Z]{2}$/.test(row.country_code)) {
+  // Garantir un code ISO alpha-2 du périmètre régional même lors d'un appel direct à feature().
+  if (typeof row.country_code !== 'string' || !expectedCodes.has(row.country_code)) {
     throw new Error('Code pays invalide : ' + String(row.country_code));
   }
   if (row.coordinate_status !== 'approximate_center' || row.source !== 'repere-west-africa.js') {
@@ -72,7 +74,6 @@ function feature(row, kind) {
 }
 
 function validateCatalog(countries, cities) {
-  const expectedCodes = new Set(['BF','BJ','CI','CV','GH','GM','GN','GW','LR','ML','MR','NE','NG','SL','SN','TG']);
   const codes = new Set(countries.map(row => row.country_code));
   const normalizeCity = name => String(name).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().replace(/\s+/g, ' ').toLowerCase();
   const namedCountries = countries.filter(row => row.country_name != null);
