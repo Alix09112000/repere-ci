@@ -1,5 +1,14 @@
 # Journal des modifications
 
+## 13/12/2026 — GeoCode v3 côté client (ADR-02)
+
+- Position acceptée dans les 16 pays couverts (cadres de `geocode.CADRES_PAYS`), au lieu de la seule Côte d'Ivoire : localisation, navigation, signalements.
+- Les lieux référencés restent limités à la Côte d'Ivoire : seuls des lieux ivoiriens sont importés dans la base.
+- Recherche : codes `TG-LOM-BXKX83`, `ML-C6EK34HN` et anciens `ABI-PLAT-02HD66` reconnus.
+- Correctif : « Yamoussoukro » avait la forme d'un ancien code et bloquait la recherche du lieu ; il retombe maintenant sur la recherche.
+- Cache v22. Tests : 145/145.
+- Dépend de geodeliver-ci PR #5 : à fusionner après elle.
+
 ## 2026-12-13
 
 ### Corrigé

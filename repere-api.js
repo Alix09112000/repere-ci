@@ -16,9 +16,39 @@ const API = 'https://api-production-0a0674ae.up.railway.app';
    deux côtés à jour en même temps. */
 const CLE_PUBLIQUE = 'rc_pub_SY5jcNHPayDaZhaPEIsVUpJJBfG098Qd';
 
-/* Bornes de la Côte d'Ivoire — les mêmes que geocode.BORNES_CI côté serveur.
-   Un point hors de ces bornes est refusé par l'API : autant le dire ici. */
+/* Bornes de la Côte d'Ivoire : les lieux référencés (OpenStreetMap importé
+   dans la base) ne couvrent encore que ce pays. */
 const CI = { latMin: 4.30, latMax: 10.80, lngMin: -8.70, lngMax: -2.40 };
+
+/* Les 16 pays où l'API délivre des GeoCodes (v3) : cadres figés de
+   geocode.CADRES_PAYS côté serveur [latMin, latMax, lngMin, lngMax].
+   Contrôle grossier par rectangle ; le serveur tranche ensuite avec les
+   frontières réelles. */
+const PAYS_COUVERTS = {
+  BF: [9.34, 15.13, -5.58, 2.45], BJ: [6.16, 12.45, 0.70, 3.89],
+  CI: [4.29, 10.78, -8.67, -2.45], CV: [14.75, 17.25, -25.42, -22.61],
+  GH: [4.68, 11.22, -3.32, 1.24], GM: [13.01, 13.87, -16.88, -13.76],
+  GN: [7.14, 12.73, -15.14, -7.61], GW: [10.87, 12.73, -16.78, -13.61],
+  LR: [4.29, 8.62, -11.53, -7.33], ML: [10.09, 25.05, -12.32, 4.29],
+  MR: [14.68, 27.34, -17.14, -4.77], NE: [11.64, 23.57, 0.10, 16.03],
+  NG: [4.22, 13.94, 2.62, 14.72], SL: [6.86, 10.05, -13.36, -10.23],
+  SN: [12.25, 16.75, -17.59, -11.32], TG: [6.05, 11.19, -0.22, 1.84]
+};
+function dansZoneCouverte(lat, lng) {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return false;
+  return Object.keys(PAYS_COUVERTS).some((k) => {
+    const b = PAYS_COUVERTS[k];
+    return lat >= b[0] && lat <= b[1] && lng >= b[2] && lng <= b[3];
+  });
+}
+
+/* GeoCode saisi : v3 « TG-LOM-K7P2RH » (ville) ou « TG-K7P2RHXM » (hors
+   ville), ancien format ivoirien « ABI-YOPO-K7P2RH », suffixe « -B » éventuel.
+   Le préfixe v3 doit être l'un des 16 pays, pour ne pas prendre un mot pour
+   un code. */
+const RE_GEOCODE = new RegExp(
+  '^(?:(?:' + Object.keys(PAYS_COUVERTS).join('|') + ')[- ]?(?:[A-Z]{3}[- ]?[0-9A-Z]{6}|[0-9A-Z]{8})' +
+  '|[A-Z]{3}[- ]?[A-Z]{4}[- ]?[0-9A-Z]{4,6})(?:[- ][A-Z])?$', 'i');
 const ABIDJAN = { lat: 5.348, lng: -4.020 };
 
 /* Au-delà de 20 m d'incertitude, le code désigne la porte du voisin : c'est le
@@ -82,8 +112,8 @@ const Geo = {
     navigator.geolocation.getCurrentPosition(
       (p) => {
         const { latitude: lat, longitude: lng, accuracy: precision } = p.coords;
-        if (lat < CI.latMin || lat > CI.latMax || lng < CI.lngMin || lng > CI.lngMax)
-          return onErr && onErr('Tu sembles hors de Côte d\u2019Ivoire.');
+        if (!dansZoneCouverte(lat, lng))
+          return onErr && onErr('Tu sembles hors des 16 pays couverts par Repère.');
         Geo.derniere = { lat, lng, precision };
         onOk(Geo.derniere);
       },

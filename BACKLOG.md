@@ -56,8 +56,8 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 
 | ID | Tâche | Prio | Statut | Critères d'acceptation | Tests | Dépend de | Commit / PR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ADR-01 | Lever la restriction Côte d'Ivoire (client `repere-api.js` + serveur `geocode.BORNES_CI`) au profit des frontières des 16 pays | P0 | À faire | Capture acceptée à Lomé et Dakar, refusée hors des 16 pays | Tests client + API | ADR-02 | — |
-| ADR-02 | Format de GeoCode multi-pays (préfixe pays), compatible avec les codes existants | P0 | Bloqué (décision fondateur sur le format) | Décodage des anciens et nouveaux codes | Tests de décodage | — | — |
+| ADR-01 | Lever la restriction Côte d'Ivoire (client `repere-api.js` + serveur `geocode.BORNES_CI`) au profit des frontières des 16 pays | P0 | En revue (geodeliver-ci #5 + PR client) | Capture acceptée à Lomé et Dakar, refusée hors des 16 pays | Tests client + API | ADR-02 | — |
+| ADR-02 | Format de GeoCode multi-pays (préfixe pays), compatible avec les codes existants | P0 | En revue — option C retenue le 13/12 (`PAYS-VILLE-cellule`), voir geodeliver-ci `GEOCODE-v3.md` | Décodage des anciens et nouveaux codes | Tests de décodage | — | — |
 | ADR-03 | Étudier Open Location Code comme base du code d'adresse | P1 | À faire | Note de décision dans `docs/` | — | — | — |
 | ADR-04 | Recherche par coordonnées GPS saisies | P1 | À faire | « 5.36, -4.01 » centre la carte | Test unitaire | — | — |
 | ADR-05 | Tolérance aux fautes de frappe dans la recherche locale | P1 | À faire | « yamousoukro » trouve Yamoussoukro | Test unitaire | — | — |
