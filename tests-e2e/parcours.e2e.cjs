@@ -121,3 +121,13 @@ test('« yamousoukro » (faute de frappe) propose Yamoussoukro',async()=>{
     await b.page.waitForFunction(()=>/Yamoussoukro/.test(document.querySelector('#suggest').textContent));
   }finally{await b.fermer();}
 });
+
+test('un lieu trouvé malgré une faute est signalé « Nom proche »',async()=>{
+  const b=await ouvrir({api:{'/lieux':{lieux:[
+    {nom:'Pharmacie Annono',libelle:'Pharmacie',lat:5.34,lng:-4.02,commune:'Cocody',approche:true}]}}});
+  try{
+    await chercher(b.page,'pharmacie anono');
+    await b.page.waitForFunction(()=>/Pharmacie Annono/.test(document.querySelector('#suggest').textContent));
+    assert.match(await b.page.textContent('#suggest'),/Nom proche/);
+  }finally{await b.fermer();}
+});

@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 13/12/2026 — Lieux trouvés malgré une faute
+
+- L'API complète la recherche par des noms proches (geodeliver-ci #7) ; l'application les signale « Nom proche ». Cache v26.
+
 ## 13/12/2026 — Recherche : coordonnées et fautes de frappe (ADR-04, ADR-05)
 
 - Coordonnées saisies reconnues : « 5.36, -4.01 », « 5,36 ; -4,01 », « 5.36N 4.01W », « N 5.36 W 4.01 », degrés-minutes-secondes. La carte se centre dessus ; une position hors des 16 pays est signalée.

@@ -1447,7 +1447,8 @@ async function chercherDestination() {
     if (demande !== numeroRecherche || $('qDest').value.trim() !== q) return;
     const resultatsApi = (d.lieux || []).map((l) => ({
       nom: l.nom, etiquette: l.libelle, libelle: l.libelle,
-      sous: [l.libelle, l.commune, l.distance_m != null ? fmt.distance(l.distance_m) : null]
+      sous: [l.approche ? 'Nom proche' : null, l.libelle, l.commune,
+        l.distance_m != null ? fmt.distance(l.distance_m) : null]
         .filter(Boolean).join(' · '),
       commune: l.commune, quartier: l.quartier, ville: l.ville,
       geocode: l.geocode, distance_m: l.distance_m, lat: l.lat, lng: l.lng
