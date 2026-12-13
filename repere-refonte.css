@@ -114,3 +114,9 @@
  #scrCarte .repere-preview-actions button{min-height:48px}
  #scrCarte .repere-preview-contribution a{min-height:48px}
 }
+
+/* La barre d'onglets flotte au-dessus des écrans (position absolue) : sans
+   cette marge, le dernier bouton d'un écran passait dessous et ne pouvait
+   pas être touché (ex. « Envoyer » du signalement sur un écran de 844 px).
+   Trouvé par les tests navigateur (tests-e2e). */
+#app .scr:not(#scrCarte) .bd{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}

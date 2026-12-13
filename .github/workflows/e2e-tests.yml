@@ -1,0 +1,23 @@
+name: Repère CI - Tests navigateur
+on:
+  pull_request:
+    paths: ['*.js', '*.html', '*.css', 'tests-e2e/**', 'package*.json', '.github/workflows/e2e-tests.yml']
+  push:
+    branches: [main]
+    paths: ['*.js', '*.html', '*.css', 'tests-e2e/**', 'package*.json', '.github/workflows/e2e-tests.yml']
+jobs:
+  navigateur:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Installer Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Parcours recherche, capture, signalement
+        run: npm run test:e2e
