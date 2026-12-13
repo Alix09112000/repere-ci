@@ -49,7 +49,7 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 | INF-02 | Faire pointer l'application GitHub Pages vers l'API Railway | P0 | Déployé | Appels CORS acceptés depuis GitHub Pages | Test navigateur | INF-01 | PR #25 |
 | INF-03 | Basculer les services Railway de `migration-railway` vers `main` | P0 | Déployé | Déploiements depuis `main` | Healthcheck | INF-01 | — |
 | INF-04 | Décider du sort des services Render suspendus | P2 | À faire (décision fondateur) | — | — | INF-03 | — |
-| INF-05 | Remplacer les serveurs publics de démonstration (Valhalla FOSSGIS, OSRM démo, tuiles OSM) par des services sous contrat ou auto-hébergés | P1 | À faire | Aucun service de démonstration en production | Charge | — | — |
+| INF-05 | Remplacer les serveurs publics de démonstration (Valhalla FOSSGIS, OSRM démo, tuiles OSM) par des services sous contrat ou auto-hébergés | P1 | Étude faite le 13/12 (`docs/SERVICES-EXTERNES.md`) ; Nominatim mis en conformité (geodeliver-ci #9) ; étapes 1 et 2 en attente d'accord | Aucun service de démonstration en production | Charge | — | — |
 | INF-06 | Domaine personnalisé | P2 | Bloqué (achat du domaine) | HTTPS valide sur le domaine | — | — | — |
 
 ### Chantier 4 et 8 — Recherche et adressage
