@@ -1,0 +1,103 @@
+// Parcours réels dans Chromium (FIA-03). Lancer : npm run test:e2e
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {ouvrir}=require('./harness.cjs');
+
+/* L'écran de capture s'ouvre depuis le panneau « Explorer » du bas, une fois
+   déplié (l'onglet « Trajets » ouvre la recherche d'itinéraire). */
+async function ouvrirCapture(page){
+  for(let i=0;i<3&&!(await page.isVisible('#btnAllerPartager'));i++){
+    await page.click('#repereSheetToggle');
+    await page.waitForTimeout(300);
+  }
+  await page.click('#btnAllerPartager');
+  await page.waitForSelector('#btnCapturer',{state:'visible'});
+}
+
+async function chercher(page,texte){
+  await page.fill('#qDest',texte);
+  await page.click('#btnChercher');
+}
+
+test('la carte se charge sans erreur JavaScript',async()=>{
+  const b=await ouvrir();
+  try{
+    assert.ok(await b.page.isVisible('#map'));
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('recherche d’un GeoCode v3 : le code est décodé et proposé',async()=>{
+  const b=await ouvrir({api:{'/geocode/decoder/TG-LOM-BXKX83':
+    {geocode:'TG-LOM-BXKX83',lat:6.13188,lng:1.22283,pays:'TG',ville:'Lomé',quartier:'Lomé',version:3}}});
+  try{
+    await chercher(b.page,'TG-LOM-BXKX83');
+    await b.page.waitForSelector('#suggest .repere-result-item');
+    const texte=await b.page.textContent('#suggest');
+    assert.match(texte,/TG-LOM-BXKX83/);
+    assert.ok(b.appels.some(a=>a.chemin==='/geocode/decoder/TG-LOM-BXKX83'));
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('« Yamoussoukro » cherche le lieu et non un code',async()=>{
+  const b=await ouvrir({api:{
+    '/geocode/decoder/Yamoussoukro':{__statut:400,detail:'GeoCode mal formé'},
+    '/lieux':{lieux:[{nom:'Basilique Notre-Dame de la Paix',libelle:'Lieu de culte',lat:6.8116,lng:-5.2966,commune:'Yamoussoukro'}]}}});
+  try{
+    await chercher(b.page,'Yamoussoukro');
+    await b.page.waitForFunction(()=>/Basilique/.test(document.querySelector('#suggest').textContent));
+    assert.ok(b.appels.some(a=>a.chemin==='/lieux'));
+  }finally{await b.fermer();}
+});
+
+test('un code mal saisi affiche un message clair',async()=>{
+  const b=await ouvrir({api:{'/geocode/decoder/TG-LOM-BXKX38':{__statut:400,detail:'Clé de contrôle invalide'}}});
+  try{
+    await chercher(b.page,'TG-LOM-BXKX38');
+    await b.page.waitForFunction(()=>/GeoCode non reconnu/.test(document.querySelector('#suggest').textContent));
+    assert.ok(!b.appels.some(a=>a.chemin==='/lieux'));
+  }finally{await b.fermer();}
+});
+
+test('capture à Lomé : la position part à l’API et le code s’affiche',async()=>{
+  const b=await ouvrir({position:{latitude:6.1319,longitude:1.2228,accuracy:8},
+    api:{'/geocode':{geocode:'TG-LOM-BXKX83',occupant:null,pays:'TG',ville:'Lomé'}}});
+  try{
+    await ouvrirCapture(b.page);
+    await b.page.click('#btnCapturer');
+    await b.page.waitForFunction(()=>document.querySelector('#monCode').textContent==='TG-LOM-BXKX83');
+    const envoi=b.appels.find(a=>a.chemin==='/geocode'&&a.methode==='POST');
+    assert.ok(envoi,'POST /geocode attendu');
+    const corps=JSON.parse(envoi.corps);
+    assert.equal(corps.lat,6.1319); assert.equal(corps.lng,1.2228);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('capture hors des 16 pays : refusée avant tout envoi',async()=>{
+  const b=await ouvrir({position:{latitude:48.85,longitude:2.35,accuracy:8}});
+  try{
+    await ouvrirCapture(b.page);
+    await b.page.click('#btnCapturer');
+    await b.page.waitForFunction(()=>/16 pays/.test(document.body.innerText));
+    assert.ok(!b.appels.some(a=>a.chemin==='/geocode'));
+  }finally{await b.fermer();}
+});
+
+test('signalement envoyé avec la position',async()=>{
+  const b=await ouvrir({position:{latitude:14.672,longitude:-17.433,accuracy:10},
+    api:{'/signalements':{succes:true,id:1}}});
+  try{
+    await b.page.click('#btnSignaler');
+    await b.page.waitForSelector('#grilleTypes .typ',{state:'visible'});
+    await b.page.click('#grilleTypes .typ');
+    await b.page.click('#btnEnvoyerSignal');
+    for(let i=0;i<40&&!b.appels.some(a=>a.chemin==='/signalements'&&a.methode==='POST');i++)
+      await b.page.waitForTimeout(100);
+    const envoi=b.appels.find(a=>a.chemin==='/signalements'&&a.methode==='POST');
+    assert.ok(envoi,'POST /signalements attendu');
+    const corps=JSON.parse(envoi.corps);
+    assert.equal(corps.lat,14.672); assert.equal(corps.lng,-17.433);
+  }finally{await b.fermer();}
+});

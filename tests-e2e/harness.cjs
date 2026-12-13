@@ -1,0 +1,83 @@
+// Banc d'essai navigateur (FIA-03) : sert le site en local, ouvre Chromium
+// avec Playwright, et remplace tout le réseau extérieur :
+//   - unpkg.com          → fichiers identiques du paquet npm (les empreintes SRI passent) ;
+//   - API Railway        → réponses simulées, déclarées par chaque test ;
+//   - tuiles et le reste → réponse vide.
+// Aucun test ne dépend donc d'Internet ni de l'état de la production.
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const {chromium}=require('playwright');
+
+const RACINE=path.join(__dirname,'..');
+const MODULES=process.env.REPERE_NODE_MODULES||path.join(RACINE,'node_modules');
+const TYPES={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css',
+  '.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.geojson':'application/json'};
+
+function serveur(){
+  return new Promise((ok)=>{
+    const s=http.createServer((req,res)=>{
+      const p=decodeURIComponent(new URL(req.url,'http://x').pathname);
+      const f=path.join(RACINE,p==='/'?'index.html':p);
+      if(!f.startsWith(RACINE)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){res.writeHead(404);return res.end();}
+      res.writeHead(200,{'Content-Type':TYPES[path.extname(f)]||'application/octet-stream'});
+      fs.createReadStream(f).pipe(res);
+    });
+    s.listen(0,'127.0.0.1',()=>ok(s));
+  });
+}
+
+const API_PAR_DEFAUT={
+  '/signalements/stats':{},
+  '/signalements/proches':{signalements:[]},
+  '/lieux/proches':{lieux:[]},
+  '/lieux':{lieux:[]},
+  '/reverse':{quartier:'Bè',ville:'Lomé'},
+};
+
+/* ouvrir({api:{'/geocode/decoder/TG-LOM-BXKX83':{...}}, position:{latitude,longitude,accuracy}}) */
+async function ouvrir(options={}){
+  const srv=await serveur();
+  const base='http://127.0.0.1:'+srv.address().port;
+  const lancement={headless:true};
+  if(process.env.CHROME_PATH) lancement.executablePath=process.env.CHROME_PATH;
+  const navigateur=await chromium.launch(lancement);
+  const contexte=await navigateur.newContext({
+    serviceWorkers:'block', locale:'fr-FR',
+    geolocation:options.position||{latitude:6.1319,longitude:1.2228,accuracy:8},
+    permissions:['geolocation'], viewport:{width:390,height:844}});
+  const appels=[];
+  const erreurs=[];
+  await contexte.route('**/*',async(route)=>{
+    const u=new URL(route.request().url());
+    if(u.origin===base) return route.continue();
+    if(u.hostname==='unpkg.com'){
+      const m=u.pathname.match(/^\/([^@]+)@[^/]+\/(.+)$/);
+      const f=m&&path.join(MODULES,m[1],m[2]);
+      if(f&&fs.existsSync(f)) return route.fulfill({status:200,body:fs.readFileSync(f),
+        headers:{'Content-Type':TYPES[path.extname(f)]||'text/plain','Access-Control-Allow-Origin':'*'}});
+      return route.fulfill({status:404,body:''});
+    }
+    if(/railway\.app$/.test(u.hostname)){
+      const req=route.request();
+      const entete={'Content-Type':'application/json','Access-Control-Allow-Origin':'*',
+        'Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'};
+      if(req.method()==='OPTIONS') return route.fulfill({status:204,headers:entete});
+      appels.push({methode:req.method(),chemin:u.pathname,requete:u.search,corps:req.postData()});
+      const table=Object.assign({},API_PAR_DEFAUT,options.api||{});
+      let rep=table[u.pathname];
+      if(typeof rep==='function') rep=rep(req,u);
+      if(rep===undefined) rep={};
+      const statut=rep&&rep.__statut||200;
+      return route.fulfill({status:statut,headers:entete,body:JSON.stringify(rep)});
+    }
+    return route.fulfill({status:204,body:''});
+  });
+  const page=await contexte.newPage();
+  page.on('pageerror',(e)=>erreurs.push(String(e)));
+  await page.goto(base+'/'+(options.chemin||'index.html'));
+  await page.waitForFunction(()=>typeof L!=='undefined'&&document.querySelector('#map .leaflet-pane'));
+  return {page,appels,erreurs,async fermer(){await navigateur.close();srv.close();}};
+}
+
+module.exports={ouvrir};

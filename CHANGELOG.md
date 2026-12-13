@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 13/12/2026 — Tests navigateur (FIA-03)
+
+- `tests-e2e/` : 7 parcours dans Chromium (Playwright), réseau entièrement simulé : chargement, recherche de GeoCode v3, nom de lieu, code mal saisi, capture à Lomé, capture refusée hors zone, signalement. Lancer `npm ci && npm run test:e2e`.
+- Correctif trouvé par ces tests : le bouton « Envoyer » du signalement passait sous la barre d'onglets (écran de 390 × 844) et ne pouvait pas être touché. Marge basse ajoutée aux écrans.
+- Nouveau workflow GitHub « Tests navigateur ».
+
 ## 13/12/2026 — Lieux à Lomé et Dakar (ADR-07)
 
 - Les lieux référencés sont chargés en Côte d'Ivoire et dans les carrés de Lomé et Dakar (import serveur geodeliver-ci #6). Cache v23.
