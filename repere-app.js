@@ -1386,20 +1386,21 @@ function proposer(items) {
 function villesRegionales(query) {
   const catalogue = window.RepereWestAfrica;
   if (!catalogue || !Array.isArray(catalogue.cities)) return [];
-  const normaliser = (v) => String(v || '').normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-  const terme = normaliser(query);
-  if (terme.length < 2) return [];
-  return catalogue.cities.filter((ville) => {
-    const pays = (catalogue.countries || []).find((p) => p.code === ville.country);
-    return normaliser(ville.name).includes(terme) ||
-      normaliser(ville.name + ' ' + (pays ? pays.name : ville.country)).includes(terme);
-  }).slice(0, 8).map((ville) => {
-    const pays = (catalogue.countries || []).find((p) => p.code === ville.country);
-    return { nom: ville.name, ville: ville.name, lat: ville.lat, lng: ville.lng,
+  if (normaliserRecherche(query).length < 2) return [];
+  const paysDe = (ville) => (catalogue.countries || []).find((p) => p.code === ville.country);
+  /* Tolérance aux fautes (ADR-05) : « yamousoukro » trouve Yamoussoukro.
+     Les correspondances exactes passent devant les approchées. */
+  return catalogue.cities.map((ville) => {
+    const pays = paysDe(ville);
+    const scores = [scoreNom(query, ville.name),
+      scoreNom(query, ville.name + ' ' + (pays ? pays.name : ville.country))].filter((x) => x !== null);
+    return { ville, pays, score: scores.length ? Math.min.apply(null, scores) : null };
+  }).filter((x) => x.score !== null)
+    .sort((a, b) => a.score - b.score)
+    .slice(0, 8).map(({ ville, pays }) => ({
+      nom: ville.name, ville: ville.name, lat: ville.lat, lng: ville.lng,
       centreIndicatif: true, etiquette: 'Centre-ville indicatif',
-      sous: (pays ? pays.name : ville.country) + ' · Centre-ville indicatif' };
-  });
+      sous: (pays ? pays.name : ville.country) + ' · Centre-ville indicatif' }));
 }
 
 async function chercherDestination() {
@@ -1408,6 +1409,18 @@ async function chercherDestination() {
   const demande = ++numeroRecherche;
   if (q.length < 2) { fermerSuggestions(); return; }
   etatRecherche('Recherche des lieux…');
+
+  /* Coordonnées saisies (ADR-04) : « 5.36, -4.01 », « 5°21'N 4°0'W »… */
+  const coords = lireCoordonnees(q);
+  if (coords) {
+    return proposer([{
+      nom: coords.lat.toFixed(5) + ', ' + coords.lng.toFixed(5), etiquette: 'Coordonnées',
+      sous: dansZoneCouverte(coords.lat, coords.lng)
+        ? 'Position saisie'
+        : 'Position saisie · hors des 16 pays couverts',
+      lat: coords.lat, lng: coords.lng
+    }]);
+  }
 
   if (RE_GEOCODE.test(q)) {
     try {

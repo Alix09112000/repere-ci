@@ -59,8 +59,8 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 | ADR-01 | Lever la restriction Côte d'Ivoire (client `repere-api.js` + serveur `geocode.BORNES_CI`) au profit des frontières des 16 pays | P0 | Déployé le 13/12 (geodeliver-ci #5, repere-ci #27) | Capture acceptée à Lomé et Dakar, refusée hors des 16 pays | Tests client + API | ADR-02 | — |
 | ADR-02 | Format de GeoCode multi-pays (préfixe pays), compatible avec les codes existants | P0 | Déployé le 13/12 — option C (`PAYS-VILLE-cellule`), voir geodeliver-ci `GEOCODE-v3.md` | Décodage des anciens et nouveaux codes | Tests de décodage | — | — |
 | ADR-03 | Étudier Open Location Code comme base du code d'adresse | P1 | À faire | Note de décision dans `docs/` | — | — | — |
-| ADR-04 | Recherche par coordonnées GPS saisies | P1 | À faire | « 5.36, -4.01 » centre la carte | Test unitaire | — | — |
-| ADR-05 | Tolérance aux fautes de frappe dans la recherche locale | P1 | À faire | « yamousoukro » trouve Yamoussoukro | Test unitaire | — | — |
+| ADR-04 | Recherche par coordonnées GPS saisies | P1 | Fait le 13/12 | « 5.36, -4.01 » centre la carte | Test unitaire | — | — |
+| ADR-05 | Tolérance aux fautes de frappe dans la recherche locale | P1 | Fait le 13/12 (villes du catalogue ; la recherche de lieux côté API reste exacte) | « yamousoukro » trouve Yamoussoukro | Test unitaire | — | — |
 | ADR-06 | Géocodage régional : comparer Nominatim, Photon, Pelias (licences, auto-hébergement, coût) | P1 | À faire | Note de décision | — | — | — |
 | ADR-07 | Import OSM des lieux pour Lomé et Dakar | P1 | Fait le 13/12 (geodeliver-ci #6) | `/lieux/stats` par ville pilote | Test API | ADR-01 | — |
 

@@ -101,3 +101,23 @@ test('signalement envoyé avec la position',async()=>{
     assert.equal(corps.lat,14.672); assert.equal(corps.lng,-17.433);
   }finally{await b.fermer();}
 });
+
+test('coordonnées saisies : la carte se centre dessus',async()=>{
+  const b=await ouvrir();
+  try{
+    await chercher(b.page,'6.1319, 1.2228');
+    await b.page.waitForSelector('#suggest .repere-result-item');
+    assert.match(await b.page.textContent('#suggest'),/6\.13190, 1\.22280/);
+    assert.ok(!b.appels.some(a=>a.chemin.startsWith('/geocode/decoder')),'pas de décodage de GeoCode');
+    await b.page.click('#suggest .repere-result-item');
+    await b.page.waitForFunction(()=>{const c=map.getCenter();return Math.abs(c.lat-6.1319)<0.01&&Math.abs(c.lng-1.2228)<0.01;});
+  }finally{await b.fermer();}
+});
+
+test('« yamousoukro » (faute de frappe) propose Yamoussoukro',async()=>{
+  const b=await ouvrir({api:{'/geocode/decoder/yamousoukro':{__statut:400,detail:'GeoCode mal formé'}}});
+  try{
+    await chercher(b.page,'yamousoukro');
+    await b.page.waitForFunction(()=>/Yamoussoukro/.test(document.querySelector('#suggest').textContent));
+  }finally{await b.fermer();}
+});

@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 13/12/2026 — Recherche : coordonnées et fautes de frappe (ADR-04, ADR-05)
+
+- Coordonnées saisies reconnues : « 5.36, -4.01 », « 5,36 ; -4,01 », « 5.36N 4.01W », « N 5.36 W 4.01 », degrés-minutes-secondes. La carte se centre dessus ; une position hors des 16 pays est signalée.
+- Villes du catalogue trouvées malgré une ou deux fautes (« yamousoukro », « abdijan », « bamko »), les correspondances exactes en premier.
+- Tests : 150 unitaires, 9 parcours navigateur. Cache v25.
+
 ## 13/12/2026 — Tests navigateur (FIA-03)
 
 - `tests-e2e/` : 7 parcours dans Chromium (Playwright), réseau entièrement simulé : chargement, recherche de GeoCode v3, nom de lieu, code mal saisi, capture à Lomé, capture refusée hors zone, signalement. Lancer `npm ci && npm run test:e2e`.

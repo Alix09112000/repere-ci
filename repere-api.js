@@ -69,6 +69,101 @@ const ABIDJAN = { lat: 5.348, lng: -4.020 };
    seuil que l'API applique, répété ici pour prévenir avant l'envoi. */
 const PRECISION_MAX = 20;
 
+/* ═══ RECHERCHE : COORDONNÉES ET FAUTES DE FRAPPE ═══ */
+
+/* Coordonnées saisies → {lat, lng}, ou null. Formes acceptées :
+     5.36, -4.01      5.36 -4.01      5,36 ; -4,01      5,36 -4,01
+     5.36N 4.01W      N 5.36 W 4.01   5°21'36"N 4°0'36"W
+   L'ordre est toujours latitude puis longitude, sauf si les lettres N/S/E/W
+   (ou O pour ouest) disent le contraire. */
+function lireCoordonnees(texte) {
+  let t = String(texte || '').trim().toUpperCase()
+    .replace(/[’′]/g, "'").replace(/[″”]/g, '"').replace(/\s+/g, ' ');
+  if (!t || t.length > 60 || !/\d/.test(t)) return null;
+  // Deux entiers seuls (« 12 15 ») ne sont pas pris pour une position.
+  if (!/[.,°NSEWO]/.test(t.replace(/^[-+]?\d+,\d+ [-+]?\d+,\d+$/, '.'))) return null;
+  // Virgule décimale : « 5,36 ; -4,01 » ou « 5,36 -4,01 ».
+  if (/;/.test(t) || /^[-+]?\d+,\d+ [-+]?\d+,\d+$/.test(t)) t = t.replace(/(\d),(\d)/g, '$1.$2');
+  t = t.replace(/[;,]/g, ' ');
+  // Les lettres d'hémisphère sont soit toutes devant (« N 5.36 W 4.01 »),
+  // soit toutes derrière (« 5.36N 4.01W ») : on choisit d'après le début.
+  const nombre = "([-+]?\\d+(?:\\.\\d+)?)(?:\\s*°(?:\\s*(\\d+(?:\\.\\d+)?)\\s*')?(?:\\s*(\\d+(?:\\.\\d+)?)\\s*\")?)?";
+  const comp = /^[NSEWO]/.test(t)
+    ? new RegExp('\\s*([NSEWO])?\\s*' + nombre + '()', 'y')
+    : new RegExp('\\s*()' + nombre + '\\s*([NSEWO](?![A-Z]))?', 'y');
+  const vals = [];
+  comp.lastIndex = 0;
+  while (comp.lastIndex < t.length) {
+    const debut = comp.lastIndex;
+    const m = comp.exec(t);
+    if (!m || comp.lastIndex === debut) return null;
+    if (m[1] && m[5]) return null;
+    let v = Math.abs(parseFloat(m[2])) + (m[3] ? parseFloat(m[3]) / 60 : 0) + (m[4] ? parseFloat(m[4]) / 3600 : 0);
+    if (m[2][0] === '-') v = -v;
+    const h = m[1] || m[5] || null;
+    if (h && /[SWO]/.test(h)) v = -Math.abs(v);
+    vals.push({ v, h });
+    if (/^\s*$/.test(t.slice(comp.lastIndex))) break;
+  }
+  if (vals.length !== 2) return null;
+  let [a, b] = vals;
+  const estLng = (x) => !!x.h && /[EWO]/.test(x.h);
+  const estLat = (x) => !!x.h && /[NS]/.test(x.h);
+  if (estLng(a) || estLat(b)) [a, b] = [b, a];
+  if (estLng(a) || estLat(b)) return null;
+  const lat = Math.round(a.v * 1e6) / 1e6, lng = Math.round(b.v * 1e6) / 1e6;
+  if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) return null;
+  return { lat, lng };
+}
+
+function normaliserRecherche(v) {
+  return String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+/* Distance d'édition (Damerau-Levenshtein restreinte : insertion,
+   suppression, substitution, inversion de deux lettres voisines), arrêtée
+   dès qu'elle dépasse `max`. */
+function distanceEdition(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const n = b.length;
+  let avant = null, prec = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cour = [i];
+    let mini = i;
+    for (let j = 1; j <= n; j++) {
+      const c = a[i - 1] === b[j - 1] ? 0 : 1;
+      let v = Math.min(prec[j] + 1, cour[j - 1] + 1, prec[j - 1] + c);
+      if (avant && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1])
+        v = Math.min(v, avant[j - 2] + 1);
+      cour.push(v);
+      if (v < mini) mini = v;
+    }
+    if (mini > max) return max + 1;
+    avant = prec; prec = cour;
+  }
+  return prec[n];
+}
+
+/* Score de correspondance d'un nom pour une saisie : 0 = contient la saisie,
+   1 ou 2 = à une ou deux fautes près, null = pas de correspondance.
+   Fautes tolérées : aucune sous 4 lettres, une jusqu'à 6, deux au-delà. */
+function scoreNom(saisie, nom) {
+  const q = normaliserRecherche(saisie), n = normaliserRecherche(nom);
+  if (q.length < 2 || !n) return null;
+  if (n.includes(q)) return 0;
+  const tol = q.length < 4 ? 0 : q.length <= 6 ? 1 : 2;
+  if (!tol) return null;
+  let best = tol + 1;
+  const mots = n.split(' ');
+  // La saisie contre chaque mot, contre le début du nom, et contre le nom entier.
+  const cibles = mots.concat([n.slice(0, q.length), n]);
+  for (const c of cibles) best = Math.min(best, distanceEdition(q, c, tol));
+  // Début d'un mot plus long (« yamousou » pour Yamoussoukro).
+  for (const m of mots) if (m.length > q.length) best = Math.min(best, distanceEdition(q, m.slice(0, q.length), tol));
+  return best <= tol ? best : null;
+}
+
 const $ = (id) => document.getElementById(id);
 
 /* ═══ MAGASIN LOCAL ═══
