@@ -2,7 +2,7 @@
  "version": 8,
  "name": "RepèreMaps",
  "metadata": {
-  "repere:version": "0.2",
+  "repere:version": "0.3",
   "repere:source": "Protomaps basemap light, couleurs RepèreMaps"
  },
  "center": [
@@ -710,7 +710,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#e0e0e0",
+    "line-color": "#0B1F3A",
     "line-dasharray": [
      6,
      0.5
@@ -931,7 +931,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#d5d5d5",
+    "line-color": "#2C4A72",
     "line-width": [
      "interpolate",
      [
@@ -1834,7 +1834,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#e0e0e0",
+    "line-color": "#8A9BB0",
     "line-gap-width": [
      "interpolate",
      [
@@ -1886,7 +1886,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#e0e0e0",
+    "line-color": "#C2CDD6",
     "line-gap-width": [
      "interpolate",
      [
@@ -1940,7 +1940,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#e0e0e0",
+    "line-color": "#8A9BB0",
     "line-gap-width": [
      "interpolate",
      [
@@ -2033,7 +2033,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#ffffff",
+    "line-color": "#FFFFFF",
     "line-width": [
      "interpolate",
      [
@@ -2072,7 +2072,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#ffffff",
+    "line-color": "#FFFFFF",
     "line-width": [
      "interpolate",
      [
@@ -2110,7 +2110,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#f5f5f5",
+    "line-color": "#FFF7E0",
     "line-width": [
      "interpolate",
      [
@@ -2154,7 +2154,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#e0e0e0",
+    "line-color": "#0B1F3A",
     "line-gap-width": [
      "interpolate",
      [
@@ -2211,7 +2211,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#ffffff",
+    "line-color": "#2C4A72",
     "line-width": [
      "interpolate",
      [
