@@ -16,8 +16,8 @@ Côte d'Ivoire seule (`--bbox=-8.67,4.29,-2.45,10.78`) : 223 Mo.
 
 ## À faire avant la mise en production
 
-1. Héberger `afrique-ouest.pmtiles` (stockage objet avec requêtes partielles et CORS),
-   puis remplacer `https://A-DEFINIR/` dans le style.
+1. ~~Héberger `afrique-ouest.pmtiles`~~ : fait le 13/12, service Railway `tuiles`
+   (`https://tuiles-production.up.railway.app/afrique-ouest.json`, geodeliver-ci `tuiles/`).
 2. Héberger aussi les polices (`glyphs`) et les icônes (`sprite`), aujourd'hui servies
    par protomaps.github.io.
 3. Brancher `FOND_VECTORIEL.style` (repere-api.js) sur ce style.

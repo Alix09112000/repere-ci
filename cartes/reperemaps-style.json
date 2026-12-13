@@ -13,7 +13,7 @@
  "sources": {
   "protomaps": {
    "type": "vector",
-   "url": "pmtiles://https://A-DEFINIR/afrique-ouest.pmtiles",
+   "url": "https://tuiles-production.up.railway.app/afrique-ouest.json",
    "attribution": "<a href=\"https://protomaps.com\">Protomaps</a> © <a href=\"https://openstreetmap.org/copyright\">les contributeurs OpenStreetMap</a>"
   }
  },

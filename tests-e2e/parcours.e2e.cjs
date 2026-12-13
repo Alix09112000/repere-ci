@@ -132,14 +132,25 @@ test('un lieu trouvé malgré une faute est signalé « Nom proche »',async()=>
   }finally{await b.fermer();}
 });
 
-test('fond de carte vectoriel, sans tuiles OpenStreetMap',async()=>{
+test('fond RepèreMaps servi par nos tuiles, sans tuiles OpenStreetMap',async()=>{
   const b=await ouvrir();
   try{
     await b.page.waitForSelector('#map canvas.maplibregl-canvas, #map .leaflet-gl-layer',{timeout:15000});
-    await b.page.waitForTimeout(500);
+    for(let i=0;i<50&&!b.exterieurs.some(x=>x.startsWith('tuiles-production.up.railway.app/afrique-ouest/'));i++)
+      await b.page.waitForTimeout(200);
     const osm=b.exterieurs.filter(x=>x.startsWith('tile.openstreetmap.org'));
     assert.deepEqual(osm,[],'aucune tuile tile.openstreetmap.org avec WebGL');
-    assert.match(await b.page.textContent('.leaflet-control-attribution'),/OpenFreeMap/);
+    assert.ok(b.exterieurs.some(x=>x.startsWith('tuiles-production.up.railway.app/afrique-ouest/')),'tuiles demandées à notre serveur');
+    const mention=await b.page.textContent('.leaflet-control-attribution');
+    assert.match(mention,/OpenStreetMap/); assert.doesNotMatch(mention,/OpenFreeMap/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('nos tuiles en panne : repli sur OpenFreeMap',async()=>{
+  const b=await ouvrir({tuiles:false});
+  try{
+    await b.page.waitForFunction(()=>/OpenFreeMap/.test(document.querySelector('.leaflet-control-attribution').textContent),null,{timeout:15000});
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
