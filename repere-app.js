@@ -212,6 +212,11 @@ function carteDansCI() {
   return c.lat >= CI.latMin && c.lat <= CI.latMax &&
          c.lng >= CI.lngMin && c.lng <= CI.lngMax;
 }
+/* Les signalements, eux, sont acceptés par l'API dans les 16 pays couverts. */
+function carteDansZoneCouverte() {
+  const c = map.getCenter();
+  return dansZoneCouverte(c.lat, c.lng);
+}
 /* Marqueurs nommés, lisibles au zoom rapproché. Aucun nom API n'entre
    dans du HTML : les libellés sont toujours ajoutés par textContent. */
 function iconeLieu(lieu) {
@@ -438,7 +443,7 @@ function popupLieu(l) {
 let alertesChargeId = 0;
 async function chargerAlertes() {
   const numero = ++alertesChargeId;
-  if (!carteDansCI()) {
+  if (!carteDansZoneCouverte()) {
     S.alertes = [];
     coucheAlertes.clearLayers();
     majAlertes();
@@ -450,7 +455,7 @@ async function chargerAlertes() {
   const rayon = Math.min(6000, Math.round(map.getBounds().getNorthEast().distanceTo(c)));
   try {
     const d = await Api.alertes(c.lat, c.lng, rayon);
-    if (numero !== alertesChargeId || !carteDansCI()) return;
+    if (numero !== alertesChargeId || !carteDansZoneCouverte()) return;
     serveurEstReveille();
     S.alertes = d.signalements || [];
     coucheAlertes.clearLayers();
@@ -460,7 +465,7 @@ async function chargerAlertes() {
         .addTo(coucheAlertes);
     });
   } catch (e) {
-    if (numero !== alertesChargeId || !carteDansCI()) return;
+    if (numero !== alertesChargeId || !carteDansZoneCouverte()) return;
     S.alertes = [];
     const l = $('listeAlertes');
     l.innerHTML = '';
@@ -614,7 +619,6 @@ $('btnRecalculerTrajet').addEventListener('click', () => {
    Le /itineraire de l'API GeoDeliver ordonne une tournée de livraisons entre
    plusieurs arrêts et exige une clé — ce n'est pas le même problème. */
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
-const RE_GEOCODE = /^[A-Za-z]{3}[- ]?[A-Za-z]{4}[- ]?[A-Za-z0-9]{4,6}([- ][A-Za-z])?$/;
 
 const MANOEUVRES = {
   'turn-left': 'Tourne à gauche', 'turn-right': 'Tourne à droite',
@@ -1179,12 +1183,10 @@ const Nav = {
     // Même contrôle géographique que Geo.obtenir : watchPosition renvoie
     // directement les coordonnées, y compris une simulation Chrome hors CI.
     // Ne jamais déplacer la carte ou publier le suivi vers l'océan.
-    if (!Number.isFinite(pos.lat) || !Number.isFinite(pos.lng) ||
-        pos.lat < CI.latMin || pos.lat > CI.latMax ||
-        pos.lng < CI.lngMin || pos.lng > CI.lngMax) {
-      etatSignalGPS('GPS hors Côte d’Ivoire · corrige les coordonnées dans Capteurs', 'error');
+    if (!dansZoneCouverte(pos.lat, pos.lng)) {
+      etatSignalGPS('GPS hors des 16 pays couverts · corrige les coordonnées dans Capteurs', 'error');
       if (!Nav.alerteHorsZone) {
-        toast('GPS hors Côte d’Ivoire : utilise une latitude et longitude d’Abidjan.');
+        toast('GPS hors des 16 pays couverts : vérifie la latitude et la longitude.');
         Nav.alerteHorsZone = true;
       }
       return;
@@ -1419,8 +1421,13 @@ async function chercherDestination() {
       }]);
     } catch (e) {
       if (demande !== numeroRecherche) return;
-      etatRecherche('GeoCode non reconnu. Vérifiez le code et réessayez.');
-      return;
+      // Un nom de lieu d'une douzaine de lettres (« Yamoussoukro ») a la forme
+      // d'un code sans tirets : dans ce cas, on cherche le lieu. Un texte avec
+      // tiret, espace ou chiffre est bien un code mal saisi.
+      if (/[-\s\d]/.test(q)) {
+        etatRecherche('GeoCode non reconnu. Vérifiez le code et réessayez.');
+        return;
+      }
     }
   }
   try {
