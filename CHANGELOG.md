@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 13/12/2026 — Fonds de carte RepèreMaps en service (CAR-02)
+
+- Carte principale : style RepèreMaps (`cartes/reperemaps-style.json`) sur nos propres tuiles, service Railway `tuiles` (fichier PMTiles des 16 pays, 3,25 Go, planète Protomaps du 13/12/2026).
+- Repli automatique sur OpenFreeMap si notre serveur de tuiles ne répond pas (vérifié au démarrage via le TileJSON), puis sur des tuiles images sans WebGL.
+- Tests navigateur : 12 parcours, dont « nos tuiles » et « nos tuiles en panne ». Cache v28.
+
 ## 13/12/2026 — Fond de carte vectoriel (INF-05, étape 1)
 
 - Fond « Plan » en vectoriel (MapLibre dans Leaflet), style OpenFreeMap, au lieu des tuiles de tile.openstreetmap.org dont la politique interdit l'usage intensif par une application. Repli automatique sur les tuiles images si WebGL manque.

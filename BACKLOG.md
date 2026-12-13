@@ -77,7 +77,7 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 | ID | Tâche | Prio | Statut | Critères d'acceptation | Tests | Dépend de | Commit / PR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CAR-01 | Remplacer le fond CARTO (« API KEY REQUIRED ») | P0 | Déployé | Plus aucune tuile CARTO | Vérifié visuellement par le fondateur | — | PR #25 |
-| CAR-02 | Tuiles vectorielles auto-hébergées (PMTiles, style RepèreMaps), Côte d'Ivoire d'abord | P1 | À faire | Fond servi depuis notre stockage | Test navigateur | INF-05 | — |
+| CAR-02 | Tuiles vectorielles auto-hébergées (PMTiles, style RepèreMaps), Côte d'Ivoire d'abord | P1 | Déployé le 13/12 (16 pays ; polices et icônes encore servies par protomaps.github.io) | Fond servi depuis notre stockage | Test navigateur | INF-05 | — |
 | CAR-03 | Satellite : aligner code, test et README (code MapTiler actif, README le dit désactivé, test trompeur) | P1 | À faire (décision : activer ou non) | Test qui vérifie réellement l'état voulu | Test | SEC-04 | — |
 | CAR-04 | Limites administratives (geoBoundaries / Natural Earth, licences vérifiées) | P1 | À faire | Couche affichable, source documentée | Test données | — | — |
 

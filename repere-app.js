@@ -115,9 +115,38 @@ function creerFondPlan(options) {
   if (L.maplibreGL && window.maplibregl && webglDisponible()) {
     const o = Object.assign({ attribution: FOND_VECTORIEL.attribution }, options || {});
     const couche = L.maplibreGL({ style: FOND_VECTORIEL.style });
+    let mention = o.attribution;
     // La licence ODbL impose la mention : le greffon ne la transmet pas au
     // contrôle d'attribution de Leaflet, on la fournit nous-mêmes.
-    couche.getAttribution = () => o.attribution;
+    couche.getAttribution = () => mention;
+    // Nos tuiles injoignables : une seule bascule vers le style de secours.
+    let bascule = false;
+    function basculer() {
+      const m = couche.getMaplibreMap && couche.getMaplibreMap();
+      if (bascule || !m) return;
+      bascule = true;
+      m.setStyle(FOND_VECTORIEL.secours);
+      if (o.attribution) {
+        const ctl = couche._map && couche._map.attributionControl;
+        if (ctl) ctl.removeAttribution(mention);
+        mention = FOND_VECTORIEL.attributionSecours;
+        if (ctl) ctl.addAttribution(mention);
+      }
+    }
+    couche.on('add', () => {
+      const m = couche.getMaplibreMap && couche.getMaplibreMap();
+      if (!m) return;
+      // Le style lui-même ne se charge pas.
+      m.on('error', (e) => {
+        if (e && !e.tile && /reperemaps-style/.test(String(e.error && e.error.url || ''))) basculer();
+      });
+      // Notre serveur de tuiles répond-il ? Une tuile isolée en erreur ne
+      // compte pas : seule la description des tuiles (TileJSON) est testée.
+      fetch(FOND_VECTORIEL.tilejson, { cache: 'no-store' })
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
+        .then((j) => { if (!j || !Array.isArray(j.tiles)) basculer(); })
+        .catch(basculer);
+    });
     return couche;
   }
   return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {

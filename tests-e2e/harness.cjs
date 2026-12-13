@@ -59,7 +59,7 @@ async function ouvrir(options={}){
         headers:{'Content-Type':TYPES[path.extname(f)]||'text/plain','Access-Control-Allow-Origin':'*'}});
       return route.fulfill({status:404,body:''});
     }
-    if(/railway\.app$/.test(u.hostname)){
+    if(/railway\.app$/.test(u.hostname)&&!u.hostname.startsWith('tuiles-')){
       const req=route.request();
       const entete={'Content-Type':'application/json','Access-Control-Allow-Origin':'*',
         'Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'};
@@ -78,7 +78,16 @@ async function ouvrir(options={}){
         body:JSON.stringify({version:8,name:'test',sources:{},
           layers:[{id:'fond',type:'background',paint:{'background-color':'#e8f0ec'}}]})});
     }
+    if(u.hostname==='tuiles-production.up.railway.app'&&options.tuiles!==false&&u.pathname==='/afrique-ouest.json'){
+      return route.fulfill({status:200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},
+        body:JSON.stringify({tilejson:'3.0.0',minzoom:0,maxzoom:15,bounds:[-25.42,4.22,16.03,27.34],
+          tiles:['https://tuiles-production.up.railway.app/afrique-ouest/{z}/{x}/{y}.mvt'],vector_layers:[]})});
+    }
     exterieurs.push(u.hostname+u.pathname);
+    if(u.hostname==='tuiles-production.up.railway.app'&&options.tuiles!==false&&u.pathname.endsWith('.mvt')){
+      // Tuile vide mais valide (format MVT) : la carte reste sur notre fond.
+      return route.fulfill({status:200,headers:{'Content-Type':'application/x-protobuf','Access-Control-Allow-Origin':'*'},body:Buffer.alloc(0)});
+    }
     return route.fulfill({status:204,body:''});
   });
   const page=await contexte.newPage();

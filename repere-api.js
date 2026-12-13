@@ -65,13 +65,17 @@ const RE_GEOCODE = new RegExp(
   '|[A-Z]{3}[- ]?[A-Z]{4}[- ]?[0-9A-Z]{4,6})(?:[- ][A-Z])?$', 'i');
 const ABIDJAN = { lat: 5.348, lng: -4.020 };
 
-/* Fond de carte principal : style vectoriel (MapLibre). OpenFreeMap en
-   attendant les fonds RepèreMaps auto-hébergés (CAR-02) : il suffira de
-   remplacer cette adresse par celle de notre style.json. Si le téléphone ne
-   sait pas afficher du vectoriel (WebGL absent), repli sur des tuiles images. */
+/* Fond de carte principal : style RepèreMaps (cartes/reperemaps-style.json),
+   servi par notre propre serveur de tuiles (service Railway « tuiles »).
+   Si nos tuiles ne répondent pas, repli sur OpenFreeMap ; si le téléphone
+   ne sait pas afficher du vectoriel (WebGL absent), repli sur des images. */
 const FOND_VECTORIEL = {
-  style: 'https://tiles.openfreemap.org/styles/liberty',
-  attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> · © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>'
+  style: 'cartes/reperemaps-style.json',
+  // Même adresse que la source du style : sert à vérifier que nos tuiles répondent.
+  tilejson: 'https://tuiles-production.up.railway.app/afrique-ouest.json',
+  attribution: '<a href="https://protomaps.com">Protomaps</a> · © <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>',
+  secours: 'https://tiles.openfreemap.org/styles/liberty',
+  attributionSecours: '<a href="https://openfreemap.org">OpenFreeMap</a> · © <a href="https://www.openmaptiles.org/">OpenMapTiles</a> · © <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>'
 };
 
 /* Au-delà de 20 m d'incertitude, le code désigne la porte du voisin : c'est le
