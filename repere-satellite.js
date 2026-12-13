@@ -15,7 +15,7 @@
   button.type='button';
   button.setAttribute('aria-pressed','false');
   button.setAttribute('aria-label','Afficher la carte satellite');
-  button.innerHTML='<span class="repere-layer-preview repere-layer-satellite" aria-hidden="true">◈</span><span>Satellite</span><small>Vue aérienne</small>';
+  button.innerHTML='<span class="repere-layer-preview repere-layer-satellite" aria-hidden="true">'+((typeof Icones!=='undefined')?Icones.svg('satellite',22):'')+'</span><span>Satellite</span><small>Vue aérienne</small>';
   slot.replaceWith(button);
   function update(){
     button.setAttribute('aria-pressed',String(map.hasLayer(satellite)));

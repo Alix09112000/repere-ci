@@ -73,28 +73,28 @@
         </div>
         <div class="repere-layers-basemaps" role="group" aria-label="Fond de carte">
           <button type="button" id="repereMapPlan" aria-pressed="true">
-            <span class="repere-layer-preview repere-layer-plan" aria-hidden="true">▦</span>
+            <span class="repere-layer-preview repere-layer-plan" aria-hidden="true"><span class="repere-icone" data-icone="map" data-taille="22" aria-hidden="true"></span></span>
             <span>Plan</span><small>Rues et quartiers</small>
           </button>
           <button type="button" id="repereMapDetail" aria-pressed="false">
-            <span class="repere-layer-preview repere-layer-detail" aria-hidden="true">⌖</span>
+            <span class="repere-layer-preview repere-layer-detail" aria-hidden="true"><span class="repere-icone" data-icone="map-pin" data-taille="22" aria-hidden="true"></span></span>
             <span>Détaillé</span><small>Services et rues</small>
           </button>
           <div class="repere-layer-unavailable" aria-label="Satellite indisponible actuellement">
-            <span class="repere-layer-preview repere-layer-satellite" aria-hidden="true">◈</span>
+            <span class="repere-layer-preview repere-layer-satellite" aria-hidden="true"><span class="repere-icone" data-icone="satellite" data-taille="22" aria-hidden="true"></span></span>
             <span>Satellite</span><small>Source à connecter</small>
           </div>
         </div>
         <div class="repere-layers-options">
           <button type="button" id="repereMap3D" class="repere-layer-setting"
             aria-pressed="false" aria-label="Activer ou désactiver la vue 3D">
-            <span class="repere-layer-setting-icon" aria-hidden="true">▥</span>
+            <span class="repere-layer-setting-icon" aria-hidden="true"><span class="repere-icone" data-icone="layers" aria-hidden="true"></span></span>
             <span><strong>Bâtiments 3D</strong><small>Incliner et orienter la carte</small></span>
             <span class="repere-setting-switch" aria-hidden="true"></span>
           </button>
           <button type="button" id="reperePlacesToggle" class="repere-layer-setting"
             aria-pressed="true" aria-label="Afficher ou masquer les repères locaux">
-            <span class="repere-layer-setting-icon" aria-hidden="true">⌖</span>
+            <span class="repere-layer-setting-icon" aria-hidden="true"><span class="repere-icone" data-icone="map-pin" aria-hidden="true"></span></span>
             <span><strong>Repères locaux</strong><small>Commerces, services et lieux</small></span>
             <span class="repere-setting-switch" aria-hidden="true"></span>
           </button>
@@ -104,7 +104,7 @@
 
       <div id="repere3dControls" class="repere-3d-controls" hidden aria-label="Commandes de la carte 3D">
         <button type="button" id="repere3dReset" aria-label="Réorienter la vue 3D" title="Réorienter">⟳</button>
-        <button type="button" id="repere3dTilt" aria-label="Changer l'inclinaison de la carte" title="Incliner">↗</button>
+        <button type="button" id="repere3dTilt" aria-label="Changer l'inclinaison de la carte" title="Incliner"><span class="repere-icone" data-icone="mountain" aria-hidden="true"></span></button>
       </div>
       <p id="repere3dStatus" class="repere-3d-status" role="status" aria-live="polite"></p>
 
@@ -163,30 +163,30 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" class="repere-shortcut-arrow"><path d="m9 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </button>
       <div class="repere-preview-actions" aria-label="Accès rapides à la navigation et aux couches">
-<button type="button" id="reperePreviewRoute">↗ Itinéraire</button>
-<button type="button" id="reperePreviewSatellite">▧ Satellite</button>
+<button type="button" id="reperePreviewRoute"><span class="repere-icone" data-icone="route" data-taille="16" aria-hidden="true"></span> Itinéraire</button>
+<button type="button" id="reperePreviewSatellite"><span class="repere-icone" data-icone="satellite" data-taille="16" aria-hidden="true"></span> Satellite</button>
 </div>
-<div class="repere-preview-contribution"><strong>🌍 Enrichissons la carte ensemble</strong><p>Proposez un lieu public pour améliorer RepèreMaps et GeoDeliver.</p><a href="/repere-ci/preview/contribuer.html">＋ Ajouter un lieu</a><small>Prototype : aucune contribution envoyée à l’API.</small></div>
+<div class="repere-preview-contribution"><strong>Enrichissons la carte ensemble</strong><p>Proposez un lieu public pour améliorer RepèreMaps et GeoDeliver.</p><a href="/repere-ci/preview/contribuer.html">＋ Ajouter un lieu</a><small>Prototype : aucune contribution envoyée à l’API.</small></div>
 <div class="repere-sheet-content" id="repereSheetContent">
       <div class="repere-coverage-note" id="repereCoverageNote" role="status" hidden>
-        <span class="repere-coverage-icon" aria-hidden="true">📍</span>
+        <span class="repere-coverage-icon" aria-hidden="true"><span class="repere-icone" data-icone="map-pin" aria-hidden="true"></span></span>
         <div class="repere-coverage-copy">
           <strong>Repères disponibles en Côte d’Ivoire</strong>
           <p>Vous pouvez explorer la carte du monde, mais les adresses Repère CI et les signalements sont actuellement concentrés en Côte d’Ivoire.</p>
-          <button type="button" id="repereReturnAbidjan">Explorer Abidjan <span aria-hidden="true">→</span></button>
+          <button type="button" id="repereReturnAbidjan">Explorer Abidjan <span aria-hidden="true"><span class="repere-icone" data-icone="arrow-right" data-taille="16" aria-hidden="true"></span></span></button>
         </div>
       </div>
       <div class="repere-discover" aria-label="Découvrir des lieux à proximité">
         <div class="repere-discover-title"><strong>Découvrir un lieu</strong><span>Accès rapide</span></div>
         <div class="repere-quick-actions">
-          <button type="button" data-repere-category="restaurant"><span aria-hidden="true">🍽️</span><b>Restaurants</b></button>
-          <button type="button" data-repere-category="pharmacie"><span aria-hidden="true">✚</span><b>Pharmacies</b></button>
-          <button type="button" data-repere-category="station"><span aria-hidden="true">⛽</span><b>Essence</b></button>
-          <button type="button" data-repere-category="banque"><span aria-hidden="true">🏦</span><b>Banques</b></button>
+          <button type="button" data-repere-category="restaurant"><span aria-hidden="true"><span class="repere-icone" data-icone="utensils" aria-hidden="true"></span></span><b>Restaurants</b></button>
+          <button type="button" data-repere-category="pharmacie"><span aria-hidden="true"><span class="repere-icone" data-icone="cross" aria-hidden="true"></span></span><b>Pharmacies</b></button>
+          <button type="button" data-repere-category="station"><span aria-hidden="true"><span class="repere-icone" data-icone="fuel" aria-hidden="true"></span></span><b>Essence</b></button>
+          <button type="button" data-repere-category="banque"><span aria-hidden="true"><span class="repere-icone" data-icone="landmark" aria-hidden="true"></span></span><b>Banques</b></button>
         </div>
       </div>
       <div class="repere-contribution-entry repere-contribution-legacy" style="margin:12px 0 16px;padding:15px 16px;border-radius:18px;background:#e7f5ee;border:1px solid #b9e2ce;color:#173b30">
-        <strong style="display:block;margin-bottom:5px">🌍 Enrichir la carte ensemble</strong>
+        <strong style="display:block;margin-bottom:5px">Enrichir la carte ensemble</strong>
         <p style="font-size:13px;line-height:1.5;margin:0 0 10px">Proposez un lieu public pour améliorer les repères de votre pays. Les contributions seront vérifiées avant publication.</p>
         <a href="/repere-ci/preview/contribuer.html" style="display:inline-block;background:#087b58;color:white;padding:11px 15px;border-radius:12px;text-decoration:none;font-weight:700">＋ Ajouter un lieu public</a>
         <small style="display:block;margin-top:8px">Prototype : brouillons enregistrés sur votre appareil, sans envoi à l’API.</small>
@@ -415,7 +415,7 @@
       <div class="repere-route-path">
         <span class="repere-route-start" aria-hidden="true"></span>
         <span class="repere-route-origin">Ma position</span>
-        <span class="repere-route-arrow" aria-hidden="true">↓</span>
+        <span class="repere-route-arrow" aria-hidden="true"><span class="repere-icone" data-icone="arrow-down" data-taille="16" aria-hidden="true"></span></span>
         <span class="repere-route-end" aria-hidden="true"></span>
         <strong class="nm" id="tDest">—</strong>
       </div>
@@ -427,9 +427,9 @@
   <div class="repere-mode-picker" id="repereRoutingControls" aria-label="Options de trajet">
     <fieldset class="repere-mode-options">
       <legend>Mode de déplacement</legend>
-      <label><input type="radio" name="routeMode" value="voiture" checked/><span>🚗 Voiture</span></label>
-      <label><input type="radio" name="routeMode" value="velo"/><span>🚲 Vélo</span></label>
-      <label><input type="radio" name="routeMode" value="pied"/><span>🚶 À pied</span></label>
+      <label><input type="radio" name="routeMode" value="voiture" checked/><span><span class="repere-icone" data-icone="car" data-taille="16" aria-hidden="true"></span> Voiture</span></label>
+      <label><input type="radio" name="routeMode" value="velo"/><span><span class="repere-icone" data-icone="bike" data-taille="16" aria-hidden="true"></span> Vélo</span></label>
+      <label><input type="radio" name="routeMode" value="pied"/><span><span class="repere-icone" data-icone="footprints" data-taille="16" aria-hidden="true"></span> À pied</span></label>
     </fieldset>
     <div class="repere-route-parameters">
       <details id="routeOptionsVoiture" class="repere-road-options">
@@ -447,7 +447,7 @@
       </details>
     </div>
     <p id="routeModeInfo" class="repere-route-mode-info" role="status">Meilleur itinéraire sélectionné automatiquement. Les autres options apparaissent si disponibles.</p>
-    <button type="button" id="btnRecalculerTrajet" class="repere-route-retry">↻ Recalculer cet itinéraire</button>
+    <button type="button" id="btnRecalculerTrajet" class="repere-route-retry"><span class="repere-icone" data-icone="rotate-cw" data-taille="16" aria-hidden="true"></span> Recalculer cet itinéraire</button>
   </div>
   <div class="repere-route-visual-legend" aria-label="Style du tracé">
     <span class="repere-route-legend-line" aria-hidden="true"></span>
@@ -462,11 +462,11 @@
   <p class="repere-route-hint" id="tResume">Estimations sans trafic en temps réel.</p>
   <div class="repere-route-alternatives" id="tAlternatives" role="group" aria-label="Itinéraires alternatifs" hidden></div>
   <div class="repere-route-actions">
-    <button class="cta" id="btnDemarrer"><span>Démarrer le guidage</span><i aria-hidden="true">➜</i></button>
+    <button class="cta" id="btnDemarrer"><span>Démarrer le guidage</span><i aria-hidden="true"><span class="repere-icone" data-icone="arrow-right" aria-hidden="true"></span></i></button>
     <button class="cta out" id="btnPartagerTrajet"><span>Partager ce trajet en direct</span><i aria-hidden="true">↗</i></button>
   </div>
   <button type="button" class="repere-route-steps-toggle" id="btnEtapes" aria-expanded="false" aria-controls="tEtapes">
-    <span>Voir les étapes de l'itinéraire</span><span aria-hidden="true" class="repere-steps-chevron">⌄</span>
+    <span>Voir les étapes de l'itinéraire</span><span aria-hidden="true" class="repere-steps-chevron"><span class="repere-icone" data-icone="chevron-down" data-taille="16" aria-hidden="true"></span></span>
   </button>
   <div class="etapes" id="tEtapes" hidden></div>
   <p class="repere-route-safety">Préparez votre itinéraire à l'arrêt. Les calculs utilisent un service externe : vos points de départ et d'arrivée lui sont transmis. Les temps restent des estimations.</p>
@@ -502,6 +502,7 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
+<script src="repere-icones.js"></script>
 <script src="repere-api.js"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
 <script src="repere-routing.js"></script>
