@@ -71,7 +71,10 @@ test('la dernière feuille de style et le cache PWA sont bien à jour',()=>{
  const latest=html.indexOf('href="repere-v8-2.css"');
  assert.ok(old>=0 && latest>old);
  const sw=read('sw.js');
- assert.match(sw,/repere-ci-coque-v20/);
+ // Le cache doit être au moins en v20 (introduction de repere-v8-2.css) ;
+ // toute version ultérieure est valide, chaque changement de coque l'incrémente.
+ const version=Number((sw.match(/repere-ci-coque-v(\d+)/)||[])[1]);
+ assert.ok(version>=20, 'version du cache PWA attendue >= 20, reçue '+version);
  assert.match(sw,/'\.\/repere-v8-2\.css'/);
 });
 test('pas de faux bouton satellite et aucune perte des contrôles existants',()=>{

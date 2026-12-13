@@ -21,7 +21,7 @@ Leaflet, chargé depuis unpkg pour la carte.
 ## Mise en service
 
 Dépose le dossier tel quel sur ton hébergement. L'application appelle
-`https://geodeliver-ci.onrender.com`, défini en tête de `repere-api.js`.
+`https://api-production-0a0674ae.up.railway.app` (Railway, depuis décembre 2026), défini en tête de `repere-api.js`.
 
 ### La clé publique — indispensable
 
@@ -45,7 +45,7 @@ L'offre commerciale aux entreprises garde ses clés `gd_…`, séparées.
 `ORIGINES_AUTORISEES` sur Render, sinon le navigateur bloquera tous les appels
 et l'application paraîtra hors service :
 
-    ORIGINES_AUTORISEES=https://geodeliver-ci.onrender.com,https://…,https://ton-domaine-repere
+    ORIGINES_AUTORISEES=https://api-production-0a0674ae.up.railway.app,https://site-production-ec479983.up.railway.app
 
 La géolocalisation exige **HTTPS**. En local, `localhost` est accepté ; sur un
 domaine, il faut un certificat.
