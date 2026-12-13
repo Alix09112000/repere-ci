@@ -9,13 +9,13 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 
 | Élément | Adresse ou emplacement | État |
 | --- | --- | --- |
-| Application (GitHub Pages) | https://alix09112000.github.io/repere-ci/ | Déployé, appelle encore l'API Render (suspendue) tant que INF-02 n'est pas fusionnée |
+| Application (GitHub Pages) | https://alix09112000.github.io/repere-ci/ | Déployé depuis `main` ; appelle encore l'API Render (suspendue) jusqu'à la fusion de la PR #25 |
 | API GeoDeliver (FastAPI) | https://api-production-0a0674ae.up.railway.app — dépôt privé `geodeliver-ci` | Déployé sur Railway (Hobby), `/docs` vérifié, 72 routes |
 | Site + copie de Repère | https://site-production-ec479983.up.railway.app/repere/ | Déployé sur Railway, branche `migration-railway` |
 | Base | Neon `geodeliver-ci` (Francfort), PostgreSQL 18, PostGIS 3.6.4 | 136 946 lieux OSM, 4 GeoCodes |
 | Ancienne API Render | https://geodeliver-ci.onrender.com | Suspendue (facturation) depuis le 01/12/2026 |
-| Tests | `node --test tests/*.test.cjs` + `node scripts/export-arcgis-geojson.cjs --check` | 140/140 sur la branche `fix/catalogue-pays-sans-ville` |
-| CI | `.github/workflows/routing-tests.yml` | **En échec sur `main` depuis le 25/11/2026** (runs 75 à 78) — corrigé par FIA-01 |
+| Tests | `node --test tests/*.test.cjs` + `node scripts/export-arcgis-geojson.cjs --check` | 140/140 sur `main` (13/12/2026) |
+| CI | `.github/workflows/routing-tests.yml` | Verte sur `main` depuis le run 81 (13/12/2026) ; en échec du 25/11 au 05/12 (runs 75 à 78) |
 
 ## Tâches
 
@@ -23,8 +23,8 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 
 | ID | Tâche | Prio | Statut | Critères d'acceptation | Tests | Dépend de | Commit / PR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| FIA-01 | Réparer le test `arcgis-name-types` cassé par 74c7dc7 (codes fictifs) | P0 | Testé | CI verte sur `main` | Suite complète | — | 3f43d3d |
-| FIA-02 | `validateCatalog()` : chaque pays doit avoir au moins une ville | P0 | Testé | Un pays sans ville est refusé et nommé ; données réelles acceptées | `arcgis-country-city-coverage.test.cjs` (4 tests, 2 échouent sans le correctif) | — | branche `fix/catalogue-pays-sans-ville` |
+| FIA-01 | Réparer le test `arcgis-name-types` cassé par 74c7dc7 (codes fictifs) | P0 | Déployé | CI verte sur `main` | Suite complète | — | 3f43d3d |
+| FIA-02 | `validateCatalog()` : chaque pays doit avoir au moins une ville | P0 | Déployé | Un pays sans ville est refusé et nommé ; données réelles acceptées | `arcgis-country-city-coverage.test.cjs` (4 tests, 2 échouent sans le correctif) | — | 73fcceb (PR #26) |
 | FIA-03 | Tests navigateur Playwright des parcours (recherche, capture, signalement, itinéraire) | P0 | À faire | Parcours joués en CI avec API simulée | Playwright | — | — |
 | FIA-04 | Environnement de développement distinct de la production | P1 | À faire | Branche + service Railway « staging » + base Neon de branche | Déploiement de test | INF-02 | — |
 | FIA-05 | Journalisation des erreurs côté client | P1 | À faire | Erreurs JS remontées sans données personnelles | Test unitaire | FIA-04 | — |
@@ -34,7 +34,7 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 
 | ID | Tâche | Prio | Statut | Critères d'acceptation | Tests | Dépend de | Commit / PR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| SEC-01 | Échapper les données API et utilisateur injectées en HTML (XSS stockée via commentaires) | P0 | Testé | Commentaire piégé affiché comme texte | 3 tests + vérification Chrome (code exécuté sur `main`, plus après) | — | a98e206 |
+| SEC-01 | Échapper les données API et utilisateur injectées en HTML (XSS stockée via commentaires) | P0 | Déployé | Commentaire piégé affiché comme texte | 3 tests + vérification Chrome (code exécuté sur `main`, plus après) | — | a98e206 |
 | SEC-02 | Contrôle d'intégrité (SRI) des bibliothèques CDN | P0 | Testé | Empreinte faussée = chargement bloqué | Vérification Chrome | — | PR #25 |
 | SEC-03 | Quota par appareil et par IP sur la clé publique, côté API | P0 | À faire | Au-delà du seuil : 429 | Test API | — | — |
 | SEC-04 | Vérifier la restriction de domaine de la clé MapTiler | P1 | Bloqué (accès compte MapTiler) | Clé refusée hors domaines autorisés | Manuel | — | — |
@@ -46,7 +46,7 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 | ID | Tâche | Prio | Statut | Critères d'acceptation | Tests | Dépend de | Commit / PR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | INF-01 | Migrer l'API de Render vers Railway + Neon | P0 | Déployé | `/docs` et `/lieux/stats` répondent | Vérifié le 13/12 | — | geodeliver-ci PR #2 |
-| INF-02 | Faire pointer l'application GitHub Pages vers l'API Railway | P0 | Bloqué (ajout de `https://alix09112000.github.io` à `ORIGINES_AUTORISEES` à approuver) | Appels CORS acceptés depuis GitHub Pages | Test navigateur | INF-01 | PR #25 |
+| INF-02 | Faire pointer l'application GitHub Pages vers l'API Railway | P0 | Testé (CORS : origine GitHub Pages ajoutée à l'API le 13/12 ; reste à fusionner la PR #25) | Appels CORS acceptés depuis GitHub Pages | Test navigateur | INF-01 | PR #25 |
 | INF-03 | Basculer les services Railway de `migration-railway` vers `main` | P0 | Bloqué (fusion de la PR #2 par le fondateur) | Déploiements depuis `main` | Healthcheck | INF-01 | — |
 | INF-04 | Décider du sort des services Render suspendus | P2 | À faire (décision fondateur) | — | — | INF-03 | — |
 | INF-05 | Remplacer les serveurs publics de démonstration (Valhalla FOSSGIS, OSRM démo, tuiles OSM) par des services sous contrat ou auto-hébergés | P1 | À faire | Aucun service de démonstration en production | Charge | — | — |

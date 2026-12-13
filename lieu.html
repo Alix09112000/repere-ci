@@ -7,7 +7,7 @@
 <meta name="description" content="Un lieu partagé avec Repère CI."/>
 <title>Un lieu — Repère CI</title>
 <link rel="icon" href="logo-icon.svg"/>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="repere.css"/>
 <style>
 /* Cette page est une page web, pas un écran de l'application : elle défile
@@ -53,7 +53,7 @@ html,body{overflow:auto;height:auto}
   </div>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <script src="repere-api.js"></script>
 <script>
 /* Le code voyage dans l'URL et se décode côté serveur sans clé API : la route
@@ -68,8 +68,8 @@ $('urlAffiche').textContent = location.host + location.pathname.replace(/.*\//, 
 
 const carte = L.map('lieuMap', { zoomControl: true, attributionControl: true })
   .setView([ABIDJAN.lat, ABIDJAN.lng], 13);
-L.tileLayer('https://basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png', {
-  attribution: ATTRIBUTION + ' © CARTO', maxZoom: 19
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: ATTRIBUTION, maxZoom: 19
 }).addTo(carte);
 carte.attributionControl.setPrefix('');
 

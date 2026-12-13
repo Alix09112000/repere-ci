@@ -2,7 +2,7 @@
    Tout ce qui parle à l'API GeoDeliver, plus le magasin local. Aucune
    dépendance : chargé par un simple <script src>. */
 
-const API = 'https://geodeliver-ci.onrender.com';
+const API = 'https://api-production-0a0674ae.up.railway.app';
 
 /* Clé publique de l'application. Trois routes de l'API — enregistrer un
    repère, nommer un quartier, soumettre une correction — demandent une clé.
@@ -14,7 +14,7 @@ const API = 'https://geodeliver-ci.onrender.com';
    Doit être IDENTIQUE à la variable CLE_PUBLIQUE sur Render (service API).
    Générée une fois pour cette migration — à ne pas regénérer sans mettre les
    deux côtés à jour en même temps. */
-const CLE_PUBLIQUE = 'rc_pub_3GgeTQfUedde2KhEKgRU4qz9-tx7EY4Z';
+const CLE_PUBLIQUE = 'rc_pub_SY5jcNHPayDaZhaPEIsVUpJJBfG098Qd';
 
 /* Bornes de la Côte d'Ivoire — les mêmes que geocode.BORNES_CI côté serveur.
    Un point hors de ces bornes est refusé par l'API : autant le dire ici. */

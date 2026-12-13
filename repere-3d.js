@@ -28,9 +28,9 @@ const Repere3D = (() => {
     if (pending) return pending;
     pending = new Promise((resolve,reject) => {
       const css = document.createElement('link');
-      css.rel='stylesheet';css.href=CSS;document.head.appendChild(css);
+      css.rel='stylesheet';css.href=CSS;css.integrity='sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd';css.crossOrigin='anonymous';document.head.appendChild(css);
       const script=document.createElement('script');
-      script.src=SCRIPT;script.async=true;
+      script.src=SCRIPT;script.integrity='sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/';script.crossOrigin='anonymous';script.async=true;
       script.onload=() => window.maplibregl ? resolve() : reject(Error('MapLibre indisponible'));
       script.onerror=() => reject(Error('Le module 3D ne peut pas être téléchargé'));
       document.head.appendChild(script);
