@@ -20,6 +20,20 @@ const CLE_PUBLIQUE = 'rc_pub_SY5jcNHPayDaZhaPEIsVUpJJBfG098Qd';
    dans la base) ne couvrent encore que ce pays. */
 const CI = { latMin: 4.30, latMax: 10.80, lngMin: -8.70, lngMax: -2.40 };
 
+/* Villes pilotes hors Côte d'Ivoire dont les lieux OpenStreetMap sont importés
+   (osm_lieux.VILLES_PILOTES, même carré que le cadre GeoCode de la ville). */
+const VILLES_AVEC_LIEUX = {
+  lome:  [5.9073, 6.3565, 0.9969, 1.4487],
+  dakar: [14.4921, 14.9413, -17.6999, -17.2355]
+};
+function lieuxDisponibles(lat, lng) {
+  if (lat >= CI.latMin && lat <= CI.latMax && lng >= CI.lngMin && lng <= CI.lngMax) return true;
+  return Object.keys(VILLES_AVEC_LIEUX).some((k) => {
+    const b = VILLES_AVEC_LIEUX[k];
+    return lat >= b[0] && lat <= b[1] && lng >= b[2] && lng <= b[3];
+  });
+}
+
 /* Les 16 pays où l'API délivre des GeoCodes (v3) : cadres figés de
    geocode.CADRES_PAYS côté serveur [latMin, latMax, lngMin, lngMax].
    Contrôle grossier par rectangle ; le serveur tranche ensuite avec les
