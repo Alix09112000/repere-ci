@@ -48,11 +48,12 @@ async function ouvrir(options={}){
     permissions:['geolocation'], viewport:{width:390,height:844}});
   const appels=[];
   const erreurs=[];
+  const exterieurs=[];
   await contexte.route('**/*',async(route)=>{
     const u=new URL(route.request().url());
     if(u.origin===base) return route.continue();
     if(u.hostname==='unpkg.com'){
-      const m=u.pathname.match(/^\/([^@]+)@[^/]+\/(.+)$/);
+      const m=u.pathname.match(/^\/((?:@[^/]+\/)?[^@/]+)@[^/]+\/(.+)$/);
       const f=m&&path.join(MODULES,m[1],m[2]);
       if(f&&fs.existsSync(f)) return route.fulfill({status:200,body:fs.readFileSync(f),
         headers:{'Content-Type':TYPES[path.extname(f)]||'text/plain','Access-Control-Allow-Origin':'*'}});
@@ -71,13 +72,20 @@ async function ouvrir(options={}){
       const statut=rep&&rep.__statut||200;
       return route.fulfill({status:statut,headers:entete,body:JSON.stringify(rep)});
     }
+    if(u.hostname==='tiles.openfreemap.org'&&u.pathname.startsWith('/styles/')){
+      // Style minimal : un fond uni, sans source ni tuile à télécharger.
+      return route.fulfill({status:200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},
+        body:JSON.stringify({version:8,name:'test',sources:{},
+          layers:[{id:'fond',type:'background',paint:{'background-color':'#e8f0ec'}}]})});
+    }
+    exterieurs.push(u.hostname+u.pathname);
     return route.fulfill({status:204,body:''});
   });
   const page=await contexte.newPage();
   page.on('pageerror',(e)=>erreurs.push(String(e)));
   await page.goto(base+'/'+(options.chemin||'index.html'));
   await page.waitForFunction(()=>typeof L!=='undefined'&&document.querySelector('#map .leaflet-pane'));
-  return {page,appels,erreurs,async fermer(){await navigateur.close();srv.close();}};
+  return {page,appels,erreurs,exterieurs,async fermer(){await navigateur.close();srv.close();}};
 }
 
 module.exports={ouvrir};

@@ -95,16 +95,37 @@ const losange = (fiabilite) => L.divIcon({
         Math.max(0.35, (fiabilite || 60) / 100).toFixed(2) + '"></div>'
 });
 
-const map = L.map('map', { zoomControl: false, attributionControl: true })
+// maxZoom explicite : le regroupement des marqueurs l'exige, et le fond
+// vectoriel ne le fournit pas (contrairement aux tuiles images).
+const map = L.map('map', { zoomControl: false, attributionControl: true, maxZoom: 20, minZoom: 3 })
   .setView([ABIDJAN.lat, ABIDJAN.lng], 14);
 /* Les deux vues utilisent des données OSM réelles : la vue Repères
    privilégie les écoles, points de soin et autres lieux utiles.
    Elle ne prétend pas être une imagerie satellite. */
-// CARTO exige désormais une clé d'API : fond OpenStreetMap standard.
-const fondPlan = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '© <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>',
-  maxZoom: 20, maxNativeZoom: 19
-});
+/* Fond « Plan » : vectoriel (FOND_VECTORIEL) quand le téléphone le permet.
+   Les serveurs de tuiles d'OpenStreetMap interdisent l'usage intensif par
+   une application : ils ne servent plus qu'en repli. */
+function webglDisponible() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch (e) { return false; }
+}
+function creerFondPlan(options) {
+  if (L.maplibreGL && window.maplibregl && webglDisponible()) {
+    const o = Object.assign({ attribution: FOND_VECTORIEL.attribution }, options || {});
+    const couche = L.maplibreGL({ style: FOND_VECTORIEL.style });
+    // La licence ODbL impose la mention : le greffon ne la transmet pas au
+    // contrôle d'attribution de Leaflet, on la fournit nous-mêmes.
+    couche.getAttribution = () => o.attribution;
+    return couche;
+  }
+  return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>',
+    maxZoom: 20, maxNativeZoom: 19
+  });
+}
+const fondPlan = creerFondPlan();
 const fondDetails = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · style <a href="https://www.hotosm.org/">HOT</a> · hébergement OSM France',
   maxZoom: 19, subdomains: 'abc'
@@ -120,7 +141,7 @@ function choisirFondCarte(type) {
     map.removeLayer(fondsCarte[fondActif]);
     fondActif = type;
     fondsCarte[type].addTo(map);
-    fondsCarte[type].bringToBack();
+    if (fondsCarte[type].bringToBack) fondsCarte[type].bringToBack();
     Store.ecrire('fondCarte', type);
   }
   $('repereMapPlan').setAttribute('aria-pressed', String(type === 'plan'));
@@ -163,11 +184,9 @@ function monterMinimap() {
   if (minimap) return;
   minimap = L.map('minimap', {
     zoomControl: false, attributionControl: false, dragging: false,
-    scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false
+    scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, maxZoom: 20
   }).setView([ABIDJAN.lat, ABIDJAN.lng], 16);
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 19
-  }).addTo(minimap);
+  creerFondPlan({ attribution: '' }).addTo(minimap);
 }
 
 /* ═══ FILTRES DE CATÉGORIE ═══

@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 13/12/2026 — Fond de carte vectoriel (INF-05, étape 1)
+
+- Fond « Plan » en vectoriel (MapLibre dans Leaflet), style OpenFreeMap, au lieu des tuiles de tile.openstreetmap.org dont la politique interdit l'usage intensif par une application. Repli automatique sur les tuiles images si WebGL manque.
+- L'adresse du style est une seule constante (`FOND_VECTORIEL`, repere-api.js) : les fonds RepèreMaps (CAR-02) s'y brancheront.
+- Correctifs trouvés par les tests : `maxZoom` de la carte (exigé par le regroupement des marqueurs) ; mention ODbL transmise au contrôle d'attribution.
+- Cache v27. Tests : 150 unitaires, 11 parcours navigateur.
+
 ## 13/12/2026 — Lieux trouvés malgré une faute
 
 - L'API complète la recherche par des noms proches (geodeliver-ci #7) ; l'application les signale « Nom proche ». Cache v26.

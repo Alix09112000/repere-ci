@@ -131,3 +131,15 @@ test('un lieu trouvé malgré une faute est signalé « Nom proche »',async()=>
     assert.match(await b.page.textContent('#suggest'),/Nom proche/);
   }finally{await b.fermer();}
 });
+
+test('fond de carte vectoriel, sans tuiles OpenStreetMap',async()=>{
+  const b=await ouvrir();
+  try{
+    await b.page.waitForSelector('#map canvas.maplibregl-canvas, #map .leaflet-gl-layer',{timeout:15000});
+    await b.page.waitForTimeout(500);
+    const osm=b.exterieurs.filter(x=>x.startsWith('tile.openstreetmap.org'));
+    assert.deepEqual(osm,[],'aucune tuile tile.openstreetmap.org avec WebGL');
+    assert.match(await b.page.textContent('.leaflet-control-attribution'),/OpenFreeMap/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
