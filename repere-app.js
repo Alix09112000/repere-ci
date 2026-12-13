@@ -204,13 +204,12 @@ function serveurEstReveille() {
 }
 
 let chargeEnCours = null;
-/* Les points GeoDeliver sont situés en Côte d'Ivoire. La carte OSM, elle,
-   peut être explorée partout : éviter les requêtes hors couverture et
-   expliquer clairement l'absence de repères. */
+/* Les lieux référencés couvrent la Côte d'Ivoire et les villes pilotes
+   (Lomé, Dakar). La carte OSM, elle, peut être explorée partout : éviter les
+   requêtes hors couverture et expliquer clairement l'absence de repères. */
 function carteDansCI() {
   const c = map.getCenter();
-  return c.lat >= CI.latMin && c.lat <= CI.latMax &&
-         c.lng >= CI.lngMin && c.lng <= CI.lngMax;
+  return lieuxDisponibles(c.lat, c.lng);
 }
 /* Les signalements, eux, sont acceptés par l'API dans les 16 pays couverts. */
 function carteDansZoneCouverte() {
@@ -283,7 +282,7 @@ async function chargerLieux() {
   if (!carteDansCI()) {
     coucheLieux.clearLayers();
     if (typeof Repere3D !== 'undefined') Repere3D.updatePlaces([]);
-    listeRepereAutour([], 'Les lieux référencés sont actuellement disponibles en Côte d’Ivoire.');
+    listeRepereAutour([], 'Les lieux référencés sont disponibles en Côte d’Ivoire, à Lomé et à Dakar.');
     S.nbLieux = 0;
     majEtat();
     return;
@@ -513,7 +512,7 @@ window.infirmerAlerte = async (id) => {
    droite, portée par Leaflet : la licence ODbL l'exige. */
 function majEtat() {
   const horsCI = !carteDansCI();
-  const bouts = [horsCI ? 'Repères disponibles en Côte d’Ivoire'
+  const bouts = [horsCI ? 'Repères disponibles en Côte d’Ivoire, à Lomé et à Dakar'
     : (S.nbLieux === null ? 'Repères indisponibles — toucher pour réessayer' : S.nbLieux + ' repères')];
   if (S.alertes.length) bouts.push(S.alertes.length + ' alerte' + (S.alertes.length > 1 ? 's' : ''));
   const el = $('carteEtat');

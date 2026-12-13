@@ -62,7 +62,7 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 | ADR-04 | Recherche par coordonnées GPS saisies | P1 | À faire | « 5.36, -4.01 » centre la carte | Test unitaire | — | — |
 | ADR-05 | Tolérance aux fautes de frappe dans la recherche locale | P1 | À faire | « yamousoukro » trouve Yamoussoukro | Test unitaire | — | — |
 | ADR-06 | Géocodage régional : comparer Nominatim, Photon, Pelias (licences, auto-hébergement, coût) | P1 | À faire | Note de décision | — | — | — |
-| ADR-07 | Import OSM des lieux pour Lomé et Dakar | P1 | À faire | `/lieux/stats` par ville pilote | Test API | ADR-01 | — |
+| ADR-07 | Import OSM des lieux pour Lomé et Dakar | P1 | Fait le 13/12 (geodeliver-ci #6) | `/lieux/stats` par ville pilote | Test API | ADR-01 | — |
 
 ### Chantier 5 — Navigation
 

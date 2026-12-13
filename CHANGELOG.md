@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 13/12/2026 — Lieux à Lomé et Dakar (ADR-07)
+
+- Les lieux référencés sont chargés en Côte d'Ivoire et dans les carrés de Lomé et Dakar (import serveur geodeliver-ci #6). Cache v23.
+
 ## 13/12/2026 — GeoCode v3 côté client (ADR-02)
 
 - Position acceptée dans les 16 pays couverts (cadres de `geocode.CADRES_PAYS`), au lieu de la seule Côte d'Ivoire : localisation, navigation, signalements.
