@@ -2,8 +2,9 @@ name: Repère CI - Tests de routage
 on:
   pull_request:
     paths:
-      - 'repere-routing.js'
-      - 'repere-app.js'
+      - '*.js'
+      - '*.html'
+      - '*.css'
       - 'repere-west-africa.js'
       - 'repere-poi.js'
       - 'repere-3d.js'
@@ -15,8 +16,9 @@ on:
   push:
     branches: [main]
     paths:
-      - 'repere-routing.js'
-      - 'repere-app.js'
+      - '*.js'
+      - '*.html'
+      - '*.css'
       - 'repere-west-africa.js'
       - 'repere-poi.js'
       - 'repere-3d.js'
@@ -42,6 +44,11 @@ jobs:
           node --check repere-west-africa.js
           node --check repere-poi.js
           node --check repere-3d.js
+          node --check repere-api.js
+          node --check repere-maps.js
+          node --check repere-satellite.js
+          node --check repere-satellite-config.js
+          node --check sw.js
           node --check scripts/export-arcgis-geojson.cjs
           node scripts/export-arcgis-geojson.cjs --check
       - name: Exécuter les tests de routage

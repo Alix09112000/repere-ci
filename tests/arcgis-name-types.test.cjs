@@ -4,8 +4,10 @@ const assert = require('node:assert/strict');
 const { validateCatalog } = require('../scripts/export-arcgis-geojson.cjs');
 
 function catalog() {
-  const countries = Array.from({ length: 16 }, (_, i) => ({
-    country_code: 'A' + String.fromCharCode(65 + i),
+  // Codes réels : depuis 74c7dc7, validateCatalog() exige les 16 codes ouest-africains.
+  const codes = ['BJ', 'BF', 'CV', 'CI', 'GM', 'GH', 'GN', 'GW', 'LR', 'ML', 'MR', 'NE', 'NG', 'SN', 'SL', 'TG'];
+  const countries = codes.map((country_code, i) => ({
+    country_code,
     country_name: 'Pays ' + i
   }));
   const cities = Array.from({ length: 24 }, (_, i) => ({

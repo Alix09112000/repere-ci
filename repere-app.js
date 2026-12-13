@@ -1,6 +1,14 @@
 /* Repère CI — logique d'écran.
    Charge après repere-api.js, qui porte l'API, le magasin et les barèmes. */
 
+/* Échappement HTML : toute valeur venue de l'API ou saisie par un utilisateur
+   (libellés, commentaires, noms, GeoCodes, phrases) passe par ici avant d'être
+   assemblée dans une chaîne HTML. Correctif d'audit du 25/11/2026 (XSS stockée). */
+function echapper(v) {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+
 const S = {
   code: Store.lire('code', null),
   phrase: Store.lire('phrase', null),
@@ -469,11 +477,11 @@ async function chargerAlertes() {
 }
 
 function popupAlerte(a) {
-  return '<strong>' + a.libelle + '</strong><br/>' +
-    (a.commentaire ? a.commentaire + '<br/>' : '') +
-    'Il y a ' + a.age_min + ' min · ' + a.confirmations + ' confirmation(s)' +
-    '<br/><button class="chip acc" style="margin-top:8px" onclick="confirmerAlerte(' + a.id + ')">Toujours là</button>' +
-    ' <button class="chip dim" style="margin-top:8px" onclick="infirmerAlerte(' + a.id + ')">C\u2019est fini</button>';
+  return '<strong>' + echapper(a.libelle) + '</strong><br/>' +
+    (a.commentaire ? echapper(a.commentaire) + '<br/>' : '') +
+    'Il y a ' + echapper(a.age_min) + ' min · ' + echapper(a.confirmations) + ' confirmation(s)' +
+    '<br/><button class="chip acc" style="margin-top:8px" onclick="confirmerAlerte(' + Number(a.id) + ')">Toujours là</button>' +
+    ' <button class="chip dim" style="margin-top:8px" onclick="infirmerAlerte(' + Number(a.id) + ')">C\u2019est fini</button>';
 }
 
 window.confirmerAlerte = async (id) => {
@@ -522,8 +530,8 @@ function majAlerteProche() {
   b.style.paddingBottom = '0';
   b.innerHTML = '<span class="pip"></span>' +
     '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">' +
-    '<span style="font-size:14px;font-weight:700;line-height:1.3">' + a.libelle +
-    (a.commentaire ? ' · ' + a.commentaire : '') + '</span></span>' +
+    '<span style="font-size:14px;font-weight:700;line-height:1.3">' + echapper(a.libelle) +
+    (a.commentaire ? ' · ' + echapper(a.commentaire) : '') + '</span></span>' +
     '<span class="sub" style="flex:none;font-weight:700">' + fmt.distance(a.distance_m) + '</span>';
   b.addEventListener('click', () => allerA('scrRoute'));
   el.appendChild(b);
@@ -1738,10 +1746,10 @@ function majAlertes() {
     b.className = 'alerte';
     b.innerHTML = '<span class="pip' + (a.fiabilite < 45 ? ' vieux' : '') + '"></span>' +
       '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">' +
-      '<span class="nm">' + a.libelle + '</span>' +
-      '<span class="sub">' + (a.commentaire ? a.commentaire + ' · ' : '') +
-      'à ' + fmt.distance(a.distance_m) + ' · il y a ' + a.age_min + ' min</span></span>' +
-      '<span class="chip dim">' + a.confirmations + '</span>';
+      '<span class="nm">' + echapper(a.libelle) + '</span>' +
+      '<span class="sub">' + (a.commentaire ? echapper(a.commentaire) + ' · ' : '') +
+      'à ' + fmt.distance(a.distance_m) + ' · il y a ' + echapper(a.age_min) + ' min</span></span>' +
+      '<span class="chip dim">' + echapper(a.confirmations) + '</span>';
     b.addEventListener('click', () => {
       allerA('scrCarte');
       setTimeout(() => map.setView([a.lat, a.lng], 17), 80);
@@ -1776,8 +1784,8 @@ function majLieux() {
   mes.forEach((x) => {
     const d = document.createElement('div');
     d.className = 'item';
-    d.innerHTML = '<span class="grow"><span class="nm">' + x.nom + '</span>' +
-      '<span class="sub mn" style="font-size:12px">' + x.geocode + '</span></span>';
+    d.innerHTML = '<span class="grow"><span class="nm">' + echapper(x.nom) + '</span>' +
+      '<span class="sub mn" style="font-size:12px">' + echapper(x.geocode) + '</span></span>';
 
     const y = document.createElement('button');
     y.className = 'chip acc';
@@ -1815,8 +1823,8 @@ function majLieux() {
     const quand = jours === 0 ? 'aujourd\u2019hui' : jours === 1 ? 'hier' : 'il y a ' + jours + ' jours';
     const d = document.createElement('div');
     d.className = 'item';
-    d.innerHTML = '<span class="grow"><span class="nm" style="font-weight:700">par ' + x.canal + '</span>' +
-      '<span class="sub">' + (x.phrase || x.geocode) + ' · ' + quand + '</span></span>';
+    d.innerHTML = '<span class="grow"><span class="nm" style="font-weight:700">par ' + echapper(x.canal) + '</span>' +
+      '<span class="sub">' + echapper(x.phrase || x.geocode) + ' · ' + quand + '</span></span>';
     const r = document.createElement('button');
     r.className = 'chip dim';
     r.textContent = 'Renvoyer';
