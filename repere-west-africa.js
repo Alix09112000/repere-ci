@@ -51,7 +51,7 @@ function init(){
  if(!mapRoot||document.getElementById('repereCountryButton'))return;
  const button=document.createElement('button');
  button.type='button';button.id='repereCountryButton';button.className='repere-country-button';
- button.textContent='🌍 Pays';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','repereCountryPanel');
+ button.innerHTML=((typeof Icones!=='undefined')?Icones.svg('globe',16):'')+'<span></span>';button.lastChild.textContent='Pays';button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls','repereCountryPanel');
  const panel=document.createElement('div');panel.id='repereCountryPanel';panel.className='repere-country-panel';panel.hidden=true;
  panel.setAttribute('role','group');panel.setAttribute('aria-label','Choisir un pays d’Afrique de l’Ouest');
  const heading=document.createElement('div');heading.className='repere-country-heading';heading.textContent='Explorer l’Afrique de l’Ouest';panel.appendChild(heading);
@@ -66,7 +66,7 @@ function init(){
  function moveTo(lat,lng,zoom,label){
    const m=(typeof map!=='undefined'&&map&&typeof map.setView==='function')?map:window.map;
    if(!m||typeof m.setView!=='function'){note.textContent='Carte indisponible pour le moment. Réessaie après son chargement.';return false}
-   m.setView([lat,lng],zoom,{animate:true});button.textContent='🌍 '+label;panel.hidden=true;button.setAttribute('aria-expanded','false');return true;
+   m.setView([lat,lng],zoom,{animate:true});button.lastChild.textContent=label;panel.hidden=true;button.setAttribute('aria-expanded','false');return true;
  }
  function renderCities(){
    cityResults.replaceChildren();

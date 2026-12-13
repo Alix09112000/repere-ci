@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 13/12/2026 — Pictogrammes cohérents
+
+- Émojis remplacés par un seul jeu de pictogrammes au trait (Lucide, licence ISC) : bouton Pays, catégories, marqueurs des lieux, modes de trajet, couches, flèches. Nouveau `repere-icones.js`. Cache v30.
+
 ## 13/12/2026 — Fonds de carte RepèreMaps en service (CAR-02)
 
 - Carte principale : style RepèreMaps (`cartes/reperemaps-style.json`) sur nos propres tuiles, service Railway `tuiles` (fichier PMTiles des 16 pays, 3,25 Go, planète Protomaps du 13/12/2026).

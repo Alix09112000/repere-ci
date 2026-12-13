@@ -272,7 +272,7 @@ function iconeLieu(lieu) {
     className: 'repere-marker-icon', iconSize: [36, 42],
     iconAnchor: [18, 40], popupAnchor: [0, -34], tooltipAnchor: [0, -35],
     html: '<span class="repere-place-marker" style="--poi-color:' + p.couleur + '">' +
-          '<span class="repere-place-marker-inner">' + p.icone + '</span></span>'
+          '<span class="repere-place-marker-inner">' + Icones.svg(p.icone, 16) + '</span></span>'
   });
 }
 function listeRepereAutour(lieux, message) {
@@ -299,7 +299,7 @@ function listeRepereAutour(lieux, message) {
     const icone = document.createElement('span');
     icone.className = 'repere-nearby-icon';
     icone.style.setProperty('--poi-color', p.couleur);
-    icone.textContent = p.icone;
+    icone.innerHTML = Icones.svg(p.icone, 18);
     icone.setAttribute('aria-hidden', 'true');
     const bloc = document.createElement('span');
     bloc.className = 'repere-nearby-text';
@@ -1404,7 +1404,7 @@ function proposer(items) {
     const picto = document.createElement('span');
     picto.className = 'repere-result-icon';
     picto.setAttribute('aria-hidden', 'true');
-    picto.textContent = '⌖';
+    picto.innerHTML = Icones.svg('map-pin', 18);
     const corps = document.createElement('span');
     corps.className = 'grow';
     const titre = document.createElement('span');
@@ -1953,7 +1953,8 @@ function jaugeMotDePasse(parent, champMdp) {
     MotDePasse.regles(champMdp.value).forEach((r) => {
       const t = document.createElement('span');
       t.className = 'chip' + (r.ok ? ' acc' : ' dim');
-      t.textContent = (r.ok ? '✓ ' : '') + r.txt;
+      t.textContent = r.txt;
+      if (r.ok) t.insertAdjacentHTML('afterbegin', Icones.svg('check', 14) + ' ');
       w.appendChild(t);
     });
   };

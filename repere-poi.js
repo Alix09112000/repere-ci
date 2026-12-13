@@ -2,16 +2,17 @@
    Les noms proviennent des lieux déjà renvoyés par notre serveur. */
 const ReperePoi = (() => {
   'use strict';
+  // icone : nom d'un pictogramme de repere-icones.js (Icones.svg).
   const TYPES = Object.freeze({
-    pharmacie: Object.freeze({ icone: '✚', couleur: '#D82F51', nom: 'Pharmacie' }),
-    sante: Object.freeze({ icone: '⚕', couleur: '#C43C5E', nom: 'Santé' }),
-    ecole: Object.freeze({ icone: '🎓', couleur: '#486FD3', nom: 'École' }),
-    marche: Object.freeze({ icone: '▣', couleur: '#A7612C', nom: 'Marché' }),
-    restaurant: Object.freeze({ icone: '🍴', couleur: '#CF6B21', nom: 'Restaurant' }),
-    station: Object.freeze({ icone: '⛽', couleur: '#156AA1', nom: 'Station-service' }),
-    banque: Object.freeze({ icone: '▤', couleur: '#6254BD', nom: 'Banque' }),
-    commerce: Object.freeze({ icone: '◆', couleur: '#0F8B73', nom: 'Commerce' }),
-    autre: Object.freeze({ icone: '●', couleur: '#087F68', nom: 'Repère local' })
+    pharmacie: Object.freeze({ icone: 'cross', couleur: '#D82F51', nom: 'Pharmacie' }),
+    sante: Object.freeze({ icone: 'stethoscope', couleur: '#C43C5E', nom: 'Santé' }),
+    ecole: Object.freeze({ icone: 'graduation-cap', couleur: '#486FD3', nom: 'École' }),
+    marche: Object.freeze({ icone: 'store', couleur: '#A7612C', nom: 'Marché' }),
+    restaurant: Object.freeze({ icone: 'utensils', couleur: '#CF6B21', nom: 'Restaurant' }),
+    station: Object.freeze({ icone: 'fuel', couleur: '#156AA1', nom: 'Station-service' }),
+    banque: Object.freeze({ icone: 'landmark', couleur: '#6254BD', nom: 'Banque' }),
+    commerce: Object.freeze({ icone: 'shopping-bag', couleur: '#0F8B73', nom: 'Commerce' }),
+    autre: Object.freeze({ icone: 'map-pin', couleur: '#087F68', nom: 'Repère local' })
   });
   function sansAccent(texte) {
     return String(texte || '').normalize('NFD')
