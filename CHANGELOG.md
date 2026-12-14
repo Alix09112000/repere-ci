@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 14/12/2026 — Panneau Couches refait (v49)
+
+- « Type de carte » avec trois vignettes (Par défaut, Détaillé, Satellite), puis « Sur la carte » (Repères locaux, Vue 3D). Le bouton de ville ne recouvre plus le panneau.
+- Satellite : Esri World Imagery (ArcGIS Location Platform) si une clé navigateur est renseignée dans repere-satellite-config.js, sinon MapTiler. Version 49.
+
 ## 14/12/2026 — Nouvelle carte MapLibre par défaut (v48)
 
 - MapLibre devient le moteur de carte pour tous (carte qui tourne en guidage, cadrage du trajet). Sans WebGL, ou avec ?moteur=leaflet, l'ancien moteur reste disponible.

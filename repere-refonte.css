@@ -204,3 +204,31 @@ html.repere-simulation #consigne{margin-top:30px}
 #scrCarte.repere-guiding .cmds .sig{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;justify-content:center}
 #scrCarte.repere-guiding .cmds .sig span:not(.repere-icone){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .repere-simu.repere-simu-alerte{background:#B91C1C}
+
+/* Couches : présentation façon appli de navigation (type de carte + options) */
+#scrCarte .repere-layers-panel{padding:16px 16px 14px}
+#scrCarte .repere-layers-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+#scrCarte .repere-layers-heading strong,#scrCarte .repere-layers-titre{font-size:16px;font-weight:800;color:var(--ink,#13232A)}
+#scrCarte .repere-layers-titre{display:block;margin:16px 0 6px}
+#scrCarte .repere-layers-basemaps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#scrCarte .repere-layers-basemaps > *{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--ink,#13232A);min-height:0}
+#scrCarte .repere-layers-basemaps small{font-size:11px;font-weight:600;color:#6B7C80}
+#scrCarte .repere-layer-preview{display:block;width:100%;aspect-ratio:1/1;max-width:96px;border-radius:14px;border:2px solid transparent;box-shadow:0 1px 4px rgba(0,0,0,.15);overflow:hidden}
+#scrCarte .repere-layers-basemaps button[aria-pressed="true"]{color:#0F766E;background:none;box-shadow:none}
+#scrCarte .repere-layers-basemaps button[aria-pressed="true"] .repere-layer-preview{border-color:#0F766E;box-shadow:0 0 0 2px rgba(15,118,110,.25)}
+#scrCarte .repere-layer-plan{background:
+  linear-gradient(35deg,transparent 44%,#fff 44% 50%,transparent 50%),
+  linear-gradient(-55deg,transparent 60%,#fff 60% 65%,transparent 65%),
+  linear-gradient(90deg,transparent 70%,#BFE3D6 70%),#ECEFEA}
+#scrCarte .repere-layer-detail{background:
+  linear-gradient(35deg,transparent 44%,#E8A0A0 44% 51%,transparent 51%),
+  linear-gradient(-55deg,transparent 60%,#F4D9A6 60% 66%,transparent 66%),
+  repeating-linear-gradient(0deg,transparent 0 13px,#D9D3C7 13px 15px),#F2EEE6}
+#scrCarte .repere-layer-satellite{background:
+  radial-gradient(circle at 30% 30%,#5F7D4A 0 18%,transparent 19%),
+  radial-gradient(circle at 70% 65%,#3E5B3A 0 22%,transparent 23%),
+  linear-gradient(35deg,transparent 46%,#C9C2B2 46% 50%,transparent 50%),#7A6E55}
+#scrCarte .repere-layer-unavailable{opacity:.55}
+#scrCarte .repere-layers-note{display:none}
+/* Le bouton Pays/ville ne vient plus se poser sur le panneau ouvert. */
+#app:has(#repereLayersPanel:not([hidden])) #repereCountryButton{display:none}

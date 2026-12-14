@@ -15,16 +15,16 @@
 <title>RepèreMaps — Afrique de l’Ouest</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=48"/>
-<link rel="stylesheet" href="repere-maps.css?v=48"/>
-<link rel="stylesheet" href="repere-v8.css?v=48"/>
-<link rel="stylesheet" href="repere-v8-2.css?v=48"/>
-<link rel="stylesheet" href="repere-refonte.css?v=48"/>
+<link rel="stylesheet" href="repere.css?v=49"/>
+<link rel="stylesheet" href="repere-maps.css?v=49"/>
+<link rel="stylesheet" href="repere-v8.css?v=49"/>
+<link rel="stylesheet" href="repere-v8-2.css?v=49"/>
+<link rel="stylesheet" href="repere-refonte.css?v=49"/>
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow:hidden}
 #repereContributionFrame{display:block;width:100%;height:100%;border:0;background:#f3f7f6}
 #tabs button[data-scr="scrContribution"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-</style><link rel="stylesheet" href="repere-west-africa.css?v=48">
+</style><link rel="stylesheet" href="repere-west-africa.css?v=49">
 </head>
 <body>
 <div id="app">
@@ -68,38 +68,39 @@
       <section id="repereLayersPanel" class="repere-layers-panel" role="dialog"
         aria-label="Personnaliser les couches de la carte" hidden>
         <div class="repere-layers-heading">
-          <div><strong>Couches de la carte</strong><p>Personnalisez votre exploration</p></div>
+          <strong>Type de carte</strong>
           <button type="button" id="repereLayersClose" aria-label="Fermer les couches">×</button>
         </div>
-        <div class="repere-layers-basemaps" role="group" aria-label="Fond de carte">
+        <div class="repere-layers-basemaps" role="group" aria-label="Type de carte">
           <button type="button" id="repereMapPlan" aria-pressed="true">
-            <span class="repere-layer-preview repere-layer-plan" aria-hidden="true"><span class="repere-icone" data-icone="map" data-taille="22" aria-hidden="true"></span></span>
-            <span>Plan</span><small>Rues et quartiers</small>
+            <span class="repere-layer-preview repere-layer-plan" aria-hidden="true"></span>
+            <span>Par défaut</span>
           </button>
           <button type="button" id="repereMapDetail" aria-pressed="false">
-            <span class="repere-layer-preview repere-layer-detail" aria-hidden="true"><span class="repere-icone" data-icone="map-pin" data-taille="22" aria-hidden="true"></span></span>
-            <span>Détaillé</span><small>Services et rues</small>
+            <span class="repere-layer-preview repere-layer-detail" aria-hidden="true"></span>
+            <span>Détaillé</span>
           </button>
-          <div class="repere-layer-unavailable" aria-label="Satellite indisponible actuellement">
-            <span class="repere-layer-preview repere-layer-satellite" aria-hidden="true"><span class="repere-icone" data-icone="satellite" data-taille="22" aria-hidden="true"></span></span>
+          <div class="repere-layer-unavailable" aria-label="Satellite indisponible actuellement"
+            title="Activé après validation d’une source d’imagerie et de sa licence.">
+            <span class="repere-layer-preview repere-layer-satellite" aria-hidden="true"></span>
             <span>Satellite</span><small>Source à connecter</small>
           </div>
         </div>
+        <strong class="repere-layers-titre">Sur la carte</strong>
         <div class="repere-layers-options">
-          <button type="button" id="repereMap3D" class="repere-layer-setting"
-            aria-pressed="false" aria-label="Activer ou désactiver la vue 3D">
-            <span class="repere-layer-setting-icon" aria-hidden="true"><span class="repere-icone" data-icone="layers" aria-hidden="true"></span></span>
-            <span><strong>Bâtiments 3D</strong><small>Incliner et orienter la carte</small></span>
-            <span class="repere-setting-switch" aria-hidden="true"></span>
-          </button>
           <button type="button" id="reperePlacesToggle" class="repere-layer-setting"
             aria-pressed="true" aria-label="Afficher ou masquer les repères locaux">
             <span class="repere-layer-setting-icon" aria-hidden="true"><span class="repere-icone" data-icone="map-pin" aria-hidden="true"></span></span>
             <span><strong>Repères locaux</strong><small>Commerces, services et lieux</small></span>
             <span class="repere-setting-switch" aria-hidden="true"></span>
           </button>
+          <button type="button" id="repereMap3D" class="repere-layer-setting"
+            aria-pressed="false" aria-label="Activer ou désactiver la vue 3D">
+            <span class="repere-layer-setting-icon" aria-hidden="true"><span class="repere-icone" data-icone="layers" aria-hidden="true"></span></span>
+            <span><strong>Vue 3D</strong><small>Bâtiments en relief, carte inclinée</small></span>
+            <span class="repere-setting-switch" aria-hidden="true"></span>
+          </button>
         </div>
-        <p class="repere-layers-note">Le mode satellite sera activé après validation d’une source d’imagerie et de sa licence.</p>
       </section>
 
       <div id="repere3dControls" class="repere-3d-controls" hidden aria-label="Commandes de la carte 3D">
@@ -514,19 +515,19 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
-<script src="version.js?v=48"></script>
-<script src="repere-icones.js?v=48"></script>
-<script src="repere-api.js?v=48"></script>
+<script src="version.js?v=49"></script>
+<script src="repere-icones.js?v=49"></script>
+<script src="repere-api.js?v=49"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-<script src="repere-carte.js?v=48"></script>
-<script src="repere-routing.js?v=48"></script>
-<script src="repere-poi.js?v=48"></script>
-<script src="repere-satellite-config.js?v=48"></script>
-    <script src="repere-app.js?v=48"></script>
-<script src="repere-simulation.js?v=48"></script>
-<script src="repere-maps.js?v=48"></script>
-<script src="repere-3d.js?v=48"></script>
-    <script src="repere-satellite.js?v=48"></script>
+<script src="repere-carte.js?v=49"></script>
+<script src="repere-routing.js?v=49"></script>
+<script src="repere-poi.js?v=49"></script>
+<script src="repere-satellite-config.js?v=49"></script>
+    <script src="repere-app.js?v=49"></script>
+<script src="repere-simulation.js?v=49"></script>
+<script src="repere-maps.js?v=49"></script>
+<script src="repere-3d.js?v=49"></script>
+    <script src="repere-satellite.js?v=49"></script>
 <script>
   // Coque hors-ligne / installation sur l'écran d'accueil. N'importe jamais
   // les réponses de l'API — voir sw.js.
@@ -589,6 +590,6 @@ if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();eve
  setState('compact');
 })();
 </script>
-<script src="repere-west-africa.js?v=48"></script>
+<script src="repere-west-africa.js?v=49"></script>
 </body>
 </html>
