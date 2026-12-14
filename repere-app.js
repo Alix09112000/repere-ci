@@ -63,6 +63,8 @@ document.querySelectorAll('#tabs button').forEach((b) => {
 });
 
 function allerA(id) {
+  // L'onglet « Trajets » n'a pas d'écran propre : il ouvre la recherche d'itinéraire.
+  if (!$(id)) return;
   document.querySelectorAll('.scr').forEach((x) => x.classList.remove('on'));
   $(id).classList.add('on');
   document.querySelectorAll('#tabs button').forEach((x) => {
