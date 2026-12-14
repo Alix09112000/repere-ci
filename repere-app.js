@@ -128,6 +128,7 @@ function creerFondPlan(options) {
       if (bascule || !m) return;
       bascule = true;
       m.setStyle(FOND_VECTORIEL.secours);
+      if (couche._map) couche._map._styleFond = FOND_VECTORIEL.secours;
       if (o.attribution) {
         const ctl = couche._map && couche._map.attributionControl;
         if (ctl) ctl.removeAttribution(mention);
@@ -140,7 +141,7 @@ function creerFondPlan(options) {
       if (!m) return;
       // Le style lui-même ne se charge pas.
       m.on('error', (e) => {
-        if (e && !e.tile && /reperemaps-style/.test(String(e.error && e.error.url || ''))) basculer();
+        if (e && !e.tile && /reperemaps-(style|nuit)/.test(String(e.error && e.error.url || ''))) basculer();
       });
       // Notre serveur de tuiles répond-il ? Une tuile isolée en erreur ne
       // compte pas : seule la description des tuiles (TileJSON) est testée.
@@ -157,6 +158,39 @@ function creerFondPlan(options) {
   });
 }
 const fondPlan = creerFondPlan();
+
+/* Carte de nuit, comme une appli de navigation : de 19 h à 6 h (heure du
+   téléphone), la carte passe en bleu nuit pour ne pas éblouir.
+   ?nuit=1 ou ?nuit=0 force le choix (mémorisé) ; ?nuit=auto revient à l'heure. */
+let choixNuit = 'auto';
+try {
+  const q = new URLSearchParams(location.search).get('nuit');
+  if (q === '1' || q === '0' || q === 'auto') localStorage.setItem('repere-nuit', q);
+  choixNuit = localStorage.getItem('repere-nuit') || 'auto';
+} catch (e) { /* réglage par défaut */ }
+function estNuit(d) {
+  if (choixNuit === '1') return true;
+  if (choixNuit === '0') return false;
+  const h = (d || new Date()).getHours();
+  return h >= 19 || h < 6;
+}
+function appliquerJourNuit() {
+  const nuit = estNuit();
+  document.documentElement.classList.toggle('repere-nuit', nuit);
+  if (!map.estMapLibre || !FOND_VECTORIEL.styleNuit) return;
+  const voulu = nuit ? FOND_VECTORIEL.styleNuit : FOND_VECTORIEL.style;
+  const g = map.getMaplibreMap();
+  // Pas de bascule si l'on est passé sur la carte de secours (nos tuiles en panne).
+  if (map._styleFond !== FOND_VECTORIEL.style && map._styleFond !== FOND_VECTORIEL.styleNuit) return;
+  if (map._styleFond === voulu) return;
+  fondPlan.options.style = voulu;
+  map._styleFond = voulu;
+  g.setStyle(voulu);
+}
+// Dès le départ, la carte se charge directement dans les bonnes couleurs.
+if (map.estMapLibre && fondPlan.options && FOND_VECTORIEL.styleNuit && estNuit()) {
+  fondPlan.options.style = FOND_VECTORIEL.styleNuit;
+}
 /* « Détaillé » : avec MapLibre, c'est notre propre carte, mêmes couleurs,
    avec plus de lieux, les noms des petites rues plus tôt, les numéros de
    rue et des bâtiments plus marqués. Sans WebGL (Leaflet), repli sur les
@@ -215,6 +249,8 @@ let fondActif = Store.lire('fondCarte', 'plan') === 'details' ? 'details' : 'pla
 if (map.estMapLibre && fondActif !== 'plan') { fondPlan.addTo(map); map.removeLayer(fondPlan); }
 fondsCarte[fondActif].addTo(map);
 map.attributionControl.setPrefix('');
+appliquerJourNuit();
+setInterval(appliquerJourNuit, 5 * 60 * 1000);
 
 function choisirFondCarte(type) {
   if (!(type in fondsCarte)) return;

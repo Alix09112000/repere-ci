@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 14/12/2026 — Carte de nuit (v55)
+
+- Nouveau style `cartes/reperemaps-nuit.json` (généré par `cartes/generer-style-nuit.cjs` depuis le style « dark » de Protomaps) : bleu nuit, routes claires, textes lisibles.
+- Automatique de 19 h à 6 h (heure du téléphone), vérifié toutes les 5 min ; `?nuit=1`, `?nuit=0`, `?nuit=auto`. Les traits, la 3D, « Détaillé » et le satellite se remettent en place après la bascule. Version 55.
+
 ## 14/12/2026 — Panneau Explorer simplifié (v54)
 
 - La liste « À proximité » (8 lieux, distance au centre) passe en tête ; puis « Créer mon repère » / « Mes lieux » et un lien discret « Un lieu manque ? Ajoutez-le ».
