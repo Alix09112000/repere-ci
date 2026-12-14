@@ -93,8 +93,10 @@
     refreshSheetHeight();
   }
 
+  // Sur ordinateur aussi : le panneau démarre replié (index.html) et doit
+  // pouvoir s'ouvrir. Sur téléphone, le script d'index.html intercepte le clic
+  // pour ses trois positions (replié, moitié, déplié).
   toggle.addEventListener('click', () => {
-    if (!isCompact()) return;
     setCollapsed(!root.classList.contains('sheet-collapsed'));
   });
   exploreShortcut?.addEventListener('click', () => {
