@@ -51,6 +51,12 @@ async function ouvrir(options={}){
   const exterieurs=[];
   await contexte.route('**/*',async(route)=>{
     const u=new URL(route.request().url());
+    // fichiers:{'/version.json':'…'} remplace un fichier du site (ex. version en ligne plus récente).
+    if(u.origin===base&&options.fichiers&&options.fichiers[u.pathname]!==undefined){
+      const v=options.fichiers[u.pathname];
+      return route.fulfill({status:200,headers:{'Content-Type':TYPES[path.extname(u.pathname)]||'text/plain'},
+        body:typeof v==='function'?v():v});
+    }
     if(u.origin===base) return route.continue();
     if(u.hostname==='unpkg.com'){
       const m=u.pathname.match(/^\/((?:@[^/]+\/)?[^@/]+)@[^/]+\/(.+)$/);

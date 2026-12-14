@@ -26,8 +26,8 @@ test('Satellite : aucun fond sans fournisseur ni licence valide',()=>{
 });
 
 test('design V8 chargé en dernier et présent dans le cache PWA',()=>{
- const older=html.indexOf('href="repere-maps.css"');
- const newer=html.indexOf('href="repere-v8.css"');
+ const older=html.indexOf('href="repere-maps.css');
+ const newer=html.indexOf('href="repere-v8.css');
  assert.ok(older>=0 && newer>older);
  const sw=read('sw.js');
  assert.match(sw,/const CACHE = 'repere-ci-coque-v\d+';/);

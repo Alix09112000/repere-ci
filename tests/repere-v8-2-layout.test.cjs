@@ -67,8 +67,8 @@ test('les règles de priorité conservent la navigation active dégagée',()=>{
  assert.match(css,/#scrCarte\.repere-guiding #map \.leaflet-bottom/);
 });
 test('la dernière feuille de style et le cache PWA sont bien à jour',()=>{
- const old=html.indexOf('href="repere-v8.css"');
- const latest=html.indexOf('href="repere-v8-2.css"');
+ const old=html.indexOf('href="repere-v8.css');
+ const latest=html.indexOf('href="repere-v8-2.css');
  assert.ok(old>=0 && latest>old);
  const sw=read('sw.js');
  // Le cache doit être au moins en v20 (introduction de repere-v8-2.css) ;

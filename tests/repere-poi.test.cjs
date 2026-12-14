@@ -67,5 +67,6 @@ test('sélecteur de fonds détail avec attributs de copyright', () => {
   const html=lire('index.html');
   assert.match(html,/id="repereMapPlan"/);
   assert.match(html,/id="repereMapDetail"/);
-  assert.ok(html.indexOf('src="repere-poi.js"')<html.indexOf('src="repere-app.js"'));
+  // Les fichiers portent un suffixe de version (?v=…) : on cherche le nom seul.
+  assert.ok(html.indexOf('src="repere-poi.js')<html.indexOf('src="repere-app.js'));
 });

@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 14/12/2026 — Mise à jour automatique et numéro de version visible
+
+- `version.js` / `version.json` : l'appli compare sa version à celle en ligne. À l'ouverture ou au retour sur l'onglet, elle se recharge seule une fois (jamais pendant un guidage) ; sinon un bandeau propose « Mettre à jour ». Plus de « recharge deux fois ».
+- Scripts et feuilles de style chargés avec `?v=` : le navigateur ne peut plus garder un ancien fichier en cache.
+- Numéro de version affiché dans le bandeau SIMULATION. `node scripts/version.cjs` change la version partout ; un test vérifie qu'elle concorde. Version 45.
+
 ## 14/12/2026 — Guidage : le trajet cadré à la taille de l'écran
 
 - Retour à une vue à plat avec la flèche (fin de la vue 3D, des bâtiments en relief et de la voiture dessinée).
