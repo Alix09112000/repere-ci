@@ -1698,9 +1698,16 @@ $('suggest').addEventListener('keydown', (e) => {
 /* Appui long sur la carte : y aller sans rien taper. */
 let presse;
 map.on('mousedown touchstart', (e) => {
-  presse = setTimeout(() => tracerTrajet(e.latlng, 'Point sur la carte'), 650);
+  clearTimeout(presse);
+  // Pendant le guidage, toucher la carte (pour la tourner, zoomer, regarder
+  // plus loin) ne doit jamais changer la destination.
+  if (Nav.actif || !e.latlng) return;
+  // Deux doigts : c'est un zoom ou une rotation, pas un appui long.
+  const t = e.originalEvent && e.originalEvent.touches;
+  if (t && t.length > 1) return;
+  presse = setTimeout(() => { if (!Nav.actif) tracerTrajet(e.latlng, 'Point sur la carte'); }, 650);
 });
-['mouseup', 'touchend', 'dragstart', 'move'].forEach((ev) => map.on(ev, () => clearTimeout(presse)));
+['mouseup', 'touchend', 'dragstart', 'movestart', 'move', 'zoomstart', 'rotate'].forEach((ev) => map.on(ev, () => clearTimeout(presse)));
 
 /* ═══ PARTAGER ═══ */
 monterMinimap();
