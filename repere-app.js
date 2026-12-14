@@ -75,7 +75,17 @@ function allerA(id) {
   if (id === 'scrLieux') majLieux();
   if (id === 'scrRoute') { majAlertes(); chargerStatsRoute(); }
   if (id === 'scrProfil') majProfil();
+  if (id === 'scrContribution' && typeof Contribuer !== 'undefined') Contribuer.ouvrir();
 }
+
+// Liens « Ajouter un lieu » ailleurs dans l'appli.
+document.addEventListener('click', (e) => {
+  const a = e.target.closest && e.target.closest('[data-contribuer]');
+  if (!a || typeof Contribuer === 'undefined') return;
+  e.preventDefault();
+  feuille.classList.remove('on');
+  Contribuer.ajouterLieu();
+});
 
 $('btnAllerPartager').addEventListener('click', () => allerA('scrPartager'));
 $('btnAllerLieux').addEventListener('click', () => allerA('scrLieux'));
@@ -787,6 +797,11 @@ function ouvrirFicheLieu(l) {
     map.setView([coord.lat, coord.lng], centreIndicatif ? 12 : 17, { animate: true });
   });
   if (!coord) carte.disabled = true;
+  if (coord && !centreIndicatif && !l.geocode && typeof Contribuer !== 'undefined') {
+    bouton('Suggérer une modification', 'secondaire', () => {
+      Contribuer.modifierLieu({ nom, lat: coord.lat, lng: coord.lng });
+    });
+  }
   if (l.geocode) bouton('Copier le GeoCode', 'secondaire', async () => {
     try {
       await navigator.clipboard.writeText(String(l.geocode));
