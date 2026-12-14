@@ -236,9 +236,11 @@
 
     /* Propres à MapLibre : vue de guidage tournée et inclinée. */
     getBearing() { return this._gl.getBearing(); }
-    vueGuidage(p, cap) {
+    vueGuidage(p, cap, vue) {
       const h = this._conteneur.clientHeight || 600;
-      const o = { center: [p.lng, p.lat], zoom: mz(17.5), pitch: 50, duration: 650,
+      const zoom = vue && Number.isFinite(vue.zoom) ? vue.zoom : 17.5;
+      const pitch = vue && Number.isFinite(vue.pitch) ? vue.pitch : 50;
+      const o = { center: [p.lng, p.lat], zoom: mz(zoom), pitch: pitch, duration: 900,
         // La position se place dans le bas de l'écran : on voit la route devant.
         padding: { top: Math.round(h * 0.35), bottom: 0, left: 0, right: 0 } };
       if (Number.isFinite(cap)) o.bearing = cap;
