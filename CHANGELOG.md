@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 14/12/2026 — Satellite Esri World Imagery (v51)
+
+- Clé publique ArcGIS Location Platform (Fonds de carte uniquement, limitée à alix09112000.github.io, paiement à l'usage désactivé). Satellite = Esri World Imagery ; MapTiler reste le repli. Version 51.
+
 ## 14/12/2026 — « Détaillé » aux couleurs de RepèreMaps (v50)
 
 - Avec MapLibre, « Détaillé » n'utilise plus les images du style HOT : c'est notre carte, mêmes couleurs, avec plus de lieux, les noms des petites rues plus tôt, les numéros de rue et des bâtiments plus marqués. Les images HOT restent le repli sans WebGL. Version 50.
