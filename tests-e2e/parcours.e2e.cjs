@@ -317,3 +317,29 @@ test('simulation : la position avance le long du trajet et rien n’est enregist
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('nouvelle version en ligne : rechargement automatique une seule fois, puis proposition',async()=>{
+  const b=await ouvrir({fichiers:{'/version.json':JSON.stringify({version:'999'})}});
+  try{
+    const p=b.page;
+    // Marque cette page : elle disparaît si l'appli se recharge.
+    await p.evaluate(()=>{window.__avant=1;});
+    await p.waitForFunction(()=>!window.__avant&&typeof RepereVersion!=='undefined',null,{timeout:15000});
+    // Toujours en retard après rechargement : pas de boucle, un bandeau propose.
+    await p.waitForSelector('.repere-maj',{timeout:15000});
+    assert.match(await p.textContent('.repere-maj'),/v999/);
+    assert.equal(await p.evaluate(()=>sessionStorage.getItem('repere-maj-tentee')),'999');
+  }finally{await b.fermer();}
+});
+
+test('même version en ligne : rien ne se passe',async()=>{
+  const b=await ouvrir({});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{window.__avant=1;});
+    assert.equal(await p.evaluate(()=>RepereVersion.verifier(true)),await p.evaluate(()=>window.REPERE_VERSION));
+    await p.waitForTimeout(2500);
+    assert.equal(await p.evaluate(()=>window.__avant),1);
+    assert.equal(await p.locator('.repere-maj').count(),0);
+  }finally{await b.fermer();}
+});

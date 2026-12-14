@@ -182,3 +182,7 @@ html.repere-simulation #consigne{margin-top:30px}
 .repere-vitesse span{font-size:11px;opacity:.8}
 /* Pendant le guidage, rien ne doit masquer la route : le choix du pays attend. */
 #app:has(#scrCarte.repere-guiding.on) #repereCountryButton,#app:has(#scrCarte.repere-guiding.on) #repereCountryPanel{display:none}
+
+/* Nouvelle version disponible */
+.repere-maj{position:fixed;z-index:10001;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-radius:999px;background:#0B1F3A;color:#fff;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.3);white-space:nowrap}
+.repere-maj button{border:0;border-radius:999px;background:#6EE7B7;color:#0B1F3A;font:inherit;font-weight:800;padding:6px 12px;cursor:pointer}

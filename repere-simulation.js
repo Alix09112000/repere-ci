@@ -135,7 +135,8 @@
   bandeau.className = 'repere-simu';
   bandeau.setAttribute('role', 'status');
   const titre = document.createElement('strong');
-  titre.textContent = 'SIMULATION';
+  // Le numéro de version dit d'un coup d'œil quelle version on teste.
+  titre.textContent = 'SIMULATION · v' + (window.REPERE_VERSION || '?');
   const ici = document.createElement('button');
   ici.type = 'button';
   ici.id = 'simuDepart';
