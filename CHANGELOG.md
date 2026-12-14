@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## v57 — Écran Trajets façon Google Maps
+
+- L'onglet « Trajets » et le bouton « Itinéraire » ouvrent un écran dédié : départ (« Votre position » par défaut) et destination, bouton d'inversion, modes voiture / à pied / vélo.
+- Raccourcis Domicile et Travail (un appui : on y va ; appui long : changer l'adresse), et Mes lieux.
+- Liste des destinations récentes (12 au plus), avec suppression une à une. Tout reste sur le téléphone.
+- Départ choisi autre que sa position : aperçu du trajet seulement, le guidage part toujours de la position réelle.
+
 ## v56 — Notre propre serveur d'itinéraires
 
 - Les itinéraires en Côte d'Ivoire, au Togo, au Sénégal et en Gambie sont calculés par notre serveur Valhalla (Railway), construit depuis les données OpenStreetMap (miroir openstreetmap.fr).

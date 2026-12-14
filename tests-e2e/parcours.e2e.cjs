@@ -377,3 +377,44 @@ test('virage : flèche blanche sur la route, bulle « Rue B », rue actuelle sou
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('écran Trajets : Domicile, recherche, récents et départ choisi',async()=>{
+  const LIEUX={lieux:[{nom:'Pharmacie du Plateau',libelle:'Pharmacie',commune:'Plateau',lat:5.3353,lng:-4.0213,distance_m:1100}]};
+  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD,api:{'/lieux':LIEUX}});
+  try{
+    const p=b.page;
+    await p.click('#tabs button[data-scr="trajets"]');
+    await p.waitForSelector('#ecranTrajets',{state:'visible'});
+    assert.ok(!(await p.isVisible('#tabs')));
+    assert.match(await p.textContent('#trListe'),/Récent/);
+    // Domicile non défini : l'écran passe en mode « Définir Domicile ».
+    await p.click('[data-raccourci="domicile"]');
+    assert.match(await p.textContent('#trDefinir'),/Définir Domicile/);
+    await p.fill('#trArrivee','pharmacie');
+    await p.waitForSelector('.repere-tr-ligne-btn:has-text("Pharmacie du Plateau")');
+    await p.click('.repere-tr-ligne-btn:has-text("Pharmacie du Plateau")');
+    assert.match(await p.textContent('[data-raccourci="domicile"]'),/Pharmacie du Plateau/);
+    // Domicile défini : un appui lance le trajet.
+    await p.click('[data-raccourci="domicile"]');
+    await p.waitForSelector('#ecranTrajets',{state:'hidden'});
+    await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+    assert.match(await p.textContent('#tDest'),/Domicile/);
+    // La destination apparaît dans les récents.
+    await p.evaluate(()=>finirTrajet());
+    await p.click('#tabs button[data-scr="trajets"]');
+    assert.match(await p.textContent('#trListe'),/Domicile/);
+    // Mode à pied choisi depuis l'écran.
+    await p.click('.repere-tr-mode[data-mode="pied"]');
+    assert.equal(await p.evaluate(()=>document.querySelector('input[name="routeMode"]:checked').value),'pied');
+    // Départ choisi : aperçu seulement, pas de bouton Démarrer.
+    await p.click('#trDepart');
+    assert.match(await p.textContent('#trListe'),/Votre position/);
+    await p.fill('#trDepart','pharmacie');
+    await p.click('.repere-tr-ligne-btn:has-text("Pharmacie du Plateau")');
+    await p.fill('#trArrivee','pharmacie');
+    await p.click('.repere-tr-ligne-btn:has-text("Pharmacie du Plateau")');
+    await p.waitForFunction(()=>/aperçu/.test(document.getElementById('routeModeInfo').textContent),null,{timeout:10000});
+    assert.ok(!(await p.isVisible('#btnDemarrer')));
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

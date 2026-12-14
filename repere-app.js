@@ -959,13 +959,13 @@ $('repereRoutingControls').addEventListener('change', () => {
   $('btnDemarrer').disabled = true;
   $('routeModeInfo').textContent = 'Recalcul pour les nouvelles préférences…';
   minuteurOptions = setTimeout(() => {
-    tracerTrajet(derniereDestination.dest, derniereDestination.nom);
+    tracerTrajet(derniereDestination.dest, derniereDestination.nom, derniereDestination.options);
   }, 450);
 });
 ajusterOptionsTrajet();
 $('btnRecalculerTrajet').addEventListener('click', () => {
   if (Nav.actif || !derniereDestination) return;
-  tracerTrajet(derniereDestination.dest, derniereDestination.nom);
+  tracerTrajet(derniereDestination.dest, derniereDestination.nom, derniereDestination.options);
 });
 
 /* ═══ TRAJET A → B ═══
@@ -1311,11 +1311,15 @@ $('btnEtapes').addEventListener('click', () => {
 });
 
 let sequenceTrajet = 0;
-async function tracerTrajet(dest, nom) {
+/* options.depart : point de départ choisi dans l'écran Trajets. Sans lui,
+   on part de la position GPS. Un départ choisi donne un aperçu seulement :
+   le guidage, lui, suit toujours la vraie position. */
+async function tracerTrajet(dest, nom, options) {
   clearTimeout(minuteurOptions);
   if (controleTrajet) controleTrajet.abort();
-  if (!Geo.derniere) {
-    return localiser(() => tracerTrajet(dest, nom), (m) => toast(m));
+  const departChoisi = options && options.depart && !Nav.actif ? options.depart : null;
+  if (!Geo.derniere && !departChoisi) {
+    return localiser(() => tracerTrajet(dest, nom, options), (m) => toast(m));
   }
   /* Pendant le guidage, un recalcul ne doit pas rouvrir le panneau ni
      recadrer la carte sur tout le trajet : on reste derrière le conducteur.
@@ -1331,7 +1335,7 @@ async function tracerTrajet(dest, nom) {
     Nav.suiviCode = null;
     majBoutonSuivi();
   }
-  const p = Geo.derniere;
+  const p = departChoisi || Geo.derniere;
   const demande = ++sequenceTrajet;
   controleTrajet = new AbortController();
   const choix = lireOptionsTrajet();
@@ -1340,7 +1344,8 @@ async function tracerTrajet(dest, nom) {
     bouton.disabled = true;
     $('routeModeInfo').textContent = 'Calcul en cours…';
     // Ne garder qu'une destination courante pour le recalcul après changement d'option.
-    derniereDestination = { dest: { lat: dest.lat, lng: dest.lng }, nom };
+    derniereDestination = { dest: { lat: dest.lat, lng: dest.lng }, nom,
+      options: departChoisi ? { depart: departChoisi } : undefined };
   }
   try {
     const d = await RepereRouting.calculer(p, dest, choix, controleTrajet.signal);
@@ -1352,14 +1357,19 @@ async function tracerTrajet(dest, nom) {
     afficherRoute(d.routes[0], dest, nom, false);
     replierEtapes();
     afficherAlternatives(d.routes, dest, nom);
+    if (typeof TrajetsRecents !== 'undefined' && nom !== 'Point sur la carte') {
+      TrajetsRecents.ajouter({ nom, lat: dest.lat, lng: dest.lng });
+    }
     $('routeModeInfo').textContent = [
+      departChoisi ? 'Départ : ' + (departChoisi.nom || 'point choisi') + ' (aperçu)' : null,
       choix.mode === 'voiture' ? 'Voiture' : choix.mode === 'velo' ? 'Vélo' : 'À pied',
       d.source,
       d.routes.length === 1 ? 'Une seule route trouvée' :
         d.routes.length + ' trajets proposés',
       'Pas de trafic en temps réel'
-    ].join(' · ');
-    $('btnDemarrer').style.display = 'flex';
+    ].filter(Boolean).join(' · ');
+    // Le guidage part toujours de la position réelle.
+    $('btnDemarrer').style.display = departChoisi ? 'none' : 'flex';
     bouton.disabled = false;
     $('trajet').classList.add('on');
     document.getElementById('scrCarte').classList.add('repere-route-preview');

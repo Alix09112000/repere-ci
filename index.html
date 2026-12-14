@@ -15,16 +15,16 @@
 <title>RepèreMaps — Afrique de l’Ouest</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=56"/>
-<link rel="stylesheet" href="repere-maps.css?v=56"/>
-<link rel="stylesheet" href="repere-v8.css?v=56"/>
-<link rel="stylesheet" href="repere-v8-2.css?v=56"/>
-<link rel="stylesheet" href="repere-refonte.css?v=56"/>
+<link rel="stylesheet" href="repere.css?v=57"/>
+<link rel="stylesheet" href="repere-maps.css?v=57"/>
+<link rel="stylesheet" href="repere-v8.css?v=57"/>
+<link rel="stylesheet" href="repere-v8-2.css?v=57"/>
+<link rel="stylesheet" href="repere-refonte.css?v=57"/>
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow:hidden}
 #repereContributionFrame{display:block;width:100%;height:100%;border:0;background:#f3f7f6}
 #tabs button[data-scr="scrContribution"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-</style><link rel="stylesheet" href="repere-west-africa.css?v=56">
+</style><link rel="stylesheet" href="repere-west-africa.css?v=57">
 </head>
 <body>
 <div id="app">
@@ -401,6 +401,33 @@
     <iframe id="repereContributionFrame" title="Ajouter un lieu — RepèreMaps Afrique de l’Ouest" loading="lazy" src="preview/contribuer.html?embedded=1"></iframe>
   </section>
 
+  <!-- ═══════════ TRAJETS (départ, destination, récents) ═══════════ -->
+  <div class="repere-trajets" id="ecranTrajets" role="dialog" aria-modal="true" aria-label="Itinéraire" hidden>
+    <div class="repere-tr-haut">
+      <div class="repere-tr-rangee">
+        <button type="button" class="repere-tr-retour" id="trRetour" aria-label="Retour"><span class="repere-icone" data-icone="arrow-left" data-taille="22" aria-hidden="true"></span></button>
+        <div class="repere-tr-points" aria-hidden="true"><span class="repere-tr-point-depart"></span><span class="repere-tr-pointilles"></span><span class="repere-icone repere-tr-point-arrivee" data-icone="map-pin" data-taille="18"></span></div>
+        <div class="repere-tr-champs">
+          <label class="repere-tr-champ" data-champ="depart"><span class="sr-only">Départ</span><input id="trDepart" type="search" autocomplete="off" enterkeyhint="search" placeholder="Votre position"/></label>
+          <label class="repere-tr-champ actif" data-champ="arrivee"><span class="sr-only">Destination</span><input id="trArrivee" type="search" autocomplete="off" enterkeyhint="search" placeholder="Choisissez une destination"/></label>
+        </div>
+        <button type="button" class="repere-tr-inverser" id="trInverser" aria-label="Inverser départ et destination"><span class="repere-icone" data-icone="arrow-up-down" data-taille="22" aria-hidden="true"></span></button>
+      </div>
+      <div class="repere-tr-modes" role="group" aria-label="Mode de déplacement">
+        <button type="button" class="repere-tr-mode on" data-mode="voiture" aria-pressed="true" aria-label="Voiture"><span class="repere-icone" data-icone="car" data-taille="22" aria-hidden="true"></span></button>
+        <button type="button" class="repere-tr-mode" data-mode="pied" aria-pressed="false" aria-label="À pied"><span class="repere-icone" data-icone="footprints" data-taille="22" aria-hidden="true"></span></button>
+        <button type="button" class="repere-tr-mode" data-mode="velo" aria-pressed="false" aria-label="Vélo"><span class="repere-icone" data-icone="bike" data-taille="22" aria-hidden="true"></span></button>
+      </div>
+    </div>
+    <div class="repere-tr-definir-bandeau"><strong id="trDefinir" hidden></strong><button type="button" id="trEffacerRaccourci" class="repere-tr-effacer">Effacer</button></div>
+    <div class="repere-tr-raccourcis">
+      <button type="button" class="repere-tr-sc" data-raccourci="domicile"><span class="repere-tr-sc-icone"><span class="repere-icone" data-icone="house" data-taille="20" aria-hidden="true"></span></span><span class="repere-tr-sc-texte"><strong>Domicile</strong><span class="repere-tr-sc-sous">Ajouter</span></span></button>
+      <button type="button" class="repere-tr-sc" data-raccourci="travail"><span class="repere-tr-sc-icone"><span class="repere-icone" data-icone="briefcase" data-taille="20" aria-hidden="true"></span></span><span class="repere-tr-sc-texte"><strong>Travail</strong><span class="repere-tr-sc-sous">Ajouter</span></span></button>
+      <button type="button" class="repere-tr-sc" data-raccourci="lieux"><span class="repere-tr-sc-icone"><span class="repere-icone" data-icone="bookmark" data-taille="20" aria-hidden="true"></span></span><span class="repere-tr-sc-texte"><strong>Mes lieux</strong><span class="repere-tr-sc-sous">Enregistrés</span></span></button>
+    </div>
+    <div class="repere-tr-liste" id="trListe" aria-live="polite"></div>
+  </div>
+
   <!-- ═══════════ ONGLETS ═══════════ -->
   <nav class="tabs" id="tabs">
     <button class="on" data-scr="scrCarte">
@@ -515,19 +542,20 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
-<script src="version.js?v=56"></script>
-<script src="repere-icones.js?v=56"></script>
-<script src="repere-api.js?v=56"></script>
+<script src="version.js?v=57"></script>
+<script src="repere-icones.js?v=57"></script>
+<script src="repere-api.js?v=57"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-<script src="repere-carte.js?v=56"></script>
-<script src="repere-routing.js?v=56"></script>
-<script src="repere-poi.js?v=56"></script>
-<script src="repere-satellite-config.js?v=56"></script>
-    <script src="repere-app.js?v=56"></script>
-<script src="repere-simulation.js?v=56"></script>
-<script src="repere-maps.js?v=56"></script>
-<script src="repere-3d.js?v=56"></script>
-    <script src="repere-satellite.js?v=56"></script>
+<script src="repere-carte.js?v=57"></script>
+<script src="repere-routing.js?v=57"></script>
+<script src="repere-poi.js?v=57"></script>
+<script src="repere-satellite-config.js?v=57"></script>
+    <script src="repere-app.js?v=57"></script>
+<script src="repere-trajets.js?v=57"></script>
+<script src="repere-simulation.js?v=57"></script>
+<script src="repere-maps.js?v=57"></script>
+<script src="repere-3d.js?v=57"></script>
+    <script src="repere-satellite.js?v=57"></script>
 <script>
   // Coque hors-ligne / installation sur l'écran d'accueil. N'importe jamais
   // les réponses de l'API — voir sw.js.
@@ -540,7 +568,7 @@
 <script>
 (function(){
 const route=document.getElementById('reperePreviewRoute'),sat=document.getElementById('reperePreviewSatellite');
-route?.addEventListener('click',()=>{const field=document.getElementById('qDest');field?.focus();});
+route?.addEventListener('click',()=>{if(window.RepereTrajets)RepereTrajets.ouvrir();else document.getElementById('qDest')?.focus();});
 sat?.addEventListener('click',()=>document.getElementById('repereLayersToggle')?.click());
 const tabs=document.querySelectorAll('#tabs button');
 if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();event.stopImmediatePropagation();document.getElementById('reperePreviewRoute')?.click();},true);
@@ -590,6 +618,6 @@ if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();eve
  setState('compact');
 })();
 </script>
-<script src="repere-west-africa.js?v=56"></script>
+<script src="repere-west-africa.js?v=57"></script>
 </body>
 </html>
