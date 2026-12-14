@@ -212,7 +212,7 @@ let jetonSignaux = 0;
 /* Pictogrammes de signalisation dessinés ici (pas d'icône de feu chez Lucide). */
 const PICTOS_SIGNAUX = {
   feu: '<svg viewBox="0 0 14 26" width="12" height="22" aria-hidden="true"><rect x="1" y="1" width="12" height="24" rx="4" fill="#1F2933" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="7" r="2.6" fill="#EF4444"/><circle cx="7" cy="13" r="2.6" fill="#F59E0B"/><circle cx="7" cy="19" r="2.6" fill="#22C55E"/></svg>',
-  stop: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 1h8l7 7v8l-7 7H8l-7-7V8z" fill="#DC2626" stroke="#fff" stroke-width="1.5"/><rect x="6" y="10.5" width="12" height="3" rx="1" fill="#fff"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 1h8l7 7v8l-7 7H8l-7-7V8z" fill="#DC2626" stroke="#fff" stroke-width="1.5"/><text x="12" y="14.6" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="7.2" font-weight="700" fill="#fff">STOP</text></svg>',
   cedez: '<svg viewBox="0 0 24 22" width="20" height="18" aria-hidden="true"><path d="M2 2h20L12 20z" fill="#fff" stroke="#DC2626" stroke-width="3" stroke-linejoin="round"/></svg>'
 };
 function iconeSignal(type) {
@@ -227,7 +227,16 @@ function texteSignaux(c) {
   if (c.cedez) parts.push(c.cedez + ' cédez-le-passage');
   return parts.join(' · ');
 }
+/* Feux et stops : visibles de près seulement (zoom 15 et plus), sinon ils
+   s'entassent le long du tracé en vue d'ensemble. */
+const ZOOM_SIGNAUX = 15;
+function majVisibiliteSignaux() {
+  const c = map.getContainer && map.getContainer();
+  if (c) c.classList.toggle('repere-signaux-loin', map.getZoom() < ZOOM_SIGNAUX);
+}
+map.on('zoomend', majVisibiliteSignaux);
 async function chargerSignaux(ligne) {
+  majVisibiliteSignaux();
   const jeton = ++jetonSignaux;
   coucheSignaux.clearLayers();
   const zone = $('tSignaux');
