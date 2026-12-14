@@ -437,3 +437,40 @@ test('Explorer hors zone propose les villes couvertes ; onglet Enregistrés',asy
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('Contribuer : ajouter un lieu en plaçant la carte, puis le voir en attente',async()=>{
+  const envois=[];
+  const b=await ouvrir({position:{latitude:6.1319,longitude:1.2228,accuracy:8},api:{
+    '/propositions/moi':()=>({propositions:envois.map((c,i)=>({id:i+1,genre:c.genre,libelle:'Lieu à ajouter',nom:c.nom,statut:'en_attente',cree_le:new Date().toISOString()})),comptes:{en_attente:envois.length}}),
+    '/propositions':(req)=>{envois.push(JSON.parse(req.postData()));return {succes:true,doublon:false,message:'Merci ! Votre proposition sera vérifiée avant publication.'};}
+  }});
+  try{
+    const p=b.page;
+    await p.click('#tabs button[data-scr="scrContribution"]');
+    await p.waitForSelector('#scrContribution.on');
+    assert.match(await p.textContent('#ctNiveau'),/niv\. 1/);
+    await p.waitForSelector('#ctListe .repere-ct-vide');
+    await p.click('#ctActions [data-action="ajouter"]');
+    await p.waitForSelector('#ctPointage',{state:'visible'});
+    assert.ok(!(await p.isVisible('#tabs')));
+    await p.evaluate(()=>map.setView([6.1330,1.2240],18,{animate:false}));
+    await p.click('#ctPointageValider');
+    await p.waitForSelector('#ctNomLieu');
+    await p.click('#ctEnvoyer');
+    await p.fill('#ctNomLieu','Boutique Awa');
+    await p.click('#fCorps .chip[data-cat="commerce"]');
+    await p.click('#ctEnvoyer');
+    assert.equal(envois.length,0,'pas d’envoi sans consentement');
+    await p.check('#ctConsent');
+    await p.click('#ctEnvoyer');
+    await p.waitForSelector('#ctListe .repere-ct-prop');
+    assert.equal(envois.length,1);
+    assert.equal(envois[0].genre,'ajout');
+    assert.equal(envois[0].categorie,'commerce');
+    assert.ok(Math.abs(envois[0].lat-6.1330)<1e-4 && Math.abs(envois[0].lng-1.2240)<1e-4);
+    assert.match(envois[0].appareil,/^c-[0-9a-f]{32}$/);
+    assert.match(await p.textContent('#ctListe'),/Boutique Awa[\s\S]*En attente/);
+    assert.match(await p.textContent('#ctNiveau'),/6 points/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

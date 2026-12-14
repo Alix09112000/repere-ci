@@ -81,7 +81,7 @@ async function ouvrir(options={}){
         headers:{'Content-Type':TYPES[path.extname(f)]||'text/plain','Access-Control-Allow-Origin':'*'}});
       return route.fulfill({status:404,body:''});
     }
-    if(/railway\.app$/.test(u.hostname)&&!u.hostname.startsWith('tuiles-')){
+    if(/railway\.app$/.test(u.hostname)&&!u.hostname.startsWith('tuiles-')&&!u.hostname.startsWith('valhalla-')){
       const req=route.request();
       const entete={'Content-Type':'application/json','Access-Control-Allow-Origin':'*',
         'Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'};

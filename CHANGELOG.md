@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## v58 — Contribuer façon Google Maps
+
+- Nouvel écran Contribuer : profil avec niveau et progression, actions Ajouter un lieu, Modifier un lieu, Signaler sur la route, Créer mon repère.
+- Ajouter un lieu : on déplace la carte sous un repère fixe (fini la saisie de latitude/longitude), puis nom, catégorie, repère visible, consentement.
+- Modifier un lieu : nom faux, mauvaise catégorie, mal placé, fermé, n'existe pas ; aussi depuis la fiche d'un lieu (« Suggérer une modification »).
+- Les propositions partent à l'API (/propositions) et restent en attente jusqu'à relecture ; « Mes propositions » montre leur état.
+
 ## v57 — Écran Trajets façon Google Maps
 
 - L'onglet « Trajets » et le bouton « Itinéraire » ouvrent un écran dédié : départ (« Votre position » par défaut) et destination, bouton d'inversion, modes voiture / à pied / vélo.
