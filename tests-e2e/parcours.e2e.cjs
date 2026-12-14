@@ -167,3 +167,14 @@ test('sur ordinateur, le panneau du bas s’ouvre et mène à la capture',async(
     await b.page.waitForSelector('#btnCapturer',{state:'visible'});
   }finally{await b.fermer();}
 });
+
+test('écran de capture : bon titre, aucun onglet trompeur allumé',async()=>{
+  const b=await ouvrir();
+  try{
+    await ouvrirCapture(b.page);
+    assert.equal((await b.page.textContent('#scrPartager h1')).trim(),'Créer mon repère');
+    const allumes=await b.page.$$eval('#tabs button.on',l=>l.map(x=>x.textContent.trim()));
+    assert.ok(!allumes.some(t=>/Trajets/.test(t)),'onglet Trajets allumé : '+allumes.join(','));
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
