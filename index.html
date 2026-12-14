@@ -23,7 +23,7 @@
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow:hidden}
 #repereContributionFrame{display:block;width:100%;height:100%;border:0;background:#f3f7f6}
-#tabs button[data-scr="scrContribution"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#tabs button[data-scr="scrContribution"] svg,#tabs button[data-scr="scrLieux"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 </style><link rel="stylesheet" href="repere-west-africa.css?v=57">
 </head>
 <body>
@@ -316,13 +316,16 @@
   <!-- ═══════════ 04 · MES LIEUX ═══════════ -->
   <section class="scr" id="scrLieux" data-screen-label="04 Mes lieux">
     <div class="top">
-      <h1>Mes lieux</h1>
+      <h1>Enregistrés</h1>
       <button class="ico acc" id="btnAjouterLieu" aria-label="Ajouter">
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </div>
     <div class="bd flush">
-      <div style="padding:16px 16px 4px" class="lab">Enregistrés</div>
+      <div style="padding:16px 16px 4px" class="lab">Raccourcis</div>
+      <div style="padding:0 16px" id="mesRaccourcis"></div>
+      <hr class="rule" style="margin-top:10px"/>
+      <div style="padding:16px 16px 4px" class="lab">Mes lieux</div>
       <div style="padding:0 16px" id="mesLieux"></div>
       <hr class="rule" style="margin-top:10px"/>
       <div style="padding:16px 16px 4px" class="lab">Partagés récemment</div>
@@ -435,6 +438,9 @@
     </button>
     <button data-scr="trajets" aria-label="Trajets : rechercher un itinéraire">
       <svg viewBox="0 0 24 24"><path d="M4 12v8h16v-8"/><path d="M12 3v11M8 7l4-4 4 4"/></svg><span>Trajets</span>
+    </button>
+    <button type="button" data-scr="scrLieux" aria-label="Enregistrés : vos lieux">
+      <svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span>Enregistrés</span>
     </button>
     <button type="button" data-scr="scrContribution" aria-label="Contribuer : ajouter un lieu public">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/></svg><span>Contribuer</span>

@@ -418,3 +418,22 @@ test('écran Trajets : Domicile, recherche, récents et départ choisi',async()=
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('Explorer hors zone propose les villes couvertes ; onglet Enregistrés',async()=>{
+  const b=await ouvrir({position:{latitude:46.81,longitude:-71.21,accuracy:8}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>map.setView([46.81,-71.21],14,{animate:false}));
+    await p.waitForSelector('.repere-nearby-ville',{state:'attached',timeout:10000});
+    assert.equal(await p.locator('.repere-nearby-ville').count(),3);
+    await p.evaluate(()=>document.querySelector('.repere-nearby-ville').click());
+    await p.waitForFunction(()=>Math.abs(map.getCenter().lat-5.32)<0.05,null,{timeout:10000});
+    await p.click('#tabs button[data-scr="scrLieux"]');
+    await p.waitForSelector('#scrLieux.on');
+    assert.match(await p.textContent('#mesRaccourcis'),/Domicile[\s\S]*Pas encore défini/);
+    await p.click('#mesRaccourcis .chip');
+    await p.waitForSelector('#ecranTrajets',{state:'visible'});
+    assert.match(await p.textContent('#trDefinir'),/Définir Domicile/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

@@ -308,3 +308,11 @@ html.repere-trajets-ouvert #tabs{display:none}
 .repere-tr-raccourcis::-webkit-scrollbar{display:none}
 .repere-tr-sc{flex:none;max-width:175px;padding:4px 2px}
 .repere-tr-sc-texte strong{white-space:nowrap}
+
+/* Explorer hors zone couverte : aller voir une ville (v57) */
+.repere-nearby-villes{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 12px}
+.repere-nearby-ville{border:1px solid var(--accent);color:var(--accent);background:#fff;border-radius:18px;
+  padding:8px 14px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.repere-nearby-ville:active{background:var(--accent-50,#E6F2F1)}
+.repere-raccourci-icone{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent-50,#E6F2F1);
+  color:var(--accent);display:grid;place-items:center;margin-right:10px}
