@@ -178,3 +178,40 @@ test('écran de capture : bon titre, aucun onglet trompeur allumé',async()=>{
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+/* Trajet fictif tout droit vers le nord, 1,1 km, au format OSRM de Valhalla. */
+const ROUTE_NORD={routes:[{duration:300,distance:1112,
+  geometry:{type:'LineString',coordinates:[[-4.0213,5.3253],[-4.0213,5.3303],[-4.0213,5.3353]]},
+  legs:[{steps:[
+    {distance:1112,duration:300,name:'Boulevard Test',maneuver:{type:'depart',modifier:'straight',location:[-4.0213,5.3253]},geometry:{type:'LineString',coordinates:[[-4.0213,5.3253],[-4.0213,5.3353]]}},
+    {distance:0,duration:0,name:'',maneuver:{type:'arrive',modifier:'straight',location:[-4.0213,5.3353]},geometry:{type:'LineString',coordinates:[[-4.0213,5.3353],[-4.0213,5.3353]]}}]}]}]};
+
+test('guidage : le trait restant se raccourcit et la barre du bas suit',async()=>{
+  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>tracerTrajet({lat:5.3353,lng:-4.0213},'Arrivée test'));
+    await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+    await p.click('#btnDemarrer');
+    await p.waitForSelector('#navBas',{state:'visible'});
+    const longueurRestante=()=>p.evaluate(()=>{const l=lignesRestantes[1].getLatLngs();let d=0;
+      for(let i=1;i<l.length;i++)d+=map.distance(l[i-1],l[i]);return d;});
+    await p.waitForFunction(()=>/km|m/.test(document.getElementById('navDistance').textContent));
+    const avant=await longueurRestante();
+    await p.context().setGeolocation({latitude:5.3303,longitude:-4.0213,accuracy:8});
+    await p.waitForFunction(()=>Nav.dernierPoint&&Nav.dernierPoint.lat>5.33,null,{timeout:10000});
+    const apres=await longueurRestante();
+    assert.ok(avant>1000&&apres<650&&apres>450,'restant '+Math.round(avant)+' → '+Math.round(apres));
+    assert.match(await p.textContent('#navDistance'),/5\d\d m/);
+    // Cap vers le nord : flèche orientée (0°).
+    assert.equal(Math.round(await p.evaluate(()=>Nav.cap)),0);
+    // Déplacer la carte suspend le suivi et affiche Recentrer.
+    await p.evaluate(()=>map.fire('dragstart'));
+    assert.ok(await p.isVisible('#navRecentrer'));
+    await p.click('#navRecentrer');
+    assert.ok(!(await p.isVisible('#navRecentrer')));
+    await p.click('#navQuitter');
+    await p.waitForSelector('#navBas',{state:'hidden'});
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
