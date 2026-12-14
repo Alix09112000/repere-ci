@@ -166,7 +166,6 @@
       this._gl.on('style.load', () => {
         const rasters = this._couchesGL.filter((c) => c instanceof TuileImage);
         rasters.concat(this._couchesGL.filter((c) => !(c instanceof TuileImage))).forEach((c) => c._monter());
-        if (this._relief) this._monterRelief();
       });
       RELAIS.forEach((t) => this._gl.on(t, (e) => {
         if (!this.listens(t)) return;
@@ -237,38 +236,22 @@
 
     /* Propres à MapLibre : vue de guidage tournée et inclinée. */
     getBearing() { return this._gl.getBearing(); }
+    /* Vue de guidage : centrée sur la position, tournée dans le sens de
+       marche. `vue.ancre` : hauteur (en pixels) où doit se tenir la flèche,
+       en général juste au-dessus de la barre du bas. */
     vueGuidage(p, cap, vue) {
       const h = this._conteneur.clientHeight || 600;
-      const zoom = vue && Number.isFinite(vue.zoom) ? vue.zoom : 18.3;
-      const pitch = vue && Number.isFinite(vue.pitch) ? vue.pitch : 60;
+      const zoom = vue && Number.isFinite(vue.zoom) ? vue.zoom : 17;
+      const pitch = vue && Number.isFinite(vue.pitch) ? vue.pitch : 0;
+      const ancre = vue && Number.isFinite(vue.ancre) ? vue.ancre : h * 0.78;
+      // MapLibre place le centre au milieu de la zone non masquée : une marge
+      // haute de 2 × ancre − hauteur met la position à la hauteur voulue.
+      const haut = Math.max(0, Math.min(h - 40, Math.round(2 * ancre - h)));
       const o = { center: [p.lng, p.lat], zoom: mz(zoom), pitch: pitch, duration: 900,
-        // La position se place dans le bas de l'écran : on voit la route devant.
-        padding: { top: Math.round(h * 0.56), bottom: 0, left: 0, right: 0 } };
+        easing: (t) => t, padding: { top: haut, bottom: 0, left: 0, right: 0 } };
       if (Number.isFinite(cap)) o.bearing = cap;
       this._gl.easeTo(o);
       return this;
-    }
-    /* Bâtiments en relief (guidage), remis après chaque changement de style. */
-    batiments3D(oui) {
-      this._relief = !!oui;
-      this._monterRelief();
-      return this;
-    }
-    _monterRelief() {
-      const g = this._gl;
-      const id = 'repere-batiments-3d';
-      try {
-        if (!this._relief) { if (g.getLayer(id)) g.removeLayer(id); return; }
-        if (g.getLayer(id)) return;
-        // Nos tuiles (Protomaps) ou le style de secours (OpenMapTiles).
-        const src = g.getSource('protomaps') ? ['protomaps', 'buildings', ['coalesce', ['get', 'height'], 7]]
-          : g.getSource('openmaptiles') ? ['openmaptiles', 'building', ['coalesce', ['get', 'render_height'], 7]] : null;
-        if (!src) return;
-        const premierTrait = this._couchesGL.find((c) => !(c instanceof TuileImage) && g.getLayer(c._id));
-        g.addLayer({ id, type: 'fill-extrusion', source: src[0], 'source-layer': src[1], minzoom: 14,
-          paint: { 'fill-extrusion-color': '#D6DEDB', 'fill-extrusion-opacity': 0.85,
-            'fill-extrusion-height': src[2], 'fill-extrusion-base': 0 } }, premierTrait ? premierTrait._id : undefined);
-      } catch (e) { /* style pas prêt : « style.load » le remontera */ }
     }
     vueNormale() {
       this._gl.easeTo({ bearing: 0, pitch: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 500 });

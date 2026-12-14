@@ -289,23 +289,29 @@ function majBarreGuidage(avance) {
 /* Marqueur de guidage : flèche orientée dans le sens de marche (la carte,
    elle, reste orientée au nord : Leaflet ne sait pas la faire tourner). */
 /* VUE-DYNAMIQUE-DEBUT
-   Vue de conduite qui change avec la situation, comme une appli de
-   navigation : de près à l'approche d'un virage, plus loin et plus incliné
-   quand on roule vite sur une longue ligne droite (on voit venir la route).
-   Zoom en niveaux Leaflet. */
-function vueDynamique(vitesse, restant) {
+   Cadrage de conduite : le bout de trajet jusqu'au prochain vrai virage (et
+   un peu au-delà, pour voir de quel côté on part) remplit l'écran entre le
+   bandeau du haut et la barre du bas. Virage loin : la carte s'éloigne pour
+   le montrer en entier ; virage proche : elle se rapproche. Vue à plat.
+   points : [[devant, côté], …] en mètres dans le repère du conducteur.
+   ecran : { haut, ancre, largeur } en pixels — haut : bas du bandeau ;
+   ancre : hauteur où se trouve la flèche. Rend un zoom en niveaux Leaflet. */
+const ZOOM_CADRAGE_MIN = 15;
+const ZOOM_CADRAGE_MAX = 18.5;
+function zoomCadrage(points, ecran, lat, vitesse) {
   const v = Number.isFinite(vitesse) && vitesse > 0 ? vitesse : 0;
-  // Comme une appli de navigation : vue rapprochée, bâtiments lisibles.
-  // 30 km/h et moins : 18,3 ; 90 km/h et plus : 17 (on voit venir la route).
-  const k = Math.max(0, Math.min(1, (v - 8.3) / (25 - 8.3)));
-  let zoom = 18.3 - 1.3 * k;
-  const pitch = 60;
-  // Virage à moins de 250 m : on se rapproche jusqu'à 18,8 au carrefour.
-  if (Number.isFinite(restant) && restant < 250) {
-    const approche = 18.8 - (Math.max(0, restant) / 250) * 0.8;
-    if (approche > zoom) zoom = approche;
-  }
-  return { zoom: Math.round(zoom * 100) / 100, pitch: pitch };
+  // Toujours au moins 120 m, et une douzaine de secondes de route devant soi.
+  let devant = Math.max(120, v * 12), cote = 0;
+  (points || []).forEach((q) => {
+    if (q[0] > devant) devant = q[0];
+    if (Math.abs(q[1]) > cote) cote = Math.abs(q[1]);
+  });
+  const marge = 24;
+  const espaceDevant = Math.max(80, ecran.ancre - ecran.haut - marge);
+  const espaceCote = Math.max(60, ecran.largeur / 2 - marge);
+  const metresParPixel = Math.max(devant / espaceDevant, cote / espaceCote);
+  const z = Math.log2(156543.03392 * Math.cos(lat * Math.PI / 180) / metresParPixel);
+  return Math.round(Math.max(ZOOM_CADRAGE_MIN, Math.min(ZOOM_CADRAGE_MAX, z)) * 100) / 100;
 }
 /* VUE-DYNAMIQUE-FIN */
 function capAffiche(cap) {
@@ -313,27 +319,18 @@ function capAffiche(cap) {
   // En suivi, la carte va prendre ce cap : la flèche pointe vers le haut.
   return Nav.suiviAuto !== false && Nav.actif ? 0 : cap - map.getBearing();
 }
-/* Voiture vue de dessus (dessin original) pour le mode voiture. */
-const VOITURE_SVG = '<svg viewBox="0 0 40 56" width="40" height="56" aria-hidden="true">' +
-  '<path d="M20 1 27 9H13z" fill="#fff" stroke="#0F3B57" stroke-width="1.5" stroke-linejoin="round"/>' +
-  '<rect x="8" y="11" width="24" height="42" rx="10" fill="#F4F7FA" stroke="#0F3B57" stroke-width="2"/>' +
-  '<path d="M11 24q9-5 18 0l-2 7H13z" fill="#1E3A5F"/><path d="M12 44h16l-2-6H14z" fill="#1E3A5F"/>' +
-  '<rect x="11" y="50" width="5" height="2.5" rx="1" fill="#E11D48"/><rect x="24" y="50" width="5" height="2.5" rx="1" fill="#E11D48"/></svg>';
 function flecheNavigation(cap) {
   const angle = Number.isFinite(cap) ? cap : 0;
-  if (Nav.route && Nav.route.mode === 'voiture' && Number.isFinite(cap)) {
-    return L.divIcon({
-      className: 'repere-nav-voiture', iconSize: [40, 56], iconAnchor: [20, 30],
-      html: '<span style="display:block;width:40px;height:56px;transform:rotate(' + angle + 'deg);transform-origin:20px 30px">' + VOITURE_SVG + '</span>'
-    });
-  }
+  // Bien visible d'un coup d'œil : environ un neuvième de la largeur d'écran.
+  const largeur = (map.getContainer && map.getContainer().clientWidth) || 390;
+  const t = Math.round(Math.min(56, Math.max(38, largeur * 0.11)));
   const forme = Number.isFinite(cap)
     ? '<path d="M12 2 20 21 12 17 4 21z" fill="#0F766E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
     : '<circle cx="12" cy="12" r="7" fill="#0F766E" stroke="#fff" stroke-width="3"/>';
   return L.divIcon({
-    className: 'repere-nav-fleche', iconSize: [34, 34], iconAnchor: [17, 17],
-    html: '<span style="display:block;width:34px;height:34px;transform:rotate(' + angle + 'deg)">' +
-      '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">' + forme + '</svg></span>'
+    className: 'repere-nav-fleche', iconSize: [t, t], iconAnchor: [t / 2, t / 2],
+    html: '<span style="display:block;width:' + t + 'px;height:' + t + 'px;transform:rotate(' + angle + 'deg)">' +
+      '<svg viewBox="0 0 24 24" width="' + t + '" height="' + t + '" aria-hidden="true">' + forme + '</svg></span>'
   });
 }
 let marqueurDest = null;
@@ -859,6 +856,51 @@ function couperTrace(path, cumul, distance) {
   return [faite, [path[path.length - 1]]];
 }
 
+/* Points du tracé entre deux abscisses (mètres depuis le départ). */
+function tronconTrace(debut, fin) {
+  const l = Nav.route.ligne, cum = Nav.cum, out = [];
+  const point = (i, d) => {
+    const t = Math.max(0, Math.min(1, (d - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1)));
+    return [l[i - 1][0] + t * (l[i][0] - l[i - 1][0]), l[i - 1][1] + t * (l[i][1] - l[i - 1][1])];
+  };
+  for (let i = 1; i < l.length; i++) {
+    if (cum[i] < debut) continue;
+    if (!out.length) out.push(cum[i - 1] >= debut ? l[i - 1] : point(i, debut));
+    if (cum[i] >= fin) { out.push(point(i, fin)); break; }
+    out.push(l[i]);
+  }
+  return out;
+}
+/* Jusqu'où cadrer : la prochaine manœuvre qui demande d'agir — on saute les
+   simples changements de nom de rue et les « continue tout droit » — plus
+   60 m pour voir de quel côté on part. */
+function finCadrage(avance) {
+  const e = Nav.route.etapes || [], off = Nav.offsets || [0];
+  let j = Nav.prochaine(avance).indice;
+  while (j < e.length - 1) {
+    const m = (e[j] && e[j].maneuver) || {};
+    const anodin = m.type === 'new name' ||
+      ((m.type === 'continue' || m.type === 'notification') && (!m.modifier || m.modifier === 'straight'));
+    if (!anodin) break;
+    j += 1;
+  }
+  return Math.min(Nav.longueur, (off[j] || Nav.longueur) + 60);
+}
+/* Place libre à l'écran : sous le bandeau de consigne, au-dessus de la barre
+   du bas. La flèche se tient un peu au-dessus de cette barre. */
+function geometrieEcran() {
+  const c = map.getContainer();
+  const r = c.getBoundingClientRect();
+  const hauteur = r.height || window.innerHeight || 700;
+  const largeur = r.width || window.innerWidth || 390;
+  const visible = (el) => el && el.offsetParent !== null;
+  const ban = $('consigne'), bas = $('navBas');
+  const haut = visible(ban) ? Math.max(0, ban.getBoundingClientRect().bottom - r.top) : hauteur * 0.18;
+  const basBarre = visible(bas) ? Math.min(hauteur, bas.getBoundingClientRect().top - r.top) : hauteur * 0.9;
+  const ancre = Math.max(haut + 140, basBarre - 70);
+  return { largeur, hauteur, haut, basBarre, ancre: Math.min(ancre, hauteur - 40) };
+}
+
 /* Comme une appli de guidage : la partie déjà faite disparaît, le trait
    restant part de la position projetée sur le tracé. Rien ne bouge sans
    nouveau relevé GPS. */
@@ -1229,16 +1271,43 @@ const Nav = {
   recentrer(pos) {
     const p = pos || Nav.dernierPoint;
     if (!p) return;
-    // Vue de conduite : zoom et inclinaison selon la vitesse et le prochain
-    // virage, lissés pour ne pas « pomper » à chaque relevé GPS.
-    const cible = vueDynamique(Nav.vitesse, Nav.restantManoeuvre);
-    Nav.zoomLisse = Number.isFinite(Nav.zoomLisse) ? Nav.zoomLisse + (cible.zoom - Nav.zoomLisse) * 0.4 : cible.zoom;
-    const vue = { zoom: Nav.zoomLisse, pitch: cible.pitch };
-    // Moteur MapLibre : la carte tourne dans le sens de marche et s'incline.
-    if (map.estMapLibre) { map.vueGuidage(p, Nav.cap, vue); return; }
-    const z = Math.round(vue.zoom);
-    if (map.getZoom() !== z) map.setView([p.lat, p.lng], z, { animate: true });
-    else map.panTo([p.lat, p.lng], { animate: true, duration: .45 });
+    const c = Nav.cadrer(p);
+    if (map.estMapLibre) {
+      // La carte tourne dans le sens de marche, reste à plat, et le zoom
+      // glisse d'un cadrage à l'autre sans à-coups.
+      Nav.zoomLisse = Number.isFinite(Nav.zoomLisse) ? Nav.zoomLisse + (c.zoom - Nav.zoomLisse) * 0.5 : c.zoom;
+      map.vueGuidage(p, Nav.cap, { zoom: Nav.zoomLisse, pitch: 0, ancre: c.ecran.ancre });
+      return;
+    }
+    // Leaflet ne tourne pas : on cadre la position et le tronçon à venir,
+    // nord en haut, entre le bandeau et la barre du bas.
+    const e = c.ecran;
+    const haut = Math.min(e.haut + 16, e.hauteur * 0.4);
+    const bas = Math.min(Math.max(16, e.hauteur - e.basBarre + 16), e.hauteur * 0.4);
+    map.fitBounds(L.latLngBounds([[p.lat, p.lng]].concat(c.points)), {
+      paddingTopLeft: [24, haut], paddingBottomRight: [24, bas], maxZoom: 18, animate: true
+    });
+  },
+
+  /* Ce qu'il faut montrer : de la position jusqu'au prochain vrai virage,
+     plus 60 m. Rend le zoom de cadrage et la géométrie de l'écran. */
+  cadrer(p) {
+    const ecran = geometrieEcran();
+    if (!Nav.route || !Nav.cum || !Nav.cum.length) return { zoom: 17, ecran, points: [] };
+    const avance = Nav.progres(p).avance;
+    const points = tronconTrace(avance, finCadrage(avance));
+    let cap = Nav.cap;
+    if (!Number.isFinite(cap) && points.length >= 2) {
+      const a = points[0], b = points[Math.min(points.length - 1, 3)];
+      cap = Nav.capEntre({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] });
+    }
+    const h = (Number.isFinite(cap) ? cap : 0) * Math.PI / 180;
+    const kx = 111320 * Math.cos(p.lat * Math.PI / 180);
+    const relatifs = points.map((q) => {
+      const dx = (q[1] - p.lng) * kx, dy = (q[0] - p.lat) * 111320;
+      return [dx * Math.sin(h) + dy * Math.cos(h), dx * Math.cos(h) - dy * Math.sin(h)];
+    });
+    return { zoom: zoomCadrage(relatifs, ecran, p.lat, Nav.vitesse), ecran, points };
   },
   dernierPoint: null,
 
@@ -1346,15 +1415,15 @@ const Nav = {
     Nav.dernierPoint = null;
     Nav.vitesse = null;
     Nav.dernierTemps = null;
-    Nav.restantManoeuvre = null;
     Nav.zoomLisse = null;
     $('navRecentrer').hidden = true;
     majBarreGuidage(0);
     majVitesse();
-    if (map.estMapLibre) map.batiments3D(true);
-    // Trait plus épais en conduite : il se lit d'un coup d'œil.
-    if (lignesRestantes[0]) lignesRestantes[0].setStyle({ weight: 20 });
-    if (lignesRestantes[1]) lignesRestantes[1].setStyle({ weight: 13 });
+    // Trait plus épais en conduite, proportionnel à la largeur de l'écran.
+    const largeurEcran = map.getContainer().clientWidth || 390;
+    const epais = Math.round(Math.min(16, Math.max(10, largeurEcran * 0.032)));
+    if (lignesRestantes[0]) lignesRestantes[0].setStyle({ weight: epais + 7 });
+    if (lignesRestantes[1]) lignesRestantes[1].setStyle({ weight: epais });
     $('consigne').classList.add('on');
     // Recherche et filtres n'ont rien à faire là pendant le guidage, et la
     // bande de filtres dépassait sous le bandeau rouge.
@@ -1400,7 +1469,7 @@ const Nav = {
     if (Nav.veille !== null) { navigator.geolocation.clearWatch(Nav.veille); Nav.veille = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     Nav.actif = false;
-    if (map.estMapLibre) { map.vueNormale(); map.batiments3D(false); }
+    if (map.estMapLibre) map.vueNormale();
     const st = styleModeTrajet();
     if (lignesRestantes[0]) lignesRestantes[0].setStyle({ weight: st.halo });
     if (lignesRestantes[1]) lignesRestantes[1].setStyle({ weight: st.epaisseur });
@@ -1523,7 +1592,6 @@ const Nav = {
     const suite = Nav.prochaine(pr.avance);
     Nav.etape = suite.indice;
     const etape = suite.etape, restant = suite.restant;
-    Nav.restantManoeuvre = restant;
     Nav.afficher(etape, restant);
     Nav.afficherPuis(suite.indice);
     majVitesse();

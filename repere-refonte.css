@@ -180,4 +180,5 @@ html.repere-simulation #consigne{margin-top:30px}
 .repere-vitesse[hidden]{display:none}
 .repere-vitesse strong{font-size:20px}
 .repere-vitesse span{font-size:11px;opacity:.8}
-.repere-nav-voiture{background:none;border:0;filter:drop-shadow(0 3px 6px rgba(15,59,87,.45))}
+/* Pendant le guidage, rien ne doit masquer la route : le choix du pays attend. */
+#app:has(#scrCarte.repere-guiding.on) #repereCountryButton,#app:has(#scrCarte.repere-guiding.on) #repereCountryPanel{display:none}

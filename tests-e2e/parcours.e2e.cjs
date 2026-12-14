@@ -239,6 +239,15 @@ test('guidage : le trait restant se raccourcit et la barre du bas suit',async()=
   }finally{await b.fermer();}
 });
 
+// L'arrivée (5.3253, -4.0113) est-elle à l'écran, entre le bandeau et la barre du bas ?
+const ARRIVEE_VISIBLE=()=>{
+  const r=map.getContainer().getBoundingClientRect();
+  const q=map.latLngToContainerPoint([5.3253,-4.0113]);
+  const haut=document.getElementById('consigne').getBoundingClientRect().bottom-r.top;
+  const bas=document.getElementById('navBas').getBoundingClientRect().top-r.top;
+  return q.x>0&&q.x<r.width&&q.y>haut&&q.y<bas;
+};
+
 const ROUTE_EST={routes:[{duration:300,distance:1110,
   geometry:{type:'LineString',coordinates:[[-4.0213,5.3253],[-4.0163,5.3253],[-4.0113,5.3253]]},
   legs:[{steps:[
@@ -261,7 +270,10 @@ test('moteur MapLibre : la carte tourne et s’incline en guidage, puis revient 
     await p.click('#btnDemarrer');
     await p.context().setGeolocation({latitude:5.3253,longitude:-4.0183,accuracy:8});
     await p.waitForFunction(()=>Number.isFinite(Nav.cap),null,{timeout:10000});
-    await p.waitForFunction(()=>{const g=map.getMaplibreMap();return Math.abs(g.getBearing()-90)<3&&g.getPitch()>40;},null,{timeout:10000});
+    // Carte tournée dans le sens de marche, à plat (pas de vue 3D).
+    await p.waitForFunction(()=>{const g=map.getMaplibreMap();return Math.abs(g.getBearing()-90)<3&&g.getPitch()<1&&!g.isMoving();},null,{timeout:10000});
+    // Le reste du trajet (~780 m jusqu'à l'arrivée) tient à l'écran.
+    assert.ok(await p.evaluate(ARRIVEE_VISIBLE),'arrivée hors de la zone libre');
     await p.screenshot({path:process.env.APERCU_GUIDAGE||'/tmp/apercu-maplibre-guidage.png'});
     await p.click('#navQuitter');
     await p.waitForFunction(()=>{const g=map.getMaplibreMap();return Math.abs(g.getBearing())<1&&g.getPitch()<1;},null,{timeout:10000});
@@ -284,8 +296,8 @@ test('simulation : la position avance le long du trajet et rien n’est enregist
     // ~3,7 m/s × 4 : la position avance vers l'est, cap 90°.
     await p.waitForFunction(()=>Nav.dernierPoint&&Nav.dernierPoint.lng>-4.0205,null,{timeout:15000});
     assert.equal(Math.round(await p.evaluate(()=>Nav.cap)),90);
-    // Vue de conduite : à ~53 km/h loin du virage, on voit plus loin qu'en ville.
-    await p.waitForFunction(()=>Nav.vitesse>10&&Number.isFinite(Nav.zoomLisse)&&Nav.zoomLisse<18.2,null,{timeout:10000});
+    // Cadrage : le tronçon jusqu'à l'arrivée remplit la zone libre de l'écran.
+    await p.waitForFunction(ARRIVEE_VISIBLE,null,{timeout:10000});
     assert.ok(Math.abs(await p.evaluate(()=>Nav.dernierPoint.lat)-5.3253)<0.0001,'reste sur le tracé');
     // Aucune écriture avec une position inventée.
     const refus=await p.evaluate(()=>Api.signaler({lat:5.3253,lng:-4.02,type:'bouchon'}).then(()=>'envoyé',(e)=>e.message));
@@ -296,10 +308,10 @@ test('simulation : la position avance le long du trajet et rien n’est enregist
     await p.evaluate(()=>map.fire('mousedown',{latlng:L.latLng(5.33,-4.03)}));
     await p.waitForTimeout(900);
     assert.deepEqual(await p.evaluate(()=>[Nav.route.dest.lat,Nav.route.dest.lng]),avant);
-    // Vitesse affichée en km/h, voiture vue de dessus.
+    // Vitesse affichée en km/h ; flèche (pas de voiture dessinée).
     await p.waitForFunction(()=>/^\d+$/.test(document.getElementById('navVitesseVal').textContent));
     assert.ok(await p.isVisible('#navVitesse'));
-    assert.equal(await p.locator('.repere-nav-voiture').count(),1);
+    assert.equal(await p.locator('.repere-nav-fleche').count(),1);
     await p.screenshot({path:'/tmp/apercu-simulation.png'});
     await p.click('#navQuitter');
     assert.deepEqual(b.erreurs,[]);
