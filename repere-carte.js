@@ -1,13 +1,12 @@
-/* Moteur de carte MapLibre (essai).
+/* Moteur de carte MapLibre (moteur par défaut depuis la v48).
 
    L'application a été écrite pour Leaflet. Ce fichier imite la petite partie
    de Leaflet qu'elle utilise (carte, marqueurs, traits, groupes, regroupement,
-   bulles) en la faisant dessiner par MapLibre. Avantages : la carte peut
-   tourner et s'incliner pendant le guidage, comme une appli de navigation.
+   bulles) en la faisant dessiner par MapLibre : la carte peut ainsi tourner
+   pendant le guidage, comme une appli de navigation.
 
-   Activé seulement si l'adresse contient ?moteur=maplibre (mémorisé ensuite ;
-   ?moteur=leaflet revient en arrière) ET que le téléphone a WebGL. Sinon rien
-   ne change : Leaflet reste le moteur. */
+   ?moteur=leaflet revient à l'ancien moteur (mémorisé ; ?moteur=maplibre le
+   rétablit). Sans WebGL, Leaflet reste le moteur. */
 (function () {
   'use strict';
 
@@ -26,7 +25,8 @@
   }
 
   window.MOTEUR_CARTE = 'leaflet';
-  if (choix !== 'maplibre' || !window.maplibregl || !webgl()) return;
+  // Moteur par défaut depuis la v48 ; ?moteur=leaflet garde l'ancien (mémorisé).
+  if (choix === 'leaflet' || !window.maplibregl || !webgl()) return;
   window.MOTEUR_CARTE = 'maplibre';
   document.documentElement.classList.add('moteur-maplibre');
 
