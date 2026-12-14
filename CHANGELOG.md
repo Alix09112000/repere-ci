@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## v56 — Notre propre serveur d'itinéraires
+
+- Les itinéraires en Côte d'Ivoire, au Togo, au Sénégal et en Gambie sont calculés par notre serveur Valhalla (Railway), construit depuis les données OpenStreetMap (miroir openstreetmap.fr).
+- Si notre serveur ne répond pas en 8 s ou ne trouve pas de trajet, l'appli passe au service public FOSSGIS, puis à OSRM pour la voiture.
+- `?routage=public` force le service public (diagnostic).
+
 ## 14/12/2026 — Carte de nuit (v55)
 
 - Nouveau style `cartes/reperemaps-nuit.json` (généré par `cartes/generer-style-nuit.cjs` depuis le style « dark » de Protomaps) : bleu nuit, routes claires, textes lisibles.

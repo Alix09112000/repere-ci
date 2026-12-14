@@ -94,7 +94,7 @@ async function ouvrir(options={}){
       const statut=rep&&rep.__statut||200;
       return route.fulfill({status:statut,headers:entete,body:JSON.stringify(rep)});
     }
-    if(u.hostname==='valhalla1.openstreetmap.de'&&options.route){
+    if((u.hostname==='valhalla1.openstreetmap.de'||u.hostname==='valhalla-production-affecf8f.up.railway.app')&&options.route){
       return route.fulfill({status:200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},
         body:JSON.stringify(options.route)});
     }
