@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 14/12/2026 — Guidage : flèche de manœuvre, bulle et nom de rue (v46)
+
+- Flèche blanche dessinée sur la route au prochain virage (35 m avant, 30 m après), visible à moins de 700 m ; bulle avec le nom de la route prise, sous le carrefour, du côté opposé au virage.
+- Nom de la rue où l'on roule sous la flèche de position ; flèche en chevron dans un halo.
+- Un peu plus d'espace sous le bandeau dans le cadrage. Version 46.
+
 ## 14/12/2026 — Mise à jour automatique et numéro de version visible
 
 - `version.js` / `version.json` : l'appli compare sa version à celle en ligne. À l'ouverture ou au retour sur l'onglet, elle se recharge seule une fois (jamais pendant un guidage) ; sinon un bandeau propose « Mettre à jour ». Plus de « recharge deux fois ».

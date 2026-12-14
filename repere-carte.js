@@ -333,7 +333,7 @@
       this._enveloppe.replaceChildren(el);
       this._icEl = el;
       if (this._bulle) el.appendChild(this._bulle);
-      if (this._m) this._m.setOffset([-ancre.x, -ancre.y]);
+      if (this._m && !this._tourne) this._m.setOffset([-ancre.x, -ancre.y]);
       return ancre;
     }
     _ajouter(c) {
@@ -348,7 +348,13 @@
           this.fire('click', { latlng: this._ll, originalEvent: e });
           if (this._popupContenu !== undefined) this.openPopup();
         });
-        this._m = new maplibregl.Marker({ element: this._enveloppe, anchor: 'top-left', offset: [-ancre.x, -ancre.y] });
+        // rotationCarte : angle (degrés) qui suit la rotation de la carte,
+        // pour une pointe de flèche posée sur la route.
+        this._tourne = Number.isFinite(this.options.rotationCarte);
+        this._m = this._tourne
+          ? new maplibregl.Marker({ element: this._enveloppe, anchor: 'center',
+            rotation: this.options.rotationCarte, rotationAlignment: 'map', pitchAlignment: 'map' })
+          : new maplibregl.Marker({ element: this._enveloppe, anchor: 'top-left', offset: [-ancre.x, -ancre.y] });
       }
       this._m.setLngLat([this._ll.lng, this._ll.lat]).addTo(c._gl);
     }
