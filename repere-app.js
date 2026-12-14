@@ -281,6 +281,25 @@ function majBarreGuidage(avance) {
 }
 /* Marqueur de guidage : flèche orientée dans le sens de marche (la carte,
    elle, reste orientée au nord : Leaflet ne sait pas la faire tourner). */
+/* VUE-DYNAMIQUE-DEBUT
+   Vue de conduite qui change avec la situation, comme une appli de
+   navigation : de près à l'approche d'un virage, plus loin et plus incliné
+   quand on roule vite sur une longue ligne droite (on voit venir la route).
+   Zoom en niveaux Leaflet. */
+function vueDynamique(vitesse, restant) {
+  const v = Number.isFinite(vitesse) && vitesse > 0 ? vitesse : 0;
+  // 30 km/h (8,3 m/s) et moins : 17,5 ; 90 km/h (25 m/s) et plus : 15,5.
+  const k = Math.max(0, Math.min(1, (v - 8.3) / (25 - 8.3)));
+  let zoom = 17.5 - 2 * k;
+  let pitch = 45 + 15 * k;
+  // Virage à moins de 250 m : on se rapproche jusqu'à 18,5 au carrefour.
+  if (Number.isFinite(restant) && restant < 250) {
+    const approche = 18.5 - (Math.max(0, restant) / 250) * 1.5;
+    if (approche > zoom) { zoom = approche; pitch = Math.min(pitch, 45); }
+  }
+  return { zoom: Math.round(zoom * 100) / 100, pitch: Math.round(pitch) };
+}
+/* VUE-DYNAMIQUE-FIN */
 function capAffiche(cap) {
   if (!Number.isFinite(cap) || !map.estMapLibre) return cap;
   // En suivi, la carte va prendre ce cap : la flèche pointe vers le haut.
@@ -1190,9 +1209,15 @@ const Nav = {
   recentrer(pos) {
     const p = pos || Nav.dernierPoint;
     if (!p) return;
+    // Vue de conduite : zoom et inclinaison selon la vitesse et le prochain
+    // virage, lissés pour ne pas « pomper » à chaque relevé GPS.
+    const cible = vueDynamique(Nav.vitesse, Nav.restantManoeuvre);
+    Nav.zoomLisse = Number.isFinite(Nav.zoomLisse) ? Nav.zoomLisse + (cible.zoom - Nav.zoomLisse) * 0.4 : cible.zoom;
+    const vue = { zoom: Nav.zoomLisse, pitch: cible.pitch };
     // Moteur MapLibre : la carte tourne dans le sens de marche et s'incline.
-    if (map.estMapLibre) { map.vueGuidage(p, Nav.cap); return; }
-    if (map.getZoom() < 17) map.setView([p.lat, p.lng], 17, { animate: true });
+    if (map.estMapLibre) { map.vueGuidage(p, Nav.cap, vue); return; }
+    const z = Math.round(vue.zoom);
+    if (map.getZoom() !== z) map.setView([p.lat, p.lng], z, { animate: true });
     else map.panTo([p.lat, p.lng], { animate: true, duration: .45 });
   },
   dernierPoint: null,
@@ -1299,6 +1324,10 @@ const Nav = {
     Nav.suiviAuto = true;
     Nav.cap = null;
     Nav.dernierPoint = null;
+    Nav.vitesse = null;
+    Nav.dernierTemps = null;
+    Nav.restantManoeuvre = null;
+    Nav.zoomLisse = null;
     $('navRecentrer').hidden = true;
     majBarreGuidage(0);
     $('consigne').classList.add('on');
@@ -1324,6 +1353,7 @@ const Nav = {
        ne rend un point que lorsqu'il a bougé, ce qui ménage la batterie. */
     Nav.veille = navigator.geolocation.watchPosition(
       (p) => Nav.avancer({ lat: p.coords.latitude, lng: p.coords.longitude, precision: p.coords.accuracy,
+        vitesse: Number.isFinite(p.coords.speed) && p.coords.speed >= 0 ? p.coords.speed : undefined,
         cap: (p.coords.heading !== null && Number.isFinite(p.coords.heading) && (p.coords.speed || 0) > 0.5) ? p.coords.heading : undefined }),
       (error) => {
         if (!Nav.actif) return;
@@ -1395,6 +1425,12 @@ const Nav = {
     if (typeof Repere3D !== 'undefined') Repere3D.updatePosition(pos);
     // Cap : celui du téléphone s'il le donne, sinon celui du déplacement.
     const prec = Nav.dernierPoint;
+    const maintenant = Date.now();
+    if (Number.isFinite(pos.vitesse)) Nav.vitesse = pos.vitesse;
+    else if (prec && Nav.dernierTemps && maintenant - Nav.dernierTemps > 500) {
+      Nav.vitesse = Nav.distanceM(prec, pos) / ((maintenant - Nav.dernierTemps) / 1000);
+    }
+    Nav.dernierTemps = maintenant;
     let cap = Number.isFinite(pos.cap) ? pos.cap : null;
     if (cap === null && prec && Nav.distanceM(prec, pos) > 3) cap = Nav.capEntre(prec, pos);
     if (cap === null) cap = Number.isFinite(Nav.cap) ? Nav.cap : null;
@@ -1439,6 +1475,7 @@ const Nav = {
     const suite = Nav.prochaine(pr.avance);
     Nav.etape = suite.indice;
     const etape = suite.etape, restant = suite.restant;
+    Nav.restantManoeuvre = restant;
     Nav.afficher(etape, restant);
 
     /* Trois annonces par manœuvre, aux distances où elles servent : le temps

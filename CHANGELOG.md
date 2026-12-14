@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 14/12/2026 — Vue de conduite dynamique
+
+- En guidage, le zoom et l'inclinaison suivent la situation : 17,5 en ville, jusqu'à 15,5 et 60° à 90 km/h en ligne droite, rapprochement jusqu'à 18,5 dans les 250 m avant un virage. Changements lissés. Vitesse du GPS, sinon calculée entre deux relevés. Cache v41.
+
 ## 14/12/2026 — Appui long désactivé en guidage
 
 - Toucher la carte pendant le guidage (zoom, rotation à deux doigts) ne change plus la destination. Hors guidage, l'appui long ignore les gestes à deux doigts. Cache v40.
