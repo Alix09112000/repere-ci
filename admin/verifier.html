@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="robots" content="noindex,nofollow"/>
+<meta name="referrer" content="no-referrer"/>
+<title>Vérifier les propositions — RepèreMaps</title>
+<link rel="icon" href="../logo-icon.svg"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
+<style>
+:root{--accent:#0B7A70;--ink:#10231F;--doux:#667F75;--fond:#f3f7f6;--ligne:#e2ebe7}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fond);color:var(--ink)}
+header{position:sticky;top:0;z-index:1000;background:#fff;border-bottom:1px solid var(--ligne);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}
+main{max-width:760px;margin:0 auto;padding:14px 14px 60px}
+.carte{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 10px rgba(10,40,50,.07);margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:600;color:var(--doux);margin:0 0 6px}
+input[type=password],input[type=text]{width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #c9d6d1;border-radius:10px}
+button{font:inherit;cursor:pointer}
+.bouton{border:0;border-radius:22px;padding:11px 18px;font-weight:700;font-size:15px}
+.principal{background:var(--accent);color:#fff}
+.second{background:#fff;color:var(--ink);border:1px solid #c9d6d1}
+.refuser{background:#fff;color:#9b2a21;border:1px solid #e9b8b3}
+.onglets{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.onglets button{border:1px solid #c9d6d1;background:#fff;border-radius:18px;padding:8px 14px;font-weight:600;white-space:nowrap}
+.onglets button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+#carte{height:260px;border-radius:16px;margin-bottom:12px;background:#dfe9e5}
+.prop h2{font-size:17px;margin:0 0 4px}
+.genre{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:12px;background:#d8eeec;color:#0e4d48;margin-bottom:8px}
+.meta{font-size:13px;color:var(--doux);line-height:1.5;margin:0 0 10px}
+.desc{font-size:14px;line-height:1.5;background:var(--fond);border-radius:10px;padding:10px;margin:0 0 10px;white-space:pre-wrap}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.actions a{font-size:14px;color:var(--accent);font-weight:600;margin-right:auto}
+.motif{margin-top:10px;display:none}
+.motif.on{display:block}
+.motif .actions{margin-top:8px}
+.vide,.erreur{color:var(--doux);text-align:center;padding:30px 10px}
+.erreur{color:#9b2a21}
+.note{font-size:13px;color:var(--doux);line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#10231F;color:#fff;
+  padding:12px 18px;border-radius:12px;font-size:14px;z-index:2000;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%}
+.toast.on{opacity:1}
+[hidden]{display:none !important}
+</style>
+</head>
+<body>
+<header>
+  <img src="../logo-icon.svg" alt="" width="28" height="28"/>
+  <h1>Vérifier les propositions</h1>
+  <button type="button" class="bouton second" id="deconnexion" hidden>Fermer la session</button>
+</header>
+<main>
+  <section class="carte" id="connexion">
+    <label for="cle">Clé d’administration (ADMIN_KEY de Railway)</label>
+    <input type="password" id="cle" autocomplete="off" spellcheck="false"/>
+    <p class="note">La clé reste dans cet onglet uniquement (elle est oubliée à sa fermeture). Elle n’est jamais enregistrée dans le site.</p>
+    <button type="button" class="bouton principal" id="entrer">Ouvrir</button>
+    <p class="erreur" id="erreurConnexion" hidden></p>
+  </section>
+
+  <section id="espace" hidden>
+    <div class="onglets" role="tablist">
+      <button type="button" class="on" data-statut="en_attente" role="tab">En attente <span id="nbAttente"></span></button>
+      <button type="button" data-statut="acceptee" role="tab">Acceptées</button>
+      <button type="button" data-statut="refusee" role="tab">Refusées</button>
+    </div>
+    <div id="carte"></div>
+    <div id="liste" aria-live="polite"></div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script>
+'use strict';
+const API = 'https://api-production-0a0674ae.up.railway.app';
+const CLE_PUBLIQUE = 'rc_pub_SY5jcNHPayDaZhaPEIsVUpJJBfG098Qd';
+const $ = (id) => document.getElementById(id);
+const CATEGORIES = { pharmacie: 'Pharmacie', sante: 'Santé', marche: 'Marché', commerce: 'Commerce',
+  restaurant: 'Restaurant / maquis', ecole: 'École', banque: 'Banque', station: 'Station-service',
+  culte: 'Lieu de culte', administration: 'Administration', autre: 'Autre lieu public' };
+let statut = 'en_attente', carte = null, couche = null, marqueurs = {};
+
+function cle() { try { return sessionStorage.getItem('repere_admin') || ''; } catch (e) { return ''; } }
+function toast(t) {
+  const e = $('toast'); e.textContent = t; e.classList.add('on');
+  clearTimeout(toast.m); toast.m = setTimeout(() => e.classList.remove('on'), 2600);
+}
+async function appel(chemin, options) {
+  const o = Object.assign({}, options);
+  o.headers = Object.assign({ 'X-API-Key': CLE_PUBLIQUE, 'X-Admin-Key': cle() }, o.headers || {});
+  const r = await fetch(API + chemin, o);
+  let d = null;
+  try { d = await r.json(); } catch (e) {}
+  if (!r.ok) { const err = new Error((d && d.detail) || ('Erreur ' + r.status)); err.statut = r.status; throw err; }
+  return d;
+}
+function el(tag, classe, texte) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texte != null) e.textContent = texte;
+  return e;
+}
+function date(iso) {
+  const t = Date.parse(iso || ''); if (!Number.isFinite(t)) return '';
+  return new Date(t).toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+function initCarte() {
+  if (carte) return;
+  carte = L.map('carte', { zoomControl: true }).setView([6.5, -3], 5);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    { maxZoom: 19, attribution: '© les contributeurs OpenStreetMap' }).addTo(carte);
+  couche = L.layerGroup().addTo(carte);
+}
+
+async function charger() {
+  const liste = $('liste');
+  liste.replaceChildren(el('p', 'vide', 'Chargement…'));
+  try {
+    const d = await appel('/propositions?statut=' + statut + '&limite=200');
+    afficher(d.propositions || []);
+    if (statut === 'en_attente') $('nbAttente').textContent = '(' + (d.propositions || []).length + ')';
+  } catch (e) {
+    if (e.statut === 403 || e.statut === 503) { deconnecter(e.statut === 403 ? 'Clé refusée.' : e.message); return; }
+    liste.replaceChildren(el('p', 'erreur', 'Chargement impossible : ' + e.message));
+  }
+}
+
+function afficher(props) {
+  const liste = $('liste');
+  liste.replaceChildren();
+  couche.clearLayers(); marqueurs = {};
+  if (!props.length) {
+    liste.appendChild(el('p', 'vide', statut === 'en_attente' ? 'Rien à vérifier pour le moment.' : 'Aucune proposition.'));
+    return;
+  }
+  const points = [];
+  props.forEach((p) => {
+    const m = L.marker([p.lat, p.lng]).addTo(couche).bindTooltip(p.nom || p.libelle);
+    marqueurs[p.id] = m; points.push([p.lat, p.lng]);
+    const c = el('article', 'carte prop');
+    c.id = 'p' + p.id;
+    c.appendChild(el('span', 'genre', p.libelle));
+    c.appendChild(el('h2', '', p.nom || '(sans nom)'));
+    const infos = [];
+    if (p.categorie) infos.push('Catégorie : ' + (CATEGORIES[p.categorie] || p.categorie));
+    if (p.lieu_ref) infos.push('Lieu concerné : ' + p.lieu_ref.replace(/^lieu:/, ''));
+    infos.push('Position : ' + p.lat.toFixed(5) + ', ' + p.lng.toFixed(5));
+    infos.push('Reçue le ' + date(p.cree_le));
+    if (p.decide_le) infos.push('Décidée le ' + date(p.decide_le) + (p.motif ? ' — motif : ' + p.motif : ''));
+    const meta = el('p', 'meta'); meta.textContent = infos.join('\n'); meta.style.whiteSpace = 'pre-line';
+    c.appendChild(meta);
+    if (p.description) c.appendChild(el('p', 'desc', p.description));
+    const actions = el('div', 'actions');
+    const voir = el('a', '', 'Voir sur la carte');
+    voir.href = '#';
+    voir.addEventListener('click', (e) => { e.preventDefault(); carte.setView([p.lat, p.lng], 18); m.openTooltip();
+      window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    const sat = el('a', '', 'Satellite ↗');
+    sat.href = 'https://www.google.com/maps/@' + p.lat + ',' + p.lng + ',120m/data=!3m1!1e3';
+    sat.target = '_blank'; sat.rel = 'noopener noreferrer';
+    sat.style.marginRight = 'auto';
+    voir.style.marginRight = '12px';
+    actions.append(voir, sat);
+    if (p.statut === 'en_attente') {
+      const ok = el('button', 'bouton principal', p.genre === 'ajout' ? 'Accepter et publier' : 'Accepter');
+      ok.type = 'button';
+      const non = el('button', 'bouton refuser', 'Refuser');
+      non.type = 'button';
+      actions.append(non, ok);
+      c.appendChild(actions);
+      const motif = el('div', 'motif');
+      const champ = el('input'); champ.type = 'text'; champ.maxLength = 200;
+      champ.placeholder = 'Motif visible par le contributeur (facultatif)';
+      const conf = el('div', 'actions');
+      const annuler = el('button', 'bouton second', 'Annuler'); annuler.type = 'button';
+      const confirmer = el('button', 'bouton refuser', 'Confirmer le refus'); confirmer.type = 'button';
+      conf.append(annuler, confirmer);
+      motif.append(champ, conf);
+      c.appendChild(motif);
+      non.addEventListener('click', () => { motif.classList.add('on'); champ.focus(); });
+      annuler.addEventListener('click', () => motif.classList.remove('on'));
+      ok.addEventListener('click', () => decider(p, 'acceptee', null, [ok, non]));
+      confirmer.addEventListener('click', () => decider(p, 'refusee', champ.value.trim() || null, [ok, non, confirmer]));
+    } else {
+      c.appendChild(actions);
+    }
+    liste.appendChild(c);
+  });
+  if (points.length === 1) carte.setView(points[0], 17);
+  else carte.fitBounds(points, { padding: [30, 30], maxZoom: 17 });
+}
+
+async function decider(p, choix, motif, boutons) {
+  boutons.forEach((b) => { b.disabled = true; });
+  try {
+    const d = await appel('/propositions/' + p.id + '/decision', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ statut: choix, motif })
+    });
+    toast(choix === 'acceptee' ? (d.publie ? 'Acceptée et publiée sur la carte.' : 'Acceptée.') : 'Refusée.');
+    const c = $('p' + p.id); if (c) c.remove();
+    if (marqueurs[p.id]) couche.removeLayer(marqueurs[p.id]);
+    const n = $('liste').querySelectorAll('.prop').length;
+    $('nbAttente').textContent = '(' + n + ')';
+    if (!n) $('liste').replaceChildren(el('p', 'vide', 'Rien à vérifier pour le moment.'));
+  } catch (e) {
+    toast('Échec : ' + e.message);
+    boutons.forEach((b) => { b.disabled = false; });
+  }
+}
+
+function ouvrirEspace() {
+  $('connexion').hidden = true; $('espace').hidden = false; $('deconnexion').hidden = false;
+  initCarte(); setTimeout(() => carte.invalidateSize(), 50);
+  charger();
+}
+function deconnecter(message) {
+  try { sessionStorage.removeItem('repere_admin'); } catch (e) {}
+  $('espace').hidden = true; $('deconnexion').hidden = true; $('connexion').hidden = false;
+  $('cle').value = '';
+  const e = $('erreurConnexion'); e.hidden = !message; e.textContent = message || '';
+}
+$('entrer').addEventListener('click', async () => {
+  const v = $('cle').value.trim();
+  if (!v) return;
+  try { sessionStorage.setItem('repere_admin', v); } catch (e) {}
+  $('erreurConnexion').hidden = true;
+  ouvrirEspace();
+});
+$('cle').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('entrer').click(); });
+$('deconnexion').addEventListener('click', () => deconnecter());
+document.querySelectorAll('.onglets button').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.onglets button').forEach((x) => x.classList.toggle('on', x === b));
+  statut = b.dataset.statut; charger();
+}));
+if (cle()) ouvrirEspace();
+</script>
+</body>
+</html>
