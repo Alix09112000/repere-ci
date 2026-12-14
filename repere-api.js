@@ -522,24 +522,24 @@ const Partage = {
 
 /* ═══ TYPES DE SIGNALEMENT ═══
    Durées reprises de signalements.py : elles sont affichées à l'utilisateur,
-   les deux listes doivent rester d'accord. */
+   les deux listes doivent rester d'accord. icone : nom pour Icones.svg. */
 const SIGNAUX = [
   { id: 'embouteillage', nom: 'Embouteillage', duree: '45 min',
-    svg: '<path d="M4 7h16M4 12h16M4 17h16"/>' },
+    icone: 'car-front' },
   { id: 'accident', nom: 'Accident', duree: '2 h',
-    svg: '<circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16v1"/>' },
+    icone: 'siren' },
   { id: 'inondation', nom: 'Inondation', duree: '6 h',
-    svg: '<path d="M3 15c3-3 6 3 9 0s6-3 9 0M3 20c3-3 6 3 9 0s6-3 9 0"/>' },
+    icone: 'waves' },
   { id: 'route_coupee', nom: 'Route coupée', duree: '12 h',
-    svg: '<path d="M4 12h16M8 6l8 12"/>' },
+    icone: 'ban' },
   { id: 'barrage', nom: 'Barrage', duree: '1 h 30',
-    svg: '<path d="M3 9h18v6H3z"/><path d="M7 9v6M12 9v6M17 9v6"/>' },
+    icone: 'shield-alert' },
   { id: 'travaux', nom: 'Travaux', duree: '7 jours',
-    svg: '<path d="M3 20h18"/><path d="M6 20V9l6-5 6 5v11"/>' },
+    icone: 'construction' },
   { id: 'nid_de_poule', nom: 'Nid-de-poule', duree: '30 jours',
-    svg: '<ellipse cx="12" cy="14" rx="7" ry="4"/><path d="M5 14c0-4 3-7 7-7"/>' },
+    icone: 'circle-dot' },
   { id: 'danger', nom: 'Autre danger', duree: '3 h',
-    svg: '<path d="M12 4l9 16H3z"/><path d="M12 10v4"/>' }
+    icone: 'triangle-alert' }
 ];
 
 /* Les cinq façons d'enrichir la base d'adresses. */
