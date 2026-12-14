@@ -8,17 +8,17 @@ const code=app.slice(app.indexOf('/* VUE-DYNAMIQUE-DEBUT'),app.indexOf('/* VUE-D
 const vue=new Function(code+'; return vueDynamique;')();
 
 test('en ville, loin du virage : vue rapprochée standard',()=>{
-  assert.deepEqual(vue(6,800),{zoom:17.5,pitch:45});
+  assert.deepEqual(vue(6,800),{zoom:16.3,pitch:60});
 });
 test('sur l’autoroute, longue ligne droite : on dézoome et on incline',()=>{
   const v=vue(30,3000);
-  assert.equal(v.zoom,15.5); assert.equal(v.pitch,60);
+  assert.equal(v.zoom,15); assert.equal(v.pitch,65);
 });
 test('à l’approche d’un virage, on se rapproche même en roulant vite',()=>{
   assert.ok(vue(25,100).zoom>vue(25,600).zoom);
-  assert.equal(vue(10,0).zoom,18.5);
-  assert.ok(vue(25,100).pitch<=45);
+  assert.equal(vue(10,0).zoom,17.3);
+  assert.ok(vue(25,100).pitch<=55);
 });
 test('vitesse inconnue : vue de ville',()=>{
-  assert.deepEqual(vue(undefined,null),{zoom:17.5,pitch:45});
+  assert.deepEqual(vue(undefined,null),{zoom:16.3,pitch:60});
 });

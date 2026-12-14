@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 14/12/2026 — Vue de conduite plus large
+
+- Zoom de conduite abaissé d'environ un niveau (16,3 en ville, 15 à 90 km/h, 17,3 au carrefour), inclinaison 55–65° (maximum 70°), position placée plus bas sur l'écran pour voir plus de route devant. Cache v42.
+
 ## 14/12/2026 — Vue de conduite dynamique
 
 - En guidage, le zoom et l'inclinaison suivent la situation : 17,5 en ville, jusqu'à 15,5 et 60° à 90 km/h en ligne droite, rapprochement jusqu'à 18,5 dans les 250 m avant un virage. Changements lissés. Vitesse du GPS, sinon calculée entre deux relevés. Cache v41.
