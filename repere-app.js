@@ -272,6 +272,11 @@ function majBarreGuidage(avance) {
 }
 /* Marqueur de guidage : flèche orientée dans le sens de marche (la carte,
    elle, reste orientée au nord : Leaflet ne sait pas la faire tourner). */
+function capAffiche(cap) {
+  if (!Number.isFinite(cap) || !map.estMapLibre) return cap;
+  // En suivi, la carte va prendre ce cap : la flèche pointe vers le haut.
+  return Nav.suiviAuto !== false && Nav.actif ? 0 : cap - map.getBearing();
+}
 function flecheNavigation(cap) {
   const angle = Number.isFinite(cap) ? cap : 0;
   const forme = Number.isFinite(cap)
@@ -1176,6 +1181,8 @@ const Nav = {
   recentrer(pos) {
     const p = pos || Nav.dernierPoint;
     if (!p) return;
+    // Moteur MapLibre : la carte tourne dans le sens de marche et s'incline.
+    if (map.estMapLibre) { map.vueGuidage(p, Nav.cap); return; }
     if (map.getZoom() < 17) map.setView([p.lat, p.lng], 17, { animate: true });
     else map.panTo([p.lat, p.lng], { animate: true, duration: .45 });
   },
@@ -1329,6 +1336,7 @@ const Nav = {
     if (Nav.veille !== null) { navigator.geolocation.clearWatch(Nav.veille); Nav.veille = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     Nav.actif = false;
+    if (map.estMapLibre) map.vueNormale();
     etatSignalGPS('Guidage terminé', 'waiting');
     $('consigne').classList.remove('on');
     document.querySelector('#scrCarte .mapwrap').classList.remove('guidage');
@@ -1383,7 +1391,8 @@ const Nav = {
     if (cap === null) cap = Number.isFinite(Nav.cap) ? Nav.cap : null;
     Nav.cap = cap;
     Nav.dernierPoint = { lat: pos.lat, lng: pos.lng };
-    const iconeNav = flecheNavigation(cap);
+    // Carte tournée (MapLibre) : la flèche s'oriente par rapport à la carte.
+    const iconeNav = flecheNavigation(capAffiche(cap));
     if (marqueurMoi) { marqueurMoi.setLatLng([pos.lat, pos.lng]); marqueurMoi.setIcon(iconeNav); }
     else marqueurMoi = L.marker([pos.lat, pos.lng], { icon: iconeNav, zIndexOffset: 1000 }).addTo(map);
     // Carte qui suit de près, comme une appli de guidage.
@@ -2346,3 +2355,11 @@ $('navRecentrer').addEventListener('click', () => {
   Nav.recentrer();
 });
 $('navQuitter').addEventListener('click', () => $('btnFinGuidage').click());
+
+/* Moteur MapLibre : quand on fait tourner la carte à la main, la flèche de
+   guidage garde la direction réelle. */
+if (map.estMapLibre) {
+  map.on('rotate', () => {
+    if (marqueurMoi && Nav.actif && Number.isFinite(Nav.cap)) marqueurMoi.setIcon(flecheNavigation(capAffiche(Nav.cap)));
+  });
+}

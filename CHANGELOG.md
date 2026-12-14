@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 14/12/2026 — Moteur de carte MapLibre (essai)
+
+- Nouveau `repere-carte.js` : la partie de Leaflet utilisée par l'appli, redessinée par MapLibre. Activé seulement avec `?moteur=maplibre` (mémorisé ; `?moteur=leaflet` pour revenir). Sans ce réglage, rien ne change.
+- En guidage avec MapLibre : la carte tourne dans le sens de marche, s'incline (50°) et place la position dans le bas de l'écran ; retour à plat en quittant.
+- Tous les parcours navigateur passent dans les deux moteurs ; la CI les rejoue avec MapLibre. Cache v37.
+
 ## 14/12/2026 — Feux et stops sur le trajet
 
 - Pictogrammes de feux tricolores, stops et cédez-le-passage sur le tracé (données OpenStreetMap via POST /lieux/sur-trajet).

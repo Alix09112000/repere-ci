@@ -153,3 +153,14 @@
 .repere-signal svg{display:block;margin:auto}
 .repere-route-signaux{margin:4px 0 0;font-size:13px;color:var(--ink-2,#3B4A50);display:flex;align-items:center;gap:6px}
 .repere-route-signaux::before{content:"";width:8px;height:16px;border-radius:3px;background:linear-gradient(#EF4444 0 33%,#F59E0B 33% 66%,#22C55E 66%);flex:none}
+
+/* Moteur MapLibre (essai, ?moteur=maplibre) */
+.repere-maplibre .repere-attribution{position:absolute;right:0;bottom:8px;z-index:3;font-size:9px;line-height:1.5;padding:0 6px;background:rgba(255,255,255,.85);border-radius:8px 0 0 8px;max-width:70%}
+#scrCarte .repere-maplibre .repere-attribution{bottom:calc(var(--repere-sheet-h, 0px) + 6px)}
+#scrCarte.repere-guiding .repere-maplibre .repere-attribution,#scrCarte.repere-route-preview .repere-maplibre .repere-attribution{bottom:8px}
+.repere-attribution a{color:inherit}
+.repere-ml-marqueur{cursor:pointer}
+.repere-ml-icone{box-sizing:border-box}
+.repere-ml-etiquette{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);white-space:nowrap;pointer-events:none;background:#fff;color:#13232A;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.repere-ml-bulle .maplibregl-popup-content{border-radius:var(--r,14px);background:var(--surface,#fff);color:var(--ink,#13232A);box-shadow:var(--sh,0 6px 20px rgba(0,0,0,.18));padding:12px 14px;font-size:14px;line-height:1.45}
+.repere-ml-bulle .maplibregl-popup-close-button{font-size:18px;padding:2px 8px}
