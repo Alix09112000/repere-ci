@@ -264,6 +264,13 @@ async function chargerSignaux(ligne) {
 let marqueurMoi = null;
 /* Barre du bas pendant le guidage : temps et distance restants, heure
    d'arrivée (sans trafic en temps réel), Recentrer et Quitter. */
+/* Vitesse actuelle (GPS), affichée en bas à gauche pendant le guidage. */
+function majVitesse() {
+  const z = $('navVitesse');
+  if (!z) return;
+  z.hidden = !Nav.actif;
+  $('navVitesseVal').textContent = Number.isFinite(Nav.vitesse) ? String(Math.round(Nav.vitesse * 3.6)) : '--';
+}
 function majBarreGuidage(avance) {
   if (!Nav.route || !Nav.longueur) return;
   const reste = Math.max(0, Nav.longueur - (Number(avance) || 0));
@@ -288,16 +295,17 @@ function majBarreGuidage(avance) {
    Zoom en niveaux Leaflet. */
 function vueDynamique(vitesse, restant) {
   const v = Number.isFinite(vitesse) && vitesse > 0 ? vitesse : 0;
-  // 30 km/h (8,3 m/s) et moins : 16,3 ; 90 km/h (25 m/s) et plus : 15.
+  // Comme une appli de navigation : vue rapprochée, bâtiments lisibles.
+  // 30 km/h et moins : 18,3 ; 90 km/h et plus : 17 (on voit venir la route).
   const k = Math.max(0, Math.min(1, (v - 8.3) / (25 - 8.3)));
-  let zoom = 16.3 - 1.3 * k;
-  let pitch = 60 + 5 * k;
-  // Virage à moins de 250 m : on se rapproche un peu, jusqu'à 17,3 au carrefour.
+  let zoom = 18.3 - 1.3 * k;
+  const pitch = 60;
+  // Virage à moins de 250 m : on se rapproche jusqu'à 18,8 au carrefour.
   if (Number.isFinite(restant) && restant < 250) {
-    const approche = 17.3 - (Math.max(0, restant) / 250) * 1.0;
-    if (approche > zoom) { zoom = approche; pitch = Math.min(pitch, 55); }
+    const approche = 18.8 - (Math.max(0, restant) / 250) * 0.8;
+    if (approche > zoom) zoom = approche;
   }
-  return { zoom: Math.round(zoom * 100) / 100, pitch: Math.round(pitch) };
+  return { zoom: Math.round(zoom * 100) / 100, pitch: pitch };
 }
 /* VUE-DYNAMIQUE-FIN */
 function capAffiche(cap) {
@@ -305,8 +313,20 @@ function capAffiche(cap) {
   // En suivi, la carte va prendre ce cap : la flèche pointe vers le haut.
   return Nav.suiviAuto !== false && Nav.actif ? 0 : cap - map.getBearing();
 }
+/* Voiture vue de dessus (dessin original) pour le mode voiture. */
+const VOITURE_SVG = '<svg viewBox="0 0 40 56" width="40" height="56" aria-hidden="true">' +
+  '<path d="M20 1 27 9H13z" fill="#fff" stroke="#0F3B57" stroke-width="1.5" stroke-linejoin="round"/>' +
+  '<rect x="8" y="11" width="24" height="42" rx="10" fill="#F4F7FA" stroke="#0F3B57" stroke-width="2"/>' +
+  '<path d="M11 24q9-5 18 0l-2 7H13z" fill="#1E3A5F"/><path d="M12 44h16l-2-6H14z" fill="#1E3A5F"/>' +
+  '<rect x="11" y="50" width="5" height="2.5" rx="1" fill="#E11D48"/><rect x="24" y="50" width="5" height="2.5" rx="1" fill="#E11D48"/></svg>';
 function flecheNavigation(cap) {
   const angle = Number.isFinite(cap) ? cap : 0;
+  if (Nav.route && Nav.route.mode === 'voiture' && Number.isFinite(cap)) {
+    return L.divIcon({
+      className: 'repere-nav-voiture', iconSize: [40, 56], iconAnchor: [20, 30],
+      html: '<span style="display:block;width:40px;height:56px;transform:rotate(' + angle + 'deg);transform-origin:20px 30px">' + VOITURE_SVG + '</span>'
+    });
+  }
   const forme = Number.isFinite(cap)
     ? '<path d="M12 2 20 21 12 17 4 21z" fill="#0F766E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
     : '<circle cx="12" cy="12" r="7" fill="#0F766E" stroke="#fff" stroke-width="3"/>';
@@ -1330,6 +1350,11 @@ const Nav = {
     Nav.zoomLisse = null;
     $('navRecentrer').hidden = true;
     majBarreGuidage(0);
+    majVitesse();
+    if (map.estMapLibre) map.batiments3D(true);
+    // Trait plus épais en conduite : il se lit d'un coup d'œil.
+    if (lignesRestantes[0]) lignesRestantes[0].setStyle({ weight: 20 });
+    if (lignesRestantes[1]) lignesRestantes[1].setStyle({ weight: 13 });
     $('consigne').classList.add('on');
     // Recherche et filtres n'ont rien à faire là pendant le guidage, et la
     // bande de filtres dépassait sous le bandeau rouge.
@@ -1375,7 +1400,12 @@ const Nav = {
     if (Nav.veille !== null) { navigator.geolocation.clearWatch(Nav.veille); Nav.veille = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     Nav.actif = false;
-    if (map.estMapLibre) map.vueNormale();
+    if (map.estMapLibre) { map.vueNormale(); map.batiments3D(false); }
+    const st = styleModeTrajet();
+    if (lignesRestantes[0]) lignesRestantes[0].setStyle({ weight: st.halo });
+    if (lignesRestantes[1]) lignesRestantes[1].setStyle({ weight: st.epaisseur });
+    if ($('consignePuis')) $('consignePuis').hidden = true;
+    if ($('navVitesse')) $('navVitesse').hidden = true;
     etatSignalGPS('Guidage terminé', 'waiting');
     $('consigne').classList.remove('on');
     document.querySelector('#scrCarte .mapwrap').classList.remove('guidage');
@@ -1400,6 +1430,24 @@ const Nav = {
     else if (mod.indexOf('right') !== -1) d = 'M12 20V10a3 3 0 013-3h4M15 4l4 3-4 3';
     if (m.type === 'arrive') d = 'M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z';
     $('consigneFleche').innerHTML = '<path d="' + d + '"/>';
+  },
+
+  /* « Puis » : la manœuvre suivante quand elle arrive vite après celle-ci
+     (moins de 400 m), comme dans une appli de navigation. */
+  afficherPuis(indice) {
+    const zone = $('consignePuis');
+    if (!zone || !Nav.route) return;
+    const etapes = Nav.route.etapes || [];
+    const ici = etapes[indice], ensuite = etapes[indice + 1];
+    if (!ici || !ensuite || !(Number(ici.distance) < 400)) { zone.hidden = true; return; }
+    const m = ensuite.maneuver || {};
+    const mod = m.modifier || '';
+    let d = 'M12 20V7M6 13l6-6 6 6';
+    if (mod.indexOf('left') !== -1) d = 'M12 20V10a3 3 0 00-3-3H5M9 4L5 7l4 3';
+    else if (mod.indexOf('right') !== -1) d = 'M12 20V10a3 3 0 013-3h4M15 4l4 3-4 3';
+    if (m.type === 'arrive') d = 'M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z';
+    $('puisFleche').innerHTML = '<path d="' + d + '"/>';
+    zone.hidden = false;
   },
 
   avancer(pos) {
@@ -1477,6 +1525,8 @@ const Nav = {
     const etape = suite.etape, restant = suite.restant;
     Nav.restantManoeuvre = restant;
     Nav.afficher(etape, restant);
+    Nav.afficherPuis(suite.indice);
+    majVitesse();
 
     /* Trois annonces par manœuvre, aux distances où elles servent : le temps
        de changer de file, puis juste avant le carrefour. */

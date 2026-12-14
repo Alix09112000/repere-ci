@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 14/12/2026 — Guidage façon Google Maps
+
+- Vue de conduite rapprochée et inclinée à 60° (zoom 18,3 en ville, 17 à 90 km/h, 18,8 au carrefour), voiture placée en bas de l'écran (~78 %).
+- Voiture vue de dessus (dessin original) en mode voiture ; bâtiments en relief pendant le guidage (moteur MapLibre).
+- Pastille « Puis » sous le bandeau quand la manœuvre suivante est à moins de 400 m ; vitesse actuelle en km/h en bas à gauche ; trait plus épais en conduite. Cache v43.
+
 ## 14/12/2026 — Vue de conduite plus large
 
 - Zoom de conduite abaissé d'environ un niveau (16,3 en ville, 15 à 90 km/h, 17,3 au carrefour), inclinaison 55–65° (maximum 70°), position placée plus bas sur l'écran pour voir plus de route devant. Cache v42.

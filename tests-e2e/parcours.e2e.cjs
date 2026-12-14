@@ -285,7 +285,7 @@ test('simulation : la position avance le long du trajet et rien n’est enregist
     await p.waitForFunction(()=>Nav.dernierPoint&&Nav.dernierPoint.lng>-4.0205,null,{timeout:15000});
     assert.equal(Math.round(await p.evaluate(()=>Nav.cap)),90);
     // Vue de conduite : à ~53 km/h loin du virage, on voit plus loin qu'en ville.
-    await p.waitForFunction(()=>Nav.vitesse>10&&Number.isFinite(Nav.zoomLisse)&&Nav.zoomLisse<16.2,null,{timeout:10000});
+    await p.waitForFunction(()=>Nav.vitesse>10&&Number.isFinite(Nav.zoomLisse)&&Nav.zoomLisse<18.2,null,{timeout:10000});
     assert.ok(Math.abs(await p.evaluate(()=>Nav.dernierPoint.lat)-5.3253)<0.0001,'reste sur le tracé');
     // Aucune écriture avec une position inventée.
     const refus=await p.evaluate(()=>Api.signaler({lat:5.3253,lng:-4.02,type:'bouchon'}).then(()=>'envoyé',(e)=>e.message));
@@ -296,6 +296,10 @@ test('simulation : la position avance le long du trajet et rien n’est enregist
     await p.evaluate(()=>map.fire('mousedown',{latlng:L.latLng(5.33,-4.03)}));
     await p.waitForTimeout(900);
     assert.deepEqual(await p.evaluate(()=>[Nav.route.dest.lat,Nav.route.dest.lng]),avant);
+    // Vitesse affichée en km/h, voiture vue de dessus.
+    await p.waitForFunction(()=>/^\d+$/.test(document.getElementById('navVitesseVal').textContent));
+    assert.ok(await p.isVisible('#navVitesse'));
+    assert.equal(await p.locator('.repere-nav-voiture').count(),1);
     await p.screenshot({path:'/tmp/apercu-simulation.png'});
     await p.click('#navQuitter');
     assert.deepEqual(b.erreurs,[]);
