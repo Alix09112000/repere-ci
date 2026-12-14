@@ -679,15 +679,31 @@ const MANOEUVRES = {
   'end of road-right': 'Au bout, à droite'
 };
 
+/* Toute direction OSRM/Valhalla en français, y compris celles que la table
+   ne prévoit pas (« slight left » sortait « Prends à slight gauche »). */
+const DIRECTIONS = {
+  'left': 'à gauche', 'right': 'à droite',
+  'slight left': 'légèrement à gauche', 'slight right': 'légèrement à droite',
+  'sharp left': 'franchement à gauche', 'sharp right': 'franchement à droite',
+  'straight': 'tout droit', 'uturn': 'demi-tour'
+};
 function direManoeuvre(pas) {
   const m = pas.maneuver || {};
   const cle = (m.type || '') + '-' + (m.modifier || 'straight');
-  let t = MANOEUVRES[cle];
+  // Au rond-point, le numéro de sortie est l'information utile.
+  let t = (m.type === 'roundabout' || m.type === 'rotary') && m.exit ? null : MANOEUVRES[cle];
   if (!t) {
+    const dir = DIRECTIONS[m.modifier] || '';
     if (m.type === 'roundabout' || m.type === 'rotary')
       t = 'Au rond-point, prends la ' + (m.exit || 1) + 'e sortie';
-    else if (m.modifier)
-      t = 'Prends à ' + m.modifier.replace('left', 'gauche').replace('right', 'droite');
+    else if (m.modifier === 'uturn') t = 'Fais demi-tour';
+    else if (m.type === 'on ramp') t = 'Prends la bretelle' + (dir && dir !== 'tout droit' ? ' ' + dir : '');
+    else if (m.type === 'off ramp') t = 'Prends la sortie' + (dir && dir !== 'tout droit' ? ' ' + dir : '');
+    else if (m.type === 'fork') t = 'À l\u2019embranchement, ' + (dir || 'continue');
+    else if (m.type === 'merge') t = 'Insère-toi' + (dir && dir !== 'tout droit' ? ' ' + dir : '');
+    else if (m.type === 'end of road') t = 'Au bout de la route, ' + (dir || 'continue');
+    else if (dir === 'tout droit') t = 'Continue tout droit';
+    else if (dir) t = (m.type === 'turn' ? 'Tourne ' : 'Continue ') + dir;
     else t = 'Continue';
   }
   const rue = (pas.name || '').trim();
