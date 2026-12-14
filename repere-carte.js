@@ -157,7 +157,7 @@
         center: [-4.0083, 5.3364], zoom: 13,
         maxZoom: mz(o.maxZoom || 20), minZoom: Math.max(0, mz(o.minZoom || 1)),
         attributionControl: false, interactive: !fixe, fadeDuration: 0,
-        dragRotate: true, touchPitch: true, pitchWithRotate: true
+        dragRotate: true, touchPitch: true, pitchWithRotate: true, maxPitch: 70
       });
       this._couchesGL = [];
       this._popupOuvert = null;
@@ -238,11 +238,11 @@
     getBearing() { return this._gl.getBearing(); }
     vueGuidage(p, cap, vue) {
       const h = this._conteneur.clientHeight || 600;
-      const zoom = vue && Number.isFinite(vue.zoom) ? vue.zoom : 17.5;
-      const pitch = vue && Number.isFinite(vue.pitch) ? vue.pitch : 50;
+      const zoom = vue && Number.isFinite(vue.zoom) ? vue.zoom : 16.3;
+      const pitch = vue && Number.isFinite(vue.pitch) ? vue.pitch : 60;
       const o = { center: [p.lng, p.lat], zoom: mz(zoom), pitch: pitch, duration: 900,
         // La position se place dans le bas de l'écran : on voit la route devant.
-        padding: { top: Math.round(h * 0.35), bottom: 0, left: 0, right: 0 } };
+        padding: { top: Math.round(h * 0.5), bottom: 0, left: 0, right: 0 } };
       if (Number.isFinite(cap)) o.bearing = cap;
       this._gl.easeTo(o);
       return this;

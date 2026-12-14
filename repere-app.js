@@ -288,14 +288,14 @@ function majBarreGuidage(avance) {
    Zoom en niveaux Leaflet. */
 function vueDynamique(vitesse, restant) {
   const v = Number.isFinite(vitesse) && vitesse > 0 ? vitesse : 0;
-  // 30 km/h (8,3 m/s) et moins : 17,5 ; 90 km/h (25 m/s) et plus : 15,5.
+  // 30 km/h (8,3 m/s) et moins : 16,3 ; 90 km/h (25 m/s) et plus : 15.
   const k = Math.max(0, Math.min(1, (v - 8.3) / (25 - 8.3)));
-  let zoom = 17.5 - 2 * k;
-  let pitch = 45 + 15 * k;
-  // Virage à moins de 250 m : on se rapproche jusqu'à 18,5 au carrefour.
+  let zoom = 16.3 - 1.3 * k;
+  let pitch = 60 + 5 * k;
+  // Virage à moins de 250 m : on se rapproche un peu, jusqu'à 17,3 au carrefour.
   if (Number.isFinite(restant) && restant < 250) {
-    const approche = 18.5 - (Math.max(0, restant) / 250) * 1.5;
-    if (approche > zoom) { zoom = approche; pitch = Math.min(pitch, 45); }
+    const approche = 17.3 - (Math.max(0, restant) / 250) * 1.0;
+    if (approche > zoom) { zoom = approche; pitch = Math.min(pitch, 55); }
   }
   return { zoom: Math.round(zoom * 100) / 100, pitch: Math.round(pitch) };
 }
