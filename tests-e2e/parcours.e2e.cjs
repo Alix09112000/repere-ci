@@ -200,6 +200,12 @@ test('guidage : le trait restant se raccourcit et la barre du bas suit',async()=
     assert.match(await p.textContent('#tSignaux'),/1 feu · 1 stop/);
     assert.equal(await p.locator('.repere-signal-feu').count(),1);
     assert.equal(await p.locator('.repere-signal-stop').count(),1);
+    // Vue d'ensemble (zoom < 15) : pictogrammes masqués ; de près : visibles.
+    // Le cadrage du trajet peut encore être en cours : on insiste jusqu'au zoom 13.
+    await p.waitForFunction(()=>{if(map.getZoom()<15)return true;map.setView([5.3303,-4.0213],13,{animate:false});map.fire('zoomend');return false;},null,{polling:200,timeout:10000});
+    assert.ok(!(await p.locator('.repere-signal-feu').isVisible()));
+    await p.evaluate(()=>{map.setView([5.3303,-4.0213],17,{animate:false});map.fire('zoomend');});
+    assert.ok(await p.locator('.repere-signal-feu').isVisible());
     const envoi=b.appels.find((x)=>x.chemin==='/lieux/sur-trajet');
     assert.ok(envoi&&JSON.parse(envoi.corps).points.length>=2);
     await p.click('#btnDemarrer');

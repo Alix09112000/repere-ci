@@ -164,3 +164,4 @@
 .repere-ml-etiquette{position:absolute;left:50%;bottom:100%;transform:translate(-50%,-4px);white-space:nowrap;pointer-events:none;background:#fff;color:#13232A;font-size:11px;font-weight:700;padding:2px 7px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .repere-ml-bulle .maplibregl-popup-content{border-radius:var(--r,14px);background:var(--surface,#fff);color:var(--ink,#13232A);box-shadow:var(--sh,0 6px 20px rgba(0,0,0,.18));padding:12px 14px;font-size:14px;line-height:1.45}
 .repere-ml-bulle .maplibregl-popup-close-button{font-size:18px;padding:2px 8px}
+.repere-signaux-loin .repere-signal{display:none}
