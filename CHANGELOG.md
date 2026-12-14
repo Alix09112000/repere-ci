@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 14/12/2026 — Nouvelle carte MapLibre par défaut (v48)
+
+- MapLibre devient le moteur de carte pour tous (carte qui tourne en guidage, cadrage du trajet). Sans WebGL, ou avec ?moteur=leaflet, l'ancien moteur reste disponible.
+- La CI rejoue tous les parcours avec les deux moteurs. Version 48.
+
 ## 14/12/2026 — Guidage plus stable, carte jamais vide (v47)
 
 - Zoom par paliers d'un demi-niveau (recul immédiat si le tronçon ne tient plus, rapprochement seulement au-delà de 0,75) ; MapLibre n'annule plus les tuiles en cours de chargement ; inclinaison maximale ramenée à 60°.
