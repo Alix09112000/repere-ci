@@ -289,6 +289,11 @@ test('simulation : la position avance le long du trajet et rien n’est enregist
     const refus=await p.evaluate(()=>Api.signaler({lat:5.3253,lng:-4.02,type:'bouchon'}).then(()=>'envoyé',(e)=>e.message));
     assert.match(refus,/simulation/);
     assert.ok(!b.appels.some((x)=>x.methode==='POST'&&/signalements|geocode|suivi/.test(x.chemin)));
+    // Toucher longuement la carte en guidage ne change pas la destination.
+    const avant=await p.evaluate(()=>[Nav.route.dest.lat,Nav.route.dest.lng]);
+    await p.evaluate(()=>map.fire('mousedown',{latlng:L.latLng(5.33,-4.03)}));
+    await p.waitForTimeout(900);
+    assert.deepEqual(await p.evaluate(()=>[Nav.route.dest.lat,Nav.route.dest.lng]),avant);
     await p.screenshot({path:'/tmp/apercu-simulation.png'});
     await p.click('#navQuitter');
     assert.deepEqual(b.erreurs,[]);

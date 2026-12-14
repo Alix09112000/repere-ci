@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 14/12/2026 — Appui long désactivé en guidage
+
+- Toucher la carte pendant le guidage (zoom, rotation à deux doigts) ne change plus la destination. Hors guidage, l'appui long ignore les gestes à deux doigts. Cache v40.
+
 ## 14/12/2026 — Mode simulation de trajet
 
 - `?simulation=1` : une fausse position part d'un point choisi (« Départ ici », par défaut le Plateau) et avance le long du trajet à la vitesse prévue (×1, ×2, ×4). Bandeau « SIMULATION » permanent ; « Quitter » le désactive.
