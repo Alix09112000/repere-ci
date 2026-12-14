@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 14/12/2026 — Feux et stops sur le trajet
+
+- Pictogrammes de feux tricolores, stops et cédez-le-passage sur le tracé (données OpenStreetMap via POST /lieux/sur-trajet).
+- Comptage sous le trajet (« 3 feux · 1 stop sur ce trajet »), signalé comme pouvant être incomplet.
+- En guidage, le bandeau annonce le prochain feu ou stop à moins de 300 m.
+- Cache v36.
+
 ## 14/12/2026 — Guidage façon appli de navigation
 
 - Le trait restant se raccourcit à chaque position GPS (la partie faite devient discrète).

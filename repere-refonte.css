@@ -147,3 +147,9 @@
 #scrCarte.repere-guiding ~ .tabs,#app:has(#scrCarte.repere-guiding.on) .tabs{display:none}
 #scrCarte.repere-guiding .cmds{bottom:120px}
 .repere-nav-fleche{background:none;border:0}
+
+/* Feux et stops sur le trajet */
+.repere-signal{background:none;border:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.35))}
+.repere-signal svg{display:block;margin:auto}
+.repere-route-signaux{margin:4px 0 0;font-size:13px;color:var(--ink-2,#3B4A50);display:flex;align-items:center;gap:6px}
+.repere-route-signaux::before{content:"";width:8px;height:16px;border-radius:3px;background:linear-gradient(#EF4444 0 33%,#F59E0B 33% 66%,#22C55E 66%);flex:none}

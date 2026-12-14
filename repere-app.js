@@ -207,6 +207,51 @@ const coucheAlternatives = L.layerGroup().addTo(map);
 const coucheTrajet = L.layerGroup().addTo(map);
 let coucheParcourue = null; // Portion réellement suivie grâce aux relevés GPS.
 let lignesRestantes = [];   // Tracé encore à parcourir (se raccourcit en guidage).
+const coucheSignaux = L.layerGroup().addTo(map);
+let jetonSignaux = 0;
+/* Pictogrammes de signalisation dessinés ici (pas d'icône de feu chez Lucide). */
+const PICTOS_SIGNAUX = {
+  feu: '<svg viewBox="0 0 14 26" width="12" height="22" aria-hidden="true"><rect x="1" y="1" width="12" height="24" rx="4" fill="#1F2933" stroke="#fff" stroke-width="1.5"/><circle cx="7" cy="7" r="2.6" fill="#EF4444"/><circle cx="7" cy="13" r="2.6" fill="#F59E0B"/><circle cx="7" cy="19" r="2.6" fill="#22C55E"/></svg>',
+  stop: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 1h8l7 7v8l-7 7H8l-7-7V8z" fill="#DC2626" stroke="#fff" stroke-width="1.5"/><rect x="6" y="10.5" width="12" height="3" rx="1" fill="#fff"/></svg>',
+  cedez: '<svg viewBox="0 0 24 22" width="20" height="18" aria-hidden="true"><path d="M2 2h20L12 20z" fill="#fff" stroke="#DC2626" stroke-width="3" stroke-linejoin="round"/></svg>'
+};
+function iconeSignal(type) {
+  return L.divIcon({ className: 'repere-signal repere-signal-' + type, iconSize: [22, 24], iconAnchor: [11, 12],
+    html: PICTOS_SIGNAUX[type] || PICTOS_SIGNAUX.feu });
+}
+/* « 3 feux · 1 stop » — ce que contient OpenStreetMap, pas un relevé de terrain. */
+function texteSignaux(c) {
+  const parts = [];
+  if (c.feu) parts.push(c.feu + (c.feu > 1 ? ' feux' : ' feu'));
+  if (c.stop) parts.push(c.stop + (c.stop > 1 ? ' stops' : ' stop'));
+  if (c.cedez) parts.push(c.cedez + ' cédez-le-passage');
+  return parts.join(' · ');
+}
+async function chargerSignaux(ligne) {
+  const jeton = ++jetonSignaux;
+  coucheSignaux.clearLayers();
+  const zone = $('tSignaux');
+  if (zone) { zone.hidden = true; zone.textContent = ''; }
+  if (!ligne || ligne.length < 2 || typeof Api === 'undefined' || !Api.signauxTrajet) return;
+  // Un point sur n suffit : le serveur tolère 20 m autour du tracé.
+  const pas = Math.max(1, Math.ceil(ligne.length / 1500));
+  const pts = ligne.filter((_, i) => i % pas === 0);
+  if (pts[pts.length - 1] !== ligne[ligne.length - 1]) pts.push(ligne[ligne.length - 1]);
+  let r;
+  try { r = await Api.signauxTrajet(pts.map((q) => [+q[0].toFixed(6), +q[1].toFixed(6)])); }
+  catch (e) { return; }
+  if (jeton !== jetonSignaux || !r || !Array.isArray(r.signaux)) return;
+  r.signaux.forEach((sg) => {
+    L.marker([sg.lat, sg.lng], { icon: iconeSignal(sg.type), interactive: false, keyboard: false,
+      title: sg.libelle || '' }).addTo(coucheSignaux);
+  });
+  if (Nav.route) Nav.route.signaux = r.signaux;
+  const texte = texteSignaux(r.comptes || {});
+  if (zone && texte) {
+    zone.textContent = texte + ' sur ce trajet (OpenStreetMap, peut être incomplet)';
+    zone.hidden = false;
+  }
+}
 let marqueurMoi = null;
 /* Barre du bas pendant le guidage : temps et distance restants, heure
    d'arrivée (sans trafic en temps réel), Recentrer et Quitter. */
@@ -218,6 +263,12 @@ function majBarreGuidage(avance) {
   $('navTemps').textContent = fmt.duree(secondes);
   $('navDistance').textContent = fmt.distance(reste);
   $('navArrivee').textContent = fmt.heure(new Date(Date.now() + secondes * 1000));
+  // Prochain feu ou stop à moins de 300 m : annoncé dans le bandeau.
+  const fait = Number(avance) || 0;
+  const proch = (Nav.route.signaux || []).find((sg) => sg.a_m > fait - 5);
+  if (proch && proch.a_m - fait <= 300) {
+    etatSignalGPS((proch.libelle || 'Feu tricolore') + ' dans ' + fmt.distance(Math.max(0, proch.a_m - fait)), 'active');
+  }
 }
 /* Marqueur de guidage : flèche orientée dans le sens de marche (la carte,
    elle, reste orientée au nord : Leaflet ne sait pas la faire tourner). */
@@ -805,6 +856,7 @@ function afficherRoute(route, dest, nom, enGuidage) {
 
   coucheTrajet.clearLayers();
   coucheAlternatives.clearLayers();
+  chargerSignaux(ligne);
   const style = styleModeTrajet();
   const mode = lireOptionsTrajet().mode;
   // Ces lignes ne montrent que la partie restante pendant le guidage
@@ -1050,7 +1102,7 @@ async function tracerTrajet(dest, nom) {
       $('tAlternatives').replaceChildren();
       $('tEtapes').replaceChildren();
       replierEtapes();
-      coucheTrajet.clearLayers();
+      coucheTrajet.clearLayers(); coucheSignaux.clearLayers(); jetonSignaux++;
       coucheAlternatives.clearLayers();
       coucheParcourue = null;
       if (marqueurDest) { map.removeLayer(marqueurDest); marqueurDest = null; }
@@ -1081,7 +1133,7 @@ function finirTrajet() {
   document.getElementById('scrCarte').classList.remove('repere-route-preview');
   $('feuilleBas').style.display = 'flex';
   replierEtapes();
-  coucheTrajet.clearLayers();
+  coucheTrajet.clearLayers(); coucheSignaux.clearLayers(); jetonSignaux++;
   coucheAlternatives.clearLayers();
   coucheParcourue = null;
   if (typeof Repere3D !== 'undefined') Repere3D.updateRoute(null);
