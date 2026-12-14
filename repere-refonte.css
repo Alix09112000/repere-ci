@@ -246,3 +246,6 @@ html.repere-simulation #consigne{margin-top:30px}
 /* Chevron dans le bon sens : vers le haut pour ouvrir, vers le bas pour réduire. */
 #scrCarte .repere-sheet-toggle svg{transform:rotate(180deg)}
 #scrCarte.sheet-collapsed .repere-sheet-toggle svg{transform:none}
+
+/* Carte de nuit : la mention des sources reste lisible. */
+html.repere-nuit .repere-maplibre .repere-attribution{background:rgba(15,26,40,.8);color:#C7D2DE}

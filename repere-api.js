@@ -71,6 +71,8 @@ const ABIDJAN = { lat: 5.348, lng: -4.020 };
    ne sait pas afficher du vectoriel (WebGL absent), repli sur des images. */
 const FOND_VECTORIEL = {
   style: 'cartes/reperemaps-style.json',
+  // Même carte, couleurs de nuit (de 19 h à 6 h, heure du téléphone).
+  styleNuit: 'cartes/reperemaps-nuit.json',
   // Même adresse que la source du style : sert à vérifier que nos tuiles répondent.
   tilejson: 'https://tuiles-production.up.railway.app/afrique-ouest.json',
   attribution: '<a href="https://protomaps.com">Protomaps</a> · © <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>',
