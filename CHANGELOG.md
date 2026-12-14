@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 14/12/2026 — Satellite hybride (v53)
+
+- Avec MapLibre, l'imagerie satellite se place sous les noms de rues, de quartiers et les lieux de notre carte (vue hybride). Version 53.
+
 ## 14/12/2026 — Vue 3D sur notre carte (v52)
 
 - Avec MapLibre, « Vue 3D » incline la carte principale et dessine nos bâtiments en relief (hauteurs OSM, sinon 6 m), aux couleurs de RepèreMaps : plus de seconde carte OpenFreeMap aux autres couleurs, les repères restent à leur place. La 3D se ferme au démarrage d'un guidage. L'ancienne vue reste le repli Leaflet. Version 52.

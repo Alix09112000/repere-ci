@@ -12,10 +12,10 @@
   const satellite=esri
     ? L.tileLayer('https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?token='+encodeURIComponent(esri),{
         attribution:'Powered by <a href="https://www.esri.com" target="_blank" rel="noopener noreferrer">Esri</a> · Esri, Maxar, Earthstar Geographics',
-        maxZoom:20,maxNativeZoom:19})
+        maxZoom:20,maxNativeZoom:19,sousEtiquettes:true})
     : L.tileLayer('https://api.maptiler.com/tiles/satellite-v4/{z}/{x}/{y}?key='+encodeURIComponent(key),{
         attribution:'© <a href="https://www.maptiler.com/copyright/" target="_blank" rel="noopener noreferrer">MapTiler</a> · imagerie et fournisseurs',
-        maxZoom:20,maxNativeZoom:19});
+        maxZoom:20,maxNativeZoom:19,sousEtiquettes:true});
   fondsCarte.satellite=satellite;
   const button=document.createElement('button');
   button.type='button';

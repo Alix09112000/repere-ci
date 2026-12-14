@@ -526,9 +526,19 @@
             maxzoom: this.options.maxNativeZoom || this.options.maxZoom });
         }
         if (!g.getLayer(this._id)) {
-          // Sous les traits de l'application, au-dessus du fond.
-          const dessus = c._couchesGL.find((x) => !(x instanceof TuileImage) && g.getLayer(x._id));
-          g.addLayer({ id: this._id, type: 'raster', source: this._id }, dessus ? dessus._id : undefined);
+          // Sous les traits de l'application, au-dessus du fond. Avec
+          // sousEtiquettes (vue satellite « hybride ») : sous les noms de rues,
+          // de quartiers et les lieux de notre carte, comme dans une appli de navigation.
+          let avant = null;
+          if (this.options.sousEtiquettes) {
+            const s = (g.getStyle().layers || []).find((l) => l.type === 'symbol' && !/^repere-/.test(l.source || ''));
+            if (s) avant = s.id;
+          }
+          if (!avant) {
+            const dessus = c._couchesGL.find((x) => !(x instanceof TuileImage) && g.getLayer(x._id));
+            avant = dessus ? dessus._id : undefined;
+          }
+          g.addLayer({ id: this._id, type: 'raster', source: this._id }, avant);
         }
       } catch (e) { /* style pas prêt */ }
     }
