@@ -232,3 +232,17 @@ html.repere-simulation #consigne{margin-top:30px}
 #scrCarte .repere-layers-note{display:none}
 /* Le bouton Pays/ville ne vient plus se poser sur le panneau ouvert. */
 #app:has(#repereLayersPanel:not([hidden])) #repereCountryButton{display:none}
+
+/* Explorer façon appli de navigation : la liste des lieux proches d'abord,
+   les actions ensuite ; plus de doublons (Itinéraire/Satellite, deux encarts
+   « Enrichir la carte », catégories déjà présentes en haut). */
+#scrCarte .repere-preview-actions,#scrCarte .repere-preview-contribution,#scrCarte .repere-discover,#scrCarte .repere-eyebrow{display:none!important}
+#scrCarte .repere-nearby{margin:4px 0 12px}
+#scrCarte .repere-nearby-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+#scrCarte .repere-nearby-head strong{font-size:15px;font-weight:800}
+#scrCarte .repere-nearby-head span{font-size:12px;color:#6B7C80}
+#scrCarte .repere-ajout-lieu{display:block;margin:10px 2px 4px;font-size:13px;color:#4A5E62;text-decoration:none}
+#scrCarte .repere-ajout-lieu b{color:#0F766E}
+/* Chevron dans le bon sens : vers le haut pour ouvrir, vers le bas pour réduire. */
+#scrCarte .repere-sheet-toggle svg{transform:rotate(180deg)}
+#scrCarte.sheet-collapsed .repere-sheet-toggle svg{transform:none}

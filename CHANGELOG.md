@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## 14/12/2026 — Panneau Explorer simplifié (v54)
+
+- La liste « À proximité » (8 lieux, distance au centre) passe en tête ; puis « Créer mon repère » / « Mes lieux » et un lien discret « Un lieu manque ? Ajoutez-le ».
+- Retirés : boutons Itinéraire/Satellite en doublon, deux encarts « Enrichir la carte », catégories déjà présentes en haut, bandeau « REPÈRE MAPS · EXPLORER ». Sous-titre : nombre de lieux trouvés. Chevron dans le bon sens. Version 54.
+
 ## 14/12/2026 — Satellite hybride (v53)
 
 - Avec MapLibre, l'imagerie satellite se place sous les noms de rues, de quartiers et les lieux de notre carte (vue hybride). Version 53.
