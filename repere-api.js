@@ -287,6 +287,8 @@ const Api = {
     return Api.json('/signalements/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) + '&rayon=' + rayon);
   },
   signaler(corps) { return Api.poster('/signalements', corps); },
+  // Feux, stops et cédez-le-passage cartographiés dans OSM le long d'un tracé.
+  signauxTrajet(points) { return Api.poster('/lieux/sur-trajet', { points: points }); },
 
   // Suivi de trajet en direct
   suiviCreer(corps) { return Api.poster('/suivi', corps); },

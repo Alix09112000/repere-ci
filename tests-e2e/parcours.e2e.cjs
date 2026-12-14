@@ -187,11 +187,21 @@ const ROUTE_NORD={routes:[{duration:300,distance:1112,
     {distance:0,duration:0,name:'',maneuver:{type:'arrive',modifier:'straight',location:[-4.0213,5.3353]},geometry:{type:'LineString',coordinates:[[-4.0213,5.3353],[-4.0213,5.3353]]}}]}]}]};
 
 test('guidage : le trait restant se raccourcit et la barre du bas suit',async()=>{
-  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD});
+  const SIGNAUX={signaux:[{type:'feu',lat:5.3303,lng:-4.0212,libelle:'Feu tricolore',a_m:556},
+    {type:'stop',lat:5.3340,lng:-4.0213,libelle:'Stop',a_m:967}],comptes:{feu:1,stop:1,cedez:0}};
+  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD,
+    api:{'/lieux/sur-trajet':SIGNAUX}});
   try{
     const p=b.page;
     await p.evaluate(()=>tracerTrajet({lat:5.3353,lng:-4.0213},'Arrivée test'));
     await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+    // Feux et stops : pictogrammes sur la carte et comptage sous le trajet.
+    await p.waitForSelector('#tSignaux:not([hidden])',{timeout:10000});
+    assert.match(await p.textContent('#tSignaux'),/1 feu · 1 stop/);
+    assert.equal(await p.locator('.repere-signal-feu').count(),1);
+    assert.equal(await p.locator('.repere-signal-stop').count(),1);
+    const envoi=b.appels.find((x)=>x.chemin==='/lieux/sur-trajet');
+    assert.ok(envoi&&JSON.parse(envoi.corps).points.length>=2);
     await p.click('#btnDemarrer');
     await p.waitForSelector('#navBas',{state:'visible'});
     const longueurRestante=()=>p.evaluate(()=>{const l=lignesRestantes[1].getLatLngs();let d=0;
@@ -203,6 +213,12 @@ test('guidage : le trait restant se raccourcit et la barre du bas suit',async()=
     const apres=await longueurRestante();
     assert.ok(avant>1000&&apres<650&&apres>450,'restant '+Math.round(avant)+' → '+Math.round(apres));
     assert.match(await p.textContent('#navDistance'),/5\d\d m/);
+    // Arrêté au feu : il est annoncé dans le bandeau.
+    assert.match(await p.textContent('#repereGpsStatus'),/Feu tricolore dans \d+ m/);
+    // Plus loin, le feu passé laisse la place au stop suivant.
+    await p.context().setGeolocation({latitude:5.3320,longitude:-4.0213,accuracy:8});
+    await p.waitForFunction(()=>/Stop dans/.test(document.getElementById('repereGpsStatus').textContent),null,{timeout:10000});
+    assert.match(await p.textContent('#repereGpsStatus'),/Stop dans 2\d\d m/);
     // Cap vers le nord : flèche orientée (0°).
     assert.equal(Math.round(await p.evaluate(()=>Nav.cap)),0);
     // Déplacer la carte suspend le suivi et affiche Recentrer.
@@ -212,6 +228,7 @@ test('guidage : le trait restant se raccourcit et la barre du bas suit',async()=
     assert.ok(!(await p.isVisible('#navRecentrer')));
     await p.click('#navQuitter');
     await p.waitForSelector('#navBas',{state:'hidden'});
+    assert.equal(await p.locator('.repere-signal').count(),0);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
