@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 14/12/2026 — Guidage : le trajet cadré à la taille de l'écran
+
+- Retour à une vue à plat avec la flèche (fin de la vue 3D, des bâtiments en relief et de la voiture dessinée).
+- Cadrage automatique : le tronçon jusqu'au prochain vrai virage (plus 60 m) remplit la place libre entre le bandeau et la barre du bas, d'après les dimensions réelles de l'écran. Virage loin : la carte s'éloigne ; virage proche : elle se rapproche (zoom 15 à 18,5). Au moins 12 s de route visibles devant soi.
+- Flèche et trait proportionnels à la largeur de l'écran ; bouton Pays masqué pendant le guidage. Cache v44.
+
 ## 14/12/2026 — Guidage façon Google Maps
 
 - Vue de conduite rapprochée et inclinée à 60° (zoom 18,3 en ville, 17 à 90 km/h, 18,8 au carrefour), voiture placée en bas de l'écran (~78 %).
