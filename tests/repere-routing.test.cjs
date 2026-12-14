@@ -50,14 +50,15 @@ test('classement rapide, court, long parmi les options', () => {
 });
 test('un service absent ne remplace pas marche ou vélo par voiture', async () => {
   const urls=[];
-  const m=moteur(async url=>{urls.push(url);if(url.includes('valhalla1'))throw Error('réseau');return {ok:true,json:async()=>fixture};});
+  const m=moteur(async url=>{urls.push(url);if(url.includes('valhalla'))throw Error('réseau');return {ok:true,json:async()=>fixture};});
   await assert.rejects(m.calculer(origine,destination,{mode:'pied'}));
   await assert.rejects(m.calculer(origine,destination,{mode:'velo'}));
   await assert.rejects(m.calculer(origine,destination,{mode:'voiture',autoroutes:'eviter'}));
-  assert.equal(urls.length,3);
+  // Chaque fois : notre serveur, puis le service public.
+  assert.equal(urls.length,6);
   const result=await m.calculer(origine,destination,{mode:'voiture'});
   assert.match(result.source,/OSRM/);
-  assert.equal(urls.length,5);
+  assert.equal(urls.length,9);
 });
 test('les coordonnées absentes ne sont pas converties en (0, 0)', () => {
   const m = moteur(async()=>({ok:true,json:async()=>fixture}));
@@ -88,4 +89,36 @@ test('les coordonnées absentes ne sont pas converties en (0, 0)', () => {
 test('les réponses corrompues sont rejetées', () => {
   const m=moteur(async()=>({ok:true,json:async()=>fixture}));
   assert.throws(()=>m.validerReponse({routes:[{duration:1,distance:3} ]},{}));
+});
+
+test('notre serveur Valhalla est essayé en premier dans les pays couverts', async () => {
+  const urls=[];
+  const m=moteur(async url=>{urls.push(url);return {ok:true,json:async()=>fixture};});
+  const r=await m.calculer(origine,destination,{mode:'pied'});
+  assert.equal(urls.length,1);
+  assert.match(urls[0],/^https:\/\/valhalla-production-affecf8f\.up\.railway\.app\/route\?json=/);
+  assert.equal(r.source,'Valhalla RepèreMaps');
+});
+test('notre serveur en panne : bascule sur le service public', async () => {
+  const urls=[];
+  const m=moteur(async url=>{urls.push(url);
+    if(url.includes('railway.app'))return {ok:false,status:400,json:async()=>({})};
+    return {ok:true,json:async()=>fixture};});
+  const r=await m.calculer(origine,destination,{mode:'velo'});
+  assert.equal(urls.length,2);
+  assert.match(urls[1],/valhalla1\.openstreetmap\.de/);
+  assert.equal(r.source,'Valhalla');
+});
+test('hors des pays couverts : directement le service public', async () => {
+  const urls=[];
+  const m=moteur(async url=>{urls.push(url);return {ok:true,json:async()=>fixture};});
+  const accra={lat:5.6037,lng:-0.1870}, lome={lat:6.1319,lng:1.2228};
+  await m.calculer(accra,lome,{mode:'voiture'});
+  assert.equal(urls.length,1);
+  assert.match(urls[0],/valhalla1/);
+  assert.equal(m.couvert(lome),true);
+  assert.equal(m.couvert({lat:14.7167,lng:-17.4677}),true); // Dakar
+  assert.equal(m.couvert({lat:13.4549,lng:-16.5790}),true); // Banjul
+  assert.equal(m.couvert(accra),false);
+  assert.equal(m.couvert({lat:null,lng:-4}),false);
 });

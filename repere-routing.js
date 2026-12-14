@@ -1,11 +1,22 @@
 /* Repère Maps V5 — routage multimodal.
    Valhalla : moteur OSM avec profils auto / bicycle / pedestrian.
-   Service public de démonstration FOSSGIS, limité en capacité :
-   prévoir une instance dédiée ou un fournisseur contractuel avant un
-   déploiement public à grande échelle. Aucune API secrète dans le client. */
+   1) Notre instance Valhalla (Railway) pour la Côte d'Ivoire, le Togo,
+      le Sénégal et la Gambie ;
+   2) sinon le service public de démonstration FOSSGIS (capacité limitée,
+      sans garantie) ;
+   3) sinon OSRM public pour la voiture seulement.
+   Aucune API secrète dans le client. */
 const RepereRouting = (() => {
   'use strict';
+  const VALHALLA_REPERE = 'https://valhalla-production-affecf8f.up.railway.app/route';
   const VALHALLA = 'https://valhalla1.openstreetmap.de/route';
+  // Emprises (ouest, sud, est, nord) des pays chargés sur notre serveur.
+  const COUVERTURE = Object.freeze([
+    [-8.65, 4.3, -2.45, 10.75],   // Côte d'Ivoire
+    [-0.2, 6.0, 1.9, 11.2],       // Togo
+    [-17.6, 12.3, -11.3, 16.7]    // Sénégal et Gambie
+  ]);
+  const DELAI_REPERE_MS = 8000;
   const OSRM_CAR = 'https://router.project-osrm.org/route/v1/driving/';
   const MODES = Object.freeze({
     voiture: { costing: 'auto', libelle: 'Voiture' },
@@ -95,6 +106,35 @@ const RepereRouting = (() => {
     };
   }
 
+  function couvert(p) {
+    if (!validPoint(p)) return false;
+    const x = Number(p.lng), y = Number(p.lat);
+    return COUVERTURE.some(b => x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]);
+  }
+
+  function serveurRepereActif() {
+    try {
+      const q = new URLSearchParams((typeof location !== 'undefined' && location.search) || '');
+      return q.get('routage') !== 'public';
+    } catch (_) { return true; }
+  }
+
+  // Requête simple (sans en-tête personnalisé) pour éviter le pré-vol CORS,
+  // avec un délai court pour basculer vite sur le service public.
+  async function viaRepere(requete, signal) {
+    const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+    const relais = () => ctrl && ctrl.abort();
+    if (signal) signal.addEventListener('abort', relais, { once: true });
+    const minuterie = ctrl ? setTimeout(relais, DELAI_REPERE_MS) : null;
+    try {
+      const url = VALHALLA_REPERE + '?json=' + encodeURIComponent(JSON.stringify(requete));
+      return await recuperer(url, {}, ctrl ? ctrl.signal : signal);
+    } finally {
+      if (minuterie) clearTimeout(minuterie);
+      if (signal) signal.removeEventListener('abort', relais);
+    }
+  }
+
   async function recuperer(url, init, signal) {
     const reponse = await fetch(url, Object.assign({ signal }, init || {}));
     if (!reponse.ok) {
@@ -115,6 +155,15 @@ const RepereRouting = (() => {
   async function calculer(depart, arrivee, choix, signal) {
     const o = options(choix);
     const valhalla = requeteValhalla(depart, arrivee, o);
+    if (serveurRepereActif() && couvert(depart) && couvert(arrivee)) {
+      try {
+        const d = await viaRepere(valhalla, signal);
+        return validerReponse(Object.assign({}, d, { source: 'Valhalla RepèreMaps' }), o);
+      } catch (erreur) {
+        if (signal && signal.aborted) throw erreur;
+        // Serveur indisponible ou trajet hors carte : service public.
+      }
+    }
     const url = VALHALLA + '?json=' + encodeURIComponent(JSON.stringify(valhalla));
     try {
       // Identifiant demandé par FOSSGIS pour les applications publiques.
@@ -130,5 +179,5 @@ const RepereRouting = (() => {
     }
   }
 
-  return Object.freeze({ options, requeteValhalla, classer, validerReponse, repliOSRMPermis, calculer, MODES });
+  return Object.freeze({ options, requeteValhalla, couvert, classer, validerReponse, repliOSRMPermis, calculer, MODES });
 })();
