@@ -157,7 +157,7 @@
         center: [-4.0083, 5.3364], zoom: 13,
         maxZoom: mz(o.maxZoom || 20), minZoom: Math.max(0, mz(o.minZoom || 1)),
         attributionControl: false, interactive: !fixe, fadeDuration: 0,
-        dragRotate: true, touchPitch: true, pitchWithRotate: true,
+        dragRotate: true, touchPitch: true, pitchWithRotate: true, maxPitch: 65,
         // Sur un téléphone lent, une tuile annulée en plein chargement laisse un
         // trou : on la laisse finir, même si le zoom a changé entre-temps.
         cancelPendingTileRequestsWhileZooming: false
@@ -169,6 +169,7 @@
       this._gl.on('style.load', () => {
         const rasters = this._couchesGL.filter((c) => c instanceof TuileImage);
         rasters.concat(this._couchesGL.filter((c) => !(c instanceof TuileImage))).forEach((c) => c._monter());
+        if (this._relief) this._monterRelief();
       });
       RELAIS.forEach((t) => this._gl.on(t, (e) => {
         if (!this.listens(t)) return;
@@ -255,6 +256,33 @@
       if (Number.isFinite(cap)) o.bearing = cap;
       this._gl.easeTo(o);
       return this;
+    }
+    /* Vue 3D : nos propres bâtiments en relief (même style que la carte),
+       carte inclinée. Remise en place après chaque changement de style. */
+    vue3D(oui) {
+      this._relief = !!oui;
+      this._monterRelief();
+      this._gl.easeTo(oui ? { pitch: 55, zoom: Math.max(this._gl.getZoom(), 15.5), duration: 700 }
+        : { pitch: 0, bearing: 0, duration: 600 });
+      return this;
+    }
+    _monterRelief() {
+      const g = this._gl, id = 'repere-batiments-3d';
+      try {
+        if (!this._relief) { if (g.getLayer(id)) g.removeLayer(id); return; }
+        if (g.getLayer(id)) return;
+        const src = g.getSource('protomaps') ? ['protomaps', 'buildings', ['coalesce', ['get', 'height'], 6]]
+          : g.getSource('openmaptiles') ? ['openmaptiles', 'building', ['coalesce', ['get', 'render_height'], 6]] : null;
+        if (!src) return;
+        const premierTrait = this._couchesGL.find((c) => !(c instanceof TuileImage) && g.getLayer(c._id));
+        g.addLayer({ id, type: 'fill-extrusion', source: src[0], 'source-layer': src[1], minzoom: 14,
+          paint: {
+            // Teinte des bâtiments de RepèreMaps, un peu plus foncée selon la hauteur.
+            'fill-extrusion-color': ['interpolate', ['linear'], src[2], 0, '#DCE3E1', 30, '#C9D3D0', 100, '#B7C3C0'],
+            'fill-extrusion-opacity': 0.92,
+            'fill-extrusion-height': src[2], 'fill-extrusion-base': 0
+          } }, premierTrait ? premierTrait._id : undefined);
+      } catch (e) { /* style pas prêt : « style.load » le remontera */ }
     }
     vueNormale() {
       this._gl.easeTo({ bearing: 0, pitch: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 500 });

@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 14/12/2026 — Vue 3D sur notre carte (v52)
+
+- Avec MapLibre, « Vue 3D » incline la carte principale et dessine nos bâtiments en relief (hauteurs OSM, sinon 6 m), aux couleurs de RepèreMaps : plus de seconde carte OpenFreeMap aux autres couleurs, les repères restent à leur place. La 3D se ferme au démarrage d'un guidage. L'ancienne vue reste le repli Leaflet. Version 52.
+
 ## 14/12/2026 — Satellite Esri World Imagery (v51)
 
 - Clé publique ArcGIS Location Platform (Fonds de carte uniquement, limitée à alix09112000.github.io, paiement à l'usage désactivé). Satellite = Esri World Imagery ; MapTiler reste le repli. Version 51.
