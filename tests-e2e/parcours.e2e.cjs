@@ -268,3 +268,29 @@ test('moteur MapLibre : la carte tourne et s’incline en guidage, puis revient 
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('simulation : la position avance le long du trajet et rien n’est enregistré',async()=>{
+  // Position réelle du navigateur au Canada : la simulation doit l'ignorer.
+  const b=await ouvrir({chemin:'index.html?simulation=1',position:{latitude:46.81,longitude:-71.21,accuracy:8},route:ROUTE_EST});
+  try{
+    const p=b.page;
+    await p.waitForSelector('.repere-simu');
+    assert.match(await p.textContent('.repere-simu'),/SIMULATION/);
+    await p.evaluate(()=>RepereSimulation.placerDepart({lat:5.3253,lng:-4.0213}));
+    await p.evaluate(()=>tracerTrajet({lat:5.3253,lng:-4.0113},'Arrivée est'));
+    await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+    await p.evaluate(()=>RepereSimulation.vitesse(4));
+    await p.click('#btnDemarrer');
+    // ~3,7 m/s × 4 : la position avance vers l'est, cap 90°.
+    await p.waitForFunction(()=>Nav.dernierPoint&&Nav.dernierPoint.lng>-4.0205,null,{timeout:15000});
+    assert.equal(Math.round(await p.evaluate(()=>Nav.cap)),90);
+    assert.ok(Math.abs(await p.evaluate(()=>Nav.dernierPoint.lat)-5.3253)<0.0001,'reste sur le tracé');
+    // Aucune écriture avec une position inventée.
+    const refus=await p.evaluate(()=>Api.signaler({lat:5.3253,lng:-4.02,type:'bouchon'}).then(()=>'envoyé',(e)=>e.message));
+    assert.match(refus,/simulation/);
+    assert.ok(!b.appels.some((x)=>x.methode==='POST'&&/signalements|geocode|suivi/.test(x.chemin)));
+    await p.screenshot({path:'/tmp/apercu-simulation.png'});
+    await p.click('#navQuitter');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
