@@ -3,6 +3,32 @@
    Le moteur 3D se charge seulement après demande explicite. */
 const Repere3D = (() => {
   'use strict';
+  /* Nouvelle carte (MapLibre) : la 3D, c'est la même carte, inclinée, avec nos
+     bâtiments en relief — mêmes couleurs, mêmes repères, pas de seconde carte. */
+  if (typeof map !== 'undefined' && map && map.estMapLibre) {
+    const el = (id) => document.getElementById(id);
+    let actif = false;
+    const marquer = (v) => {
+      el('repereMap3D')?.setAttribute('aria-pressed', String(v));
+      el('repere3dControls')?.toggleAttribute('hidden', !v);
+      el('scrCarte')?.classList.toggle('repere-3d-carte', v);
+    };
+    function entrer() { actif = true; map.vue3D(true); marquer(true); }
+    function leave() { if (!actif) return; actif = false; map.vue3D(false); marquer(false); }
+    function toggle() { if (actif) leave(); else entrer(); }
+    el('repereMap3D')?.addEventListener('click', toggle);
+    el('repere3dReset')?.addEventListener('click', () => {
+      if (actif) map.getMaplibreMap().easeTo({ pitch: 55, bearing: 0, duration: 500 });
+    });
+    el('repere3dTilt')?.addEventListener('click', () => {
+      if (!actif) return;
+      const g = map.getMaplibreMap();
+      g.easeTo({ pitch: g.getPitch() > 15 ? 0 : 55, duration: 450 });
+    });
+    const rien = () => {};
+    return Object.freeze({ toggle, leave, isActive: () => actif, updatePlaces: rien, updateRoute: rien,
+      updatePosition: rien, syncLeaflet: rien, setPlacesVisible: rien });
+  }
   const SCRIPT = 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js';
   const CSS = 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css';
   const VECTOR_STYLE = 'https://tiles.openfreemap.org/styles/liberty';

@@ -1571,6 +1571,8 @@ const Nav = {
     if (!('geolocation' in navigator)) return toast('Ce téléphone ne donne pas la position.');
 
     Nav.actif = true;
+    // Le guidage a sa propre vue (à plat, tournée) : on quitte la 3D.
+    if (typeof Repere3D !== 'undefined' && Repere3D.isActive()) Repere3D.leave();
     etatSignalGPS('Recherche du signal GPS…', 'waiting');
     Nav.etape = 0;
     Nav.annonces = {};
