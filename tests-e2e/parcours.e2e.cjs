@@ -343,3 +343,36 @@ test('même version en ligne : rien ne se passe',async()=>{
     assert.equal(await p.locator('.repere-maj').count(),0);
   }finally{await b.fermer();}
 });
+
+// 600 m vers le nord (Avenue A), à droite sur Rue B pendant 400 m, arrivée.
+const ROUTE_VIRAGE={routes:[{duration:200,distance:1000,
+  geometry:{type:'LineString',coordinates:[[-4.0213,5.3253],[-4.0213,5.3307],[-4.0177,5.3307]]},
+  legs:[{steps:[
+    {distance:600,duration:120,name:'Avenue A',maneuver:{type:'depart',modifier:'straight',location:[-4.0213,5.3253]}},
+    {distance:400,duration:80,name:'Rue B',maneuver:{type:'turn',modifier:'right',location:[-4.0213,5.3307]}},
+    {distance:0,duration:0,name:'',maneuver:{type:'arrive',modifier:'straight',location:[-4.0177,5.3307]}}]}]}]};
+
+test('virage : flèche blanche sur la route, bulle « Rue B », rue actuelle sous la flèche',async()=>{
+  const b=await ouvrir({chemin:'index.html?simulation=1',route:ROUTE_VIRAGE});
+  try{
+    const p=b.page;
+    // Départ à ~80 m du virage.
+    await p.evaluate(()=>RepereSimulation.placerDepart({lat:5.3300,lng:-4.0213}));
+    await p.evaluate(()=>tracerTrajet({lat:5.3307,lng:-4.0177},'Arrivée'));
+    await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+    await p.click('#btnDemarrer');
+    await p.waitForSelector('.repere-manoeuvre-pointe',{timeout:10000});
+    assert.equal(await p.locator('.repere-manoeuvre-pointe').count(),1);
+    assert.equal((await p.textContent('.repere-bulle-manoeuvre')).trim(),'Rue B');
+    await p.waitForFunction(()=>{const e=document.querySelector('.repere-rue-actuelle');return e&&e.textContent==='Avenue A';},null,{timeout:10000});
+    // Virage passé : la prochaine étape est l'arrivée, plus de flèche ; on roule sur Rue B.
+    await p.evaluate(()=>RepereSimulation.vitesse(4));
+    await p.waitForFunction(()=>Nav.dernierPoint&&Nav.dernierPoint.lng>-4.0200,null,{timeout:20000});
+    await p.waitForFunction(()=>!document.querySelector('.repere-manoeuvre-pointe'),null,{timeout:10000});
+    await p.waitForFunction(()=>{const e=document.querySelector('.repere-rue-actuelle');return e&&e.textContent==='Rue B';},null,{timeout:10000});
+    await p.screenshot({path:'/tmp/apercu-virage.png'});
+    await p.click('#navQuitter');
+    assert.equal(await p.locator('.repere-bulle-manoeuvre').count(),0);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

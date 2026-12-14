@@ -208,6 +208,65 @@ const coucheTrajet = L.layerGroup().addTo(map);
 let coucheParcourue = null; // Portion réellement suivie grâce aux relevés GPS.
 let lignesRestantes = [];   // Tracé encore à parcourir (se raccourcit en guidage).
 const coucheSignaux = L.layerGroup().addTo(map);
+/* Flèche de manœuvre dessinée sur la route, comme dans une appli de
+   navigation : un trait blanc de 35 m avant le carrefour à 30 m après,
+   terminé par une pointe, et une bulle avec le nom de la route prise.
+   Affichée à moins de 700 m du virage. */
+const coucheManoeuvre = L.layerGroup().addTo(map);
+let flecheManoeuvreIndice = null;
+function effacerFlecheManoeuvre() {
+  coucheManoeuvre.clearLayers();
+  flecheManoeuvreIndice = null;
+}
+function manoeuvreVisible(etape) {
+  const m = (etape && etape.maneuver) || {};
+  if (!etape || m.type === 'arrive' || m.type === 'depart' || m.type === 'new name') return false;
+  return !((m.type === 'continue' || m.type === 'notification') && (!m.modifier || m.modifier === 'straight'));
+}
+function majFlecheManoeuvre(indice, restant) {
+  const etape = Nav.route && Nav.route.etapes ? Nav.route.etapes[indice] : null;
+  if (!manoeuvreVisible(etape) || !(restant < 700) || !Nav.offsets) {
+    if (flecheManoeuvreIndice !== null) effacerFlecheManoeuvre();
+    return;
+  }
+  if (flecheManoeuvreIndice === indice) return;
+  effacerFlecheManoeuvre();
+  flecheManoeuvreIndice = indice;
+  const a = Nav.offsets[indice];
+  const pts = tronconTrace(Math.max(0, a - 35), Math.min(Nav.longueur, a + 30));
+  if (pts.length < 2) return;
+  const largeur = map.getContainer().clientWidth || 390;
+  const epais = Math.round(Math.min(16, Math.max(10, largeur * 0.032)));
+  L.polyline(pts, { color: '#0B3B33', weight: epais, opacity: .35, interactive: false,
+    lineCap: 'round', lineJoin: 'round' }).addTo(coucheManoeuvre);
+  L.polyline(pts, { color: '#FFFFFF', weight: Math.max(5, epais - 4), opacity: 1, interactive: false,
+    lineCap: 'round', lineJoin: 'round' }).addTo(coucheManoeuvre);
+  const n = pts.length;
+  const cap = Nav.capEntre({ lat: pts[n - 2][0], lng: pts[n - 2][1] }, { lat: pts[n - 1][0], lng: pts[n - 1][1] });
+  const t = epais + 12;
+  const pointe = '<svg viewBox="0 0 24 24" width="' + t + '" height="' + t + '" aria-hidden="true">' +
+    '<path d="M12 3 21 20 12 15 3 20z" fill="#fff" stroke="#0B3B33" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  // MapLibre tourne la pointe avec la carte ; Leaflet (nord en haut) la tourne ici.
+  L.marker(pts[n - 1], {
+    icon: L.divIcon({ className: 'repere-manoeuvre-pointe', iconSize: [t, t], iconAnchor: [t / 2, t / 2],
+      html: map.estMapLibre ? pointe : '<span style="display:block;transform:rotate(' + cap + 'deg)">' + pointe + '</span>' }),
+    interactive: false, keyboard: false, rotationCarte: map.estMapLibre ? cap : undefined
+  }).addTo(coucheManoeuvre);
+  const nom = String(etape.name || '').trim();
+  if (nom) {
+    const ici = tronconTrace(a, Math.min(Nav.longueur, a + 1))[0] || pts[Math.floor(n / 2)];
+    const bulle = document.createElement('span');
+    bulle.textContent = nom;
+    // Sous le carrefour, du côté opposé au virage : elle ne cache ni la route
+    // prise, ni la route d'arrivée, ni le bandeau du haut.
+    const versGauche = String((etape.maneuver || {}).modifier || '').indexOf('left') !== -1;
+    L.marker(ici, {
+      icon: L.divIcon({ className: 'repere-bulle-manoeuvre ' + (versGauche ? 'repere-bulle-droite' : 'repere-bulle-gauche'),
+        iconSize: [0, 0], iconAnchor: [0, 0], html: bulle }),
+      interactive: false, keyboard: false
+    }).addTo(coucheManoeuvre);
+  }
+}
 let jetonSignaux = 0;
 /* Pictogrammes de signalisation dessinés ici (pas d'icône de feu chez Lucide). */
 const PICTOS_SIGNAUX = {
@@ -306,9 +365,10 @@ function zoomCadrage(points, ecran, lat, vitesse) {
     if (q[0] > devant) devant = q[0];
     if (Math.abs(q[1]) > cote) cote = Math.abs(q[1]);
   });
-  const marge = 24;
+  // Un peu d'air sous le bandeau et sur les côtés : le virage ne colle pas au bord.
+  const marge = 40;
   const espaceDevant = Math.max(80, ecran.ancre - ecran.haut - marge);
-  const espaceCote = Math.max(60, ecran.largeur / 2 - marge);
+  const espaceCote = Math.max(60, ecran.largeur / 2 - 24);
   const metresParPixel = Math.max(devant / espaceDevant, cote / espaceCote);
   const z = Math.log2(156543.03392 * Math.cos(lat * Math.PI / 180) / metresParPixel);
   return Math.round(Math.max(ZOOM_CADRAGE_MIN, Math.min(ZOOM_CADRAGE_MAX, z)) * 100) / 100;
@@ -324,13 +384,20 @@ function flecheNavigation(cap) {
   // Bien visible d'un coup d'œil : environ un neuvième de la largeur d'écran.
   const largeur = (map.getContainer && map.getContainer().clientWidth) || 390;
   const t = Math.round(Math.min(56, Math.max(38, largeur * 0.11)));
+  // Chevron dans un halo, comme une appli de navigation.
   const forme = Number.isFinite(cap)
-    ? '<path d="M12 2 20 21 12 17 4 21z" fill="#0F766E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
+    ? '<circle cx="12" cy="12" r="11.5" fill="#0F766E" fill-opacity=".2"/>' +
+      '<path d="M12 4.2 18.6 18.4 12 14.8 5.4 18.4z" fill="#0F766E" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/>'
     : '<circle cx="12" cy="12" r="7" fill="#0F766E" stroke="#fff" stroke-width="3"/>';
+  // Nom de la rue où l'on roule, sous la flèche (il ne tourne pas avec elle).
+  const rue = Nav.actif && Nav.rueActuelle
+    ? '<span class="repere-rue-actuelle">' + echapper(Nav.rueActuelle) + '</span>' : '';
   return L.divIcon({
     className: 'repere-nav-fleche', iconSize: [t, t], iconAnchor: [t / 2, t / 2],
-    html: '<span style="display:block;width:' + t + 'px;height:' + t + 'px;transform:rotate(' + angle + 'deg)">' +
-      '<svg viewBox="0 0 24 24" width="' + t + '" height="' + t + '" aria-hidden="true">' + forme + '</svg></span>'
+    html: '<span style="position:relative;display:block;width:' + t + 'px;height:' + t + 'px">' +
+      '<span style="display:block;width:' + t + 'px;height:' + t + 'px;transform:rotate(' + angle + 'deg)">' +
+      '<svg viewBox="0 0 24 24" width="' + t + '" height="' + t + '" aria-hidden="true">' + forme + '</svg></span>' +
+      rue + '</span>'
   });
 }
 let marqueurDest = null;
@@ -951,6 +1018,7 @@ function afficherRoute(route, dest, nom, enGuidage) {
 
   coucheTrajet.clearLayers();
   coucheAlternatives.clearLayers();
+  effacerFlecheManoeuvre();
   chargerSignaux(ligne);
   const style = styleModeTrajet();
   const mode = lireOptionsTrajet().mode;
@@ -1197,7 +1265,7 @@ async function tracerTrajet(dest, nom) {
       $('tAlternatives').replaceChildren();
       $('tEtapes').replaceChildren();
       replierEtapes();
-      coucheTrajet.clearLayers(); coucheSignaux.clearLayers(); jetonSignaux++;
+      coucheTrajet.clearLayers(); coucheSignaux.clearLayers(); jetonSignaux++; effacerFlecheManoeuvre();
       coucheAlternatives.clearLayers();
       coucheParcourue = null;
       if (marqueurDest) { map.removeLayer(marqueurDest); marqueurDest = null; }
@@ -1228,7 +1296,7 @@ function finirTrajet() {
   document.getElementById('scrCarte').classList.remove('repere-route-preview');
   $('feuilleBas').style.display = 'flex';
   replierEtapes();
-  coucheTrajet.clearLayers(); coucheSignaux.clearLayers(); jetonSignaux++;
+  coucheTrajet.clearLayers(); coucheSignaux.clearLayers(); jetonSignaux++; effacerFlecheManoeuvre();
   coucheAlternatives.clearLayers();
   coucheParcourue = null;
   if (typeof Repere3D !== 'undefined') Repere3D.updateRoute(null);
@@ -1470,6 +1538,8 @@ const Nav = {
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     Nav.actif = false;
     if (map.estMapLibre) map.vueNormale();
+    effacerFlecheManoeuvre();
+    Nav.rueActuelle = '';
     const st = styleModeTrajet();
     if (lignesRestantes[0]) lignesRestantes[0].setStyle({ weight: st.halo });
     if (lignesRestantes[1]) lignesRestantes[1].setStyle({ weight: st.epaisseur });
@@ -1594,6 +1664,9 @@ const Nav = {
     const etape = suite.etape, restant = suite.restant;
     Nav.afficher(etape, restant);
     Nav.afficherPuis(suite.indice);
+    const rueIci = Nav.route.etapes[Math.max(0, suite.indice - 1)];
+    Nav.rueActuelle = rueIci && rueIci.name ? String(rueIci.name).trim() : '';
+    majFlecheManoeuvre(suite.indice, restant);
     majVitesse();
 
     /* Trois annonces par manœuvre, aux distances où elles servent : le temps

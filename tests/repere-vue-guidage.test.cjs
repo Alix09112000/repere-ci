@@ -12,7 +12,7 @@ const TEL={haut:150,ancre:600,largeur:390};
 const LAT=5.32;
 const droit=(m)=>[[0,0],[m/2,0],[m,0]];
 // Distance devant soi réellement montrée entre la flèche et le bandeau.
-const montre=(z,e)=>(e.ancre-e.haut-24)*156543.03392*Math.cos(LAT*Math.PI/180)/2**z;
+const montre=(z,e)=>(e.ancre-e.haut-40)*156543.03392*Math.cos(LAT*Math.PI/180)/2**z;
 
 test('virage à 300 m : le tronçon remplit la place libre, ni plus ni moins',()=>{
   const z=zoom(droit(360),TEL,LAT,5);
