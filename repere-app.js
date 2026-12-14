@@ -206,7 +206,32 @@ const coucheAlertes = L.layerGroup().addTo(map);
 const coucheAlternatives = L.layerGroup().addTo(map);
 const coucheTrajet = L.layerGroup().addTo(map);
 let coucheParcourue = null; // Portion réellement suivie grâce aux relevés GPS.
+let lignesRestantes = [];   // Tracé encore à parcourir (se raccourcit en guidage).
 let marqueurMoi = null;
+/* Barre du bas pendant le guidage : temps et distance restants, heure
+   d'arrivée (sans trafic en temps réel), Recentrer et Quitter. */
+function majBarreGuidage(avance) {
+  if (!Nav.route || !Nav.longueur) return;
+  const reste = Math.max(0, Nav.longueur - (Number(avance) || 0));
+  const part = Nav.longueur ? reste / Nav.longueur : 1;
+  const secondes = (Nav.route.duree || 0) * part;
+  $('navTemps').textContent = fmt.duree(secondes);
+  $('navDistance').textContent = fmt.distance(reste);
+  $('navArrivee').textContent = fmt.heure(new Date(Date.now() + secondes * 1000));
+}
+/* Marqueur de guidage : flèche orientée dans le sens de marche (la carte,
+   elle, reste orientée au nord : Leaflet ne sait pas la faire tourner). */
+function flecheNavigation(cap) {
+  const angle = Number.isFinite(cap) ? cap : 0;
+  const forme = Number.isFinite(cap)
+    ? '<path d="M12 2 20 21 12 17 4 21z" fill="#0F766E" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
+    : '<circle cx="12" cy="12" r="7" fill="#0F766E" stroke="#fff" stroke-width="3"/>';
+  return L.divIcon({
+    className: 'repere-nav-fleche', iconSize: [34, 34], iconAnchor: [17, 17],
+    html: '<span style="display:block;width:34px;height:34px;transform:rotate(' + angle + 'deg)">' +
+      '<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true">' + forme + '</svg></span>'
+  });
+}
 let marqueurDest = null;
 
 /* Carte réduite de l'écran Partager : le même fond, sans commandes. */
@@ -674,7 +699,7 @@ const MANOEUVRES = {
   'turn-sharp left': 'Tourne franchement à gauche', 'turn-sharp right': 'Tourne franchement à droite',
   'turn-slight left': 'Serre à gauche', 'turn-slight right': 'Serre à droite',
   'turn-straight': 'Continue tout droit', 'new name-straight': 'Continue tout droit',
-  'depart-straight': 'Démarre', 'arrive-straight': 'Tu es arrivé',
+  'depart-straight': 'Démarre', 'arrive-straight': 'Arrivée à destination',
   'roundabout-straight': 'Au rond-point, continue', 'rotary-straight': 'Au rond-point, continue',
   'merge-straight': 'Insère-toi', 'fork-left': 'À l\u2019embranchement, à gauche',
   'fork-right': 'À l\u2019embranchement, à droite', 'end of road-left': 'Au bout, à gauche',
@@ -715,26 +740,32 @@ function direManoeuvre(pas) {
 
 /* Découpe la géométrie uniquement jusqu'au dernier point GPS reçu.
    N'imite jamais un déplacement lorsque le téléphone reste immobile. */
-function dessinerAvancementGPS(avance) {
-  if (!coucheParcourue || !Nav.route || !Nav.cum || !Nav.cum.length) return;
-  const path = Nav.route.ligne, cumul = Nav.cum;
-  const distance = Math.max(0, Math.min(Number(avance) || 0, Nav.longueur));
-  if (!path.length) return;
-  const part = [path[0]];
+/* Coupe le tracé à « distance » mètres du départ : [partie faite, partie restante]. */
+function couperTrace(path, cumul, distance) {
+  const faite = [path[0]];
   for (let i = 1; i < path.length; i++) {
-    if (cumul[i] <= distance) {
-      part.push(path[i]);
-    } else {
-      const taille = cumul[i] - cumul[i - 1];
-      const t = taille ? Math.max(0, Math.min(1, (distance - cumul[i-1]) / taille)) : 0;
-      if (t > 0) part.push([
-        path[i-1][0] + t * (path[i][0] - path[i-1][0]),
-        path[i-1][1] + t * (path[i][1] - path[i-1][1])
-      ]);
-      break;
-    }
+    if (cumul[i] <= distance) { faite.push(path[i]); continue; }
+    const taille = cumul[i] - cumul[i - 1];
+    const t = taille ? Math.max(0, Math.min(1, (distance - cumul[i - 1]) / taille)) : 0;
+    const coupe = [path[i - 1][0] + t * (path[i][0] - path[i - 1][0]),
+                   path[i - 1][1] + t * (path[i][1] - path[i - 1][1])];
+    faite.push(coupe);
+    return [faite, [coupe].concat(path.slice(i))];
   }
-  coucheParcourue.setLatLngs(part);
+  return [faite, [path[path.length - 1]]];
+}
+
+/* Comme une appli de guidage : la partie déjà faite disparaît, le trait
+   restant part de la position projetée sur le tracé. Rien ne bouge sans
+   nouveau relevé GPS. */
+function dessinerAvancementGPS(avance) {
+  if (!Nav.route || !Nav.cum || !Nav.cum.length) return;
+  const path = Nav.route.ligne;
+  if (!path.length) return;
+  const distance = Math.max(0, Math.min(Number(avance) || 0, Nav.longueur));
+  const [faite, reste] = couperTrace(path, Nav.cum, distance);
+  lignesRestantes.forEach((l) => l.setLatLngs(reste));
+  if (coucheParcourue) coucheParcourue.setLatLngs(faite.length > 1 ? faite : []);
 }
 
 function etatSignalGPS(message, quality) {
@@ -776,25 +807,28 @@ function afficherRoute(route, dest, nom, enGuidage) {
   coucheAlternatives.clearLayers();
   const style = styleModeTrajet();
   const mode = lireOptionsTrajet().mode;
-  L.polyline(ligne, {
+  // Ces lignes ne montrent que la partie restante pendant le guidage
+  // (dessinerAvancementGPS) : le trait se raccourcit quand on avance.
+  lignesRestantes = [];
+  lignesRestantes.push(L.polyline(ligne, {
     color: '#FFFFFF', weight: style.halo, opacity: .96, interactive: false,
     lineCap: style.cap, lineJoin: 'round'
-  }).addTo(coucheTrajet);
-  L.polyline(ligne, {
+  }).addTo(coucheTrajet));
+  lignesRestantes.push(L.polyline(ligne, {
     color: style.couleur, weight: style.epaisseur, opacity: 1,
     dashArray: style.dash || undefined, interactive: false,
     lineCap: style.cap, lineJoin: 'round', className: 'repere-route-main repere-route-' + mode
-  }).addTo(coucheTrajet);
+  }).addTo(coucheTrajet));
   if (style.animation) {
     // Uniquement une animation illustrative en voiture, jamais un faux GPS.
-    L.polyline(ligne, {
+    lignesRestantes.push(L.polyline(ligne, {
       color: '#FFFFFF', weight: 2, opacity: .68, dashArray: '5 18',
       interactive: false, className: 'repere-route-flow'
-    }).addTo(coucheTrajet);
+    }).addTo(coucheTrajet));
   }
   // Aucune progression sans nouveau relevé GPS.
   coucheParcourue = L.polyline([], {
-    color: style.parcoure, weight: style.epaisseur, opacity: 1,
+    color: style.parcoure, weight: Math.max(3, style.epaisseur - 3), opacity: .35,
     lineCap: style.cap, interactive: false
   }).addTo(coucheTrajet);
   if (marqueurDest) map.removeLayer(marqueurDest);
@@ -862,7 +896,8 @@ function afficherRoute(route, dest, nom, enGuidage) {
   });
   $('btnEtapes').disabled = e.children.length === 0;
 
-  Nav.route = { ligne: ligne, etapes: etapes, dest: dest, nom: nom, mode: lireOptionsTrajet().mode };
+  Nav.route = { ligne: ligne, etapes: etapes, dest: dest, nom: nom, mode: lireOptionsTrajet().mode,
+                duree: Number(route.duration) || 0, distance: Number(route.distance) || 0 };
   Nav.preparer();
   if (typeof Repere3D !== 'undefined') Repere3D.updateRoute(Nav.route);
 }
@@ -1084,6 +1119,25 @@ const Nav = {
   horsRoute: 0,
   suiviCode: null,      // code du partage de trajet en direct, s'il est actif
   suiviDernierEnvoi: 0, // horodatage du dernier point poussé au serveur
+  cap: null,            // direction de marche en degrés (0 = nord)
+  suiviAuto: true,      // la carte suit la position ; faux dès que l'on déplace la carte
+  recentrer(pos) {
+    const p = pos || Nav.dernierPoint;
+    if (!p) return;
+    if (map.getZoom() < 17) map.setView([p.lat, p.lng], 17, { animate: true });
+    else map.panTo([p.lat, p.lng], { animate: true, duration: .45 });
+  },
+  dernierPoint: null,
+
+  distanceM(a, b) {
+    const k = Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+    return Math.hypot((b.lat - a.lat) * 111320, (b.lng - a.lng) * 111320 * k);
+  },
+  capEntre(a, b) {
+    const k = Math.cos((a.lat + b.lat) / 2 * Math.PI / 180);
+    const ang = Math.atan2((b.lng - a.lng) * k, b.lat - a.lat) * 180 / Math.PI;
+    return (ang + 360) % 360;
+  },
 
   /* Projection d'un point sur un segment. Rend l'écart en mètres et la
      fraction parcourue du segment. À l'échelle d'une ville, la projection
@@ -1174,6 +1228,11 @@ const Nav = {
     Nav.annonces = {};
     Nav.horsRoute = 0;
     Nav.alerteHorsZone = false;
+    Nav.suiviAuto = true;
+    Nav.cap = null;
+    Nav.dernierPoint = null;
+    $('navRecentrer').hidden = true;
+    majBarreGuidage(0);
     $('consigne').classList.add('on');
     // Recherche et filtres n'ont rien à faire là pendant le guidage, et la
     // bande de filtres dépassait sous le bandeau rouge.
@@ -1196,7 +1255,8 @@ const Nav = {
     /* watchPosition plutôt qu'une boucle de getCurrentPosition : le téléphone
        ne rend un point que lorsqu'il a bougé, ce qui ménage la batterie. */
     Nav.veille = navigator.geolocation.watchPosition(
-      (p) => Nav.avancer({ lat: p.coords.latitude, lng: p.coords.longitude, precision: p.coords.accuracy }),
+      (p) => Nav.avancer({ lat: p.coords.latitude, lng: p.coords.longitude, precision: p.coords.accuracy,
+        cap: (p.coords.heading !== null && Number.isFinite(p.coords.heading) && (p.coords.speed || 0) > 0.5) ? p.coords.heading : undefined }),
       (error) => {
         if (!Nav.actif) return;
         if (error.code === 1) {
@@ -1264,10 +1324,19 @@ const Nav = {
     }
     Geo.derniere = pos;
     if (typeof Repere3D !== 'undefined') Repere3D.updatePosition(pos);
-    if (marqueurMoi) marqueurMoi.setLatLng([pos.lat, pos.lng]);
-    else marqueurMoi = L.marker([pos.lat, pos.lng], { icon: carre(15, '#0F766E', true) }).addTo(map);
-    if (map.getZoom() < 16) map.setView([pos.lat, pos.lng], 16, { animate: true });
-    else map.panTo([pos.lat, pos.lng], { animate: true, duration: .45 });
+    // Cap : celui du téléphone s'il le donne, sinon celui du déplacement.
+    const prec = Nav.dernierPoint;
+    let cap = Number.isFinite(pos.cap) ? pos.cap : null;
+    if (cap === null && prec && Nav.distanceM(prec, pos) > 3) cap = Nav.capEntre(prec, pos);
+    if (cap === null) cap = Number.isFinite(Nav.cap) ? Nav.cap : null;
+    Nav.cap = cap;
+    Nav.dernierPoint = { lat: pos.lat, lng: pos.lng };
+    const iconeNav = flecheNavigation(cap);
+    if (marqueurMoi) { marqueurMoi.setLatLng([pos.lat, pos.lng]); marqueurMoi.setIcon(iconeNav); }
+    else marqueurMoi = L.marker([pos.lat, pos.lng], { icon: iconeNav, zIndexOffset: 1000 }).addTo(map);
+    // Carte qui suit de près, comme une appli de guidage.
+    if (Nav.suiviAuto !== false) Nav.recentrer(pos);
+
     etatSignalGPS('Suivi GPS actif · position actualisée', 'active');
 
     /* Un point toutes les douze secondes suffit à suivre quelqu'un en direct,
@@ -1280,6 +1349,7 @@ const Nav = {
 
     const pr = Nav.progres(pos);
     dessinerAvancementGPS(pr.avance);
+    majBarreGuidage(pr.avance);
 
     /* Écart au tracé. Un seul point aberrant ne doit pas déclencher un
        recalcul : il faut trois relevés d'affilée au-delà de soixante mètres. */
@@ -2210,3 +2280,17 @@ chargerLieux();
 chargerAlertes();
 chargerStatsRoute();
 localiser((p) => { map.setView([p.lat, p.lng], 16); }, () => {});
+
+/* Déplacer la carte à la main suspend le suivi, comme dans une appli de
+   guidage ; « Recentrer » le rétablit. */
+map.on('dragstart', () => {
+  if (!Nav.actif) return;
+  Nav.suiviAuto = false;
+  $('navRecentrer').hidden = false;
+});
+$('navRecentrer').addEventListener('click', () => {
+  Nav.suiviAuto = true;
+  $('navRecentrer').hidden = true;
+  Nav.recentrer();
+});
+$('navQuitter').addEventListener('click', () => $('btnFinGuidage').click());

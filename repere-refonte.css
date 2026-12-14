@@ -129,3 +129,21 @@
 .repere-nearby-icon{display:inline-flex;align-items:center;justify-content:center}
 .repere-country-button{display:inline-flex;align-items:center;gap:6px}
 .repere-result-icon{display:inline-flex;align-items:center;justify-content:center}
+
+/* Guidage façon appli de navigation : barre du bas (temps, distance,
+   arrivée, Quitter) et bouton Recentrer quand on a déplacé la carte. */
+.repere-nav-bas{display:none}
+#scrCarte.repere-guiding .repere-nav-bas{display:flex;align-items:center;gap:12px;position:absolute;left:12px;right:12px;
+  bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:820;background:#0B1F3A;color:#fff;border-radius:22px;
+  padding:12px 14px;box-shadow:0 10px 30px rgba(11,31,58,.28);max-width:560px;margin:0 auto}
+.repere-nav-infos{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1.25}
+.repere-nav-infos strong{font-size:24px;font-weight:800;color:#6EE7B7}
+.repere-nav-infos span{font-size:14px;opacity:.9}
+.repere-nav-infos small{font-size:11px;opacity:.6}
+.repere-nav-quitter{border:0;border-radius:999px;background:#DC2626;color:#fff;font:inherit;font-weight:800;padding:12px 18px;cursor:pointer}
+.repere-nav-recentrer{position:absolute;left:0;bottom:calc(100% + 10px);display:inline-flex;align-items:center;gap:6px;border:0;
+  border-radius:999px;background:#0B1F3A;color:#fff;font:inherit;font-weight:700;padding:10px 16px;box-shadow:0 6px 18px rgba(11,31,58,.25);cursor:pointer}
+.repere-nav-recentrer[hidden]{display:none}
+#scrCarte.repere-guiding ~ .tabs,#app:has(#scrCarte.repere-guiding.on) .tabs{display:none}
+#scrCarte.repere-guiding .cmds{bottom:120px}
+.repere-nav-fleche{background:none;border:0}

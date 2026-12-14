@@ -72,6 +72,10 @@ async function ouvrir(options={}){
       const statut=rep&&rep.__statut||200;
       return route.fulfill({status:statut,headers:entete,body:JSON.stringify(rep)});
     }
+    if(u.hostname==='valhalla1.openstreetmap.de'&&options.route){
+      return route.fulfill({status:200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},
+        body:JSON.stringify(options.route)});
+    }
     if(u.hostname==='tiles.openfreemap.org'&&u.pathname.startsWith('/styles/')){
       // Style minimal : un fond uni, sans source ni tuile à télécharger.
       return route.fulfill({status:200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},

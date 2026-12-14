@@ -133,6 +133,15 @@
         </button>
       </div>
 
+      <div class="repere-nav-bas" id="navBas" aria-label="Trajet en cours">
+        <button type="button" class="repere-nav-recentrer" id="navRecentrer" hidden><span class="repere-icone" data-icone="navigation" data-taille="16" aria-hidden="true"></span> Recentrer</button>
+        <div class="repere-nav-infos">
+          <strong id="navTemps">—</strong>
+          <span><span id="navDistance">—</span> · arrivée <span id="navArrivee">—</span></span>
+          <small>Estimation sans trafic en temps réel</small>
+        </div>
+        <button type="button" class="repere-nav-quitter" id="navQuitter">Quitter</button>
+      </div>
       <span class="etat" id="carteEtat">Chargement…</span>
       <button type="button" class="repere-map-context" id="repereMapContext"
           aria-label="Explorer les lieux autour de la carte">

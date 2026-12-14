@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## 14/12/2026 — Guidage façon appli de navigation
+
+- Le trait restant se raccourcit à chaque position GPS (la partie faite devient discrète).
+- Carte qui suit au zoom 17 ; flèche orientée dans le sens de marche (cap du téléphone, sinon calculé). La carte reste orientée au nord (Leaflet).
+- Barre du bas : temps et distance restants, heure d'arrivée (sans trafic), Quitter ; « Recentrer » quand on déplace la carte.
+- Nouveau parcours navigateur « guidage ». Cache v35.
+
 ## 13/12/2026 — Pictogrammes cohérents
 
 - Émojis remplacés par un seul jeu de pictogrammes au trait (Lucide, licence ISC) : bouton Pays, catégories, marqueurs des lieux, modes de trajet, couches, flèches. Nouveau `repere-icones.js`. Cache v30.
