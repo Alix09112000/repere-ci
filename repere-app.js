@@ -163,6 +163,10 @@ const fondDetails = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{
 });
 const fondsCarte = { plan: fondPlan, details: fondDetails };
 let fondActif = Store.lire('fondCarte', 'plan') === 'details' ? 'details' : 'plan';
+// MapLibre : notre carte est le style même de la carte. Elle reste chargée
+// dessous quand on choisit « Détails » ou « Satellite » : si ces images ne
+// s'affichent pas, on voit au moins nos rues, jamais un écran vide.
+if (map.estMapLibre && fondActif !== 'plan') { fondPlan.addTo(map); map.removeLayer(fondPlan); }
 fondsCarte[fondActif].addTo(map);
 map.attributionControl.setPrefix('');
 
@@ -340,9 +344,10 @@ function majBarreGuidage(avance) {
   $('navArrivee').textContent = fmt.heure(new Date(Date.now() + secondes * 1000));
   // Prochain feu ou stop à moins de 300 m : annoncé dans le bandeau.
   const fait = Number(avance) || 0;
-  const proch = (Nav.route.signaux || []).find((sg) => sg.a_m > fait - 5);
+  // Entre 15 et 300 m seulement : « dans 0 m » n'apprend rien au conducteur.
+  const proch = (Nav.route.signaux || []).find((sg) => sg.a_m - fait >= 15);
   if (proch && proch.a_m - fait <= 300) {
-    etatSignalGPS((proch.libelle || 'Feu tricolore') + ' dans ' + fmt.distance(Math.max(0, proch.a_m - fait)), 'active');
+    etatSignalGPS((proch.libelle || 'Feu tricolore') + ' dans ' + fmt.distance(proch.a_m - fait), 'active');
   }
 }
 /* Marqueur de guidage : flèche orientée dans le sens de marche (la carte,
@@ -357,6 +362,28 @@ function majBarreGuidage(avance) {
    ancre : hauteur où se trouve la flèche. Rend un zoom en niveaux Leaflet. */
 const ZOOM_CADRAGE_MIN = 15;
 const ZOOM_CADRAGE_MAX = 18.5;
+/* Palier de zoom (pas d'un demi-niveau, arrondi vers le bas pour que le
+   tronçon tienne toujours à l'écran). On recule tout de suite si le tronçon
+   ne tient plus ; on ne se rapproche que si le gain dépasse 0,75 niveau :
+   pas de zoom qui « respire » à chaque relevé. */
+function palierZoom(actuel, ideal) {
+  if (!Number.isFinite(ideal)) return actuel;
+  const cible = Math.floor(ideal * 2) / 2;
+  if (!Number.isFinite(actuel)) return cible;
+  if (ideal < actuel - 0.1) return cible;
+  if (ideal - actuel >= 0.75) return cible;
+  return actuel;
+}
+/* Rotation douce de la carte : au plus 30° par relevé, et on ignore les
+   écarts de moins de 4° (tremblement du GPS). Angles en degrés, 0 = nord. */
+function capLisse(actuel, cible) {
+  if (!Number.isFinite(cible)) return actuel;
+  if (!Number.isFinite(actuel)) return (cible + 360) % 360;
+  let d = ((cible - actuel + 540) % 360) - 180;
+  if (Math.abs(d) < 4) return actuel;
+  d = Math.max(-30, Math.min(30, d));
+  return (actuel + d + 360) % 360;
+}
 function zoomCadrage(points, ecran, lat, vitesse) {
   const v = Number.isFinite(vitesse) && vitesse > 0 ? vitesse : 0;
   // Toujours au moins 120 m, et une douzaine de secondes de route devant soi.
@@ -376,8 +403,9 @@ function zoomCadrage(points, ecran, lat, vitesse) {
 /* VUE-DYNAMIQUE-FIN */
 function capAffiche(cap) {
   if (!Number.isFinite(cap) || !map.estMapLibre) return cap;
-  // En suivi, la carte va prendre ce cap : la flèche pointe vers le haut.
-  return Nav.suiviAuto !== false && Nav.actif ? 0 : cap - map.getBearing();
+  // En suivi, la flèche est dessinée par rapport à l'orientation que prend la carte.
+  if (Nav.suiviAuto !== false && Nav.actif && Number.isFinite(Nav.capCarte)) return cap - Nav.capCarte;
+  return cap - map.getBearing();
 }
 function flecheNavigation(cap) {
   const angle = Number.isFinite(cap) ? cap : 0;
@@ -978,7 +1006,8 @@ function dessinerAvancementGPS(avance) {
   const distance = Math.max(0, Math.min(Number(avance) || 0, Nav.longueur));
   const [faite, reste] = couperTrace(path, Nav.cum, distance);
   lignesRestantes.forEach((l) => l.setLatLngs(reste));
-  if (coucheParcourue) coucheParcourue.setLatLngs(faite.length > 1 ? faite : []);
+  // En conduite, comme une appli de navigation, on ne montre que la route à faire.
+  if (coucheParcourue) coucheParcourue.setLatLngs(!Nav.actif && faite.length > 1 ? faite : []);
 }
 
 function etatSignalGPS(message, quality) {
@@ -1341,10 +1370,15 @@ const Nav = {
     if (!p) return;
     const c = Nav.cadrer(p);
     if (map.estMapLibre) {
-      // La carte tourne dans le sens de marche, reste à plat, et le zoom
-      // glisse d'un cadrage à l'autre sans à-coups.
-      Nav.zoomLisse = Number.isFinite(Nav.zoomLisse) ? Nav.zoomLisse + (c.zoom - Nav.zoomLisse) * 0.5 : c.zoom;
-      map.vueGuidage(p, Nav.cap, { zoom: Nav.zoomLisse, pitch: 0, ancre: c.ecran.ancre });
+      // Zoom par paliers d'un demi-niveau, changé seulement quand le cadrage
+      // idéal s'en écarte nettement : la carte ne « respire » pas à chaque
+      // relevé GPS, et les tuiles du niveau affiché ont le temps de charger
+      // (sur un téléphone lent, un zoom qui bouge sans cesse laisse la carte vide).
+      Nav.zoomPalier = palierZoom(Nav.zoomPalier, c.zoom);
+      // La carte s'oriente sur la route qui arrive (quelques secondes devant),
+      // et tourne en douceur : pas de demi-tour brutal à chaque coin de rue.
+      Nav.capCarte = capLisse(Nav.capCarte, Nav.capRoute(p));
+      map.vueGuidage(p, Nav.capCarte, { zoom: Nav.zoomPalier, pitch: 0, ancre: c.ecran.ancre });
       return;
     }
     // Leaflet ne tourne pas : on cadre la position et le tronçon à venir,
@@ -1355,6 +1389,22 @@ const Nav = {
     map.fitBounds(L.latLngBounds([[p.lat, p.lng]].concat(c.points)), {
       paddingTopLeft: [24, haut], paddingBottomRight: [24, bas], maxZoom: 18, animate: true
     });
+  },
+
+  /* Direction de la route juste devant soi (3 s de trajet, entre 25 et 80 m) :
+     c'est elle qui donne l'orientation de la carte, comme une appli de
+     navigation. Hors du tracé, on garde le cap du GPS. */
+  capRoute(p) {
+    if (!Nav.route || !Nav.cum || !Nav.cum.length) return Nav.cap;
+    const pr = Nav.progres(p);
+    if (pr.ecart > 30) return Nav.cap;
+    const v = Number.isFinite(Nav.vitesse) ? Nav.vitesse : 8;
+    const devant = Math.max(25, Math.min(80, v * 3));
+    const pts = tronconTrace(pr.avance, Math.min(Nav.longueur, pr.avance + devant));
+    if (pts.length < 2) return Nav.cap;
+    const a = pts[0], b = pts[pts.length - 1];
+    if (Nav.distanceM({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] }) < 5) return Nav.cap;
+    return Nav.capEntre({ lat: a[0], lng: a[1] }, { lat: b[0], lng: b[1] });
   },
 
   /* Ce qu'il faut montrer : de la position jusqu'au prochain vrai virage,
@@ -1487,6 +1537,10 @@ const Nav = {
     $('navRecentrer').hidden = true;
     majBarreGuidage(0);
     majVitesse();
+    // Les autres itinéraires proposés n'ont plus rien à faire à l'écran.
+    coucheAlternatives.clearLayers();
+    Nav.zoomPalier = null;
+    Nav.capCarte = null;
     // Trait plus épais en conduite, proportionnel à la largeur de l'écran.
     const largeurEcran = map.getContainer().clientWidth || 390;
     const epais = Math.round(Math.min(16, Math.max(10, largeurEcran * 0.032)));
@@ -1624,13 +1678,15 @@ const Nav = {
     Nav.cap = cap;
     Nav.dernierPoint = { lat: pos.lat, lng: pos.lng };
     // Carte tournée (MapLibre) : la flèche s'oriente par rapport à la carte.
+    // Carte qui suit de près, comme une appli de guidage (elle choisit aussi
+    // son orientation : la flèche se dessine ensuite par rapport à elle).
+    if (Nav.suiviAuto !== false) Nav.recentrer(pos);
     const iconeNav = flecheNavigation(capAffiche(cap));
     if (marqueurMoi) { marqueurMoi.setLatLng([pos.lat, pos.lng]); marqueurMoi.setIcon(iconeNav); }
     else marqueurMoi = L.marker([pos.lat, pos.lng], { icon: iconeNav, zIndexOffset: 1000 }).addTo(map);
-    // Carte qui suit de près, comme une appli de guidage.
-    if (Nav.suiviAuto !== false) Nav.recentrer(pos);
 
-    etatSignalGPS('Suivi GPS actif · position actualisée', 'active');
+    // Tout va bien : rien à lire pour le conducteur (la ligne disparaît).
+    etatSignalGPS('', 'active');
 
     /* Un point toutes les douze secondes suffit à suivre quelqu'un en direct,
        et ménage la base comme la batterie — un point à chaque relevé GPS (une
