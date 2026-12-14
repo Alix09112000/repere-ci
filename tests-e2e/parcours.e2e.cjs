@@ -154,3 +154,16 @@ test('nos tuiles en panne : repli sur OpenFreeMap',async()=>{
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('sur ordinateur, le panneau du bas s’ouvre et mène à la capture',async()=>{
+  const b=await ouvrir();
+  try{
+    await b.page.setViewportSize({width:1400,height:850});
+    await b.page.waitForTimeout(300);
+    assert.ok(!(await b.page.isVisible('#btnAllerPartager')),'panneau replié au départ');
+    await b.page.click('#repereSheetToggle');
+    await b.page.waitForSelector('#btnAllerPartager',{state:'visible'});
+    await b.page.click('#btnAllerPartager');
+    await b.page.waitForSelector('#btnCapturer',{state:'visible'});
+  }finally{await b.fermer();}
+});
