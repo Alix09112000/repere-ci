@@ -6,6 +6,9 @@
 - Raccourcis Domicile et Travail (un appui : on y va ; appui long : changer l'adresse), et Mes lieux.
 - Liste des destinations récentes (12 au plus), avec suppression une à une. Tout reste sur le téléphone.
 - Départ choisi autre que sa position : aperçu du trajet seulement, le guidage part toujours de la position réelle.
+- Nouvel onglet « Enregistrés » : Domicile, Travail et Mes lieux.
+- Explorer hors des villes couvertes : boutons « Explorer Abidjan / Lomé / Dakar ».
+- « À proximité » montre des commerces et services, plus les numéros de rue (API).
 
 ## v56 — Notre propre serveur d'itinéraires
 

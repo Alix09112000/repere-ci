@@ -582,15 +582,35 @@ function iconeLieu(lieu) {
           '<span class="repere-place-marker-inner">' + Icones.svg(p.icone, 16) + '</span></span>'
   });
 }
-function listeRepereAutour(lieux, message) {
+const VILLES_COUVERTES = Object.freeze([
+  { nom: 'Abidjan', lat: 5.3200, lng: -4.0170 },
+  { nom: 'Lomé', lat: 6.1319, lng: 1.2228 },
+  { nom: 'Dakar', lat: 14.6928, lng: -17.4467 }
+]);
+function listeRepereAutour(lieux, message, horsZone) {
   const boite = $('repereNearbyItems'), nombre = $('repereNearbyCount');
   boite.replaceChildren();
   if (message || !Array.isArray(lieux) || lieux.length === 0) {
-    nombre.textContent = lieux && lieux.length === 0 ? '0 repère' : '—';
+    nombre.textContent = lieux && lieux.length === 0 ? '0 lieu' : '—';
     const info = document.createElement('span');
     info.className = 'repere-nearby-empty';
-    info.textContent = message || 'Aucun lieu référencé autour du centre de la carte.';
+    info.textContent = message || 'Aucun lieu référencé autour du centre de la carte. Déplacez la carte ou dézoomez.';
     boite.appendChild(info);
+    if (horsZone) {
+      const villes = document.createElement('div');
+      villes.className = 'repere-nearby-villes';
+      VILLES_COUVERTES.forEach((v) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'repere-nearby-ville';
+        b.textContent = 'Explorer ' + v.nom;
+        b.addEventListener('click', () => map.setView([v.lat, v.lng], 15, { animate: true }));
+        villes.appendChild(b);
+      });
+      boite.appendChild(villes);
+    }
+    const sous = $('repereSheetSousTitre');
+    if (sous) sous.textContent = horsZone ? 'Lieux disponibles à Abidjan, Lomé et Dakar' : 'Lieux utiles autour du centre de la carte';
     return;
   }
   const centre = map.getCenter();
@@ -639,7 +659,7 @@ async function chargerLieux() {
   if (!carteDansCI()) {
     coucheLieux.clearLayers();
     if (typeof Repere3D !== 'undefined') Repere3D.updatePlaces([]);
-    listeRepereAutour([], 'Les lieux référencés sont disponibles en Côte d’Ivoire, à Lomé et à Dakar.');
+    listeRepereAutour([], 'Pas encore de lieux référencés ici. Ils sont disponibles en Côte d’Ivoire, à Lomé et à Dakar.', true);
     S.nbLieux = 0;
     majEtat();
     return;
@@ -2390,7 +2410,43 @@ $('btnRafraichir').addEventListener('click', () => {
 });
 
 /* ═══ MES LIEUX ═══ */
+/* Domicile et Travail (écran Trajets) : visibles aussi dans Enregistrés. */
+function majRaccourcis() {
+  const zone = $('mesRaccourcis');
+  if (!zone || typeof RaccourcisTrajet === 'undefined') return;
+  zone.replaceChildren();
+  [['domicile', 'Domicile', 'house'], ['travail', 'Travail', 'briefcase']].forEach(([type, nom, ic]) => {
+    const l = RaccourcisTrajet.lire(type);
+    const d = document.createElement('div');
+    d.className = 'item';
+    const pic = document.createElement('span');
+    pic.className = 'repere-raccourci-icone';
+    pic.setAttribute('aria-hidden', 'true');
+    pic.innerHTML = Icones.svg(ic, 18);
+    const corps = document.createElement('span');
+    corps.className = 'grow';
+    const t = document.createElement('span');
+    t.className = 'nm';
+    t.textContent = nom;
+    const sous = document.createElement('span');
+    sous.className = 'sub';
+    sous.style.fontSize = '12px';
+    sous.textContent = l ? (l.nom || 'Défini') : 'Pas encore défini';
+    corps.append(t, sous);
+    const b = document.createElement('button');
+    b.className = 'chip acc';
+    b.textContent = l ? 'Y aller' : 'Définir';
+    b.addEventListener('click', () => {
+      if (l) { allerA('scrCarte'); tracerTrajet({ lat: l.lat, lng: l.lng }, nom); }
+      else if (window.RepereTrajets) RepereTrajets.ouvrir({ definir: type });
+    });
+    d.append(pic, corps, b);
+    zone.appendChild(d);
+  });
+}
+
 function majLieux() {
+  majRaccourcis();
   const l = $('mesLieux');
   const mes = Lieux.liste();
   l.innerHTML = '';
