@@ -197,3 +197,10 @@ html.repere-simulation #consigne{margin-top:30px}
 .repere-bulle-gauche span{right:14px}
 .repere-bulle-droite span{left:14px}
 .repere-simu strong{white-space:nowrap}
+
+/* Bandeau de guidage : la ligne d'état n'apparaît que s'il y a quelque chose à dire. */
+#scrCarte .repere-gps-status:empty{display:none}
+/* En conduite, « Signaler » devient un bouton rond : il ne cache plus la route près de la flèche. */
+#scrCarte.repere-guiding .cmds .sig{width:52px;height:52px;min-height:52px;padding:0;border-radius:50%;justify-content:center}
+#scrCarte.repere-guiding .cmds .sig span:not(.repere-icone){position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.repere-simu.repere-simu-alerte{background:#B91C1C}

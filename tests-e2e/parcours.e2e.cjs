@@ -219,8 +219,9 @@ test('guidage : le trait restant se raccourcit et la barre du bas suit',async()=
     const apres=await longueurRestante();
     assert.ok(avant>1000&&apres<650&&apres>450,'restant '+Math.round(avant)+' → '+Math.round(apres));
     assert.match(await p.textContent('#navDistance'),/5\d\d m/);
-    // Arrêté au feu : il est annoncé dans le bandeau.
-    assert.match(await p.textContent('#repereGpsStatus'),/Feu tricolore dans \d+ m/);
+    // Arrêté au feu : pas de « Feu tricolore dans 0 m », et pas de texte technique
+    // (« Suivi GPS actif… ») quand tout va bien : la ligne d'état est vide.
+    assert.doesNotMatch(await p.textContent('#repereGpsStatus'),/Feu tricolore|Suivi GPS/);
     // Plus loin, le feu passé laisse la place au stop suivant.
     await p.context().setGeolocation({latitude:5.3320,longitude:-4.0213,accuracy:8});
     await p.waitForFunction(()=>/Stop dans/.test(document.getElementById('repereGpsStatus').textContent),null,{timeout:10000});

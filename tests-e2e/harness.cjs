@@ -27,6 +27,22 @@ function serveur(){
   });
 }
 
+/* Vraie carte (facultatif) : REPERE_PMTILES=chemin/vers/ci.pmtiles et
+   REPERE_ASSETS=dossier des polices et icônes Protomaps. Les tuiles sont lues
+   dans le fichier local, comme le ferait notre serveur : on voit exactement
+   ce que voit l'utilisateur, sans dépendre d'Internet. */
+let carteLocale=null;
+function vraieCarte(){
+  if(!process.env.REPERE_PMTILES) return null;
+  if(!carteLocale){
+    const {PMTiles}=require(process.env.REPERE_PMTILES_MODULE||'pmtiles');
+    const fd=fs.openSync(process.env.REPERE_PMTILES,'r');
+    carteLocale=new PMTiles({getKey:()=>process.env.REPERE_PMTILES,
+      getBytes:async(o,l)=>{const b=Buffer.alloc(l);const n=fs.readSync(fd,b,0,l,o);return {data:b.buffer.slice(b.byteOffset,b.byteOffset+n)};}});
+  }
+  return carteLocale;
+}
+
 const API_PAR_DEFAUT={
   '/signalements/stats':{},
   '/signalements/proches':{signalements:[]},
@@ -89,9 +105,26 @@ async function ouvrir(options={}){
           layers:[{id:'fond',type:'background',paint:{'background-color':'#e8f0ec'}}]})});
     }
     if(u.hostname==='tuiles-production.up.railway.app'&&options.tuiles!==false&&u.pathname==='/afrique-ouest.json'){
+      const vc=vraieCarte();
+      const couches=vc?((await vc.getMetadata()).vector_layers||[]):[];
       return route.fulfill({status:200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},
         body:JSON.stringify({tilejson:'3.0.0',minzoom:0,maxzoom:15,bounds:[-25.42,4.22,16.03,27.34],
-          tiles:['https://tuiles-production.up.railway.app/afrique-ouest/{z}/{x}/{y}.mvt'],vector_layers:[]})});
+          tiles:['https://tuiles-production.up.railway.app/afrique-ouest/{z}/{x}/{y}.mvt'],vector_layers:couches})});
+    }
+    if(u.hostname==='tuiles-production.up.railway.app'&&options.tuiles!==false&&vraieCarte()&&u.pathname.endsWith('.mvt')){
+      const m=u.pathname.match(/\/(\d+)\/(\d+)\/(\d+)\.mvt$/);
+      // latenceTuiles : simule un réseau mobile lent (millisecondes par tuile).
+      if(options.latenceTuiles) await new Promise((ok)=>setTimeout(ok,options.latenceTuiles));
+      const t=m&&await vraieCarte().getZxy(+m[1],+m[2],+m[3]);
+      return route.fulfill({status:200,headers:{'Content-Type':'application/x-protobuf','Access-Control-Allow-Origin':'*'},
+        body:t?Buffer.from(t.data):Buffer.alloc(0)});
+    }
+    if(u.hostname==='protomaps.github.io'&&process.env.REPERE_ASSETS){
+      const f=path.join(process.env.REPERE_ASSETS,decodeURIComponent(u.pathname.replace(/^\/basemaps-assets\//,'')));
+      const ext=path.extname(f);
+      if(fs.existsSync(f)) return route.fulfill({status:200,body:fs.readFileSync(f),
+        headers:{'Content-Type':ext==='.png'?'image/png':ext==='.json'?'application/json':'application/x-protobuf','Access-Control-Allow-Origin':'*'}});
+      return route.fulfill({status:404,headers:{'Access-Control-Allow-Origin':'*'},body:''});
     }
     exterieurs.push(u.hostname+u.pathname);
     if(u.hostname==='tuiles-production.up.railway.app'&&options.tuiles!==false&&u.pathname.endsWith('.mvt')){

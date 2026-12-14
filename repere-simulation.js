@@ -185,6 +185,29 @@
     location.replace(u.toString());
   });
 
+  /* Diagnostic pour les essais : si le fond de carte reste vide (aucune rue
+     dessinée) plus de 6 s alors que le style est chargé, le bandeau le dit,
+     avec les détails dans la console. Une capture d'écran suffit alors pour
+     savoir ce qui se passe sur le téléphone. */
+  let videDepuis = 0;
+  setInterval(() => {
+    if (!map.estMapLibre || !map.getMaplibreMap) return;
+    const g = map.getMaplibreMap();
+    let n = -1;
+    try {
+      const ids = g.getStyle().layers.filter((l) => l.source && !/^repere-/.test(l.source)).map((l) => l.id);
+      n = ids.length ? g.queryRenderedFeatures({ layers: ids }).length : 0;
+    } catch (e) { n = -1; }
+    if (n === 0 && g.isStyleLoaded()) videDepuis = videDepuis || Date.now(); else videDepuis = 0;
+    const vide = videDepuis && Date.now() - videDepuis > 6000;
+    titre.textContent = 'SIMULATION · v' + (window.REPERE_VERSION || '?') + (vide ? ' · carte vide' : '');
+    bandeau.classList.toggle('repere-simu-alerte', !!vide);
+    if (vide) {
+      console.warn('[RepèreMaps] fond vide', JSON.stringify({ zoom: g.getZoom(), tuilesChargees: g.areTilesLoaded(),
+        sources: Object.keys(g.getStyle().sources), largeur: g.getCanvas().width, hauteur: g.getCanvas().height }));
+    }
+  }, 3000);
+
   window.RepereSimulation = {
     actif: true,
     position: () => ({ lat: position.lat, lng: position.lng }),

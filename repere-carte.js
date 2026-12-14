@@ -157,7 +157,10 @@
         center: [-4.0083, 5.3364], zoom: 13,
         maxZoom: mz(o.maxZoom || 20), minZoom: Math.max(0, mz(o.minZoom || 1)),
         attributionControl: false, interactive: !fixe, fadeDuration: 0,
-        dragRotate: true, touchPitch: true, pitchWithRotate: true, maxPitch: 70
+        dragRotate: true, touchPitch: true, pitchWithRotate: true,
+        // Sur un téléphone lent, une tuile annulée en plein chargement laisse un
+        // trou : on la laisse finir, même si le zoom a changé entre-temps.
+        cancelPendingTileRequestsWhileZooming: false
       });
       this._couchesGL = [];
       this._popupOuvert = null;

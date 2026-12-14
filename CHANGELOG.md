@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## 14/12/2026 — Guidage plus stable, carte jamais vide (v47)
+
+- Zoom par paliers d'un demi-niveau (recul immédiat si le tronçon ne tient plus, rapprochement seulement au-delà de 0,75) ; MapLibre n'annule plus les tuiles en cours de chargement ; inclinaison maximale ramenée à 60°.
+- La carte s'oriente sur la route qui arrive (3 s devant) et tourne d'au plus 30° par relevé.
+- Pendant le guidage : plus d'itinéraires alternatifs ni de partie déjà faite ; plus de « Suivi GPS actif » ; feux annoncés de 15 à 300 m ; bouton Signaler rond.
+- MapLibre : notre carte reste chargée sous « Détails » et « Satellite ».
+- Simulation : le bandeau signale « carte vide » si aucune rue n'est dessinée pendant 6 s. Banc d'essai : vraie carte possible (REPERE_PMTILES). Version 47.
+
 ## 14/12/2026 — Guidage : flèche de manœuvre, bulle et nom de rue (v46)
 
 - Flèche blanche dessinée sur la route au prochain virage (35 m avant, 30 m après), visible à moins de 700 m ; bulle avec le nom de la route prise, sous le carrefour, du côté opposé au virage.
