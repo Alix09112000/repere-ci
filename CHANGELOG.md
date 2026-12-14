@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## 14/12/2026 — Mode simulation de trajet
+
+- `?simulation=1` : une fausse position part d'un point choisi (« Départ ici », par défaut le Plateau) et avance le long du trajet à la vitesse prévue (×1, ×2, ×4). Bandeau « SIMULATION » permanent ; « Quitter » le désactive.
+- Aucune écriture avec une position simulée : création de repère, signalement, partage, contributions sont refusés.
+- Fonctionne avec les deux moteurs de carte. Cache v39.
+
 ## 14/12/2026 — Moteur de carte MapLibre (essai)
 
 - Nouveau `repere-carte.js` : la partie de Leaflet utilisée par l'appli, redessinée par MapLibre. Activé seulement avec `?moteur=maplibre` (mémorisé ; `?moteur=leaflet` pour revenir). Sans ce réglage, rien ne change.
