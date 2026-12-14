@@ -232,3 +232,33 @@ test('guidage : le trait restant se raccourcit et la barre du bas suit',async()=
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+const ROUTE_EST={routes:[{duration:300,distance:1110,
+  geometry:{type:'LineString',coordinates:[[-4.0213,5.3253],[-4.0163,5.3253],[-4.0113,5.3253]]},
+  legs:[{steps:[
+    {distance:1110,duration:300,name:'Rue Test',maneuver:{type:'depart',modifier:'straight',location:[-4.0213,5.3253]},geometry:{type:'LineString',coordinates:[[-4.0213,5.3253],[-4.0113,5.3253]]}},
+    {distance:0,duration:0,name:'',maneuver:{type:'arrive',modifier:'straight',location:[-4.0113,5.3253]},geometry:{type:'LineString',coordinates:[[-4.0113,5.3253],[-4.0113,5.3253]]}}]}]}]};
+
+test('moteur MapLibre : la carte tourne et s’incline en guidage, puis revient à plat',async()=>{
+  const LIEUX={lieux:Array.from({length:12},(_,i)=>({nom:'Pharmacie '+i,categorie:'pharmacie',
+    lat:5.3253+(i%4)*0.0004,lng:-4.0213+Math.floor(i/4)*0.0004,geocode:'CI-ABI-0000'+i}))};
+  const b=await ouvrir({moteur:'maplibre',position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_EST,
+    api:{'/lieux/proches':LIEUX}});
+  try{
+    const p=b.page;
+    assert.equal(await p.evaluate(()=>window.MOTEUR_CARTE),'maplibre');
+    assert.ok(await p.evaluate(()=>map.estMapLibre===true));
+    await p.evaluate(()=>tracerTrajet({lat:5.3253,lng:-4.0113},'Arrivée est'));
+    await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+    // Le tracé est dessiné par MapLibre (couche « line »).
+    assert.ok(await p.evaluate(()=>map.getMaplibreMap().getStyle().layers.some((l)=>l.type==='line'&&/^repere-trait-/.test(l.id))));
+    await p.click('#btnDemarrer');
+    await p.context().setGeolocation({latitude:5.3253,longitude:-4.0183,accuracy:8});
+    await p.waitForFunction(()=>Number.isFinite(Nav.cap),null,{timeout:10000});
+    await p.waitForFunction(()=>{const g=map.getMaplibreMap();return Math.abs(g.getBearing()-90)<3&&g.getPitch()>40;},null,{timeout:10000});
+    await p.screenshot({path:process.env.APERCU_GUIDAGE||'/tmp/apercu-maplibre-guidage.png'});
+    await p.click('#navQuitter');
+    await p.waitForFunction(()=>{const g=map.getMaplibreMap();return Math.abs(g.getBearing())<1&&g.getPitch()<1;},null,{timeout:10000});
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

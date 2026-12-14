@@ -96,8 +96,11 @@ async function ouvrir(options={}){
   });
   const page=await contexte.newPage();
   page.on('pageerror',(e)=>erreurs.push(String(e)));
-  await page.goto(base+'/'+(options.chemin||'index.html'));
-  await page.waitForFunction(()=>typeof L!=='undefined'&&document.querySelector('#map .leaflet-pane'));
+  // MOTEUR=maplibre : toute la suite rejoue avec le moteur MapLibre.
+  const chemin=options.chemin||'index.html';
+  const moteur=options.moteur||process.env.MOTEUR;
+  await page.goto(base+'/'+chemin+(moteur?(chemin.includes('?')?'&':'?')+'moteur='+moteur:''));
+  await page.waitForFunction(()=>typeof L!=='undefined'&&document.querySelector('#map .leaflet-pane, #map canvas.maplibregl-canvas'));
   return {page,appels,erreurs,exterieurs,async fermer(){await navigateur.close();srv.close();}};
 }
 

@@ -21,3 +21,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Parcours recherche, capture, signalement
         run: npm run test:e2e
+      - name: Mêmes parcours avec le moteur MapLibre
+        run: npm run test:e2e
+        env:
+          MOTEUR: maplibre
