@@ -1702,7 +1702,7 @@ SIGNAUX.forEach((s) => {
   const b = document.createElement('button');
   b.className = 'typ';
   b.dataset.type = s.id;
-  b.innerHTML = '<svg viewBox="0 0 24 24">' + s.svg + '</svg><b>' + s.nom + '</b><em>' + s.duree + '</em>';
+  b.innerHTML = Icones.svg(s.icone, 24) + '<b>' + s.nom + '</b><em>' + s.duree + '</em>';
   b.addEventListener('click', () => {
     S.signalChoisi = s.id;
     $('grilleTypes').querySelectorAll('.typ').forEach((x) => x.classList.toggle('on', x.dataset.type === s.id));
