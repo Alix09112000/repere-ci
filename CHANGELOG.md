@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## 14/12/2026 — « Détaillé » aux couleurs de RepèreMaps (v50)
+
+- Avec MapLibre, « Détaillé » n'utilise plus les images du style HOT : c'est notre carte, mêmes couleurs, avec plus de lieux, les noms des petites rues plus tôt, les numéros de rue et des bâtiments plus marqués. Les images HOT restent le repli sans WebGL. Version 50.
+
 ## 14/12/2026 — Panneau Couches refait (v49)
 
 - « Type de carte » avec trois vignettes (Par défaut, Détaillé, Satellite), puis « Sur la carte » (Repères locaux, Vue 3D). Le bouton de ville ne recouvre plus le panneau.

@@ -157,7 +157,53 @@ function creerFondPlan(options) {
   });
 }
 const fondPlan = creerFondPlan();
-const fondDetails = L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
+/* « Détaillé » : avec MapLibre, c'est notre propre carte, mêmes couleurs,
+   avec plus de lieux, les noms des petites rues plus tôt, les numéros de
+   rue et des bâtiments plus marqués. Sans WebGL (Leaflet), repli sur les
+   images du style HOT. */
+function creerDetailVectoriel() {
+  const g = map.getMaplibreMap();
+  const couche = L.layerGroup();
+  let actif = false, orig = null;
+  function appliquer() {
+    try {
+      if (actif && !orig && g.getLayer('pois')) {
+        orig = {
+          filtre: g.getFilter('pois'),
+          adresses: g.getLayer('address_label') ? g.getLayer('address_label').minzoom || 0 : null,
+          rues: g.getLayer('roads_labels_minor') ? g.getLayer('roads_labels_minor').minzoom || 0 : null,
+          opacite: g.getPaintProperty('buildings', 'fill-opacity'),
+          couleur: g.getPaintProperty('buildings', 'fill-color')
+        };
+        if (orig.filtre) g.setFilter('pois', JSON.parse(JSON.stringify(orig.filtre)
+          .replace('["+",["get","min_zoom"],0]', '["-",["get","min_zoom"],2]')));
+        if (orig.adresses !== null) g.setLayerZoomRange('address_label', 16, 24);
+        if (orig.rues !== null) g.setLayerZoomRange('roads_labels_minor', 13.5, 24);
+        if (g.getLayer('buildings')) {
+          g.setPaintProperty('buildings', 'fill-opacity', 0.9);
+          g.setPaintProperty('buildings', 'fill-color', '#D2DAD7');
+        }
+      } else if (!actif && orig) {
+        if (orig.filtre) g.setFilter('pois', orig.filtre);
+        if (orig.adresses !== null) g.setLayerZoomRange('address_label', orig.adresses, 24);
+        if (orig.rues !== null) g.setLayerZoomRange('roads_labels_minor', orig.rues, 24);
+        if (g.getLayer('buildings')) {
+          g.setPaintProperty('buildings', 'fill-opacity', orig.opacite);
+          g.setPaintProperty('buildings', 'fill-color', orig.couleur);
+        }
+        orig = null;
+      }
+    } catch (e) { /* style pas encore prêt : « style.load » réappliquera */ }
+  }
+  couche.on('add', () => { actif = true; appliquer(); });
+  couche.on('remove', () => { actif = false; appliquer(); });
+  g.on('style.load', () => { orig = null; if (actif) appliquer(); });
+  couche.detailActif = () => actif && !!orig;
+  // Même carte que « Par défaut » : même mention obligatoire (licence ODbL).
+  couche.getAttribution = () => FOND_VECTORIEL.attribution;
+  return couche;
+}
+const fondDetails = map.estMapLibre ? creerDetailVectoriel() : L.tileLayer('https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', {
   attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · style <a href="https://www.hotosm.org/">HOT</a> · hébergement OSM France',
   maxZoom: 19, subdomains: 'abc'
 });
@@ -174,6 +220,8 @@ function choisirFondCarte(type) {
   if (!(type in fondsCarte)) return;
   if (type !== fondActif) {
     map.removeLayer(fondsCarte[fondActif]);
+    // MapLibre : la carte de base reste toujours chargée (voir plus haut).
+    if (map.estMapLibre && type === 'plan' && !map.hasLayer(fondPlan)) fondPlan.addTo(map);
     fondActif = type;
     fondsCarte[type].addTo(map);
     if (fondsCarte[type].bringToBack) fondsCarte[type].bringToBack();
