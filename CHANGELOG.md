@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## v59 — Domaine reperemaps.com
+
+- L'appli est servie sur https://reperemaps.com (l'ancien lien github.io y redirige).
+- Nouvelle clé satellite Esri autorisée pour reperemaps.com et www.reperemaps.com.
+
 ## v58 — Contribuer façon Google Maps
 
 - Nouvel écran Contribuer : profil avec niveau et progression, actions Ajouter un lieu, Modifier un lieu, Signaler sur la route, Créer mon repère.
