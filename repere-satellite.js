@@ -23,23 +23,12 @@
   button.setAttribute('aria-label','Afficher la carte satellite');
   button.innerHTML='<span class="repere-layer-preview repere-layer-satellite" aria-hidden="true"></span><span>Satellite</span>';
   slot.replaceWith(button);
-  function update(){
-    button.setAttribute('aria-pressed',String(map.hasLayer(satellite)));
-    document.getElementById('repereMapPlan')?.setAttribute('aria-pressed',String(map.hasLayer(fondsCarte.plan)));
-    document.getElementById('repereMapDetail')?.setAttribute('aria-pressed',String(map.hasLayer(fondsCarte.details)));
-  }
+  button.dataset.fond='satellite';
+  // Même aiguillage que « Par défaut » et « Détaillé » (repere-app.js).
   button.addEventListener('click',()=>{
-    if(window.Repere3D?.isActive?.())window.Repere3D.leave();
-    for(const layer of Object.values(fondsCarte))if(map.hasLayer(layer))map.removeLayer(layer);
-    satellite.addTo(map).bringToBack();
-    if(typeof Store!=='undefined')Store.ecrire('fondCarte','satellite');
-    update();
+    choisirFondCarte('satellite');
     document.getElementById('repereLayersClose')?.click();
   });
-  for(const id of ['repereMapPlan','repereMapDetail']){
-    document.getElementById(id)?.addEventListener('click',update);
-  }
   satellite.on('tileerror',()=>{button.title='Impossible de charger certaines images : vérifiez la clé MapTiler et ses restrictions.';});
-  if(typeof Store!=='undefined'&&Store.lire('fondCarte','plan')==='satellite')button.click();
-  update();
+  if(typeof Store!=='undefined'&&Store.lire('fondCarte','plan')==='satellite')choisirFondCarte('satellite');
 })();

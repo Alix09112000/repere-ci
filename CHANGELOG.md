@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## v60 — Plantages et fluidité
+
+- Corrigé : après « Satellite », revenir à « Par défaut » ne faisait rien, et « Détaillé » s'empilait sous le satellite. Un seul aiguillage pour les trois types de carte.
+- Repères dessinés par la carte elle-même (MapLibre) au lieu d'éléments HTML : regroupement en cercles numérotés, noms qui se font de la place. Mesuré sur un écran de PC : environ 18 → 27 images/s avec 200 repères, saccades 21 → 1 en 3 s.
+- Toucher un repère ouvre directement sa fiche (comme Google Maps).
+- Journal des erreurs : les plantages partent à l'API (/erreurs), sans position ni identifiant ; onglet « Erreurs de l'appli » dans la page de vérification.
+
 ## v59 — Domaine reperemaps.com
 
 - L'appli est servie sur https://reperemaps.com (l'ancien lien github.io y redirige).

@@ -47,3 +47,22 @@ test('vérification : clé refusée, puis accepter et refuser avec motif',async(
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('vérification : onglet des erreurs de l’appli',async()=>{
+  const resolues=[];
+  const b=await ouvrir({chemin:'admin/verifier.html',pret:()=>typeof L!=='undefined'&&document.getElementById('cle'),api:{
+    '/propositions':{propositions:[]},
+    '/erreurs/7/resolue':()=>{resolues.push(7);return {succes:true};},
+    '/erreurs':{erreurs:[{id:7,message:'TypeError: x is null',source:'/repere-app.js?…',ligne:120,colonne:4,version:'60',navigateur:'Windows Chrome',moteur:'maplibre',ecran:'1366x768',nombre:12,premiere:'2026-12-21T10:00:00',derniere:'2026-12-21T11:00:00'}]}}});
+  try{
+    const p=b.page;
+    await p.fill('#cle','x');await p.click('#entrer');
+    await p.click('.onglets button[data-statut="erreurs"]');
+    await p.waitForSelector('#liste .prop');
+    assert.match(await p.textContent('#liste'),/12 fois · Windows Chrome · v60[\s\S]*TypeError: x is null[\s\S]*ligne 120/);
+    await p.click('#liste .prop .second');
+    await p.waitForSelector('#liste .prop',{state:'detached'});
+    assert.deepEqual(resolues,[7]);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
