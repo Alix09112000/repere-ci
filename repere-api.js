@@ -507,9 +507,15 @@ const Lieux = {
 const Partage = {
   /* Le lien pointe vers lieu.html du même dossier : le destinataire ouvre une
      page web, sans rien installer. */
+  /* Dossier public des pages partagées. Dans l'appli native (Capacitor :
+     capacitor://… ou file://…) l'adresse locale n'existe pas pour le
+     destinataire : on renvoie alors vers le site public. */
+  base() {
+    const web = /^https?:$/.test(location.protocol) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    return web ? location.href.split(/[?#]/)[0].replace(/[^/]*$/, '') : 'https://reperemaps.com/';
+  },
   lien(geocode) {
-    const base = location.href.replace(/[^/]*$/, '');
-    return base + 'lieu.html?c=' + encodeURIComponent(geocode);
+    return Partage.base() + 'lieu.html?c=' + encodeURIComponent(geocode);
   },
   texte(geocode, phrase, note, expediteur) {
     const bouts = [];
