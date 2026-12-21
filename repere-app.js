@@ -2786,6 +2786,14 @@ $('btnEffacer').addEventListener('click', () => {
   note(c, connecte
     ? 'L\u2019effacement est immédiat et complet, conformément à la loi ivoirienne sur les données personnelles.'
     : 'Sans compte, rien n\u2019est à effacer sur le serveur.');
+  const pol = document.createElement('a');
+  pol.href = 'confidentialite.html';
+  pol.target = '_blank';
+  pol.rel = 'noopener';
+  pol.className = 'sub';
+  pol.style.textDecoration = 'underline';
+  pol.textContent = 'Lire la politique de confidentialité';
+  c.appendChild(pol);
 });
 
 /* ═══ BANNIÈRE D'INSTALLATION ═══
