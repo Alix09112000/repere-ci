@@ -1931,7 +1931,7 @@ function majBoutonSuivi() {
 }
 
 function suiviLien(code) {
-  return location.href.replace(/[^/]*$/, '') + 'suivi.html?c=' + encodeURIComponent(code);
+  return Partage.base() + 'suivi.html?c=' + encodeURIComponent(code);
 }
 
 $('btnPartagerTrajet').addEventListener('click', async () => {
