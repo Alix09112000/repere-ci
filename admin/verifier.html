@@ -66,6 +66,7 @@ button{font:inherit;cursor:pointer}
       <button type="button" class="on" data-statut="en_attente" role="tab">En attente <span id="nbAttente"></span></button>
       <button type="button" data-statut="acceptee" role="tab">Acceptées</button>
       <button type="button" data-statut="refusee" role="tab">Refusées</button>
+      <button type="button" data-statut="erreurs" role="tab">Erreurs de l’appli</button>
     </div>
     <div id="carte"></div>
     <div id="liste" aria-live="polite"></div>
@@ -117,7 +118,47 @@ function initCarte() {
   couche = L.layerGroup().addTo(carte);
 }
 
+async function chargerErreurs() {
+  const liste = $('liste');
+  $('carte').hidden = true;
+  liste.replaceChildren(el('p', 'vide', 'Chargement…'));
+  try {
+    const d = await appel('/erreurs?limite=200');
+    const errs = d.erreurs || [];
+    liste.replaceChildren();
+    if (!errs.length) { liste.appendChild(el('p', 'vide', 'Aucune erreur signalée. 🎉')); return; }
+    errs.forEach((e) => {
+      const c = el('article', 'carte prop');
+      c.appendChild(el('span', 'genre', e.nombre + ' fois · ' + (e.navigateur || 'navigateur inconnu') + ' · v' + (e.version || '?')));
+      c.appendChild(el('h2', '', e.message));
+      const meta = el('p', 'meta');
+      meta.style.whiteSpace = 'pre-line';
+      meta.textContent = [e.source ? 'Fichier : ' + e.source + (e.ligne ? ' (ligne ' + e.ligne + ')' : '') : null,
+        'Moteur : ' + (e.moteur || '?') + (e.ecran ? ' · écran ' + e.ecran : ''),
+        'Première fois : ' + date(e.premiere), 'Dernière fois : ' + date(e.derniere)].filter(Boolean).join('\n');
+      c.appendChild(meta);
+      if (e.pile) { const pile = el('p', 'desc', e.pile.slice(0, 1200)); pile.style.fontSize = '12px'; c.appendChild(pile); }
+      const actions = el('div', 'actions');
+      const ok = el('button', 'bouton second', 'Marquer comme corrigée'); ok.type = 'button';
+      ok.addEventListener('click', async () => {
+        ok.disabled = true;
+        try { await appel('/erreurs/' + e.id + '/resolue', { method: 'POST' }); c.remove(); toast('Marquée comme corrigée.'); }
+        catch (x) { ok.disabled = false; toast('Échec : ' + x.message); }
+      });
+      actions.appendChild(ok);
+      c.appendChild(actions);
+      liste.appendChild(c);
+    });
+  } catch (e) {
+    if (e.statut === 403 || e.statut === 503) { deconnecter(e.statut === 403 ? 'Clé refusée.' : e.message); return; }
+    liste.replaceChildren(el('p', 'erreur', 'Chargement impossible : ' + e.message));
+  }
+}
+
 async function charger() {
+  if (statut === 'erreurs') return chargerErreurs();
+  $('carte').hidden = false;
+  if (carte) setTimeout(() => carte.invalidateSize(), 30);
   const liste = $('liste');
   liste.replaceChildren(el('p', 'vide', 'Chargement…'));
   try {

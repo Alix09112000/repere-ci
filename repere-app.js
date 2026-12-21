@@ -262,19 +262,30 @@ map.attributionControl.setPrefix('');
 appliquerJourNuit();
 setInterval(appliquerJourNuit, 5 * 60 * 1000);
 
+/* Un seul aiguillage pour les trois types de carte (Par défaut, Détaillé,
+   Satellite). Avant, Satellite avait le sien : revenir à « Par défaut »
+   après Satellite ne faisait rien, et « Détaillé » s'empilait dessous. */
 function choisirFondCarte(type) {
   if (!(type in fondsCarte)) return;
-  if (type !== fondActif) {
-    map.removeLayer(fondsCarte[fondActif]);
-    // MapLibre : la carte de base reste toujours chargée (voir plus haut).
-    if (map.estMapLibre && type === 'plan' && !map.hasLayer(fondPlan)) fondPlan.addTo(map);
-    fondActif = type;
+  if (type === 'satellite' && window.Repere3D && window.Repere3D.isActive && window.Repere3D.isActive()) {
+    window.Repere3D.leave();
+  }
+  // Retirer tous les autres fonds affichés, quel que soit l'état mémorisé.
+  for (const [nom, couche] of Object.entries(fondsCarte)) {
+    if (nom !== type && map.hasLayer(couche)) map.removeLayer(couche);
+  }
+  // MapLibre : la carte de base reste toujours chargée (voir plus haut).
+  if (map.estMapLibre && type === 'plan' && !map.hasLayer(fondPlan)) fondPlan.addTo(map);
+  if (!map.hasLayer(fondsCarte[type])) {
     fondsCarte[type].addTo(map);
     if (fondsCarte[type].bringToBack) fondsCarte[type].bringToBack();
-    Store.ecrire('fondCarte', type);
   }
+  fondActif = type;
+  Store.ecrire('fondCarte', type);
   $('repereMapPlan').setAttribute('aria-pressed', String(type === 'plan'));
   $('repereMapDetail').setAttribute('aria-pressed', String(type === 'details'));
+  const sat = document.querySelector('[data-fond="satellite"]');
+  if (sat) sat.setAttribute('aria-pressed', String(type === 'satellite'));
 }
 $('repereMapPlan').addEventListener('click', () => choisirFondCarte('plan'));
 $('repereMapDetail').addEventListener('click', () => choisirFondCarte('details'));
@@ -283,7 +294,11 @@ choisirFondCarte(fondActif);
 /* Regroupement natif via Leaflet.markercluster, avec repli sans plugin.
    Les lieux se séparent progressivement au zoom : 200 repères ne cachent
    plus les rues lorsque l'utilisateur explore un quartier. */
-const coucheLieux = typeof L.markerClusterGroup === 'function'
+// MapLibre : repères dessinés par la carte (fluide, voir repere-lieux-gl.js).
+const lieuxGL = !!(map.estMapLibre && window.CoucheLieuxGL);
+const coucheLieux = lieuxGL
+  ? new CoucheLieuxGL({ surClic: (l) => ouvrirFicheLieu(l) }).addTo(map)
+  : typeof L.markerClusterGroup === 'function'
   ? L.markerClusterGroup({
       maxClusterRadius: zoom => zoom < 13 ? 72 : zoom < 16 ? 58 : 42,
       disableClusteringAtZoom: 18,
@@ -678,9 +693,21 @@ async function chargerLieux() {
     const d = await Api.lieuxProches(c.lat, c.lng, rayon, S.filtre);
     serveurEstReveille();
     if (chargeEnCours !== cle) return;   // une requête plus récente a pris la main
-    coucheLieux.clearLayers();
     const lieux = (d.lieux || []).filter(ReperePoi.valide);
     const centre = map.getCenter();
+    if (lieuxGL) {
+      // Une seule mise à jour de la couche : la carte dessine et regroupe.
+      const rang = new Map(ReperePoi.selectionner(lieux,
+        l => map.distance(centre, L.latLng(Number(l.lat), Number(l.lng))), lieux.length)
+        .map((item, k) => [item.lieu, k]));
+      coucheLieux.setLieux(lieux, { profil: ReperePoi.profil, priorite: (l, i) => rang.has(l) ? rang.get(l) : 1000 + i });
+      listeRepereAutour(lieux);
+      if (typeof Repere3D !== 'undefined') Repere3D.updatePlaces(lieux);
+      S.nbLieux = lieux.length;
+      majEtat();
+      return;
+    }
+    coucheLieux.clearLayers();
     const classement = ReperePoi.selectionner(lieux,
       l => map.distance(centre, L.latLng(Number(l.lat), Number(l.lng))), 200);
     const etiquetes = ReperePoi.etiquettes(classement,

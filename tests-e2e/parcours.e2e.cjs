@@ -474,3 +474,35 @@ test('Contribuer : ajouter un lieu en plaçant la carte, puis le voir en attente
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('changement de vue : Satellite puis Par défaut puis Détaillé, sans empilement',async()=>{
+  const b=await ouvrir({position:{latitude:5.348,longitude:-4.02,accuracy:8}});
+  try{
+    const p=b.page;
+    const etat=()=>p.evaluate(()=>Object.entries(fondsCarte).filter(([,c])=>map.hasLayer(c)).map(([n])=>n).sort().join('+'));
+    const clic=async(sel)=>{await p.evaluate(s=>document.querySelector(s).click(),sel);await p.waitForTimeout(200);};
+    if(!(await p.$('[data-fond="satellite"]'))){assert.ok(true);return;} // pas de clé satellite configurée
+    await clic('[data-fond="satellite"]');assert.equal(await etat(),'satellite');
+    await clic('#repereMapPlan');assert.equal(await etat(),'plan');
+    await clic('[data-fond="satellite"]');await clic('#repereMapDetail');assert.equal(await etat(),'details');
+    await clic('#repereMapPlan');assert.equal(await etat(),'plan');
+    assert.equal(await p.getAttribute('[data-fond="satellite"]','aria-pressed'),'false');
+    assert.equal(await p.getAttribute('#repereMapPlan','aria-pressed'),'true');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('journal des erreurs : un plantage part à l’API, une seule fois, sans position',async()=>{
+  const recus=[];
+  const b=await ouvrir({position:{latitude:5.348,longitude:-4.02,accuracy:8},api:{'/erreurs':(req)=>{recus.push(JSON.parse(req.postData()));return {succes:true};}}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{window.REPERE_ERREURS_TEST=true;
+      for(let i=0;i<3;i++)setTimeout(()=>{throw new Error('Essai de plantage');},0);});
+    await p.waitForTimeout(800);
+    assert.equal(recus.length,1);
+    assert.match(recus[0].message,/Essai de plantage/);
+    assert.equal(recus[0].version,await p.evaluate(()=>String(window.REPERE_VERSION)));
+    assert.ok(!('lat' in recus[0])&&!('position' in recus[0]));
+  }finally{await b.fermer();}
+});
