@@ -400,3 +400,14 @@ html.repere-pointage .repere-topbar,html.repere-pointage .chercher,html.repere-p
 .repere-livreur{margin-top:12px;padding:12px 14px;border-radius:14px;background:#EEF6F3;color:#16302A}
 .repere-livreur b{display:block;font-size:13px;margin-bottom:4px}
 .repere-livreur img{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px}
+
+/* Transports en commun : chaîne « 🚶 4 › 🚌 720 › … » et détail des lignes */
+.repere-transport{margin:8px 0 4px;padding:12px 14px;border-radius:14px;background:#F4F1FB}
+.repere-transport[hidden]{display:none}
+.repere-transport .chaine{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.repere-transport .chaine .sep{color:#8A86A0;font-weight:700}
+.repere-transport .marche,.repere-transport .ligne{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:8px;background:#fff;font-size:13px}
+.repere-transport .ligne b{display:inline-block;min-width:22px;padding:1px 6px;border-radius:6px;background:#5B3FB3;color:#fff;font-size:13px;text-align:center}
+.repere-transport svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.repere-transport .detail{margin:8px 0 0;font-size:13px;color:#2B2640}
+.repere-transport .source{margin:8px 0 0;font-size:11px;color:#6E6A85}

@@ -1004,13 +1004,14 @@ function lireOptionsTrajet() {
 function ajusterOptionsTrajet() {
   const o = lireOptionsTrajet();
   $('routeOptionsVoiture').hidden = o.mode !== 'voiture';
-  const noms = { voiture:'VOITURE', velo:'VÉLO', pied:'À PIED' };
+  const noms = { voiture:'VOITURE', velo:'VÉLO', pied:'À PIED', transport:'TRANSPORTS EN COMMUN' };
   document.querySelector('.repere-route-eyebrow').textContent = 'VOTRE ITINÉRAIRE · ' + noms[o.mode];
   $('trajet').dataset.mode = o.mode;
   const libelleTraces = {
     voiture: 'Tracé routier continu — voiture',
     velo: 'Tracé bleu segmenté — vélo',
-    pied: 'Tracé orange pointillé — à pied'
+    pied: 'Tracé orange pointillé — à pied',
+    transport: 'Tracé violet — marche et transports en commun'
   };
   $('repereRouteVisualDescription').textContent = libelleTraces[o.mode];
   $('routeModeInfo').textContent = o.autoroutes !== 'normal' && o.mode === 'voiture'
@@ -1068,6 +1069,9 @@ const DIRECTIONS = {
   'straight': 'tout droit', 'uturn': 'demi-tour'
 };
 function direManoeuvre(pas) {
+  // Transports en commun : consigne déjà rédigée par le serveur, en français
+  // (« Prenez le 720 en direction de Yopougon… »).
+  if (pas.instructionTexte) return pas.instructionTexte;
   const m = pas.maneuver || {};
   const cle = (m.type || '') + '-' + (m.modifier || 'straight');
   // Au rond-point, le numéro de sortie est l'information utile.
@@ -1225,6 +1229,10 @@ const STYLES_PAR_MODE = Object.freeze({
   pied: Object.freeze({
     couleur: '#F07A28', epaisseur: 7, cap: 'round', dash: '2 11',
     parcoure: '#B45318', halo: 12, animation: false
+  }),
+  transport: Object.freeze({
+    couleur: '#5B3FB3', epaisseur: 7, cap: 'round', dash: null,
+    parcoure: '#3E2C7A', halo: 12, animation: false
   })
 });
 /* Épaisseur du trait en guidage. Assez large pour se lire en roulant, assez
@@ -1351,6 +1359,48 @@ function afficherRoute(route, dest, nom, enGuidage) {
                 maxspeed: Array.isArray(annotation.maxspeed) ? annotation.maxspeed : null };
   Nav.preparer();
   if (typeof Repere3D !== 'undefined') Repere3D.updateRoute(Nav.route);
+}
+
+/* Résumé d'un trajet en transports en commun, comme Google Maps :
+   « marche 4 › bus 720 › bus 726 › marche 4 », puis une ligne par véhicule. */
+function afficherChaineTransport(route) {
+  const z = $('tTransport');
+  if (!z) return;
+  z.replaceChildren();
+  if (!route || !Array.isArray(route.segments)) { z.hidden = true; return; }
+  const chaine = document.createElement('div');
+  chaine.className = 'chaine';
+  route.segments.forEach((s, i) => {
+    if (i) { const sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = '›'; chaine.appendChild(sep); }
+    const el = document.createElement('span');
+    if (s.type === 'marche') {
+      el.className = 'marche';
+      el.innerHTML = Icones.svg('footprints', 14) + '<b>' + s.minutes + '</b>';
+    } else {
+      el.className = 'ligne';
+      el.innerHTML = Icones.svg(s.type === 'bateau' ? 'ship' : 'bus', 14);
+      const nom = document.createElement('b');
+      nom.textContent = s.ligne || '?';
+      if (s.couleur) { nom.style.background = s.couleur; nom.style.color = s.texte || '#fff'; }
+      el.appendChild(nom);
+    }
+    chaine.appendChild(el);
+  });
+  z.appendChild(chaine);
+  route.segments.filter((s) => s.type !== 'marche').forEach((s) => {
+    const p = document.createElement('p');
+    p.className = 'detail';
+    p.textContent = (s.type === 'bateau' ? 'Bateau ' : 'Ligne ') + s.ligne +
+      (s.vers ? ' vers ' + s.vers : '') + ' · ' + s.arrets + (s.arrets > 1 ? ' arrêts' : ' arrêt') +
+      (s.exploitant ? ' · ' + s.exploitant.replace(/^monbus.*/, 'SOTRA').replace(/^monbato/, 'SOTRA bateau-bus') : '');
+    z.appendChild(p);
+  });
+  const src = document.createElement('p');
+  src.className = 'source';
+  src.textContent = 'Lignes de 2020 (Jungle Bus, © contributeurs OpenStreetMap, ODbL) : certaines ont pu changer. Fréquences moyennes, pas d’horaires en temps réel.';
+  z.appendChild(src);
+  z.hidden = false;
+  if ($('tResume')) $('tResume').textContent = 'Durée estimée avec les fréquences moyennes des lignes, attente comprise.';
 }
 
 /* Routes signalées coupées, inondées ou impraticables entre le départ et
@@ -1488,7 +1538,7 @@ async function tracerTrajet(dest, nom, options) {
       options: departChoisi ? { depart: departChoisi } : undefined };
   }
   try {
-    const eviter = await signalementsAEviter(p, dest);
+    const eviter = choix.mode === 'transport' ? [] : await signalementsAEviter(p, dest);
     if (demande !== sequenceTrajet) return;
     const d = await RepereRouting.calculer(p, dest, Object.assign({}, choix, { eviter }), controleTrajet.signal);
     if (demande !== sequenceTrajet) return;
@@ -1499,20 +1549,22 @@ async function tracerTrajet(dest, nom, options) {
     afficherRoute(d.routes[0], dest, nom, false);
     replierEtapes();
     afficherAlternatives(d.routes, dest, nom);
+    afficherChaineTransport(d.transport ? d.routes[0] : null);
     if (typeof TrajetsRecents !== 'undefined' && nom !== 'Point sur la carte') {
       TrajetsRecents.ajouter({ nom, lat: dest.lat, lng: dest.lng });
     }
     $('routeModeInfo').textContent = [
       departChoisi ? 'Départ : ' + (departChoisi.nom || 'point choisi') + ' (aperçu)' : null,
-      choix.mode === 'voiture' ? 'Voiture' : choix.mode === 'velo' ? 'Vélo' : 'À pied',
+      choix.mode === 'voiture' ? 'Voiture' : choix.mode === 'velo' ? 'Vélo' : choix.mode === 'transport' ? 'Transports en commun · horaires estimés' : 'À pied',
       d.source,
       d.routes.length === 1 ? 'Une seule route trouvée' :
         d.routes.length + ' trajets proposés',
       d.contourne ? 'Évite ' + d.contourne + (d.contourne > 1 ? ' routes signalées' : ' route signalée') : null,
       'Pas de trafic en temps réel'
     ].filter(Boolean).join(' · ');
-    // Le guidage part toujours de la position réelle.
-    $('btnDemarrer').style.display = departChoisi ? 'none' : 'flex';
+    // Le guidage part toujours de la position réelle. Pas de guidage pas à pas
+    // en transports en commun : la liste des étapes suffit (monter, descendre).
+    $('btnDemarrer').style.display = departChoisi || d.transport ? 'none' : 'flex';
     bouton.disabled = false;
     $('trajet').classList.add('on');
     document.getElementById('scrCarte').classList.add('repere-route-preview');
