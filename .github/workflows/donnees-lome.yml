@@ -3,11 +3,12 @@ on:
   push:
     branches: [tmp-donnees-lome]
 permissions:
-  contents: read
+  contents: write
 jobs:
   donnees:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - run: |
           cat > r.py <<'P'
           import math,os,urllib.request as U,gzip
@@ -30,14 +31,9 @@ jobs:
               if d: open('d/t_%d_%d_%d.mvt'%p,'wb').write(d)
           with T(6) as ex: list(ex.map(t,L))
           print(len(L),'tuiles',len(os.listdir('d')))
-          A='https://api.reperemaps.com'
-          s=lambda n,d: d and open('d/'+n,'wb').write(d)
-          s('code.json',get(A+'/geocode/decoder/TG-LOM-C9BX22'))
-          for i,(la,lo) in enumerate([(6.1388,1.2175),(6.1318,1.2200),(6.145,1.23),(6.13,1.23),(6.15,1.21)]): s('lieux%d.json'%i,get(A+'/lieux/proches?lat=%s&lng=%s&rayon=1500&limite=200'%(la,lo)))
           P
           python3 r.py; du -sh d
-      - uses: actions/upload-artifact@v4
-        with:
-          name: lome
-          path: d
-          retention-days: 1
+      - run: |
+          tar czf lome-carte.tgz d && ls -la lome-carte.tgz
+          git config user.name github-actions && git config user.email actions@github.com
+          git add lome-carte.tgz && git commit -qm "Carte de Lomé (temporaire)" && git push -q origin HEAD:tmp-donnees-lome
