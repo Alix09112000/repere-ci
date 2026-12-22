@@ -1,0 +1,43 @@
+name: Données Lomé (temporaire)
+on:
+  push:
+    branches: [tmp-donnees-lome]
+permissions:
+  contents: read
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          cat > r.py <<'P'
+          import math,os,urllib.request as U,gzip
+          from concurrent.futures import ThreadPoolExecutor as T
+          def get(u):
+              try:
+                  with U.urlopen(U.Request(u,headers={'User-Agent':'repere-demo','Origin':'https://reperemaps.com'}),timeout=60) as r:
+                      d=r.read(); return gzip.decompress(d) if d[:2]==b'\x1f\x8b' else d
+              except Exception as e: print(u[:140],e); return None
+          os.makedirs('d',exist_ok=True)
+          W,S,E,N=1.15,6.10,1.30,6.24
+          def xy(lo,la,z):
+              n=2**z; return int((lo+180)/360*n),int((1-math.asinh(math.tan(math.radians(la)))/math.pi)/2*n)
+          L=[]
+          for z in range(0,16):
+              a,b=xy(W,N,z);c,d=xy(E,S,z);k=0 if z>12 else 1
+              L+=[(z,x,y) for x in range(max(0,a-k),min(2**z,c+k+1)) for y in range(max(0,b-k),min(2**z,d+k+1))]
+          def t(p):
+              d=get('https://tuiles-production.up.railway.app/afrique-ouest/%d/%d/%d.mvt'%p)
+              if d: open('d/t_%d_%d_%d.mvt'%p,'wb').write(d)
+          with T(6) as ex: list(ex.map(t,L))
+          print(len(L),'tuiles',len(os.listdir('d')))
+          A='https://api.reperemaps.com'
+          s=lambda n,d: d and open('d/'+n,'wb').write(d)
+          s('code.json',get(A+'/geocode/decoder/TG-LOM-C9BX22'))
+          for i,(la,lo) in enumerate([(6.1388,1.2175),(6.1318,1.2200),(6.145,1.23),(6.13,1.23),(6.15,1.21)]): s('lieux%d.json'%i,get(A+'/lieux/proches?lat=%s&lng=%s&rayon=1500&limite=200'%(la,lo)))
+          P
+          python3 r.py; du -sh d
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lome
+          path: d
+          retention-days: 1
