@@ -1043,3 +1043,27 @@ test('lien d’un partenaire : une visite par jour, sans identifiant, adresse ne
     assert.deepEqual(lire()[2],{genre:'repere',origine:'ghotica'});
   }finally{await b.fermer();}
 });
+
+test('GPS en retard : la carte ne saute pas si on l’a déjà déplacée',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS});
+  try{
+    const p=b.page;
+    // Un GPS lent, qui ne répond que lorsqu'on le décide.
+    await p.addInitScript(()=>{window.__gps=[];
+      navigator.geolocation.getCurrentPosition=(ok)=>{window.__gps.push(()=>ok({coords:{latitude:5.3253,longitude:-4.0213,accuracy:8},timestamp:Date.now()}));};});
+    await p.reload();
+    await p.waitForFunction(()=>typeof tracerTrajet==='function'&&window.__gps.length>0);
+    await p.evaluate(()=>{Geo.derniere={lat:5.3253,lng:-4.0213,precision:8};map.setView([5.34,-4.0],13,{animate:false});});
+    const avant=await p.evaluate(()=>map.getCenter());
+    await p.evaluate(()=>window.__gps.forEach((f)=>f()));
+    await p.waitForTimeout(900);
+    const apres=await p.evaluate(()=>map.getCenter());
+    assert.ok(Math.abs(avant.lat-apres.lat)<1e-3&&Math.abs(avant.lng-apres.lng)<1e-3,'la carte a sauté');
+    // Sans rien d'affiché, le GPS centre toujours la carte.
+    await p.reload();
+    await p.waitForFunction(()=>typeof tracerTrajet==='function'&&window.__gps.length>0);
+    await p.evaluate(()=>window.__gps.forEach((f)=>f()));
+    await p.waitForFunction(()=>Math.abs(map.getCenter().lng+4.0213)<1e-3&&Math.abs(map.getCenter().lat-5.3253)<1e-3);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
