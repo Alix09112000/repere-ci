@@ -906,6 +906,9 @@ test('profil : véhicule et couleurs de la carte sont retenus',async()=>{
     await p.selectOption('#pVehicule','moto'); await p.selectOption('#pTheme','1');
     assert.equal(await p.evaluate(()=>lireOptionsTrajet().mode),'moto');
     assert.equal(await p.evaluate(()=>document.documentElement.classList.contains('repere-nuit')),true);
+    // Laisser la carte charger ses icônes de nuit : WebKit signale comme erreur
+    // les requêtes interrompues par un rechargement.
+    await p.waitForTimeout(1500);
     await p.reload(); await p.waitForFunction(()=>typeof majProfil==='function');
     await p.click('#tabs button[data-scr="scrProfil"]');
     assert.equal(await p.inputValue('#pVehicule'),'moto'); assert.equal(await p.inputValue('#pTheme'),'1');
