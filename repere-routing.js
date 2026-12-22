@@ -210,6 +210,15 @@ const RepereRouting = (() => {
     const t = (h * 60 + m + Math.round(min)) % 1440;
     return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
   }
+  function ecartMinutes(a, b) {
+    if (!a || !b) return 0;
+    const m = (x) => Number(x.slice(0, 2)) * 60 + Number(x.slice(3, 5));
+    const e = (m(b) - m(a) + 1440) % 1440;
+    return e > 720 ? 0 : e;   // écart négatif d'arrondi, pas douze heures d'attente
+  }
+  // Types de manœuvre Valhalla → sens de la flèche.
+  const SENS_VALHALLA = { 9: 'slight right', 10: 'right', 11: 'sharp right', 12: 'uturn', 13: 'uturn',
+    14: 'sharp left', 15: 'left', 16: 'slight left' };
   function convertirTransport(rep) {
     const leg = rep && rep.trip && rep.trip.legs && rep.trip.legs[0];
     if (!leg || !leg.shape) throw Error('Aucun trajet en transport en commun trouvé.');
@@ -219,7 +228,7 @@ const RepereRouting = (() => {
     const loc0 = rep.trip.locations && rep.trip.locations[0];
     const maintenant = new Date();
     let horloge = heureDe(loc0 && loc0.date_time) ||
-      String(maintenant.getHours()).padStart(2, '0') + ':' + String(maintenant.getMinutes()).padStart(2, '0');
+      String(maintenant.getUTCHours()).padStart(2, '0') + ':' + String(maintenant.getUTCMinutes()).padStart(2, '0');   // Abidjan : UTC+0
     const departHeure = horloge;
     (leg.maneuvers || []).forEach((m, i) => {
       const enCommun = m.travel_mode === 'transit' && m.transit_info;
@@ -230,7 +239,7 @@ const RepereRouting = (() => {
         distance: Math.round((m.length || 0) * 1000), duration: m.time || 0,
         name: (m.street_names && m.street_names[0]) || '',
         instructionTexte: m.instruction || '',
-        maneuver: { type: i === 0 ? 'depart' : (m.type === 4 || m.type === 5 || m.type === 6 ? 'arrive' : (enCommun ? 'transit' : 'turn')), modifier: 'straight', location: loc },
+        maneuver: { type: i === 0 ? 'depart' : (m.type === 4 || m.type === 5 || m.type === 6 ? 'arrive' : (enCommun ? 'transit' : 'turn')), modifier: SENS_VALHALLA[m.type] || 'straight', location: loc },
         geometry: { type: 'LineString', coordinates: trace }
       };
       const debut = horloge;
@@ -245,6 +254,8 @@ const RepereRouting = (() => {
           vers: t.headsign || '', exploitant: t.operator_name || '',
           arrets: Math.max(0, arrets.length - 1),
           couleur: couleurHex(t.color), texte: couleurHex(t.text_color),
+          listeArrets: arrets.slice(1, -1).filter((x) => x && x.name).map((x) => ({
+            nom: x.name, heure: heureDe(x.departure_date_time || x.arrival_date_time), lat: x.lat, lng: x.lon })),
           arretDepart: { nom: premier.name || '', heure: monte, lat: premier.lat, lng: premier.lon },
           arretArrivee: { nom: dernier.name || '', heure: descend, lat: dernier.lat, lng: dernier.lon }
         };
@@ -257,11 +268,19 @@ const RepereRouting = (() => {
       const der = segments[segments.length - 1];
       if (enCommun) segments.push(Object.assign({ minutes: Math.max(1, Math.round((m.time || 0) / 60)), coords: trace }, pas.transport));
       else if ((m.time || 0) > 0) {
-        if (der && der.type === 'marche') { der.minutes += (m.time || 0) / 60; der.metres += pas.distance; der.coords = der.coords.concat(trace); }
-        else segments.push({ type: 'marche', minutes: (m.time || 0) / 60, metres: pas.distance, coords: trace, debut });
+        if (der && der.type === 'marche') { der.minutes += (m.time || 0) / 60; der.metres += pas.distance; der.coords = der.coords.concat(trace); der.etapes.push(pas); }
+        else segments.push({ type: 'marche', minutes: (m.time || 0) / 60, metres: pas.distance, coords: trace, debut, etapes: [pas] });
       }
     });
-    segments.forEach((s) => { if (s.type === 'marche') s.minutes = Math.max(1, Math.round(s.minutes)); });
+    segments.forEach((s, i) => {
+      if (s.type === 'marche') s.minutes = Math.max(1, Math.round(s.minutes));
+      // Attente à l'arrêt : du moment où l'on y est jusqu'au passage du véhicule.
+      const avant = segments[i - 1];
+      if (s.type === 'marche' || !avant) return;
+      const arriveA = avant.type === 'marche' ? plusMinutes(avant.debut, avant.minutes) : avant.arretArrivee.heure;
+      const attente = ecartMinutes(arriveA, s.arretDepart.heure);
+      if (attente > 0) s.attente = attente;
+    });
     return {
       duration: (leg.summary && leg.summary.time) || 0,
       distance: Math.round(((leg.summary && leg.summary.length) || 0) * 1000),
