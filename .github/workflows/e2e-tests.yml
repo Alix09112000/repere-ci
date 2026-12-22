@@ -29,6 +29,7 @@ jobs:
   safari:
     # Même parcours avec WebKit, le moteur de Safari et de l'appli iPhone.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
     steps:
@@ -38,8 +39,17 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: webkit-${{ hashFiles('package-lock.json') }}
+      # Le téléchargement reste parfois bloqué chez GitHub : on coupe et on réessaie.
       - name: Installer WebKit
-        run: npx playwright install --with-deps webkit
+        timeout-minutes: 12
+        run: |
+          for i in 1 2 3; do timeout 200 npx playwright install webkit && break; echo "nouvel essai"; done
+          for i in 1 2 3; do sudo timeout 200 env "PATH=$PATH" npx playwright install-deps webkit && break; echo "nouvel essai"; done
+          test -d ~/.cache/ms-playwright
       - name: Parcours avec le moteur de Safari
         run: npm run test:e2e
         env:
