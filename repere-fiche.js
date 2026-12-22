@@ -55,7 +55,7 @@ const OutilsTrajet = (() => {
 
   /* Lien d'itinéraire. Le départ n'y figure que s'il a été choisi : la
      position GPS de l'expéditeur ne part jamais dans un lien. */
-  const MODES = ['voiture', 'velo', 'pied', 'transport'];
+  const MODES = ['voiture', 'moto', 'velo', 'pied', 'transport'];
   const ecrirePoint = (p) => Number(p.lat).toFixed(5) + ',' + Number(p.lng).toFixed(5) + ',' + String(p.nom || '').slice(0, 80);
   function lien(base, t) {
     const q = new URLSearchParams();
@@ -110,6 +110,7 @@ const FicheTrajet = typeof document === 'undefined' ? null : (() => {
   const etat = { depart: null, etapes: [], nom: '', source: '' };
   const fiche = $('trajet');
   const mode = () => lireOptionsTrajet().mode;
+  const motorise = () => mode() === 'voiture' || mode() === 'moto';
   const icone = (n, t) => Icones.svg(n, t || 22);
   const options = (e) => Object.assign({}, e.depart ? { depart: e.depart } : {}, e.etapes.length ? { etapes: e.etapes } : {});
 
@@ -125,7 +126,7 @@ const FicheTrajet = typeof document === 'undefined' ? null : (() => {
     $('tcEtapesNom').textContent = n === 1 ? 'Par ' + etat.etapes[0].nom : 'Par ' + n + ' arrêts';
     $('btnApercu').hidden = !etat.depart;
     $('btnAjouterArret').hidden = mode() === 'transport';
-    $('btnOptionsTrajet').hidden = mode() !== 'voiture';
+    $('btnOptionsTrajet').hidden = !motorise();
   }
   function resultat(d) { etat.source = d.source || ''; }
 
@@ -238,7 +239,7 @@ const FicheTrajet = typeof document === 'undefined' ? null : (() => {
     const d = $('dlgMenuTrajet');
     const transport = mode() === 'transport';
     const lignes = [
-      mode() === 'voiture' && ['sliders', 'Options de conduite', () => { $('routeOptionsVoiture').hidden = true; voirOptions(); }],
+      motorise() && ['sliders', 'Options de conduite', () => { $('routeOptionsVoiture').hidden = true; voirOptions(); }],
       !transport && ['plus', 'Modifier les arrêts', () => Etapes.ouvrir()],
       ['rotate-cw', 'Actualiser', () => relancer({})],
       ['clock', 'Définir l’heure de départ ou d’arrivée', () => $('btnQuand').click()],
@@ -268,8 +269,9 @@ const FicheTrajet = typeof document === 'undefined' ? null : (() => {
     ] : [
       'Calculateur : ' + (etat.source || 'Valhalla') + ', sur les routes d’OpenStreetMap.',
       'La durée tient compte du type de route et des vitesses autorisées, pas du trafic en direct. À Abidjan, prévoyez plus aux heures de pointe.',
+      mode() === 'moto' && 'À moto, le calcul suit les routes ouvertes aux motos. Il ne compte pas le temps gagné entre les files.',
       'Les routes signalées coupées ou inondées par les utilisateurs sont évitées quand c’est possible.'
-    ];
+    ].filter(Boolean);
     $('aproposTexte').replaceChildren(...lignes.map((t) => { const p = document.createElement('p'); p.textContent = t; return p; }));
     ouvrirDialogue($('dlgApropos'));
   }
