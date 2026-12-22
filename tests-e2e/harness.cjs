@@ -7,7 +7,9 @@
 const http=require('node:http');
 const fs=require('node:fs');
 const path=require('node:path');
-const {chromium}=require('playwright');
+const playwright=require('playwright');
+// NAVIGATEUR=webkit : moteur de Safari (iPhone). Défaut : Chromium.
+const MOTEUR_NAV=process.env.NAVIGATEUR==='webkit'?'webkit':'chromium';
 
 const RACINE=path.join(__dirname,'..');
 const MODULES=process.env.REPERE_NODE_MODULES||path.join(RACINE,'node_modules');
@@ -56,8 +58,8 @@ async function ouvrir(options={}){
   const srv=await serveur();
   const base='http://127.0.0.1:'+srv.address().port;
   const lancement={headless:true};
-  if(process.env.CHROME_PATH) lancement.executablePath=process.env.CHROME_PATH;
-  const navigateur=await chromium.launch(lancement);
+  if(process.env.CHROME_PATH&&MOTEUR_NAV==='chromium') lancement.executablePath=process.env.CHROME_PATH;
+  const navigateur=await playwright[MOTEUR_NAV].launch(lancement);
   const contexte=await navigateur.newContext({
     serviceWorkers:'block', locale:'fr-FR',
     geolocation:options.position||{latitude:6.1319,longitude:1.2228,accuracy:8},

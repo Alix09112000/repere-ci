@@ -25,3 +25,22 @@ jobs:
         run: npm run test:e2e
         env:
           MOTEUR: leaflet
+
+  safari:
+    # Même parcours avec WebKit, le moteur de Safari et de l'appli iPhone.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Installer WebKit
+        run: npx playwright install --with-deps webkit
+      - name: Parcours avec le moteur de Safari
+        run: npm run test:e2e
+        env:
+          NAVIGATEUR: webkit
