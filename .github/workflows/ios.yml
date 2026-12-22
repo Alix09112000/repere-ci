@@ -1,0 +1,45 @@
+name: RepèreMaps - Appli iPhone (compilation)
+# Compile l'appli iPhone (Capacitor) pour le simulateur, sans signature :
+# gratuit sur un dépôt public, aucun compte Apple nécessaire. La signature et
+# l'envoi vers TestFlight viendront avec le compte Apple Developer.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['ios/**', 'capacitor.config.json', 'scripts/construire-www.cjs', 'package*.json', '.github/workflows/ios.yml']
+  push:
+    branches: [main]
+    paths: ['*.js', '*.html', '*.css', 'vendor/**', 'cartes/**', 'ios/**', 'capacitor.config.json',
+            'scripts/construire-www.cjs', 'package*.json', '.github/workflows/ios.yml']
+jobs:
+  simulateur:
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Xcode le plus récent installé
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - name: Construire www/ et le copier dans le projet iOS
+        run: |
+          node scripts/construire-www.cjs
+          npx cap sync ios
+      - name: Compiler pour le simulateur (sans signature)
+        run: |
+          xcodebuild -project ios/App/App.xcodeproj -scheme App \
+            -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Garder l'appli compilée
+        uses: actions/upload-artifact@v4
+        with:
+          name: RepereMaps-simulateur
+          path: build/Build/Products/Debug-iphonesimulator/App.app
+          retention-days: 14

@@ -1,0 +1,9 @@
+{
+  "appId": "com.reperemaps.app",
+  "appName": "RepèreMaps",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#F5F8F9"
+  }
+}
