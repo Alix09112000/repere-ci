@@ -115,8 +115,20 @@ const Contribuer = (() => {
   }
 
   /* ─── Placer un point en déplaçant la carte ─── */
-  let pointage = null;
-  function placerPoint(depart, consigne, suite) {
+  let pointage = null, options = {}, fondAvant = null;
+  function majSatellite() {
+    const b = $('ctPointageSatellite'), on = fondActif === 'satellite';
+    b.setAttribute('aria-pressed', String(on));
+    b.lastElementChild.textContent = on ? 'Plan' : 'Satellite';
+  }
+  /* o.annuler, o.valider (texte du bouton), o.satellite : voir les toits aide à
+     trouver sa porte. */
+  function placerPoint(depart, consigne, suite, o) {
+    options = o || {};
+    fondAvant = fondActif;
+    $('ctPointageValider').textContent = options.valider || 'Continuer';
+    $('ctPointageSatellite').hidden = !options.satellite || !fondsCarte.satellite;
+    majSatellite();
     allerA('scrCarte');
     if (depart) map.setView([depart.lat, depart.lng], Math.max(map.getZoom(), 18), { animate: false });
     else if (Geo.derniere) map.setView([Geo.derniere.lat, Geo.derniere.lng], Math.max(map.getZoom(), 18), { animate: false });
@@ -130,10 +142,12 @@ const Contribuer = (() => {
     pointage = null;
     $('ctPointage').hidden = true;
     document.documentElement.classList.remove('repere-pointage');
+    if (fondAvant && fondAvant !== fondActif) choisirFondCarte(fondAvant);
     if (valider && suite) {
       const c = map.getCenter();
       suite({ lat: Number(c.lat.toFixed(6)), lng: Number(c.lng.toFixed(6)) });
-    } else {
+    } else if (options.annuler) options.annuler();
+    else {
       allerA('scrContribution');
     }
   }
@@ -356,10 +370,14 @@ const Contribuer = (() => {
         repere: () => allerA('scrPartager')
       })[b.dataset.action]();
     });
+    $('ctPointageSatellite').addEventListener('click', () => {
+      choisirFondCarte(fondActif === 'satellite' ? 'plan' : 'satellite');
+      majSatellite();
+    });
     $('ctPointageAnnuler').addEventListener('click', () => finirPointage(false));
     $('ctPointageValider').addEventListener('click', () => finirPointage(true));
   }
   brancher();
 
-  return Object.freeze({ ouvrir, ajouterLieu, modifierLieu, niveau, appareil });
+  return Object.freeze({ ouvrir, placerPoint, ajouterLieu, modifierLieu, niveau, appareil });
 })();

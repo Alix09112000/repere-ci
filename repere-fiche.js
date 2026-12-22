@@ -75,7 +75,7 @@ const OutilsTrajet = (() => {
     const arrivee = lirePoint(q.get('vers'));
     if (!arrivee) return null;
     return { arrivee, depart: lirePoint(q.get('de')), etapes: q.getAll('par').map(lirePoint).filter(Boolean).slice(0, 8),
-      mode: MODES.includes(q.get('mode')) ? q.get('mode') : 'voiture' };
+      mode: MODES.includes(q.get('mode')) ? q.get('mode') : null };
   }
   return Object.freeze({ pointEtiquette, ecart, rappel, ics, lien, lireLien, heureUTC, horodatage });
 })();
@@ -549,7 +549,8 @@ const FicheTrajet = typeof document === 'undefined' ? null : (() => {
     const reste = new URLSearchParams(location.search);
     ['vers', 'de', 'par', 'mode'].forEach((k) => reste.delete(k));
     history.replaceState(null, '', location.pathname + (reste.toString() ? '?' + reste : ''));
-    const radio = document.querySelector('input[name="routeMode"][value="' + t.mode + '"]');
+    // Sans mode dans le lien, chacun garde son véhicule.
+    const radio = t.mode && document.querySelector('input[name="routeMode"][value="' + t.mode + '"]');
     if (radio) { radio.checked = true; ajusterOptionsTrajet(); }
     tracerTrajet({ lat: t.arrivee.lat, lng: t.arrivee.lng }, t.arrivee.nom, options(t));
   }

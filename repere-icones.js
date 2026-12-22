@@ -12,6 +12,8 @@ const Icones = (() => {
   "bouclier": "<path d=\"M12 3l7.5 2.8v5.4c0 4.6-3.2 8-7.5 9.8-4.3-1.8-7.5-5.2-7.5-9.8V5.8z\" /> <path d=\"M8.8 12l2.3 2.3 4.2-4.4\" />",
   "chevron-droite": "<path d=\"M9 5.5l6.5 6.5L9 18.5\" />",
   "telecharger": "<path d=\"M12 3.5V15M7.5 10.8L12 15.2l4.5-4.4M4.5 20h15\" />",
+  "appareil-photo": "<path d=\"M3.5 8h4l1.8-2.8h5.4L16.5 8h4v11.5h-17z\" /> <circle cx=\"12\" cy=\"13.3\" r=\"3.6\" />",
+  "oeil": "<path d=\"M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z\" /> <circle cx=\"12\" cy=\"12\" r=\"3\" />",
   "sliders": "<path d=\"M4 7h9M19 7h1M4 17h3M13 17h7\" /> <circle cx=\"16\" cy=\"7\" r=\"2.6\" /> <circle cx=\"10\" cy=\"17\" r=\"2.6\" />",
   "partager": "<path d=\"M12 15V3.5M7.8 7.5L12 3.3l4.2 4.2\" /> <path d=\"M8 11H6v9.5h12V11h-2\" />",
   "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" /> <path d=\"M15.4 15.4L21 21\" />",

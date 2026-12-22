@@ -73,7 +73,7 @@ function allerA(id) {
     x.classList.toggle('on', x.dataset.scr === id);
   });
   if (id === 'scrCarte') setTimeout(() => map.invalidateSize(), 60);
-  if (id === 'scrPartager') setTimeout(() => minimap && minimap.invalidateSize(), 60);
+  if (id === 'scrPartager' && typeof MonRepere !== 'undefined') MonRepere.ouvrir();
   if (id === 'scrLieux') majLieux();
   if (id === 'scrRoute') { majAlertes(); chargerStatsRoute(); }
   if (id === 'scrProfil') majProfil();
@@ -552,17 +552,6 @@ function flecheNavigation(cap) {
   });
 }
 let marqueurDest = null;
-
-/* Carte réduite de l'écran Partager : le même fond, sans commandes. */
-let minimap = null;
-function monterMinimap() {
-  if (minimap) return;
-  minimap = L.map('minimap', {
-    zoomControl: false, attributionControl: false, dragging: false,
-    scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, maxZoom: 20
-  }).setView([ABIDJAN.lat, ABIDJAN.lng], 16);
-  creerFondPlan({ attribution: '' }).addTo(minimap);
-}
 
 /* ═══ FILTRES DE CATÉGORIE ═══
    Montés dans une bande qui défile ; l'étiquette reste courte pour qu'aucun
@@ -2676,159 +2665,6 @@ map.on('mousedown touchstart', (e) => {
 });
 ['mouseup', 'touchend', 'dragstart', 'movestart', 'move', 'zoomstart', 'rotate'].forEach((ev) => map.on(ev, () => clearTimeout(presse)));
 
-/* ═══ PARTAGER ═══ */
-monterMinimap();
-
-function afficherEtape(laquelle) {
-  $('etapeCapture').style.display = laquelle === 'capture' ? 'flex' : 'none';
-  $('etapeApercu').style.display = laquelle === 'apercu' ? 'flex' : 'none';
-}
-
-$('btnCapturer').addEventListener('click', () => {
-  const b = $('btnCapturer');
-  b.disabled = true;
-  b.firstChild.textContent = 'Recherche de votre position…';
-  const fini = () => { b.disabled = false; b.firstChild.textContent = 'Capturer ce point'; };
-
-  Geo.obtenir(async (p) => {
-    minimap.setView([p.lat, p.lng], 17);
-    L.marker([p.lat, p.lng], { icon: carre(18, '#0F766E', true) }).addTo(minimap);
-
-    const note = $('precisionNote');
-    note.style.display = 'flex';
-
-    /* La précision est dite AVANT l'envoi. Au-delà du seuil, l'API refuse de
-       toute façon : autant expliquer quoi faire plutôt que montrer une erreur. */
-    if (p.precision > PRECISION_MAX) {
-      note.style.borderColor = 'var(--accent)';
-      note.innerHTML = '<span class="lab acc">Trop imprécis</span>' +
-        '<span style="font-size:15px;line-height:1.45">Précision ' + Math.round(p.precision) +
-        ' m. À cette distance, le code désignerait la porte du voisin. Sortez sur le pas de votre porte et réessayez.</span>';
-      return fini();
-    }
-    note.style.borderColor = 'var(--ink)';
-    note.innerHTML = '<span class="lab">Précision</span>' +
-      '<span style="font-size:15px">' + Math.round(p.precision) + ' m — assez pour désigner votre porte.</span>';
-
-    try {
-      const [attribution, description] = await Promise.all([
-        Api.geocoder({
-          /* Avec un compte, le vrai numéro distingue les foyers d'une même
-             porte. Sans compte, un identifiant propre à cet appareil évite
-             que tous les contributeurs anonymes soient confondus en une
-             seule personne par le serveur. */
-          telephone: (S.user && S.user.tel) || Store.telephoneAnonyme(),
-          lat: p.lat, lng: p.lng, precision_m: p.precision
-        }),
-        Description.pour(p)
-      ]);
-
-      S.code = attribution.geocode;
-      S.phrase = description.phrase;
-      S.reperes = description.reperes;
-      Store.ecrire('code', S.code);
-      Store.ecrire('phrase', S.phrase);
-
-      $('monCode').textContent = S.code;
-      $('maPhrase').value = S.phrase;
-      $('maNote').value = S.note || '';
-
-      const occ = $('monOccupant');
-      if (attribution.occupant) {
-        occ.style.display = 'block';
-        occ.textContent = 'Occupant ' + attribution.occupant + ' — ' +
-          attribution.occupants_du_lieu + ' foyers à cette porte.';
-      } else { occ.style.display = 'none'; }
-
-      majListeReperes();
-      afficherEtape('apercu');
-      $('bdPartager').scrollTop = 0;
-    } catch (e) {
-      toast(e.message || 'Enregistrement impossible.');
-    }
-    fini();
-  }, (m) => { toast(m); fini(); });
-});
-
-function majListeReperes() {
-  const el = $('listeReperes');
-  el.innerHTML = '';
-  if (!S.reperes.length) return;
-  const l = document.createElement('span');
-  l.className = 'lab';
-  l.textContent = 'Repères retenus';
-  el.appendChild(l);
-  S.reperes.forEach((r) => {
-    const d = document.createElement('div');
-    d.style.cssText = 'display:flex;gap:11px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)';
-    d.innerHTML = '<span style="width:11px;height:11px;border-radius:50%;background:var(--accent);flex:none"></span>' +
-      '<span style="flex:1;min-width:0;font-size:14px">' + r.nom + '</span>' +
-      '<span class="sub" style="flex:none;font-weight:700">' + fmt.distance(r.distance_m) + '</span>';
-    el.appendChild(d);
-  });
-  const att = document.createElement('span');
-  att.className = 'sub';
-  att.textContent = ATTRIBUTION;
-  el.appendChild(att);
-}
-
-function texteAPartager() {
-  S.note = $('maNote').value.trim();
-  Store.ecrire('note', S.note);
-  return Partage.texte(S.code, $('maPhrase').value.trim(), S.note, S.user && S.user.nom);
-}
-
-$('btnWhatsApp').addEventListener('click', () => {
-  const t = texteAPartager();
-  Lieux.noterPartage({ geocode: S.code, phrase: $('maPhrase').value.trim(), canal: 'WhatsApp' });
-  window.open(Partage.whatsapp(t), '_blank');
-});
-$('btnSms').addEventListener('click', () => {
-  const t = texteAPartager();
-  Lieux.noterPartage({ geocode: S.code, phrase: $('maPhrase').value.trim(), canal: 'SMS' });
-  location.href = Partage.sms(t);
-});
-$('btnCopier').addEventListener('click', async () => {
-  const t = texteAPartager();
-  try { await navigator.clipboard.writeText(t); toast('Copié.'); }
-  catch (e) { toast('Copie impossible sur ce téléphone.'); }
-});
-
-$('btnEnregistrerLieu').addEventListener('click', () => {
-  const c = ouvrirFeuille('Enregistrer ce lieu');
-  const nom = champ(c, 'Nom du lieu', 'ex. Chez moi');
-  const b = document.createElement('button');
-  b.className = 'cta';
-  b.innerHTML = 'Enregistrer<i>&rarr;</i>';
-  b.addEventListener('click', () => {
-    if (!nom.value.trim()) return toast('Donne-lui un nom.');
-    Lieux.ajouter({
-      nom: nom.value.trim(), geocode: S.code,
-      phrase: $('maPhrase').value.trim(), note: $('maNote').value.trim()
-    });
-    feuille.classList.remove('on');
-    toast('Lieu enregistré.');
-    majLieux();
-  });
-  c.appendChild(b);
-});
-
-$('btnRecommencer').addEventListener('click', () => {
-  afficherEtape('capture');
-  $('precisionNote').style.display = 'none';
-});
-
-/* Une position déjà obtenue survit au rechargement : on rouvre sur l'aperçu
-   plutôt que de redemander la position. */
-if (S.code && S.phrase) {
-  $('monCode').textContent = S.code;
-  $('maPhrase').value = S.phrase;
-  $('maNote').value = S.note || '';
-  afficherEtape('apercu');
-} else {
-  afficherEtape('capture');
-}
-
 /* ═══ SIGNALER ═══ */
 SIGNAUX.forEach((s) => {
   const b = document.createElement('button');
@@ -3013,7 +2849,6 @@ function majRaccourcis() {
 /* Indication et photo du portail, pour qu'un livreur trouve la porte du
    premier coup. Visibles par toute personne qui a le code. */
 async function ouvrirDetailsLivraison(lieu) {
-  if (!S.user) { toast('Connectez-vous pour ajouter une indication à votre adresse.'); return; }
   const dlg = document.createElement('dialog');
   dlg.className = 'repere-details-livraison';
   dlg.innerHTML =
@@ -3098,7 +2933,7 @@ function majLieux() {
     s.className = 'chip dim';
     s.textContent = 'Partager';
     s.addEventListener('click', () => {
-      const t = Partage.texte(x.geocode, x.phrase, x.note, S.user && S.user.nom);
+      const t = Partage.texte(x.geocode, x.phrase, x.note, S.user && S.user.nom, x.nom);
       Lieux.noterPartage({ geocode: x.geocode, phrase: x.phrase, canal: 'WhatsApp' });
       window.open(Partage.whatsapp(t), '_blank');
     });
@@ -3130,7 +2965,7 @@ function majLieux() {
     r.className = 'chip dim';
     r.textContent = 'Renvoyer';
     r.addEventListener('click', () => {
-      window.open(Partage.whatsapp(Partage.texte(x.geocode, x.phrase, '', S.user && S.user.nom)), '_blank');
+      window.open(Partage.whatsapp(Partage.texte(x.geocode, x.phrase, '', S.user && S.user.nom, x.nom)), '_blank');
     });
     d.appendChild(r);
     p.appendChild(d);
@@ -3422,7 +3257,7 @@ $('btnEffacer').addEventListener('click', () => {
   t.style.cssText = 'font-size:15px;line-height:1.5';
   t.textContent = connecte
     ? 'Le serveur garde votre nom, votre numéro, votre email, vos points, vos lieux enregistrés et les GeoCodes créés avec votre numéro. Les signalements de la route ne sont pas liés à votre compte.'
-    : 'Cet appareil garde votre repère, vos lieux enregistrés, vos trajets récents, votre historique de partages, vos réglages, la carte téléchargée et votre compteur de contributions. Rien d\u2019autre n\u2019est lié à vous sur le serveur.';
+    : 'Cet appareil garde votre repère, vos lieux enregistrés, vos trajets récents, votre historique de partages, vos réglages, la carte téléchargée et votre compteur de contributions. Le serveur garde les repères créés sur ce téléphone, avec leur photo.';
   c.appendChild(t);
 
   const b = bouton(c, connecte ? 'Effacer mon compte et mes adresses' : 'Tout effacer sur cet appareil');
@@ -3432,6 +3267,18 @@ $('btnEffacer').addEventListener('click', () => {
       b.disabled = true;
       try { const d = await Api.effacerCompte(); toast(d.message); }
       catch (e) { b.disabled = false; return toast(String(e.message || e)); }
+    }
+    if (!connecte) {
+      if (!confirm('Tout effacer, y compris vos repères et leurs photos ? Ce n’est pas réversible.')) return;
+      // Les repères créés sans compte sont aussi sur le serveur, avec leur photo.
+      b.disabled = true;
+      const codes = new Set([...Store.lire('mesCodes', []), ...Lieux.liste().map((x) => x.geocode).filter(Boolean)]);
+      const r = await Promise.allSettled([...codes].map((x) => Api.supprimerRepere(x)));
+      // 403 et 404 : repère reçu d'un autre, ou déjà effacé.
+      if (r.some((x) => x.status === 'rejected' && ![403, 404].includes(x.reason && x.reason.statut))) {
+        b.disabled = false;
+        return toast('Repères non effacés du serveur. Réessayez avec du réseau.');
+      }
     }
     /* Toutes nos clés : « rc_ » (lieux, compte, points) et « repere »
        (domicile, travail, trajets récents, réglages, carte téléchargée). */
@@ -3444,7 +3291,7 @@ $('btnEffacer').addEventListener('click', () => {
   });
   note(c, connecte
     ? 'L\u2019effacement est immédiat et complet, conformément à la loi ivoirienne sur les données personnelles.'
-    : 'Sans compte, rien n\u2019est à effacer sur le serveur.');
+    : 'Vos repères et leurs photos sont aussi effacés du serveur.');
   const pol = document.createElement('a');
   pol.href = 'confidentialite.html';
   pol.target = '_blank';

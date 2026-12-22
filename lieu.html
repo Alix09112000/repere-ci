@@ -3,153 +3,147 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
-<meta name="theme-color" content="#F5F8F9"/>
-<meta name="description" content="Un lieu partagé avec Repère CI."/>
-<title>Un lieu — Repère CI</title>
+<meta name="theme-color" content="#FFFFFF"/>
+<meta name="robots" content="noindex"/>
+<title>Le chemin jusqu’à la porte — RepèreMaps</title>
+<meta name="description" content="Photo de la porte, détail pour la trouver et itinéraire. Rien à installer."/>
+<meta property="og:title" content="Le chemin jusqu’à la porte"/>
+<meta property="og:description" content="Photo de la porte, détail pour la trouver et itinéraire. Rien à installer."/>
+<meta property="og:image" content="https://reperemaps.com/partage-repere.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
 <link rel="icon" href="logo-icon.svg"/>
-<link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=78"/>
+<link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css"/>
+<link rel="stylesheet" href="repere.css?v=79"/>
 <style>
-/* Cette page est une page web, pas un écran de l'application : elle défile
-   normalement et n'a ni onglets ni inscription. */
-html,body{overflow:auto;height:auto}
-#page{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg);
-  box-shadow:0 0 0 1px var(--line);
-  display:flex;flex-direction:column}
-@media(max-width:600px){#page{border:0}}
-.marque{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface);
-  border-bottom:1px solid var(--line);font-size:15px;font-weight:800;color:var(--ink);text-decoration:none}
-.marque i{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,#0F766E,#14A38B);display:grid;place-items:center}
-.marque svg{width:17px;height:17px}
-.tete{padding:20px 16px 17px;display:flex;flex-direction:column;gap:11px}
-.tete h1{font-size:23px;font-weight:800;letter-spacing:-.025em;line-height:1.15;text-wrap:pretty}
-#lieuMap{height:280px;margin:0 16px;border-radius:26px;overflow:hidden;box-shadow:0 8px 24px rgba(10,40,50,.12)}
-.bas{padding:16px;display:flex;flex-direction:column;gap:11px}
-a.cta{text-decoration:none}
-</style>
-<style>
-.repere-livreur{margin-top:12px;padding:12px 14px;border-radius:14px;background:#EEF6F3;color:#16302A;font-size:15px;line-height:1.45}
-.repere-livreur[hidden]{display:none}
-.repere-livreur b{display:block;font-size:13px;margin-bottom:4px}
-.repere-livreur img{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px}
-.repere-livreur img[hidden]{display:none}
+/* Page web ouverte depuis WhatsApp par quelqu'un qui ne connaît pas l'appli :
+   la porte d'abord, puis les deux boutons, sans rien à installer. */
+:root{--encre:#13232A;--encre2:#4A5C63;--ligne:#E4EBEE;--doux:#F3F7F8;--vert:#0F766E;--vert2:#0B5F59}
+html,body{overflow:auto;height:auto;background:#fff}
+#page{max-width:560px;margin:0 auto;padding-bottom:calc(104px + env(safe-area-inset-bottom));color:var(--encre)}
+#page [hidden],.actions [hidden]{display:none !important}
+.marque{display:inline-flex;align-items:center;gap:8px;padding:14px 20px;font-size:16px;font-weight:800;color:var(--encre);text-decoration:none}
+.marque svg{width:26px;height:26px;color:var(--vert)}
+#livreurPhoto{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--doux)}
+.tete{padding:18px 20px 6px}
+.tete h1{margin:0;font-size:29px;line-height:1.15;font-weight:800;letter-spacing:-.025em;text-wrap:balance}
+#quartier{margin:4px 0 0;font-size:16px;color:var(--encre2)}
+#livreur{margin:16px 20px 0;padding:15px 17px;border-radius:18px;background:#E3F3F1;font-size:18px;line-height:1.4;font-weight:600;color:#0B3F3B}
+#phrase{margin:14px 20px 0;font-size:16px;line-height:1.5;color:var(--encre2)}
+#lieuMap{position:relative;height:250px;margin:18px 20px 0;border-radius:20px;overflow:hidden;background:var(--doux)}
+.credit{margin:6px 20px 0;font-size:11px;color:#7A8B91}
+.credit a{color:inherit}
+.code{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 20px 0;padding:12px 0;border-top:1px solid var(--ligne);border-bottom:1px solid var(--ligne);font-size:15px;color:var(--encre2)}
+.code b{color:var(--encre);font-variant-numeric:tabular-nums;white-space:nowrap}
+.invite{margin:26px 20px 0;padding:20px;border-radius:22px;background:var(--doux)}
+.invite h2{margin:0 0 6px;font-size:20px;line-height:1.25;letter-spacing:-.01em}
+.invite p{margin:0 0 16px;font-size:15px;line-height:1.45;color:var(--encre2)}
+.invite a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#D3ECE9;color:var(--vert2);font-weight:700;text-decoration:none}
+.signaler{display:block;margin:22px 20px 0;font-size:13px;color:#7A8B91}
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;max-width:560px;margin:0 auto;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--ligne);box-sizing:border-box}
+.actions a{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;font-size:17px;font-weight:700;text-decoration:none;white-space:nowrap}
+.actions .aller{flex:1;background:var(--vert);color:#fff}
+.actions .google{flex:none;padding:0 18px;background:var(--doux);color:var(--encre);font-size:15px}
+.repere-porte{color:#D93025;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
 </style>
 </head>
 <body>
-<div id="page">
-
-  <a class="marque" href="./"><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7z" fill="#fff"/><circle cx="12" cy="9" r="2.6" fill="#0F766E"/></svg></i>RepèreMaps</a>
-
-  <div class="tete">
-    <span class="lab acc" id="expediteur">Un lieu partagé</span>
-    <h1 id="titre">Chargement…</h1>
-    <p style="font-size:15px;line-height:1.5;color:var(--ink-70)" id="phrase"></p>
-    <div class="codebox" style="margin-top:4px">
-      <span class="lab">Repère</span>
-      <span class="val" id="code" style="font-size:22px">—</span>
-    </div>
-    <div class="repere-livreur" id="livreur" hidden>
-      <b>Pour trouver la porte</b>
-      <span id="livreurTexte"></span>
-      <img id="livreurPhoto" alt="Photo du portail" hidden/>
-    </div>
-  </div>
-
-  <div id="lieuMap"></div>
-
-  <div class="bas">
-    <a class="cta" id="btnItineraire" href="#" target="_blank" rel="noopener">Ouvrir l'itinéraire<i>&rarr;</i></a>
-    <a class="cta out" id="btnApp" href="index.html">Obtenir mon propre repère<i>&rarr;</i></a>
-    <p class="sub" style="padding-top:6px">Repères et fond de carte : © les contributeurs OpenStreetMap, licence ODbL.</p>
-  </div>
+<main id="page">
+  <a class="marque" href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8c-4.4 0-7.9 3.4-7.9 7.8 0 5.6 7.9 12.9 7.9 12.9s7.9-7.3 7.9-12.9c0-4.4-3.5-7.8-7.9-7.8z" fill="currentColor"/><circle cx="12" cy="9.5" r="3.2" fill="#fff"/></svg>RepèreMaps</a>
+  <img id="livreurPhoto" alt="Photo de la porte" hidden/>
+  <div class="tete"><h1 id="titre">Chargement…</h1><p id="quartier"></p></div>
+  <div id="livreur" hidden><span id="livreurTexte"></span></div>
+  <p id="phrase" hidden></p>
+  <div id="lieuMap" hidden></div>
+  <p class="credit" id="credit" hidden><a href="https://protomaps.com">Protomaps</a> · © <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a></p>
+  <div class="code" id="blocCode" hidden><span>Repère</span><b id="code">—</b></div>
+  <section class="invite">
+    <h2>Et votre porte à vous ?</h2>
+    <p>Créez votre lien en une minute. Plus besoin d’expliquer le chemin au téléphone.</p>
+    <a id="btnApp" href="./?creer=repere">Créer mon repère</a>
+  </section>
+  <a class="signaler" id="signaler" href="#" hidden>Signaler un problème avec cette page</a>
+</main>
+<div class="actions" id="actions" hidden>
+  <a class="aller" id="btnItineraire" href="#">Y aller</a>
+  <a class="google" id="btnGoogle" href="#" target="_blank" rel="noopener">Google Maps</a>
 </div>
 
-<script src="vendor/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-<script src="repere-api.js?v=78"></script>
+<script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="repere-horsligne.js?v=79"></script>
+<script src="repere-api.js?v=79"></script>
 <script>
-/* Le code voyage dans l'URL et se décode côté serveur sans clé API : la route
-   /geocode/decoder est publique parce que le code porte déjà sa position. Elle
-   ne dit ni à qui il appartient, ni aucun numéro. */
+/* Le code voyage dans l'URL et se décode côté serveur sans clé : il porte déjà
+   sa position. La page ne dit ni à qui il appartient, ni aucun numéro. Tout ce
+   qui vient du lien ou du serveur est écrit comme du texte, jamais du HTML. */
 const params = new URLSearchParams(location.search);
-const code = (params.get('c') || '').trim();
-const texte = (params.get('t') || '').trim();
+const code = (params.get('c') || '').trim().slice(0, 30);
+const nom = (params.get('n') || '').trim().slice(0, 60);
 
-
-
-const carte = L.map('lieuMap', { zoomControl: true, attributionControl: true })
-  .setView([ABIDJAN.lat, ABIDJAN.lng], 13);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: ATTRIBUTION, maxZoom: 19
-}).addTo(carte);
-carte.attributionControl.setPrefix('');
-
-const marque = (taille, couleur, plein) => L.divIcon({
-  className: '', iconSize: [taille + 6, taille + 6], iconAnchor: [(taille + 6) / 2, (taille + 6) / 2],
-  html: '<div style="width:' + (taille + 6) + 'px;height:' + (taille + 6) + 'px;border-radius:50%;' +
-        'background:' + (plein ? couleur : '#fff') + ';border:3px solid ' + (plein ? '#fff' : couleur) + ';' +
-        'box-shadow:0 2px 8px rgba(10,40,50,.25)"></div>'
-});
+function dessinerCarte(d) {
+  try {
+    const c = document.createElement('canvas');
+    if (!window.maplibregl || !(c.getContext('webgl2') || c.getContext('webgl'))) return;
+    $('lieuMap').hidden = false;
+    $('credit').hidden = false;
+    // Aperçu fixe : la page doit défiler sous le doigt sans être retenue par la carte.
+    const carte = new maplibregl.Map({ container: 'lieuMap', style: FOND_VECTORIEL.style, center: [d.lng, d.lat], zoom: 16,
+      interactive: false, attributionControl: false, transformRequest: (u) => CarteHorsLigne.versProtocole(u) });
+    const p = document.createElement('div');
+    p.className = 'repere-porte';
+    p.innerHTML = '<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M12 1.8c-4.4 0-7.9 3.4-7.9 7.8 0 5.6 7.9 12.9 7.9 12.9s7.9-7.3 7.9-12.9c0-4.4-3.5-7.8-7.9-7.8z" fill="currentColor"/><circle cx="12" cy="9.5" r="3.2" fill="#fff"/></svg>';
+    new maplibregl.Marker({ element: p, anchor: 'bottom' }).setLngLat([d.lng, d.lat]).addTo(carte);
+  } catch (e) { $('lieuMap').hidden = true; $('credit').hidden = true; }
+}
 
 async function charger() {
   if (!code) {
     $('titre').textContent = 'Aucun lieu dans ce lien';
-    $('phrase').textContent = 'Le lien est incomplet. Demande à ton contact de le renvoyer.';
+    $('quartier').textContent = 'Le lien est incomplet. Demandez à votre contact de le renvoyer.';
     return;
   }
-  $('code').textContent = code.toUpperCase();
-
-  try {
-    const d = await Api.decoder(code);
-    const lieu = [d.quartier, d.ville && d.ville !== d.quartier ? d.ville : null].filter(Boolean).join(', ');
-    $('titre').textContent = lieu || 'Lieu situé';
-    if (texte) $('phrase').textContent = texte;
-
-    carte.setView([d.lat, d.lng], 17);
-    L.marker([d.lat, d.lng], { icon: marque(22, '#0F766E', true) }).addTo(carte);
-
-    /* L'itinéraire s'ouvre dans l'application déjà installée sur le téléphone :
-       le destinataire n'a rien à installer pour s'y rendre. */
-    $('btnItineraire').href = 'https://www.google.com/maps/dir/?api=1&destination=' + d.lat + ',' + d.lng;
-
-    /* Les repères alentour disent au destinataire ce qu'il va voir en arrivant. */
-    try {
-      const autour = await Api.lieuxProches(d.lat, d.lng, 500);
-      (autour.lieux || []).slice(0, 6).forEach((l) => {
-        L.marker([l.lat, l.lng], { icon: marque(9, '#0F766E', false) })
-          .bindPopup('<strong>' + l.nom + '</strong><br/>' + l.libelle + ' · ' + fmt.distance(l.distance_m))
-          .addTo(carte);
-      });
-      if (!texte && autour.lieux && autour.lieux.length) {
-        const p = autour.lieux[0];
-        $('phrase').textContent = 'À ' + fmt.distance(p.distance_m) + ' de ' + p.nom + '.';
-      }
-    } catch (e) { /* la page reste utilisable sans les repères */ }
-
-    /* Indication et photo du portail laissées par l'occupant. */
-    try {
-      const x = await Api.detailsGeocode(code);
-      if (x && (x.indication || x.photo)) {
-        $('livreurTexte').textContent = x.indication || '';
-        if (x.photo) { $('livreurPhoto').src = Api.photoGeocode(code); $('livreurPhoto').hidden = false; }
-        $('livreur').hidden = false;
-      }
-    } catch (e) { /* facultatif */ }
-
-    if (d.occupant) {
-      $('expediteur').textContent = 'Un lieu partagé — occupant ' + d.occupant;
-    }
-  } catch (e) {
+  let d;
+  try { d = await Api.decoder(code); }
+  catch (e) {
     $('titre').textContent = 'Repère non reconnu';
-    $('phrase').textContent = e.message || 'Ce code ne correspond à aucun lieu. Vérifie qu\u2019il a été copié en entier.';
+    $('quartier').textContent = navigator.onLine === false ? 'Pas de connexion Internet.'
+      : e.message || 'Ce code ne correspond à aucun lieu. Vérifiez qu’il a été copié en entier.';
+    return;
   }
-}
+  const zone = [d.quartier, d.ville && d.ville !== d.quartier ? d.ville : null].filter(Boolean).join(', ');
+  $('titre').textContent = nom || zone || 'Lieu partagé';
+  $('quartier').textContent = nom ? zone : '';
+  if (nom) document.title = nom + ' — RepèreMaps';
+  $('code').textContent = code.toUpperCase();
+  $('blocCode').hidden = false;
+  const point = Number(d.lat).toFixed(6) + ',' + Number(d.lng).toFixed(6);
+  $('btnItineraire').href = './?vers=' + encodeURIComponent(point + ',' + (nom || zone || 'Lieu partagé'));
+  $('btnGoogle').href = 'https://www.google.com/maps/dir/?api=1&destination=' + point;
+  $('actions').hidden = false;
+  $('signaler').href = 'mailto:contact@reperemaps.com?subject=' + encodeURIComponent('Problème avec le repère ' + code.toUpperCase());
+  $('signaler').hidden = false;
+  dessinerCarte(d);
 
+  // Détail et photo laissés par la personne ; facultatifs.
+  let detail = false;
+  try {
+    const x = await Api.detailsGeocode(code);
+    if (x && x.photo) { $('livreurPhoto').src = Api.photoGeocode(code); $('livreurPhoto').hidden = false; }
+    if (x && x.indication) { $('livreurTexte').textContent = x.indication; $('livreur').hidden = false; detail = true; }
+  } catch (e) { /* la page reste utile sans */ }
+  // Le lieu connu le plus proche, pour s'orienter en arrivant.
+  try {
+    const autour = await Api.lieuxProches(d.lat, d.lng, 500);
+    const p = (autour.lieux || []).find((l) => l.nom && l.nom.length > 2);
+    if (p) {
+      $('phrase').textContent = 'À ' + fmt.distance(p.distance_m) + ' de ' + p.nom + '.';
+      $('phrase').hidden = false;
+    }
+  } catch (e) { /* facultatif */ }
+}
 charger();
 
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
 </script>
 </body>

@@ -261,7 +261,7 @@ const Api = {
     const r = await fetch(API + chemin, o);
     let d = null;
     try { d = await r.json(); } catch (e) {}
-    if (!r.ok) throw new Error((d && d.detail) || ('Erreur ' + r.status));
+    if (!r.ok) throw Object.assign(new Error((d && d.detail) || ('Erreur ' + r.status)), { statut: r.status });
     return d;
   },
   poster(chemin, corps) {
@@ -332,10 +332,17 @@ const Api = {
      écrites par son propriétaire (compte connecté, même numéro). */
   detailsGeocode(code) { return Api.json('/geocode/' + encodeURIComponent(code) + '/details'); },
   photoGeocode(code) { return API + '/geocode/' + encodeURIComponent(code) + '/photo'; },
+  /* Compte connecté : par le compte. Sinon par le numéro secret du téléphone
+     qui a créé le repère (voir Store.telephoneAnonyme). */
   ecrireDetails(code, corps) {
-    return Api.json('/citoyens/moi/geocodes/' + encodeURIComponent(code) + '/details', {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps)
-    });
+    const envoyer = (chemin, c) => Api.json(chemin, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(c) });
+    const sansCompte = () => envoyer('/geocode/' + encodeURIComponent(code) + '/details', Object.assign({ telephone: Store.telephoneAnonyme() }, corps));
+    if (!Compte.connecte()) return sansCompte();
+    // Repère créé avant d'ouvrir le compte : il appartient encore au téléphone.
+    return envoyer('/citoyens/moi/geocodes/' + encodeURIComponent(code) + '/details', corps).catch((e) => sansCompte().catch(() => { throw e; }));
+  },
+  supprimerRepere(code) {
+    return Api.poster('/geocode/' + encodeURIComponent(code) + '/supprimer', { telephone: Store.telephoneAnonyme() });
   }
 };
 
@@ -551,17 +558,13 @@ const Partage = {
     const web = /^https?:$/.test(location.protocol) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
     return web ? location.href.split(/[?#]/)[0].replace(/[^/]*$/, '') : 'https://reperemaps.com/';
   },
-  lien(geocode) {
-    return Partage.base() + 'lieu.html?c=' + encodeURIComponent(geocode);
+  lien(geocode, nom) {
+    return Partage.base() + 'lieu.html?c=' + encodeURIComponent(geocode) + (nom ? '&n=' + encodeURIComponent(String(nom).slice(0, 60)) : '');
   },
-  texte(geocode, phrase, note, expediteur) {
-    const bouts = [];
-    if (expediteur) bouts.push(expediteur + ' t\u2019envoie un lieu.');
-    if (phrase) bouts.push(phrase);
-    if (note) bouts.push(note);
-    bouts.push('Repère : ' + geocode);
-    bouts.push(Partage.lien(geocode));
-    return bouts.join('\n');
+  texte(geocode, phrase, note, expediteur, nom) {
+    const qui = expediteur ? expediteur + ', ' + (nom || 'mon adresse').replace(/^./, (l) => l.toLowerCase()) : (nom || 'Mon adresse');
+    return [qui + ' : voici le chemin jusqu’à la porte.', note || phrase || null,
+      Partage.lien(geocode, nom), 'Rien à installer. Repère : ' + geocode].filter(Boolean).join('\n');
   },
   whatsapp(txte) { return 'https://wa.me/?text=' + encodeURIComponent(txte); },
   sms(txte) { return 'sms:?&body=' + encodeURIComponent(txte); }
