@@ -811,12 +811,15 @@ test('durées sur les tracés : toucher l’autre route la choisit',async()=>{
   const b=await ouvrir({position:DEPART,route:TROIS});
   try{
     const p=b.page;
+    await p.evaluate(()=>{window.__mv=[];['setView','fitBounds','_tryAnimatedPan','_resetView'].forEach((k)=>{const f=map[k];if(f)map[k]=function(...a){window.__mv.push(k+'@'+Math.round(performance.now())+' '+JSON.stringify(a.slice(0,2)).slice(0,90)+(new Error().stack.split('\n')[2]||'').slice(-28));return f.apply(this,a);};});});
     await p.evaluate(()=>tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody'));
     await fichePrete(p);
     // La carte glisse vers le trajet : attendre que l'étiquette soit à l'écran et immobile.
     await p.waitForFunction(()=>{const e=document.querySelector('.repere-duree-route:not(.choisie) span');if(!e)return false;
       const r=e.getBoundingClientRect(),k=Math.round(r.x)+','+Math.round(r.y),pareil=window.__k===k;window.__k=k;
-      return pareil&&r.top>0&&r.left>0&&r.bottom<innerHeight&&r.right<innerWidth;},null,{polling:300,timeout:15000});
+      return pareil&&r.top>0&&r.left>0&&r.bottom<innerHeight&&r.right<innerWidth;},null,{polling:300,timeout:15000}).catch(async(e)=>{
+        throw new Error(e.message+' '+JSON.stringify(await p.evaluate(()=>({z:map.getZoom(),c:map.getCenter(),k:window.__k,t:document.getElementById('trajet').getBoundingClientRect().height,
+          s:map.getSize&&map.getSize(),l:window.__mv,e:[...document.querySelectorAll('.repere-duree-route')].map((x)=>[x.className,x.style.transform,x.textContent])}))));});
     assert.match(await p.textContent('.repere-duree-route.choisie'),/16 min/);
     await p.click('.repere-duree-route:not(.choisie) span');
     assert.match(await p.textContent('.repere-duree-route.choisie'),/18 min/);
