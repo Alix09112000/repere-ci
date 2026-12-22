@@ -15,15 +15,15 @@
 <title>RepèreMaps — Afrique de l’Ouest</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=62"/>
-<link rel="stylesheet" href="repere-maps.css?v=62"/>
-<link rel="stylesheet" href="repere-v8.css?v=62"/>
-<link rel="stylesheet" href="repere-v8-2.css?v=62"/>
-<link rel="stylesheet" href="repere-refonte.css?v=62"/>
+<link rel="stylesheet" href="repere.css?v=63"/>
+<link rel="stylesheet" href="repere-maps.css?v=63"/>
+<link rel="stylesheet" href="repere-v8.css?v=63"/>
+<link rel="stylesheet" href="repere-v8-2.css?v=63"/>
+<link rel="stylesheet" href="repere-refonte.css?v=63"/>
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow-y:auto}
 #tabs button[data-scr="scrContribution"] svg,#tabs button[data-scr="scrLieux"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-</style><link rel="stylesheet" href="repere-west-africa.css?v=62">
+</style><link rel="stylesheet" href="repere-west-africa.css?v=63">
 </head>
 <body>
 <div id="app">
@@ -132,8 +132,9 @@
           <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
         <div class="repere-puis" id="consignePuis" hidden><span>Puis</span><svg viewBox="0 0 24 24" id="puisFleche" aria-hidden="true"></svg></div>
+        <div class="repere-voies" id="consigneVoies" role="img" hidden></div>
       </div>
-      <div class="repere-vitesse" id="navVitesse" hidden><strong id="navVitesseVal">--</strong><span>km/h</span></div>
+      <div class="repere-vitesse" id="navVitesse" hidden><strong id="navVitesseVal">--</strong><span>km/h</span><b class="repere-limite" id="navLimite" aria-label="Limite de vitesse" hidden></b></div>
 
       <div class="repere-nav-bas" id="navBas" aria-label="Trajet en cours">
         <button type="button" class="repere-nav-recentrer" id="navRecentrer" hidden><span class="repere-icone" data-icone="navigation" data-taille="16" aria-hidden="true"></span> Recentrer</button>
@@ -576,23 +577,24 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
-<script src="version.js?v=62"></script>
-<script src="repere-erreurs.js?v=62"></script>
-<script src="repere-icones.js?v=62"></script>
-<script src="repere-api.js?v=62"></script>
+<script src="version.js?v=63"></script>
+<script src="repere-erreurs.js?v=63"></script>
+<script src="repere-icones.js?v=63"></script>
+<script src="repere-api.js?v=63"></script>
 <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-<script src="repere-carte.js?v=62"></script>
-<script src="repere-lieux-gl.js?v=62"></script>
-<script src="repere-routing.js?v=62"></script>
-<script src="repere-poi.js?v=62"></script>
-<script src="repere-satellite-config.js?v=62"></script>
-    <script src="repere-app.js?v=62"></script>
-<script src="repere-trajets.js?v=62"></script>
-<script src="repere-contribuer.js?v=62"></script>
-<script src="repere-simulation.js?v=62"></script>
-<script src="repere-maps.js?v=62"></script>
-<script src="repere-3d.js?v=62"></script>
-    <script src="repere-satellite.js?v=62"></script>
+<script src="repere-carte.js?v=63"></script>
+<script src="repere-lieux-gl.js?v=63"></script>
+<script src="repere-routing.js?v=63"></script>
+<script src="repere-voies.js?v=63"></script>
+<script src="repere-poi.js?v=63"></script>
+<script src="repere-satellite-config.js?v=63"></script>
+    <script src="repere-app.js?v=63"></script>
+<script src="repere-trajets.js?v=63"></script>
+<script src="repere-contribuer.js?v=63"></script>
+<script src="repere-simulation.js?v=63"></script>
+<script src="repere-maps.js?v=63"></script>
+<script src="repere-3d.js?v=63"></script>
+    <script src="repere-satellite.js?v=63"></script>
 <script>
   // Coque hors-ligne / installation sur l'écran d'accueil. N'importe jamais
   // les réponses de l'API — voir sw.js.
@@ -655,6 +657,6 @@ if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();eve
  setState('compact');
 })();
 </script>
-<script src="repere-west-africa.js?v=62"></script>
+<script src="repere-west-africa.js?v=63"></script>
 </body>
 </html>

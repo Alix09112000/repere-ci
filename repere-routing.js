@@ -74,8 +74,19 @@ const RepereRouting = (() => {
       shape_format: 'geojson',
       units: 'km',
       language: 'fr-FR',
-      alternates: 3
+      alternates: 3,
+      // Limites de vitesse le long du tracé (annotation maxspeed, km/h).
+      filters: { attributes: ['shape_attributes.speed_limit'], action: 'include' }
     };
+  }
+
+  /* Si un serveur refuse l'option des limites (HTTP 400), on la retire et on
+     ne la redemande plus pendant la session : l'itinéraire passe avant. */
+  let sansLimites = false;
+  function sansFiltre(requete) {
+    const r = Object.assign({}, requete);
+    delete r.filters;
+    return r;
   }
 
   function classer(routes, choix) {
@@ -154,17 +165,26 @@ const RepereRouting = (() => {
 
   async function calculer(depart, arrivee, choix, signal) {
     const o = options(choix);
-    const valhalla = requeteValhalla(depart, arrivee, o);
+    let valhalla = requeteValhalla(depart, arrivee, o);
+    if (sansLimites) valhalla = sansFiltre(valhalla);
     if (serveurRepereActif() && couvert(depart) && couvert(arrivee)) {
       try {
-        const d = await viaRepere(valhalla, signal);
+        let d;
+        try {
+          d = await viaRepere(valhalla, signal);
+        } catch (erreur) {
+          if (!/HTTP 400/.test(erreur.message) || !valhalla.filters) throw erreur;
+          sansLimites = true;
+          valhalla = sansFiltre(valhalla);
+          d = await viaRepere(valhalla, signal);
+        }
         return validerReponse(Object.assign({}, d, { source: 'Valhalla RepèreMaps' }), o);
       } catch (erreur) {
         if (signal && signal.aborted) throw erreur;
         // Serveur indisponible ou trajet hors carte : service public.
       }
     }
-    const url = VALHALLA + '?json=' + encodeURIComponent(JSON.stringify(valhalla));
+    const url = VALHALLA + '?json=' + encodeURIComponent(JSON.stringify(sansFiltre(valhalla)));
     try {
       // Identifiant demandé par FOSSGIS pour les applications publiques.
       const d = await recuperer(url, { headers: { 'X-Client-Id': 'alix09112000.github.io/repere-ci' } }, signal);

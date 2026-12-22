@@ -378,6 +378,36 @@ test('virage : flèche blanche sur la route, bulle « Rue B », rue actuelle sou
   }finally{await b.fermer();}
 });
 
+// Même trajet, avec les voies du virage (OSM turn:lanes) et une limite de 50 km/h.
+const ROUTE_VOIES=JSON.parse(JSON.stringify(ROUTE_VIRAGE));
+ROUTE_VOIES.routes[0].legs[0].steps[1].intersections=[{location:[-4.0213,5.3307],lanes:[
+  {indications:['left'],valid:false},{indications:['straight'],valid:false},
+  {indications:['straight','right'],valid:true,active:true,valid_indication:'right'}]}];
+ROUTE_VOIES.routes[0].legs[0].annotation={maxspeed:[{speed:50,unit:'km/h'},{unknown:true}]};
+
+test('voies et limite : flèches de voies avant le virage, panneau 50',async()=>{
+  const b=await ouvrir({chemin:'index.html?simulation=1',route:ROUTE_VOIES});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>RepereSimulation.placerDepart({lat:5.3300,lng:-4.0213}));
+    await p.evaluate(()=>tracerTrajet({lat:5.3307,lng:-4.0177},'Arrivée'));
+    await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+    // La requête demande les limites de vitesse.
+    await p.click('#btnDemarrer');
+    await p.waitForSelector('#consigneVoies:not([hidden])',{timeout:10000});
+    assert.equal(await p.locator('#consigneVoies .voie').count(),3);
+    assert.equal(await p.locator('#consigneVoies .voie.bonne').count(),1);
+    await p.waitForFunction(()=>{const e=document.getElementById('navLimite');return e&&!e.hidden&&e.textContent==='50';},null,{timeout:10000});
+    await p.screenshot({path:'/tmp/apercu-voies.png'});
+    // Virage passé : plus de voies ; segment sans limite connue : plus de panneau.
+    await p.evaluate(()=>RepereSimulation.vitesse(4));
+    await p.waitForFunction(()=>Nav.dernierPoint&&Nav.dernierPoint.lng>-4.0200,null,{timeout:20000});
+    await p.waitForFunction(()=>document.getElementById('consigneVoies').hidden&&document.getElementById('navLimite').hidden,null,{timeout:10000});
+    await p.click('#navQuitter');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('écran Trajets : Domicile, recherche, récents et départ choisi',async()=>{
   const LIEUX={lieux:[{nom:'Pharmacie du Plateau',libelle:'Pharmacie',commune:'Plateau',lat:5.3353,lng:-4.0213,distance_m:1100}]};
   const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD,api:{'/lieux':LIEUX}});
