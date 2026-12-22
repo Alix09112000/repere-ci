@@ -523,6 +523,25 @@ test('transports en commun : chaîne marche › 720 › 726 › marche, puis gui
   }finally{await b.fermer();}
 });
 
+test('transports en commun : « Arriver à » envoie l’heure choisie au serveur', async () => {
+  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_TRANSPORT});
+  try{const p=b.page;
+    const urls=[];p.on('request',r=>{if(/valhalla/.test(r.url()))urls.push(decodeURIComponent(r.url()));});
+    await p.evaluate(()=>{const r=document.querySelector('input[name="routeMode"][value="transport"]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));});
+    await p.evaluate(()=>tracerTrajet({lat:5.3300,lng:-4.0800},'Yopougon'));
+    await p.waitForSelector('#tTransport:not([hidden])');
+    assert.equal(await p.isVisible('#btnQuand'),true);
+    await p.click('#btnQuand');
+    await p.check('input[name="quandType"][value="2"]');
+    await p.fill('#quandHeure','08:00');
+    await p.click('#quandOk');
+    await p.waitForFunction(()=>document.getElementById('quandLibelle').textContent==='Arrivée à 08:00');
+    await p.waitForFunction(()=>true);await p.waitForTimeout(800);
+    assert.ok(urls.some(u=>/"date_time":\{"type":2,"value":"\d{4}-\d{2}-\d{2}T08:00"\}/.test(u)),'heure d’arrivée transmise');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('écran Trajets : Domicile, recherche, récents et départ choisi',async()=>{
   const LIEUX={lieux:[{nom:'Pharmacie du Plateau',libelle:'Pharmacie',commune:'Plateau',lat:5.3353,lng:-4.0213,distance_m:1100}]};
   const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD,api:{'/lieux':LIEUX}});

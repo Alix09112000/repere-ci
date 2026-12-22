@@ -272,25 +272,54 @@ const RepereRouting = (() => {
       arrivee: rep.trip.locations && rep.trip.locations[1] && rep.trip.locations[1].date_time
     };
   }
-  async function calculerTransport(depart, arrivee, signal) {
+  /* Plusieurs propositions, comme Google Maps : le meilleur trajet, celui
+     avec le moins de correspondances, celui avec le moins de marche. Les
+     doublons (mêmes lignes dans le même ordre) sont retirés.
+     quand : { type: 0 maintenant | 1 partir à | 2 arriver à, value: 'AAAA-MM-JJTHH:MM' }. */
+  const VARIANTES_TRANSPORT = [
+    { cle: 'recommande', costing_options: null },
+    { cle: 'correspondances', costing_options: { transit: { use_transfers: 0 } } },
+    { cle: 'marche', costing_options: { pedestrian: { transit_start_end_max_distance: 800, transit_transfer_max_distance: 300 } } }
+  ];
+  function signatureTransport(r) {
+    return r.segments.filter((sg) => sg.type !== 'marche').map((sg) => sg.ligne).join('>');
+  }
+  async function calculerTransport(depart, arrivee, signal, quand) {
     if (!couvert(depart) || !couvert(arrivee)) throw Error('Les transports en commun ne sont disponibles qu’à Abidjan.');
-    const requete = {
+    const dt = quand && (quand.type === 1 || quand.type === 2) && quand.value ? { type: quand.type, value: quand.value } : { type: 0 };
+    const base = {
       locations: [{ lat: Number(depart.lat), lon: Number(depart.lng) }, { lat: Number(arrivee.lat), lon: Number(arrivee.lng) }],
       costing: 'multimodal',
-      // Départ maintenant, à l'heure locale du point de départ (Abidjan).
-      date_time: { type: 0 },
+      // Heure locale du point de départ (Abidjan) : maintenant, partir à, arriver à.
+      date_time: dt,
       units: 'km', language: 'fr-FR'
     };
-    const d = await viaRepere(requete, signal);
-    const route = convertirTransport(d);
-    if (!route.segments.some((s) => s.type !== 'marche')) throw Error('Aucune ligne de transport utile pour ce trajet : mieux vaut y aller à pied.');
-    return { routes: [route], options: options({ mode: 'transport' }), alternativesDisponibles: false,
+    // Une estimation (durée affichée sous le mode) ne demande que le meilleur trajet.
+    const variantes = quand && quand.estimation ? VARIANTES_TRANSPORT.slice(0, 1) : VARIANTES_TRANSPORT;
+    const essais = await Promise.all(variantes.map(async (v) => {
+      const requete = v.costing_options ? Object.assign({}, base, { costing_options: v.costing_options }) : base;
+      try {
+        const route = convertirTransport(await viaRepere(requete, signal));
+        if (!route.segments.some((sg) => sg.type !== 'marche')) return null;
+        route.variante = v.cle;
+        return route;
+      } catch (e) {
+        if (signal && signal.aborted) throw e;
+        if (v.cle === 'recommande') throw e;
+        return null;
+      }
+    }));
+    const vues = new Set(), routes = [];
+    essais.forEach((r) => { if (r && !vues.has(signatureTransport(r))) { vues.add(signatureTransport(r)); routes.push(r); } });
+    if (!routes.length) throw Error('Aucune ligne de transport utile pour ce trajet : mieux vaut y aller à pied.');
+    return { routes, options: options({ mode: 'transport' }), alternativesDisponibles: routes.length > 1,
       source: 'Lignes 2020 (Jungle Bus / OpenStreetMap)', transport: true };
   }
 
   async function calculer(depart, arrivee, choix, signal) {
     const o = options(choix);
-    if (o.mode === 'transport') return calculerTransport(depart, arrivee, signal);
+    if (o.mode === 'transport') return calculerTransport(depart, arrivee, signal,
+      Object.assign({}, choix && choix.quand, choix && choix.estimation ? { estimation: true } : {}));
     let valhalla = requeteValhalla(depart, arrivee, Object.assign({}, o, { eviter: choix && choix.eviter }));
     if (sansLimites) valhalla = sansFiltre(valhalla);
     if (serveurRepereActif() && couvert(depart) && couvert(arrivee)) {

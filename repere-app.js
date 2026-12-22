@@ -1007,6 +1007,7 @@ function lireOptionsTrajet() {
 function ajusterOptionsTrajet() {
   const o = lireOptionsTrajet();
   $('routeOptionsVoiture').hidden = o.mode !== 'voiture';
+  $('btnQuand').hidden = o.mode !== 'transport';
   const noms = { voiture:'VOITURE', velo:'VÉLO', pied:'À PIED', transport:'TRANSPORTS' };
   document.querySelector('.repere-route-eyebrow').textContent = 'ITINÉRAIRE · ' + noms[o.mode];
   $('trajet').dataset.mode = o.mode;
@@ -1389,6 +1390,71 @@ function afficherRoute(route, dest, nom, enGuidage) {
 
 /* Résumé d'un trajet en transports en commun, comme Google Maps :
    « marche 4 › bus 720 › bus 726 › marche 4 », puis une ligne par véhicule. */
+/* Pastilles « marche › 720 › 726 › marche » d'un trajet en commun. */
+function chaineTransport(route) {
+  const chaine = document.createElement('div');
+  chaine.className = 'chaine';
+  route.segments.forEach((s, i) => {
+    if (i) { const sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = '›'; chaine.appendChild(sep); }
+    const el = document.createElement('span');
+    if (s.type === 'marche') {
+      el.className = 'marche';
+      el.innerHTML = Icones.svg('footprints', 14) + '<b>' + s.minutes + '</b>';
+    } else {
+      el.className = 'ligne';
+      el.innerHTML = Icones.svg(s.type === 'bateau' ? 'ship' : 'bus', 14);
+      const nom = document.createElement('b');
+      nom.textContent = s.ligne || '?';
+      if (s.couleur) { nom.style.background = s.couleur; nom.style.color = s.texte || '#fff'; }
+      el.appendChild(nom);
+    }
+    chaine.appendChild(el);
+  });
+  return chaine;
+}
+
+/* Plusieurs propositions en transports en commun, comme Google Maps :
+   durée, plage horaire, pastilles, et d'où l'on part. Toucher une carte
+   affiche sa frise et son tracé. */
+const NOMS_VARIANTES = { recommande: 'Recommandé', correspondances: 'Moins de correspondances', marche: 'Moins de marche' };
+function afficherOptionsTransport(routes, dest, nom) {
+  const z = $('tAlternatives');
+  z.replaceChildren();
+  if (routes.length < 2) { z.hidden = true; return; }
+  z.hidden = false;
+  routes.forEach((route, i) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'repere-option-tc' + (i === 0 ? ' is-selected' : '');
+    b.setAttribute('aria-pressed', String(i === 0));
+    const l1 = document.createElement('div');
+    l1.className = 'l1';
+    const duree = document.createElement('strong');
+    duree.textContent = fmt.duree(route.duration);
+    const plage = document.createElement('span');
+    plage.className = 'plage';
+    plage.textContent = (route.heureDepart || '') + (route.heureArrivee ? ' – ' + route.heureArrivee : '');
+    l1.append(duree, plage);
+    const sous = document.createElement('div');
+    sous.className = 'sous';
+    const premier = route.segments.find((sg) => sg.type !== 'marche');
+    const nbChangements = Math.max(0, route.segments.filter((sg) => sg.type !== 'marche').length - 1);
+    sous.textContent = [NOMS_VARIANTES[route.variante] || null,
+      nbChangements ? nbChangements + (nbChangements > 1 ? ' correspondances' : ' correspondance') : 'Direct',
+      premier && premier.arretDepart && premier.arretDepart.nom ? 'depuis ' + premier.arretDepart.nom : null].filter(Boolean).join(' · ');
+    b.append(l1, chaineTransport(route), sous);
+    b.addEventListener('click', () => {
+      z.querySelectorAll('.repere-option-tc').forEach((x) => {
+        x.classList.toggle('is-selected', x === b);
+        x.setAttribute('aria-pressed', String(x === b));
+      });
+      afficherRoute(route, dest, nom, false);
+      afficherChaineTransport(route);
+    });
+    z.appendChild(b);
+  });
+}
+
 /* Frise du trajet, comme Google Maps : point de départ, marche, montée
    (ligne, direction, nombre d'arrêts), descente, … arrivée, avec les heures. */
 const exploitantLisible = (x) => String(x || '').replace(/^monbus.*/i, 'SOTRA').replace(/^monbato.*/i, 'SOTRA bateau-bus');
@@ -1445,24 +1511,7 @@ function afficherChaineTransport(route) {
   if (!z) return;
   z.replaceChildren();
   if (!route || !Array.isArray(route.segments)) { z.hidden = true; return; }
-  const chaine = document.createElement('div');
-  chaine.className = 'chaine';
-  route.segments.forEach((s, i) => {
-    if (i) { const sep = document.createElement('span'); sep.className = 'sep'; sep.textContent = '›'; chaine.appendChild(sep); }
-    const el = document.createElement('span');
-    if (s.type === 'marche') {
-      el.className = 'marche';
-      el.innerHTML = Icones.svg('footprints', 14) + '<b>' + s.minutes + '</b>';
-    } else {
-      el.className = 'ligne';
-      el.innerHTML = Icones.svg(s.type === 'bateau' ? 'ship' : 'bus', 14);
-      const nom = document.createElement('b');
-      nom.textContent = s.ligne || '?';
-      if (s.couleur) { nom.style.background = s.couleur; nom.style.color = s.texte || '#fff'; }
-      el.appendChild(nom);
-    }
-    chaine.appendChild(el);
-  });
+  const chaine = chaineTransport(route);
   z.appendChild(chaine);
   z.appendChild(friseTransport(route));
   const src = document.createElement('p');
@@ -1569,6 +1618,70 @@ $('btnEtapes').addEventListener('click', () => {
     ? 'Voir les étapes de l’itinéraire' : 'Masquer les étapes';
 });
 
+/* Heure de départ ou d'arrivée en transports en commun (heure d'Abidjan,
+   UTC+0). Rien n'est gardé d'une visite à l'autre : on repart de « maintenant ». */
+const Quand = {
+  type: 0, jour: 0, heure: '',
+  valeur() {
+    if (!this.type || !this.heure) return { type: 0 };
+    const d = new Date(Date.now() + this.jour * 86400000).toISOString().slice(0, 10);
+    return { type: this.type, value: d + 'T' + this.heure };
+  },
+  libelle() {
+    if (!this.type || !this.heure) return 'Départ maintenant';
+    return (this.type === 2 ? 'Arrivée à ' : 'Départ à ') + this.heure + (this.jour ? ' demain' : '');
+  }
+};
+function majQuand() {
+  const transport = lireOptionsTrajet().mode === 'transport';
+  $('btnQuand').hidden = !transport;
+  $('quandLibelle').textContent = Quand.libelle();
+}
+$('btnQuand').addEventListener('click', () => {
+  const dlg = $('dlgQuand');
+  dlg.querySelector('input[name="quandType"][value="' + Quand.type + '"]').checked = true;
+  $('quandJour').value = String(Quand.jour);
+  const maintenant = new Date();
+  $('quandHeure').value = Quand.heure ||
+    String(maintenant.getUTCHours()).padStart(2, '0') + ':' + String(maintenant.getUTCMinutes()).padStart(2, '0');
+  $('quandChoix').hidden = Quand.type === 0;
+  if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+});
+$('dlgQuand').addEventListener('change', (e) => {
+  if (e.target.name === 'quandType') $('quandChoix').hidden = e.target.value === '0';
+});
+$('dlgQuand').addEventListener('close', () => {
+  if ($('dlgQuand').returnValue !== 'ok') return;
+  Quand.type = Number($('dlgQuand').querySelector('input[name="quandType"]:checked').value);
+  Quand.jour = Number($('quandJour').value);
+  Quand.heure = Quand.type ? ($('quandHeure').value || '') : '';
+  majQuand();
+  if (derniereDestination) tracerTrajet(derniereDestination.dest, derniereDestination.nom, derniereDestination.options);
+});
+
+/* Durée sous chaque mode, comme Google Maps (« Voiture 14 min »). Calculée
+   après coup, sans bloquer l'affichage ; une erreur laisse la case vide. */
+let controleEstimations = null;
+function estimerAutresModes(depart, dest, modeActuel, routeActuelle) {
+  if (controleEstimations) controleEstimations.abort();
+  controleEstimations = new AbortController();
+  const signal = controleEstimations.signal;
+  document.querySelectorAll('.repere-mode-duree').forEach((el) => { el.textContent = ''; });
+  const poser = (mode, sec) => {
+    const el = document.querySelector('.repere-mode-duree[data-mode="' + mode + '"]');
+    if (el) el.textContent = sec ? fmt.duree(sec) : '';
+  };
+  if (routeActuelle) poser(modeActuel, routeActuelle.duration);
+  setTimeout(() => {
+    if (signal.aborted) return;
+    ['voiture', 'velo', 'pied', 'transport'].filter((m) => m !== modeActuel).forEach((mode) => {
+      RepereRouting.calculer(depart, dest, { mode, estimation: true }, signal)
+        .then((r) => { if (!signal.aborted) poser(mode, r.routes[0] && r.routes[0].duration); })
+        .catch(() => {});
+    });
+  }, 1200);
+}
+
 let sequenceTrajet = 0;
 /* options.depart : point de départ choisi dans l'écran Trajets. Sans lui,
    on part de la position GPS. Un départ choisi donne un aperçu seulement :
@@ -1597,7 +1710,7 @@ async function tracerTrajet(dest, nom, options) {
   const p = departChoisi || Geo.derniere;
   const demande = ++sequenceTrajet;
   controleTrajet = new AbortController();
-  const choix = lireOptionsTrajet();
+  const choix = Object.assign({}, lireOptionsTrajet(), { quand: Quand.valeur() });
   const bouton = $('btnDemarrer');
   if (!enGuidage) {
     bouton.disabled = true;
@@ -1617,8 +1730,9 @@ async function tracerTrajet(dest, nom, options) {
     }
     afficherRoute(d.routes[0], dest, nom, false);
     replierEtapes();
-    afficherAlternatives(d.routes, dest, nom);
+    if (d.transport) afficherOptionsTransport(d.routes, dest, nom); else afficherAlternatives(d.routes, dest, nom);
     afficherChaineTransport(d.transport ? d.routes[0] : null);
+    estimerAutresModes(p, dest, choix.mode, d.routes[0]);
     if (typeof TrajetsRecents !== 'undefined' && nom !== 'Point sur la carte') {
       TrajetsRecents.ajouter({ nom, lat: dest.lat, lng: dest.lng });
     }

@@ -165,3 +165,39 @@ dialog.repere-details-livraison .repere-dl-photo{position:relative;display:inlin
 .repere-arret-nom,.repere-ml-etiquette.repere-arret-nom{font:700 12px/1.2 var(--font,system-ui);color:#13232A;background:none;border:0;box-shadow:none;
   text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
 #trajet .repere-transport{background:#fff}
+
+/* ---------- Transports : propositions, heure de départ, durée par mode ---------- */
+#trajet .repere-mode-duree{display:block;font-size:11px;font-weight:600;color:var(--rm-ink-3);min-height:13px;line-height:13px}
+#trajet .repere-mode-options input:checked + span .repere-mode-duree{color:var(--rm-accent-2)}
+#trajet .repere-quand{display:inline-flex;align-items:center;gap:6px;margin:10px 0 0;padding:8px 14px;border-radius:999px;
+  background:var(--rm-soft);border:0;font:600 14px/1 inherit;color:var(--rm-ink);cursor:pointer}
+#trajet .repere-quand[hidden]{display:none}
+#trajet .repere-quand .repere-icone{display:inline-flex}
+#trajet .repere-route-alternatives{display:flex;flex-direction:column;gap:8px;margin:0 20px 12px;padding:0;max-height:none;overflow:visible;flex-shrink:0}
+#trajet .repere-route-alternatives[hidden]{display:none}
+.repere-option-tc{display:block;width:100%;text-align:left;padding:14px;border-radius:var(--rm-radius);background:#fff;
+  border:1.5px solid var(--rm-line);cursor:pointer;font:inherit;color:var(--rm-ink)}
+.repere-option-tc.is-selected{border-color:var(--rm-accent);box-shadow:0 0 0 3px var(--rm-accent-soft)}
+.repere-option-tc .l1{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.repere-option-tc .l1 strong{font-size:20px;font-weight:800}
+.repere-option-tc .plage{font-size:14px;color:var(--rm-ink-2);font-variant-numeric:tabular-nums}
+.repere-option-tc .chaine{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+.repere-option-tc .chaine .marche,.repere-option-tc .chaine .ligne{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--rm-ink-2)}
+.repere-option-tc .chaine .ligne b{padding:2px 7px;border-radius:6px;background:#5B3FB3;color:#fff;font-weight:800}
+.repere-option-tc .chaine svg{width:15px;height:15px}
+.repere-option-tc .chaine .sep{color:var(--rm-ink-3)}
+.repere-option-tc .sous{margin-top:8px;font-size:13px;color:var(--rm-ink-2)}
+dialog.repere-dlg-quand{border:0;border-radius:22px;padding:22px;width:min(92vw,380px);box-shadow:0 20px 60px rgba(0,0,0,.3)}
+dialog.repere-dlg-quand::backdrop{background:rgba(10,25,32,.45)}
+.repere-dlg-quand h3{margin:0 0 14px;font-size:18px}
+.repere-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--rm-soft)}
+.repere-seg input{position:absolute;opacity:0}
+.repere-seg span{display:block;text-align:center;padding:9px 4px;border-radius:10px;font-size:14px;font-weight:600;color:var(--rm-ink-2);cursor:pointer}
+.repere-seg input:checked + span{background:#fff;color:var(--rm-accent-2);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.repere-quand-choix{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.repere-quand-choix[hidden]{display:none}
+.repere-quand-choix select,.repere-quand-choix input{min-height:46px;border-radius:12px;border:1px solid var(--rm-line);padding:0 12px;font-size:16px;background:#fff}
+.repere-quand-note{margin:10px 0 0;font-size:12px;color:var(--rm-ink-3)}
+.repere-quand-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.repere-quand-actions .cta{min-height:46px;border-radius:999px;margin:0;font-weight:700}
+.repere-quand-actions .cta.out{background:var(--rm-soft);color:var(--rm-ink);border:0}
