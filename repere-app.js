@@ -349,7 +349,7 @@ function majFlecheManoeuvre(indice, restant) {
   const pts = tronconTrace(Math.max(0, a - 35), Math.min(Nav.longueur, a + 30));
   if (pts.length < 2) return;
   const largeur = map.getContainer().clientWidth || 390;
-  const epais = Math.round(Math.min(16, Math.max(10, largeur * 0.032)));
+  const epais = epaisseurGuidage(largeur);
   L.polyline(pts, { color: '#0B3B33', weight: epais, opacity: .35, interactive: false,
     lineCap: 'round', lineJoin: 'round' }).addTo(coucheManoeuvre);
   L.polyline(pts, { color: '#FFFFFF', weight: Math.max(5, epais - 4), opacity: 1, interactive: false,
@@ -1190,6 +1190,14 @@ const STYLES_PAR_MODE = Object.freeze({
     parcoure: '#B45318', halo: 12, animation: false
   })
 });
+/* Épaisseur du trait en guidage. Assez large pour se lire en roulant, assez
+   fin pour ne pas cacher la route voisine (bretelle, voie parallèle) : la
+   largeur d'une rue à zoom 17, comme Google Maps. 16 px + halo 23 px
+   recouvraient deux voies côte à côte. */
+function epaisseurGuidage(largeurEcran) {
+  return Math.round(Math.min(10, Math.max(7, largeurEcran * 0.022)));
+}
+
 function styleModeTrajet() {
   return STYLES_PAR_MODE[lireOptionsTrajet().mode] || STYLES_PAR_MODE.voiture;
 }
@@ -1713,9 +1721,8 @@ const Nav = {
     Nav.zoomPalier = null;
     Nav.capCarte = null;
     // Trait plus épais en conduite, proportionnel à la largeur de l'écran.
-    const largeurEcran = map.getContainer().clientWidth || 390;
-    const epais = Math.round(Math.min(16, Math.max(10, largeurEcran * 0.032)));
-    if (lignesRestantes[0]) lignesRestantes[0].setStyle({ weight: epais + 7 });
+    const epais = epaisseurGuidage(map.getContainer().clientWidth || 390);
+    if (lignesRestantes[0]) lignesRestantes[0].setStyle({ weight: epais + 4 });
     if (lignesRestantes[1]) lignesRestantes[1].setStyle({ weight: epais });
     $('consigne').classList.add('on');
     // Recherche et filtres n'ont rien à faire là pendant le guidage, et la
