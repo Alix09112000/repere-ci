@@ -291,6 +291,7 @@ const Api = {
   signaler(corps) { return Api.poster('/signalements', corps); },
   // Feux, stops et cédez-le-passage cartographiés dans OSM le long d'un tracé.
   signauxTrajet(points) { return Api.poster('/lieux/sur-trajet', { points: points }); },
+  reperesManoeuvres(points) { return Api.poster('/lieux/reperes-manoeuvres', { points: points }); },
 
   // Suivi de trajet en direct
   suiviCreer(corps) { return Api.poster('/suivi', corps); },

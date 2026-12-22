@@ -408,6 +408,28 @@ test('voies et limite : flèches de voies avant le virage, panneau 50',async()=>
   }finally{await b.fermer();}
 });
 
+test('repère au virage : « Au niveau de la pharmacie Koro, tourne à droite sur Rue B »',async()=>{
+  const b=await ouvrir({chemin:'index.html?simulation=1',route:ROUTE_VIRAGE,
+    api:{'/lieux/reperes-manoeuvres':(req)=>{
+      const corps=JSON.parse(req.postData());
+      return {reperes:corps.points.map(()=>({type:'lieu',expression:'la pharmacie Koro',nom:'Pharmacie Koro',categorie:'pharmacie',distance_m:12}))};
+    }}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>RepereSimulation.placerDepart({lat:5.3300,lng:-4.0213}));
+    await p.evaluate(()=>tracerTrajet({lat:5.3307,lng:-4.0177},'Arrivée'));
+    await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+    // Un seul point demandé : le virage (ni le départ ni l'arrivée).
+    await p.waitForFunction(()=>Nav.route.etapes[1].repere,null,{timeout:10000});
+    const appel=b.appels.find((x)=>x.chemin==='/lieux/reperes-manoeuvres');
+    assert.equal(JSON.parse(appel.corps).points.length,1);
+    await p.click('#btnDemarrer');
+    await p.waitForFunction(()=>/Au niveau de la pharmacie Koro, tourne à droite sur Rue B/.test(document.getElementById('consigneTexte').textContent),null,{timeout:10000});
+    await p.click('#navQuitter');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('écran Trajets : Domicile, recherche, récents et départ choisi',async()=>{
   const LIEUX={lieux:[{nom:'Pharmacie du Plateau',libelle:'Pharmacie',commune:'Plateau',lat:5.3353,lng:-4.0213,distance_m:1100}]};
   const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD,api:{'/lieux':LIEUX}});
