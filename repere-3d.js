@@ -29,8 +29,8 @@ const Repere3D = (() => {
     return Object.freeze({ toggle, leave, isActive: () => actif, updatePlaces: rien, updateRoute: rien,
       updatePosition: rien, syncLeaflet: rien, setPlacesVisible: rien });
   }
-  const SCRIPT = 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js';
-  const CSS = 'https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css';
+  const SCRIPT = 'vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js';
+  const CSS = 'vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css';
   const VECTOR_STYLE = 'https://tiles.openfreemap.org/styles/liberty';
   const BUILDING_TILEJSON = 'https://tiles.openfreemap.org/planet';
   const VIDE = {type:'FeatureCollection',features:[]};
