@@ -25,3 +25,12 @@ test('appli native : lien vers le site public', () => {
   const P2 = charger({ protocol: 'https:', href: 'https://localhost/index.html' }, { isNativePlatform: () => true });
   assert.equal(P2.base(), 'https://reperemaps.com/');
 });
+
+test('message partagé : nom, détail, lien, sans tutoiement', () => {
+  const P = charger({ protocol: 'https:', href: 'https://reperemaps.com/' });
+  const t = P.texte('CI-ABI-B6Q637', 'Près du marché', 'Portail noir', 'Awa', 'Chez moi');
+  assert.match(t, /^Awa, chez moi : /);
+  assert.match(t, /Portail noir/);
+  assert.match(t, /lieu\.html\?c=CI-ABI-B6Q637&n=Chez%20moi/);
+  assert.doesNotMatch(t, /t’envoie/);
+});

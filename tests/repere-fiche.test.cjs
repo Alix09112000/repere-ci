@@ -31,7 +31,7 @@ test('lien : aller-retour fidèle, sans position GPS, entrées fausses refusées
   assert.equal(O.lireLien('vers=95,2'), null);
   assert.equal(O.lireLien('vers=abc'), null);
   assert.equal(O.lireLien('simulation=1'), null);
-  assert.equal(O.lireLien('vers=5.3,-4&mode=avion').mode, 'voiture');
+  assert.equal(O.lireLien('vers=5.3,-4&mode=avion').mode, null);
 });
 test('écarts de durée en mots', () => {
   assert.equal(O.ecart(960, 970), 'Durée égale'); assert.equal(O.ecart(1080, 960), '+2 min'); assert.equal(O.ecart(840, 960), '−2 min');

@@ -60,28 +60,61 @@ test('un code mal saisi affiche un message clair',async()=>{
   }finally{await b.fermer();}
 });
 
-test('capture à Lomé : la position part à l’API et le code s’affiche',async()=>{
-  const b=await ouvrir({position:{latitude:6.1319,longitude:1.2228,accuracy:8},
-    api:{'/geocode':{geocode:'TG-LOM-BXKX83',occupant:null,pays:'TG',ville:'Lomé'}}});
+test('mon repère à Lomé : porte validée sur la carte, photo, lien, suppression, sans compte',async()=>{
+  const C='TG-LOM-BXKX83';
+  const b=await ouvrir({position:{latitude:6.1319,longitude:1.2228,accuracy:8},api:{
+    '/geocode':{geocode:C,occupant:null,pays:'TG',ville:'Lomé'},
+    ['/geocode/'+C+'/details']:(req)=>({succes:true,indication:JSON.parse(req.postData()||'{}').indication||null,photo:true}),
+    ['/geocode/'+C+'/supprimer']:{succes:true}}});
   try{
-    await ouvrirCapture(b.page);
-    await b.page.click('#btnCapturer');
-    await b.page.waitForFunction(()=>document.querySelector('#monCode').textContent==='TG-LOM-BXKX83');
-    const envoi=b.appels.find(a=>a.chemin==='/geocode'&&a.methode==='POST');
-    assert.ok(envoi,'POST /geocode attendu');
-    const corps=JSON.parse(envoi.corps);
-    assert.equal(corps.lat,6.1319); assert.equal(corps.lng,1.2228);
+    const p=b.page;
+    await ouvrirCapture(p);
+    await p.click('#btnCapturer');
+    await p.waitForSelector('#ctPointage:not([hidden])');
+    assert.ok(!b.appels.some(a=>a.chemin==='/geocode'),'rien n’est envoyé avant validation');
+    await p.click('#ctPointageValider');
+    await p.waitForSelector('#mr-habiller:not([hidden])');
+    const corps=JSON.parse(b.appels.find(a=>a.chemin==='/geocode'&&a.methode==='POST').corps);
+    assert.ok(Math.abs(corps.lat-6.1319)<1e-4&&Math.abs(corps.lng-1.2228)<1e-4);
+    assert.equal(corps.precision_m,8);
+    assert.match(corps.telephone,/^000\d{12}$/);
+    await p.setInputFiles('#mrPhoto',{name:'p.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')});
+    await p.waitForSelector('#mrPhotoVue:not([hidden])');
+    await p.click('#mrDetails >> text=Portail noir');
+    await p.click('#mrNoms >> text=Ma boutique');
+    await p.click('#mrContinuer');
+    await p.waitForSelector('#mr-pret:not([hidden])');
+    const put=JSON.parse(b.appels.find(a=>a.methode==='PUT').corps);
+    assert.equal(put.indication,'Portail noir');
+    assert.equal(put.telephone,corps.telephone,'même preuve que la création');
+    assert.match(put.photo,/^data:image\/jpeg/);
+    assert.equal(await p.textContent('#monCode'),C);
+    assert.match(await p.getAttribute('#mrVoir','href'),/lieu\.html\?c=TG-LOM-BXKX83&n=Ma%20boutique/);
+    p.once('dialog',(d)=>d.accept());
+    await p.click('#mrSupprimer');
+    await p.waitForSelector('#mr-intro:not([hidden])');
+    assert.equal(await p.evaluate(()=>Lieux.liste().length),0);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
 
-test('capture hors des 16 pays : refusée avant tout envoi',async()=>{
-  const b=await ouvrir({position:{latitude:48.85,longitude:2.35,accuracy:8}});
+test('mon repère hors des 16 pays : la porte se place à la main, sans fausse précision',async()=>{
+  const b=await ouvrir({position:{latitude:48.85,longitude:2.35,accuracy:8},api:{'/geocode':{geocode:'CI-ABI-B6Q637'}}});
   try{
-    await ouvrirCapture(b.page);
-    await b.page.click('#btnCapturer');
-    await b.page.waitForFunction(()=>/16 pays/.test(document.body.innerText));
-    assert.ok(!b.appels.some(a=>a.chemin==='/geocode'));
+    const p=b.page;
+    await ouvrirCapture(p);
+    await p.click('#btnCapturer');
+    await p.waitForSelector('#ctPointage:not([hidden])');
+    await p.evaluate(()=>map.setView([48.85,2.35],16,{animate:false}));
+    await p.click('#ctPointageValider');
+    await p.waitForFunction(()=>/hors des 16 pays/.test(document.getElementById('toast').textContent));
+    assert.ok(!b.appels.some(a=>a.chemin==='/geocode'),'porte hors zone : rien d’envoyé');
+    await p.click('#btnCapturer');
+    await p.waitForSelector('#ctPointage:not([hidden])');
+    await p.evaluate(()=>map.setView([5.3461,-4.0203],18,{animate:false}));
+    await p.click('#ctPointageValider');
+    await p.waitForSelector('#mr-habiller:not([hidden])');
+    assert.ok(!('precision_m' in JSON.parse(b.appels.find(a=>a.chemin==='/geocode').corps)));
   }finally{await b.fermer();}
 });
 
@@ -966,6 +999,7 @@ test('« Tout effacer sur cet appareil » retire domicile, trajets récents et r
     await p.evaluate(()=>RaccourcisTrajet.ecrire('domicile',{nom:'Chez moi',lat:5.33,lng:-4.02}));
     await p.click('#tabs button[data-scr="scrProfil"]'); await p.selectOption('#pVehicule','moto');
     assert.ok((await p.evaluate(()=>Object.keys(localStorage))).length>0);
+    p.once('dialog',(d)=>d.accept());
     await p.click('#btnEffacer');
     await Promise.all([p.waitForNavigation(),p.click('text=Tout effacer sur cet appareil')]);
     await p.waitForFunction(()=>typeof lireOptionsTrajet==='function');
