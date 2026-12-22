@@ -152,3 +152,52 @@ test('hors des pays couverts : directement le service public', async () => {
   assert.equal(m.couvert(accra),false);
   assert.equal(m.couvert({lat:null,lng:-4}),false);
 });
+
+// ─── Transports en commun ───
+function encoder6(points) {          // [[lat, lng], …] → polyline6
+  let s = '', plat = 0, plng = 0;
+  const un = (v) => { v = v < 0 ? ~(v << 1) : (v << 1); let o = ''; while (v >= 0x20) { o += String.fromCharCode((0x20 | (v & 0x1f)) + 63); v >>= 5; } return o + String.fromCharCode(v + 63); };
+  for (const [la, ln] of points) { const a = Math.round(la * 1e6), b = Math.round(ln * 1e6); s += un(a - plat) + un(b - plng); plat = a; plng = b; }
+  return s;
+}
+const REP_TRANSPORT = { trip: { locations: [{ date_time: '2026-12-22T07:30' }, { date_time: '2026-12-22T08:05' }],
+  legs: [{ summary: { time: 2100, length: 9.4 },
+    shape: encoder6([[5.34, -4.02], [5.341, -4.021], [5.342, -4.05], [5.343, -4.07], [5.34, -4.08]]),
+    maneuvers: [
+      { type: 1, instruction: 'Marchez vers le nord.', time: 240, length: 0.2, travel_mode: 'pedestrian', travel_type: 'foot', begin_shape_index: 0, end_shape_index: 1, street_names: ['Rue A'] },
+      { type: 30, instruction: 'Prenez le 720.', time: 900, length: 4, travel_mode: 'transit', travel_type: 'bus', begin_shape_index: 1, end_shape_index: 2,
+        transit_info: { short_name: '720', long_name: 'Yopougon ↔ Palmeraie', headsign: 'Yopougon', operator_name: 'monbus / Navette', color: 1538498, text_color: 16777215, transit_stops: [{}, {}, {}, {}, {}, {}] } },
+      { type: 33, instruction: 'Changez pour le 726.', time: 700, length: 4.9, travel_mode: 'transit', travel_type: 'bus', begin_shape_index: 2, end_shape_index: 3,
+        transit_info: { short_name: '726', headsign: 'Attié', operator_name: 'monbus', transit_stops: [{}, {}, {}, {}, {}] } },
+      { type: 2, instruction: 'Marchez.', time: 200, length: 0.2, travel_mode: 'pedestrian', travel_type: 'foot', begin_shape_index: 3, end_shape_index: 4 },
+      { type: 4, instruction: 'Vous êtes arrivé.', time: 60, length: 0.1, travel_mode: 'pedestrian', travel_type: 'foot', begin_shape_index: 4, end_shape_index: 4 }
+    ] }] } };
+
+test('transports : polyline6 décodée en [lng, lat]', () => {
+  const m = moteur(async () => ({}));
+  const p = m.decoderPolyline6(encoder6([[5.34, -4.02], [5.35, -4.01]]));
+  assert.deepEqual(JSON.parse(JSON.stringify(p)), [[-4.02, 5.34], [-4.01, 5.35]]);
+});
+
+test('transports : étapes et résumé « marche › 720 › 726 › marche »', () => {
+  const m = moteur(async () => ({}));
+  const r = m.convertirTransport(REP_TRANSPORT);
+  assert.equal(r.duration, 2100);
+  assert.equal(r.distance, 9400);
+  assert.equal(r.geometry.coordinates.length, 5);
+  assert.deepEqual(JSON.parse(JSON.stringify(r.segments.map((s) => s.type === 'marche' ? 'marche ' + s.minutes : s.ligne + ' ' + s.arrets))),
+    ['marche 4', '720 5', '726 4', 'marche 4']);
+  assert.equal(r.segments[1].couleur, '#1779c2');
+  assert.equal(r.legs[0].steps[1].instructionTexte, 'Prenez le 720.');
+  assert.equal(r.legs[0].steps[4].maneuver.type, 'arrive');
+});
+
+test('transports : seulement notre serveur, requête multimodale à l’heure du départ', async () => {
+  const urls = [];
+  const m = moteur(async (url) => { urls.push(decodeURIComponent(url)); return { ok: true, json: async () => REP_TRANSPORT }; });
+  const r = await m.calculer(origine, destination, { mode: 'transport' });
+  assert.equal(urls.length, 1);
+  assert.match(urls[0], /railway\.app\/route\?json=.*"costing":"multimodal".*"date_time":\{"type":0\}/);
+  assert.equal(r.transport, true);
+  assert.equal(r.routes[0].segments.length, 4);
+});

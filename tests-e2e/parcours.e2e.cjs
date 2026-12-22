@@ -481,6 +481,38 @@ test('pour le livreur : indication écrite dans l’appli, lue sur la page parta
   }finally{await c.fermer();}
 });
 
+function encoder6(points){let s='',pa=0,pb=0;const un=(v)=>{v=v<0?~(v<<1):(v<<1);let o='';while(v>=0x20){o+=String.fromCharCode((0x20|(v&0x1f))+63);v>>=5;}return o+String.fromCharCode(v+63);};
+  for(const [la,ln] of points){const a=Math.round(la*1e6),b=Math.round(ln*1e6);s+=un(a-pa)+un(b-pb);pa=a;pb=b;}return s;}
+const ROUTE_TRANSPORT={trip:{locations:[{date_time:'2026-12-22T07:30'},{date_time:'2026-12-22T08:05'}],legs:[{summary:{time:2100,length:9.4},
+  shape:encoder6([[5.3253,-4.0213],[5.3263,-4.0223],[5.3300,-4.0500],[5.3320,-4.0700],[5.3300,-4.0800]]),
+  maneuvers:[
+    {type:1,instruction:'Marchez vers le nord sur Rue A.',time:240,length:0.2,travel_mode:'pedestrian',travel_type:'foot',begin_shape_index:0,end_shape_index:1},
+    {type:30,instruction:'Prenez le 720 en direction de Yopougon Lavage Saint André.',time:900,length:4,travel_mode:'transit',travel_type:'bus',begin_shape_index:1,end_shape_index:2,
+      transit_info:{short_name:'720',long_name:'Yopougon ↔ Palmeraie',headsign:'Yopougon Lavage Saint André',operator_name:'monbus / Navette',color:1538498,text_color:16777215,transit_stops:[{},{},{},{},{},{}]}},
+    {type:33,instruction:'Changez pour le 726.',time:700,length:4.9,travel_mode:'transit',travel_type:'bus',begin_shape_index:2,end_shape_index:3,
+      transit_info:{short_name:'726',headsign:'Attié',operator_name:'monbus',transit_stops:[{},{},{},{},{}]}},
+    {type:2,instruction:'Marchez vers le nord.',time:200,length:0.2,travel_mode:'pedestrian',travel_type:'foot',begin_shape_index:3,end_shape_index:4},
+    {type:4,instruction:'Vous êtes arrivé.',time:0,length:0,travel_mode:'pedestrian',travel_type:'foot',begin_shape_index:4,end_shape_index:4}]}]}};
+
+test('transports en commun : chaîne marche › 720 › 726 › marche, sans guidage pas à pas',async()=>{
+  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_TRANSPORT});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{const r=document.querySelector('input[name="routeMode"][value="transport"]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));});
+    await p.evaluate(()=>tracerTrajet({lat:5.3300,lng:-4.0800},'Yopougon'));
+    await p.waitForSelector('#tTransport:not([hidden])',{timeout:10000});
+    const chaine=(await p.textContent('#tTransport .chaine')).replace(/\s+/g,'');
+    assert.equal(chaine,'4›720›726›3');
+    assert.match(await p.textContent('#tTransport'),/Ligne 720 vers Yopougon Lavage Saint André · 5 arrêts · SOTRA/);
+    assert.match(await p.textContent('#tTransport'),/Jungle Bus/);
+    assert.equal(await p.isVisible('#btnDemarrer'),false);
+    assert.equal(await p.evaluate(()=>direManoeuvre(Nav.route.etapes[1])),'Prenez le 720 en direction de Yopougon Lavage Saint André.');
+    await p.evaluate(()=>document.getElementById('tTransport').scrollIntoView({block:'center'}));await p.waitForTimeout(300);
+    await p.screenshot({path:'/tmp/apercu-transport.png'});
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('écran Trajets : Domicile, recherche, récents et départ choisi',async()=>{
   const LIEUX={lieux:[{nom:'Pharmacie du Plateau',libelle:'Pharmacie',commune:'Plateau',lat:5.3353,lng:-4.0213,distance_m:1100}]};
   const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD,api:{'/lieux':LIEUX}});

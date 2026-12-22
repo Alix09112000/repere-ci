@@ -21,7 +21,9 @@ const RepereRouting = (() => {
   const MODES = Object.freeze({
     voiture: { costing: 'auto', libelle: 'Voiture' },
     velo: { costing: 'bicycle', libelle: 'Vélo' },
-    pied: { costing: 'pedestrian', libelle: 'À pied' }
+    pied: { costing: 'pedestrian', libelle: 'À pied' },
+    // Marche + bus SOTRA, bateaux-bus, gbaka, woro-woro (GTFS Abidjan sur notre serveur).
+    transport: { costing: 'multimodal', libelle: 'Transports' }
   });
   const PARAMETRES = Object.freeze({
     mode: 'voiture', critere: 'rapide', autoroutes: 'normal', sansPeage: false
@@ -173,8 +175,93 @@ const RepereRouting = (() => {
       c.autoroutes === 'normal' && !c.sansPeage;
   }
 
+  /* ─── Transports en commun ─────────────────────────────────────────
+     Notre serveur seulement (le service public n'a pas les lignes d'Abidjan).
+     Réponse au format natif de Valhalla, convertie en étapes semblables au
+     format OSRM des autres modes, plus un résumé « marche › 720 › 726 ». */
+  function decoderPolyline6(texte) {
+    const pts = [];
+    let i = 0, lat = 0, lng = 0;
+    while (i < texte.length) {
+      for (const axe of [0, 1]) {
+        let r = 0, d = 0, b;
+        do { b = texte.charCodeAt(i++) - 63; r |= (b & 0x1f) << d; d += 5; } while (b >= 0x20);
+        const v = (r & 1) ? ~(r >> 1) : (r >> 1);
+        if (axe === 0) lat += v; else lng += v;
+      }
+      pts.push([lng / 1e6, lat / 1e6]);
+    }
+    return pts;
+  }
+  const TYPES_TRANSPORT = { bus: 'bus', ferry: 'bateau', tram: 'tram', metro: 'metro', rail: 'train', cable_car: 'telepherique', gondola: 'telepherique', funicular: 'funiculaire' };
+  function couleurHex(n) {
+    if (n === undefined || n === null || n === '') return null;
+    const v = typeof n === 'number' ? n : parseInt(String(n).replace('#', ''), 16);
+    return Number.isFinite(v) ? '#' + v.toString(16).padStart(6, '0') : null;
+  }
+  function convertirTransport(rep) {
+    const leg = rep && rep.trip && rep.trip.legs && rep.trip.legs[0];
+    if (!leg || !leg.shape) throw Error('Aucun trajet en transport en commun trouvé.');
+    const coords = decoderPolyline6(leg.shape);
+    const steps = [], segments = [];
+    (leg.maneuvers || []).forEach((m, i) => {
+      const enCommun = m.travel_mode === 'transit' && m.transit_info;
+      const loc = coords[Math.min(m.begin_shape_index || 0, coords.length - 1)];
+      const t = m.transit_info || {};
+      const pas = {
+        distance: Math.round((m.length || 0) * 1000), duration: m.time || 0,
+        name: (m.street_names && m.street_names[0]) || '',
+        instructionTexte: m.instruction || '',
+        maneuver: { type: i === 0 ? 'depart' : (m.type === 4 || m.type === 5 || m.type === 6 ? 'arrive' : (enCommun ? 'transit' : 'turn')), modifier: 'straight', location: loc },
+        geometry: { type: 'LineString', coordinates: coords.slice(m.begin_shape_index || 0, (m.end_shape_index || 0) + 1) }
+      };
+      if (enCommun) {
+        pas.transport = {
+          type: TYPES_TRANSPORT[m.travel_type] || 'bus',
+          ligne: t.short_name || t.long_name || '', nom: t.long_name || '',
+          vers: t.headsign || '', exploitant: t.operator_name || '',
+          arrets: Math.max(0, (t.transit_stops || []).length - 1),
+          couleur: couleurHex(t.color), texte: couleurHex(t.text_color)
+        };
+      }
+      steps.push(pas);
+      // Résumé : marches consécutives fusionnées, une pastille par véhicule.
+      const der = segments[segments.length - 1];
+      if (enCommun) segments.push(Object.assign({ minutes: Math.max(1, Math.round((m.time || 0) / 60)) }, pas.transport));
+      else if ((m.time || 0) > 0) {
+        if (der && der.type === 'marche') der.minutes += (m.time || 0) / 60;
+        else segments.push({ type: 'marche', minutes: (m.time || 0) / 60 });
+      }
+    });
+    segments.forEach((s) => { if (s.type === 'marche') s.minutes = Math.max(1, Math.round(s.minutes)); });
+    return {
+      duration: (leg.summary && leg.summary.time) || 0,
+      distance: Math.round(((leg.summary && leg.summary.length) || 0) * 1000),
+      geometry: { type: 'LineString', coordinates: coords },
+      legs: [{ steps }], segments,
+      depart: rep.trip.locations && rep.trip.locations[0] && rep.trip.locations[0].date_time,
+      arrivee: rep.trip.locations && rep.trip.locations[1] && rep.trip.locations[1].date_time
+    };
+  }
+  async function calculerTransport(depart, arrivee, signal) {
+    if (!couvert(depart) || !couvert(arrivee)) throw Error('Les transports en commun ne sont disponibles qu’à Abidjan.');
+    const requete = {
+      locations: [{ lat: Number(depart.lat), lon: Number(depart.lng) }, { lat: Number(arrivee.lat), lon: Number(arrivee.lng) }],
+      costing: 'multimodal',
+      // Départ maintenant, à l'heure locale du point de départ (Abidjan).
+      date_time: { type: 0 },
+      units: 'km', language: 'fr-FR'
+    };
+    const d = await viaRepere(requete, signal);
+    const route = convertirTransport(d);
+    if (!route.segments.some((s) => s.type !== 'marche')) throw Error('Aucune ligne de transport utile pour ce trajet : mieux vaut y aller à pied.');
+    return { routes: [route], options: options({ mode: 'transport' }), alternativesDisponibles: false,
+      source: 'Lignes 2020 (Jungle Bus / OpenStreetMap)', transport: true };
+  }
+
   async function calculer(depart, arrivee, choix, signal) {
     const o = options(choix);
+    if (o.mode === 'transport') return calculerTransport(depart, arrivee, signal);
     let valhalla = requeteValhalla(depart, arrivee, Object.assign({}, o, { eviter: choix && choix.eviter }));
     if (sansLimites) valhalla = sansFiltre(valhalla);
     if (serveurRepereActif() && couvert(depart) && couvert(arrivee)) {
@@ -219,5 +306,5 @@ const RepereRouting = (() => {
     }
   }
 
-  return Object.freeze({ options, requeteValhalla, couvert, classer, validerReponse, repliOSRMPermis, calculer, MODES });
+  return Object.freeze({ options, requeteValhalla, couvert, classer, validerReponse, repliOSRMPermis, calculer, MODES, convertirTransport, decoderPolyline6 });
 })();
