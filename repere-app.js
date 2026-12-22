@@ -1087,7 +1087,44 @@ function direManoeuvre(pas) {
     else t = 'Continue';
   }
   const rue = (pas.name || '').trim();
-  return rue ? t + ' sur ' + rue : t;
+  let phrase = rue ? t + ' sur ' + rue : t;
+  // Repère du carrefour (« Au niveau de la pharmacie Koro, tourne à droite »).
+  const rp = pas.repere;
+  if (rp && rp.expression && MANOEUVRES_AVEC_REPERE.includes(m.type)) {
+    const debut = rp.type === 'feu' ? 'Au feu' : 'Au niveau de ' + rp.expression;
+    phrase = debut + ', ' + minusculeInitiale(phrase);
+  }
+  return phrase;
+}
+// Manœuvres où un repère aide (pas le départ, l'arrivée ni « continue tout droit »).
+const MANOEUVRES_AVEC_REPERE = ['turn', 'end of road', 'fork', 'off ramp', 'on ramp'];
+function minusculeInitiale(t) {
+  return t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
+}
+
+/* Demande au serveur le repère de chaque manœuvre, puis met à jour la liste
+   des étapes. Sans réseau ou sans repère, les consignes restent telles quelles. */
+async function chargerReperes(etapes, elements) {
+  if (typeof Api === 'undefined' || !Api.reperesManoeuvres) return;
+  const indices = [];
+  etapes.forEach((pas, i) => {
+    const m = pas.maneuver || {};
+    if (MANOEUVRES_AVEC_REPERE.includes(m.type) && Array.isArray(m.location)) indices.push(i);
+  });
+  if (!indices.length) return;
+  let r;
+  try {
+    r = await Api.reperesManoeuvres(indices.slice(0, 60).map((i) => {
+      const l = etapes[i].maneuver.location;
+      return [+Number(l[1]).toFixed(6), +Number(l[0]).toFixed(6)];
+    }));
+  } catch (e) { return; }
+  if (!r || !Array.isArray(r.reperes)) return;
+  indices.slice(0, 60).forEach((i, k) => {
+    if (!r.reperes[k]) return;
+    etapes[i].repere = r.reperes[k];
+    if (elements && elements[i]) elements[i].textContent = direManoeuvre(etapes[i]);
+  });
 }
 
 
@@ -1287,6 +1324,7 @@ function afficherRoute(route, dest, nom, enGuidage) {
     e.appendChild(item);
   });
   const etapes = route.legs[0].steps || [];
+  const textesEtapes = [];
   etapes.forEach((pas, index) => {
     const item = document.createElement('div');
     item.className = 'etape';
@@ -1297,6 +1335,7 @@ function afficherRoute(route, dest, nom, enGuidage) {
     texte.className = 'repere-step-text';
     const manoeuvre = document.createElement('strong');
     manoeuvre.textContent = direManoeuvre(pas);
+    textesEtapes[index] = manoeuvre;
     const distance = document.createElement('span');
     distance.textContent = fmt.distance(pas.distance);
     texte.append(manoeuvre, distance);
@@ -1304,6 +1343,7 @@ function afficherRoute(route, dest, nom, enGuidage) {
     e.appendChild(item);
   });
   $('btnEtapes').disabled = e.children.length === 0;
+  chargerReperes(etapes, textesEtapes);
 
   const annotation = (route.legs[0] && route.legs[0].annotation) || {};
   Nav.route = { ligne: ligne, etapes: etapes, dest: dest, nom: nom, mode: lireOptionsTrajet().mode,
@@ -1936,11 +1976,11 @@ const Nav = {
     const dites = Nav.annonces[cle] || {};
     const texte = Nav.consigneTexte(etape);
     if (restant < 400 && restant > 200 && !dites.loin) {
-      dites.loin = 1; Nav.dire('Dans ' + fmt.distance(restant) + ', ' + texte.toLowerCase());
+      dites.loin = 1; Nav.dire('Dans ' + fmt.distance(restant) + ', ' + minusculeInitiale(texte));
     } else if (restant < 150 && restant > 60 && !dites.proche) {
       dites.proche = 1; Nav.dire(texte);
     } else if (restant < 45 && !dites.maintenant) {
-      dites.maintenant = 1; Nav.dire('Maintenant, ' + texte.toLowerCase());
+      dites.maintenant = 1; Nav.dire('Maintenant, ' + minusculeInitiale(texte));
     }
     Nav.annonces[cle] = dites;
 
