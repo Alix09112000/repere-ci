@@ -998,7 +998,9 @@ let controleTrajet = null;
 let minuteurOptions = null;
 function lireOptionsTrajet() {
   return RepereRouting.options({
-    mode: document.querySelector('input[name="routeMode"]:checked')?.value,
+    // Marche vers un arrêt, au milieu d'un trajet en transports : à pied.
+    mode: typeof TrajetTC !== 'undefined' && TrajetTC.enNavigation() ? 'pied'
+      : document.querySelector('input[name="routeMode"]:checked')?.value,
     critere: 'rapide', // classement automatique, sans sélecteur technique
     autoroutes: $('routeAutoroutes').value,
     sansPeage: $('routeSansPeage').checked
@@ -1298,6 +1300,10 @@ function afficherRoute(route, dest, nom, enGuidage) {
       L.polyline(pts, { color: '#fff', weight: 12, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(coucheTrajet);
       L.polyline(pts, { color: couleur, weight: 8, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false,
         className: 'repere-route-ligne' }).addTo(coucheTrajet);
+      (sg.listeArrets || []).filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lng)).forEach((x) => {
+        L.marker([x.lat, x.lng], { icon: L.divIcon({ className: 'repere-arret petit', iconSize: [9, 9], iconAnchor: [4.5, 4.5], html: '<i></i>' }),
+          interactive: false, keyboard: false }).addTo(coucheTrajet);
+      });
       [[pts[0], sg.arretDepart], [pts[pts.length - 1], sg.arretArrivee]].forEach(([q, arret]) => {
         const m = L.marker(q, { icon: L.divIcon({ className: 'repere-arret', iconSize: [16, 16], iconAnchor: [8, 8], html: '<i></i>' }),
           interactive: false, keyboard: false }).addTo(coucheTrajet);
@@ -1381,7 +1387,7 @@ function afficherRoute(route, dest, nom, enGuidage) {
   chargerReperes(etapes, textesEtapes);
 
   const annotation = (route.legs[0] && route.legs[0].annotation) || {};
-  Nav.route = { ligne: ligne, etapes: etapes, dest: dest, nom: nom, mode: lireOptionsTrajet().mode,
+  Nav.route = { source: route, ligne: ligne, etapes: etapes, dest: dest, nom: nom, mode: lireOptionsTrajet().mode,
                 duree: Number(route.duration) || 0, distance: Number(route.distance) || 0,
                 maxspeed: Array.isArray(annotation.maxspeed) ? annotation.maxspeed : null };
   Nav.preparer();
@@ -1414,19 +1420,17 @@ function chaineTransport(route) {
 }
 
 /* Plusieurs propositions en transports en commun, comme Google Maps :
-   durée, plage horaire, pastilles, et d'où l'on part. Toucher une carte
-   affiche sa frise et son tracé. */
+   durée, plage horaire, pastilles, et d'où l'on part. Toucher une
+   proposition ouvre son détail (repere-transit.js). */
 const NOMS_VARIANTES = { recommande: 'Recommandé', correspondances: 'Moins de correspondances', marche: 'Moins de marche' };
-function afficherOptionsTransport(routes, dest, nom) {
+function afficherOptionsTransport(routes, dest, nom, departChoisi) {
   const z = $('tAlternatives');
   z.replaceChildren();
-  if (routes.length < 2) { z.hidden = true; return; }
   z.hidden = false;
-  routes.forEach((route, i) => {
+  routes.forEach((route) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'repere-option-tc' + (i === 0 ? ' is-selected' : '');
-    b.setAttribute('aria-pressed', String(i === 0));
+    b.className = 'repere-option-tc';
     const l1 = document.createElement('div');
     l1.className = 'l1';
     const duree = document.createElement('strong');
@@ -1444,12 +1448,8 @@ function afficherOptionsTransport(routes, dest, nom) {
       premier && premier.arretDepart && premier.arretDepart.nom ? 'depuis ' + premier.arretDepart.nom : null].filter(Boolean).join(' · ');
     b.append(l1, chaineTransport(route), sous);
     b.addEventListener('click', () => {
-      z.querySelectorAll('.repere-option-tc').forEach((x) => {
-        x.classList.toggle('is-selected', x === b);
-        x.setAttribute('aria-pressed', String(x === b));
-      });
-      afficherRoute(route, dest, nom, false);
-      afficherChaineTransport(route);
+      afficherRoute(route, dest, nom, true);
+      TrajetTC.ouvrir(route, dest, nom, { departChoisi });
     });
     z.appendChild(b);
   });
@@ -1471,24 +1471,31 @@ function friseTransport(route) {
     return li;
   };
   point('depart', 'Votre position', route.heureDepart);
-  route.segments.forEach((sg) => {
+  route.segments.forEach((sg, n) => {
     if (sg.type === 'marche') {
       const li = document.createElement('li');
       li.className = 'marche';
-      li.innerHTML = '<span class="rail"></span><div class="c">' + Icones.svg('footprints', 16) + '<span></span></div>';
-      li.querySelector('.c span').textContent = 'Marchez ' + sg.minutes + ' min' + (sg.metres ? ' (' + fmt.distance(sg.metres) + ')' : '');
+      li.dataset.etape = String(n);
+      li.innerHTML = '<span class="rail">' + Icones.svg('footprints', 18) + '</span><div class="c"><span></span>' +
+        '<button type="button" class="nav" data-action="naviguer">' + Icones.svg('navigation', 15) + 'Navigation</button></div>' +
+        '<button type="button" class="voir" data-action="carte" aria-label="Voir cette marche sur la carte">' + Icones.svg('map', 19) + '</button>';
+      const suivant = route.segments[n + 1];
+      li.querySelector('.c span').textContent = 'Marchez ' + sg.minutes + ' min' + (sg.metres ? ' (' + fmt.distance(sg.metres) + ')' : '') +
+        (suivant && suivant.attente ? ', puis attendez ' + fmt.duree(suivant.attente * 60) : '');
       ol.appendChild(li);
       return;
     }
     const couleur = sg.couleur || '#5B3FB3';
     const li = document.createElement('li');
     li.className = 'vehicule';
+    li.dataset.etape = String(n);
     li.style.setProperty('--ligne', couleur);
     const ad = sg.arretDepart || {}, aa = sg.arretArrivee || {};
     li.innerHTML =
       '<div class="pt monte"><span class="rail"><i class="nd">' + Icones.svg(sg.type === 'bateau' ? 'ship' : 'bus', 16) + '</i></span>' +
         '<div class="c"><b class="arret"></b><div class="ligne"><span class="badge"></span><span class="vers"></span></div>' +
-        '<div class="sous"></div></div><time class="fort"></time></div>' +
+        '<details class="arrets"><summary class="sous"></summary><ol></ol></details></div>' +
+        '<div class="droite"><time class="fort"></time><button type="button" class="voir" data-action="carte" aria-label="Voir cette ligne sur la carte">' + Icones.svg('map', 19) + '</button></div></div>' +
       '<div class="pt descend"><span class="rail"><i class="nd"></i></span><div class="c"><b class="arret"></b></div><time></time></div>';
     li.querySelector('.monte .arret').textContent = ad.nom || 'Arrêt de montée';
     const badge = li.querySelector('.badge');
@@ -1497,7 +1504,25 @@ function friseTransport(route) {
     li.querySelector('.vers').textContent = sg.vers || '';
     li.querySelector('.sous').textContent = [sg.arrets + (sg.arrets > 1 ? ' arrêts' : ' arrêt'), sg.minutes + ' min',
       exploitantLisible(sg.exploitant)].filter(Boolean).join(' · ');
-    li.querySelector('.monte time').textContent = ad.heure || '';
+    // Arrêts traversés, à déplier — seulement si les données les nomment.
+    const inter = sg.listeArrets || [], det = li.querySelector('.arrets');
+    if (inter.length) det.querySelector('ol').append(...inter.map((x) => {
+      const it = document.createElement('li');
+      const nomArret = document.createElement('span'), h = document.createElement('time');
+      nomArret.textContent = x.nom; h.textContent = x.heure || '';
+      it.append(nomArret, h);
+      return it;
+    }));
+    else { det.classList.add('vide'); det.querySelector('summary').addEventListener('click', (ev) => ev.preventDefault()); }
+    // Correspondance sans marche : l'attente se dit ici.
+    const avant = route.segments[n - 1];
+    if (sg.attente && avant && avant.type !== 'marche') {
+      const att = document.createElement('div');
+      att.className = 'attente';
+      att.textContent = 'Attendez ' + fmt.duree(sg.attente * 60);
+      li.querySelector('.monte .arret').after(att);
+    }
+    li.querySelector('.monte .droite time').textContent = ad.heure || '';
     li.querySelector('.descend .arret').textContent = aa.nom || 'Arrêt de descente';
     li.querySelector('.descend time').textContent = aa.heure || '';
     ol.appendChild(li);
@@ -1511,8 +1536,6 @@ function afficherChaineTransport(route) {
   if (!z) return;
   z.replaceChildren();
   if (!route || !Array.isArray(route.segments)) { z.hidden = true; return; }
-  const chaine = chaineTransport(route);
-  z.appendChild(chaine);
   z.appendChild(friseTransport(route));
   const src = document.createElement('p');
   src.className = 'source';
@@ -1698,6 +1721,7 @@ async function tracerTrajet(dest, nom, options) {
      On ne propose pas non plus de choix de tracé à ce moment-là — ce n'est
      pas le moment de comparer des options au volant. */
   const enGuidage = Nav.actif;
+  if (!enGuidage && typeof TrajetTC !== 'undefined') TrajetTC.fermer();
   /* Tracer une destination différente abandonne le partage en cours : il
      décrivait l'ancien trajet, pas le nouveau, et ne doit pas rester actif
      sans que personne n'y pense. Un recalcul en cours de guidage (même
@@ -1730,8 +1754,7 @@ async function tracerTrajet(dest, nom, options) {
     }
     afficherRoute(d.routes[0], dest, nom, false);
     replierEtapes();
-    if (d.transport) afficherOptionsTransport(d.routes, dest, nom); else afficherAlternatives(d.routes, dest, nom);
-    afficherChaineTransport(d.transport ? d.routes[0] : null);
+    if (d.transport) afficherOptionsTransport(d.routes, dest, nom, !!departChoisi); else afficherAlternatives(d.routes, dest, nom);
     estimerAutresModes(p, dest, choix.mode, d.routes[0]);
     if (typeof TrajetsRecents !== 'undefined' && nom !== 'Point sur la carte') {
       TrajetsRecents.ajouter({ nom, lat: dest.lat, lng: dest.lng });
@@ -1785,6 +1808,9 @@ window.allerVers = (lat, lng, nom) => { map.closePopup(); allerA('scrCarte'); tr
    (avant guidage), interrompu en cours de route, ou terminé à l'arrivée :
    la carte doit toujours revenir à son état de départ. */
 function finirTrajet() {
+  // Fin d'une marche vers l'arrêt : le trajet en transports, lui, continue.
+  if (typeof TrajetTC !== 'undefined' && TrajetTC.apresNavigation()) return;
+  if (typeof TrajetTC !== 'undefined') TrajetTC.fermer();
   ++sequenceTrajet;
   clearTimeout(minuteurOptions);
   if (controleTrajet) controleTrajet.abort();
@@ -1801,15 +1827,40 @@ function finirTrajet() {
   if (typeof Repere3D !== 'undefined') Repere3D.updateRoute(null);
   if (window.RepereLayers?.placesVisible !== false && !map.hasLayer(coucheLieux)) coucheLieux.addTo(map);
   if (marqueurDest) { map.removeLayer(marqueurDest); marqueurDest = null; }
-  if (Nav.suiviCode) {
-    Api.suiviTerminer(Nav.suiviCode).catch(() => {});
-    Nav.suiviCode = null;
-    majBoutonSuivi();
-  }
+  terminerPartage();
 }
 
 $('tFermer').addEventListener('click', finirTrajet);
-$('btnFinGuidage').addEventListener('click', finirTrajet);
+$('btnFinGuidage').addEventListener('click', quitterGuidage);
+
+function terminerPartage() {
+  if (!Nav.suiviCode) return;
+  Api.suiviTerminer(Nav.suiviCode).catch(() => {});
+  Nav.suiviCode = null;
+  majBoutonSuivi();
+}
+
+/* « Quitter » le guidage n'abandonne pas la destination : on retrouve la
+   fiche du trajet, prête à repartir. Seule la croix de la fiche ferme tout. */
+function quitterGuidage() {
+  if (typeof TrajetTC !== 'undefined' && TrajetTC.apresNavigation()) return;
+  const r = Nav.route;
+  if (!Nav.actif || !r || !r.source) return finirTrajet();
+  const { dest, nom, source } = r;
+  Nav.arreter();
+  terminerPartage();
+  derniereDestination = { dest: { lat: dest.lat, lng: dest.lng }, nom, options: undefined };
+  afficherRoute(source, dest, nom, false);
+  $('btnDemarrer').disabled = false;
+  $('trajet').classList.add('on');
+  document.getElementById('scrCarte').classList.add('repere-route-preview');
+  $('feuilleBas').style.display = 'none';
+  // On a roulé depuis le calcul : l'aperçu repart de la position actuelle.
+  // Sans réseau, l'ancien tracé reste affiché plutôt qu'une erreur.
+  const debut = Nav.route.ligne[0];
+  if (Geo.derniere && navigator.onLine !== false &&
+      Nav.distanceM(Geo.derniere, { lat: debut[0], lng: debut[1] }) > 100) tracerTrajet(dest, nom);
+}
 
 /* ═══ GUIDAGE EN TEMPS RÉEL ═══
 
@@ -2045,6 +2096,7 @@ const Nav = {
       (error) => {
         if (!Nav.actif) return;
         if (error.code === 1) {
+          if (typeof TrajetTC !== 'undefined' && TrajetTC.apresNavigation()) return toast('Localisation refusée : autorisez le GPS pour être guidé.');
           Nav.arreter();
           $('trajet').classList.add('on');
           document.getElementById('scrCarte').classList.add('repere-route-preview');
@@ -2245,8 +2297,9 @@ const Nav = {
     $('carteEtat').textContent = fmt.distance(total) + ' restants';
 
     if (total < 30 || Nav.metres(pos, Nav.route.dest) < 35) {
-      Nav.dire('Tu es arrivé.');
-      toast('Arrivé à destination.');
+      const aLArret = typeof TrajetTC !== 'undefined' && TrajetTC.enNavigation();
+      Nav.dire(aLArret ? Nav.route.nom + ' : vous y êtes.' : 'Tu es arrivé.');
+      toast(aLArret ? 'Vous êtes à : ' + Nav.route.nom : 'Arrivé à destination.');
       finirTrajet();
     }
   }
@@ -2261,9 +2314,7 @@ function majBoutonVoix() {
 }
 
 $('btnDemarrer').addEventListener('click', () => {
-  // En transports en commun, la barre du bas parle d'horaires, pas de trafic.
-  const enCommun = !!(Nav.route && lireOptionsTrajet().mode === 'transport');
-  $('navNote').textContent = enCommun ? 'Le trajet a débuté · horaires estimés' : 'Estimation sans trafic en temps réel';
+  $('navNote').textContent = 'Estimation sans trafic en temps réel';
   Nav.demarrer();
 });
 

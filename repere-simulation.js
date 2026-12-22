@@ -92,8 +92,10 @@
     if (!v) return;
     const r = Nav.route;
     let capDeg = null, vitesse = 0;
-    if (Nav.actif && r && Array.isArray(r.ligne) && r.ligne.length >= 2) {
-      vitesse = (r.duree > 0 && r.distance > 0 ? r.distance / r.duree : 8) * facteur;
+    // Transports : la liste reste à l'écran, mais on avance quand même.
+    const allure = !Nav.actif && typeof TrajetTC !== 'undefined' ? TrajetTC.allureSimulee() : 0;
+    if ((Nav.actif || allure) && r && Array.isArray(r.ligne) && r.ligne.length >= 2) {
+      vitesse = (allure || (r.duree > 0 && r.distance > 0 ? r.distance / r.duree : 8)) * facteur;
       const s = avancerSurLigne(r.ligne, position, vitesse * PAS_MS / 1000);
       position = s.pos;
       capDeg = s.cap;

@@ -235,6 +235,8 @@ test('guidage : le trait restant se raccourcit et la barre du bas suit',async()=
     assert.ok(!(await p.isVisible('#navRecentrer')));
     await p.click('#navQuitter');
     await p.waitForSelector('#navBas',{state:'hidden'});
+    // Quitter garde la fiche et son tracé ; la croix efface tout.
+    await p.click('#tFermer');
     assert.equal(await p.locator('.repere-signal').count(),0);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
@@ -494,31 +496,122 @@ const ROUTE_TRANSPORT={trip:{locations:[{date_time:'2026-12-22T07:30'},{date_tim
     {type:2,instruction:'Marchez vers le nord.',time:200,length:0.2,travel_mode:'pedestrian',travel_type:'foot',begin_shape_index:3,end_shape_index:4},
     {type:4,instruction:'Vous êtes arrivé.',time:0,length:0,travel_mode:'pedestrian',travel_type:'foot',begin_shape_index:4,end_shape_index:4}]}]}};
 
-test('transports en commun : chaîne marche › 720 › 726 › marche, puis guidage avec le bus',async()=>{
-  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_TRANSPORT});
+test('quitter le guidage garde la destination ; la croix ferme complètement',async()=>{
+  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD});
   try{
     const p=b.page;
-    await p.evaluate(()=>{const r=document.querySelector('input[name="routeMode"][value="transport"]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));});
-    await p.evaluate(()=>tracerTrajet({lat:5.3300,lng:-4.0800},'Yopougon'));
-    await p.waitForSelector('#tTransport:not([hidden])',{timeout:10000});
-    const chaine=(await p.textContent('#tTransport .chaine')).replace(/\s+/g,'');
-    assert.equal(chaine,'4›720›726›3');
-    // Frise façon Google Maps : départ, marche, montée (ligne, direction, arrêts), descente, arrivée.
+    await p.evaluate(()=>tracerTrajet({lat:5.3353,lng:-4.0213},'Pharmacie du Plateau'));
+    await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled);
+    await p.click('#btnDemarrer');
+    await p.waitForFunction(()=>Nav.actif);
+    await p.click('#navQuitter');
+    assert.equal(await p.evaluate(()=>Nav.actif),false);
+    assert.equal(await p.isVisible('#trajet'),true);
+    assert.match(await p.textContent('#tDest'),/Pharmacie du Plateau/);
+    // On peut repartir aussitôt.
+    await p.click('#btnDemarrer');
+    await p.waitForFunction(()=>Nav.actif);
+    await p.click('#navQuitter');
+    await p.click('#tFermer');
+    assert.equal(await p.isVisible('#trajet'),false);
+    assert.equal(await p.evaluate(()=>derniereDestination),null);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+async function ouvrirTransport(options){
+  const b=await ouvrir(Object.assign({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_TRANSPORT},options));
+  const p=b.page;
+  await p.evaluate(()=>{const r=document.querySelector('input[name="routeMode"][value="transport"]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));});
+  await p.evaluate(()=>tracerTrajet({lat:5.3300,lng:-4.0800},'Yopougon'));
+  await p.waitForSelector('.repere-option-tc',{timeout:10000});
+  return b;
+}
+
+test('transports en commun : proposition › détail › Démarrer garde la liste, sans ouvrir le guidage',async()=>{
+  const b=await ouvrirTransport();
+  try{
+    const p=b.page;
+    // La liste des propositions d'abord : pas de Démarrer tant qu'aucune n'est choisie.
+    assert.equal(await p.isVisible('#btnDemarrer'),false);
+    await p.click('.repere-option-tc');
+    await p.waitForSelector('#volet:not([hidden]) .repere-frise');
+    assert.equal((await p.textContent('#voletChaine .chaine')).replace(/\s+/g,''),'4›720›726›3');
     const frise=await p.textContent('#tTransport .repere-frise');
     assert.match(frise,/Votre position/);
     assert.match(frise,/Marchez 4 min/);
     assert.match(frise,/720\s*Yopougon Lavage Saint André/);
     assert.match(frise,/5 arrêts · 15 min · SOTRA/);
-    assert.match(frise,/Yopougon/);
     assert.match(await p.textContent('#tTransport'),/Jungle Bus/);
-    assert.equal(await p.evaluate(()=>direManoeuvre(Nav.route.etapes[1])),'Prenez le 720 en direction de Yopougon Lavage Saint André.');
-    await p.evaluate(()=>document.getElementById('tTransport').scrollIntoView({block:'center'}));await p.waitForTimeout(300);
-    await p.screenshot({path:'/tmp/apercu-transport.png'});
-    // Démarrer existe aussi en transports : la consigne de montée montre le bus.
-    assert.equal(await p.isVisible('#btnDemarrer'),true);
-    await p.evaluate(()=>Nav.afficher(Nav.route.etapes[1],180));
-    assert.match(await p.textContent('#consigneTexte'),/Prenez le 720/);
-    assert.ok(await p.evaluate(()=>document.getElementById('consigneFleche').querySelectorAll('path,circle,rect').length>2),'pictogramme bus attendu');
+    // L'heure de montée est celle de l'arrêt de montée.
+    assert.match(await p.textContent('.repere-frise .monte .droite time'),/^\d{2}:\d{2}$/);
+    // Fermer revient aux propositions, pas à la carte vide.
+    await p.click('#voletFermer');
+    assert.equal(await p.isVisible('.repere-option-tc'),true);
+    await p.click('.repere-option-tc');
+    await p.click('#voletDemarrer');
+    await p.waitForTimeout(700);
+    assert.equal(await p.evaluate(()=>Nav.actif),false,'le guidage ne démarre pas tout seul');
+    assert.equal(await p.isVisible('#consigne'),false);
+    assert.equal(await p.getAttribute('#volet','data-hauteur'),'plein');
+    assert.equal(await p.isVisible('#voletFin'),true);
+    // Au départ : l'étape de marche est l'étape en cours.
+    await p.waitForSelector('.repere-frise > .courant.marche');
+    assert.match(await p.textContent('#voletBande'),/Marchez .* · 720/);
+    // Bouton carte : le volet se réduit et la carte apparaît, toujours sans guidage.
+    await p.click('.repere-frise [data-action="carte"] >> nth=0');
+    assert.equal(await p.getAttribute('#volet','data-hauteur'),'mini');
+    assert.equal(await p.evaluate(()=>Nav.actif),false);
+    await p.click('#voletPoignee');
+    assert.equal(await p.getAttribute('#volet','data-hauteur'),'moitie');
+    // Fin : la destination reste (détail, puis propositions) ; la croix finale ferme tout.
+    await p.click('#voletFin');
+    assert.equal(await p.isVisible('#voletDemarrer'),true);
+    await p.click('#voletFermer');
+    assert.match(await p.textContent('#tDest'),/Yopougon/);
+    await p.click('#tFermer');
+    assert.equal(await p.isVisible('#volet'),false);
+    assert.equal(await p.isVisible('#tabs'),true);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('transports en commun : « Navigation » guide à pied jusqu’à l’arrêt, Quitter rend la liste',async()=>{
+  const b=await ouvrirTransport();
+  try{
+    const p=b.page;
+    await p.click('.repere-option-tc');
+    await p.click('#voletDemarrer');
+    await p.waitForTimeout(500);
+    await p.click('.repere-frise [data-action="naviguer"] >> nth=0');
+    await p.waitForFunction(()=>Nav.actif);
+    assert.equal(await p.isVisible('#volet'),false);
+    assert.equal(await p.evaluate(()=>lireOptionsTrajet().mode),'pied');
+    assert.ok(await p.evaluate(()=>Nav.longueur<400),'seulement la marche, pas tout le trajet');
+    assert.match(await p.textContent('#navNote'),/720/);
+    await p.click('#navQuitter');
+    await p.waitForSelector('#volet:not([hidden])');
+    assert.equal(await p.evaluate(()=>Nav.actif),false);
+    assert.equal(await p.evaluate(()=>TrajetTC.phase()),'encours');
+    assert.equal(await p.evaluate(()=>lireOptionsTrajet().mode),'transport');
+    assert.ok(await p.evaluate(()=>Nav.longueur>3000),'le trajet complet est revenu');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('transports en commun : étape suivie dans le bus et alerte avant la descente',async()=>{
+  const b=await ouvrirTransport();
+  try{
+    const p=b.page;
+    await p.click('.repere-option-tc');
+    await p.click('#voletDemarrer');
+    await p.waitForSelector('.repere-frise > .courant.marche');
+    // Dans le 720, à environ 200 m de l'arrêt de descente.
+    await p.context().setGeolocation({latitude:5.3298,longitude:-4.0482,accuracy:8});
+    await p.waitForSelector('.repere-frise > .courant.vehicule');
+    assert.match(await p.textContent('#voletBande'),/720 · Descendez à .* dans/);
+    await p.waitForFunction(()=>/Préparez-vous à descendre/.test(document.getElementById('toast').textContent));
+    assert.equal(await p.locator('.repere-frise > .fait').count(),1);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
@@ -529,7 +622,7 @@ test('transports en commun : « Arriver à » envoie l’heure choisie au serveu
     const urls=[];p.on('request',r=>{if(/valhalla/.test(r.url()))urls.push(decodeURIComponent(r.url()));});
     await p.evaluate(()=>{const r=document.querySelector('input[name="routeMode"][value="transport"]');r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));});
     await p.evaluate(()=>tracerTrajet({lat:5.3300,lng:-4.0800},'Yopougon'));
-    await p.waitForSelector('#tTransport:not([hidden])');
+    await p.waitForSelector('.repere-option-tc');
     assert.equal(await p.isVisible('#btnQuand'),true);
     await p.click('#btnQuand');
     await p.check('input[name="quandType"][value="2"]');

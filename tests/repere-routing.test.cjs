@@ -205,6 +205,14 @@ test('transports : frise — arrêts, heures de montée et de descente, tracé p
   assert.equal(r.segments[2].arretDepart.heure, '07:49');
   assert.equal(r.segments[2].arretArrivee.heure, '08:01');
   assert.equal(r.segments[0].metres, 200);
+  // 4 min de marche dès 07:30, bus à 07:34 : aucune attente à annoncer.
+  assert.equal(r.segments[1].attente, undefined);
+  assert.equal(r.segments[0].etapes.length, 1);
+  rep.trip.legs[0].maneuvers[1].transit_info.transit_stops[0].departure_date_time = '2026-12-22T07:40';
+  rep.trip.legs[0].maneuvers[1].transit_info.transit_stops[1] = { name: 'Indénié', departure_date_time: '2026-12-22T07:43' };
+  const r2 = m.convertirTransport(rep);
+  assert.equal(r2.segments[1].attente, 6);
+  assert.equal(JSON.stringify(r2.segments[1].listeArrets.map((x) => [x.nom, x.heure])), JSON.stringify([['Indénié', '07:43']]));
   assert.ok(r.segments.every((s) => Array.isArray(s.coords) && s.coords.length >= 2));
   assert.equal(r.heureArrivee, '08:05');
 });
