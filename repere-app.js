@@ -2594,6 +2594,61 @@ function majRaccourcis() {
   });
 }
 
+/* Indication et photo du portail, pour qu'un livreur trouve la porte du
+   premier coup. Visibles par toute personne qui a le code. */
+async function ouvrirDetailsLivraison(lieu) {
+  if (!S.user) { toast('Connecte-toi pour ajouter une indication à ton adresse.'); return; }
+  const dlg = document.createElement('dialog');
+  dlg.className = 'repere-details-livraison';
+  dlg.innerHTML =
+    '<form method="dialog">' +
+    '<h3>Pour le livreur</h3>' +
+    '<p class="sub">' + echapper(lieu.nom) + ' · <span class="mn">' + echapper(lieu.geocode) + '</span></p>' +
+    '<label for="dlIndication">Indication</label>' +
+    '<textarea id="dlIndication" maxlength="280" rows="3" placeholder="Ex. maison bleue derrière la mosquée, portail noir"></textarea>' +
+    '<label>Photo du portail</label>' +
+    '<img id="dlApercu" alt="Photo du portail" hidden/>' +
+    '<input type="file" id="dlPhoto" accept="image/*" capture="environment"/>' +
+    '<button type="button" class="chip dim" id="dlRetirer" hidden>Retirer la photo</button>' +
+    '<p class="sub">Visible par toute personne qui a ce code. N\u2019y mets pas ton numéro.</p>' +
+    '<div class="row"><button type="button" class="chip dim" id="dlAnnuler">Annuler</button>' +
+    '<button type="button" class="chip acc" id="dlEnregistrer">Enregistrer</button></div>' +
+    '</form>';
+  document.body.appendChild(dlg);
+  const fermer = () => { dlg.close(); dlg.remove(); };
+  let photo;                       // undefined : inchangée ; '' : retirée ; data-URL : nouvelle
+  const apercu = dlg.querySelector('#dlApercu');
+  try {
+    const d = await Api.detailsGeocode(lieu.geocode);
+    dlg.querySelector('#dlIndication').value = d.indication || '';
+    if (d.photo) { apercu.src = Api.photoGeocode(lieu.geocode) + '?t=' + Date.now(); apercu.hidden = false; dlg.querySelector('#dlRetirer').hidden = false; }
+  } catch (e) { /* rien d'enregistré encore */ }
+  dlg.querySelector('#dlPhoto').addEventListener('change', async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    try {
+      photo = await reduirePhoto(f);
+      apercu.src = photo; apercu.hidden = false;
+      dlg.querySelector('#dlRetirer').hidden = false;
+    } catch (e) { toast(e.message); }
+  });
+  dlg.querySelector('#dlRetirer').addEventListener('click', () => {
+    photo = ''; apercu.hidden = true; apercu.removeAttribute('src');
+    dlg.querySelector('#dlRetirer').hidden = true;
+  });
+  dlg.querySelector('#dlAnnuler').addEventListener('click', fermer);
+  dlg.querySelector('#dlEnregistrer').addEventListener('click', async () => {
+    const corps = { indication: dlg.querySelector('#dlIndication').value };
+    if (photo !== undefined) corps.photo = photo;
+    try {
+      await Api.ecrireDetails(lieu.geocode, corps);
+      toast('Enregistré : le livreur le verra en ouvrant ton code.');
+      fermer();
+    } catch (e) { toast(e.message || 'Enregistrement impossible.'); }
+  });
+  dlg.showModal();
+}
+
 function majLieux() {
   majRaccourcis();
   const l = $('mesLieux');
@@ -2628,7 +2683,12 @@ function majLieux() {
       window.open(Partage.whatsapp(t), '_blank');
     });
 
-    d.append(y, s);
+    const g = document.createElement('button');
+    g.className = 'chip dim';
+    g.textContent = 'Pour le livreur';
+    g.addEventListener('click', () => ouvrirDetailsLivraison(x));
+
+    d.append(y, s, g);
     l.appendChild(d);
   });
 

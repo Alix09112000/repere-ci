@@ -8,7 +8,7 @@
 <title>Un lieu — Repère CI</title>
 <link rel="icon" href="logo-icon.svg"/>
 <link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=67"/>
+<link rel="stylesheet" href="repere.css?v=68"/>
 <style>
 /* Cette page est une page web, pas un écran de l'application : elle défile
    normalement et n'a ni onglets ni inscription. */
@@ -24,6 +24,13 @@ html,body{overflow:auto;height:auto}
 .tete h1{font-size:23px;font-weight:800;letter-spacing:-.025em;line-height:1.15;text-wrap:pretty}
 #lieuMap{height:280px;margin:0 16px;border-radius:26px;overflow:hidden;box-shadow:0 8px 24px rgba(10,40,50,.12)}
 .bas{padding:16px;display:flex;flex-direction:column;gap:11px}
+</style>
+<style>
+.repere-livreur{margin-top:12px;padding:12px 14px;border-radius:14px;background:#EEF6F3;color:#16302A;font-size:15px;line-height:1.45}
+.repere-livreur[hidden]{display:none}
+.repere-livreur b{display:block;font-size:13px;margin-bottom:4px}
+.repere-livreur img{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:10px;margin-top:8px}
+.repere-livreur img[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -42,6 +49,11 @@ html,body{overflow:auto;height:auto}
       <span class="lab">Repère</span>
       <span class="val" id="code" style="font-size:22px">—</span>
     </div>
+    <div class="repere-livreur" id="livreur" hidden>
+      <b>Pour trouver la porte</b>
+      <span id="livreurTexte"></span>
+      <img id="livreurPhoto" alt="Photo du portail" hidden/>
+    </div>
   </div>
 
   <div id="lieuMap"></div>
@@ -54,7 +66,7 @@ html,body{overflow:auto;height:auto}
 </div>
 
 <script src="vendor/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-<script src="repere-api.js?v=67"></script>
+<script src="repere-api.js?v=68"></script>
 <script>
 /* Le code voyage dans l'URL et se décode côté serveur sans clé API : la route
    /geocode/decoder est publique parce que le code porte déjà sa position. Elle
@@ -114,6 +126,16 @@ async function charger() {
         $('phrase').textContent = 'À ' + fmt.distance(p.distance_m) + ' de ' + p.nom + '.';
       }
     } catch (e) { /* la page reste utilisable sans les repères */ }
+
+    /* Indication et photo du portail laissées par l'occupant. */
+    try {
+      const x = await Api.detailsGeocode(code);
+      if (x && (x.indication || x.photo)) {
+        $('livreurTexte').textContent = x.indication || '';
+        if (x.photo) { $('livreurPhoto').src = Api.photoGeocode(code); $('livreurPhoto').hidden = false; }
+        $('livreur').hidden = false;
+      }
+    } catch (e) { /* facultatif */ }
 
     if (d.occupant) {
       $('expediteur').textContent = 'Un lieu partagé — occupant ' + d.occupant;

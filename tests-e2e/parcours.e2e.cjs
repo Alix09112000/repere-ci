@@ -451,6 +451,36 @@ test('inondation signalée : le calcul la contourne et le dit',async()=>{
   }finally{await b.fermer();}
 });
 
+test('pour le livreur : indication écrite dans l’appli, lue sur la page partagée',async()=>{
+  const CODE='CI-ABI-B6Q637';
+  const b=await ouvrir({api:{
+    ['/citoyens/moi/geocodes/'+CODE+'/details']:(req)=>({succes:true,geocode:CODE,indication:JSON.parse(req.postData()).indication,photo:false}),
+    ['/geocode/'+CODE+'/details']:{succes:true,geocode:CODE,indication:null,photo:null}}});
+  try{
+    const p=b.page;
+    await p.evaluate((c)=>{S.user={nom:'Awa'};Store.ecrire('user',S.user);
+      Store.ecrire('lieux',[{nom:'Maison',geocode:c,ajoute:Date.now()}]);majLieux();},CODE);
+    await p.evaluate(()=>allerA('scrLieux'));
+    await p.click('#mesLieux >> text=Pour le livreur');
+    await p.fill('#dlIndication','Maison bleue derrière la mosquée, portail noir');
+    await p.click('#dlEnregistrer');
+    await p.waitForFunction(()=>!document.querySelector('dialog.repere-details-livraison'));
+    const put=b.appels.find((x)=>x.methode==='PUT'&&x.chemin.endsWith('/details'));
+    assert.equal(JSON.parse(put.corps).indication,'Maison bleue derrière la mosquée, portail noir');
+    assert.ok(!('photo' in JSON.parse(put.corps)),'photo inchangée : non envoyée');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+  // Page ouverte par le destinataire du lien.
+  const c=await ouvrir({chemin:'lieu.html?c='+CODE,pret:'!!document.getElementById("titre")',api:{
+    ['/geocode/decoder/'+CODE]:{succes:true,geocode:CODE,lat:5.3461,lng:-4.0203,quartier:'Adjamé',ville:'Abidjan'},
+    ['/geocode/'+CODE+'/details']:{succes:true,geocode:CODE,indication:'Maison bleue derrière la mosquée',photo:null}}});
+  try{
+    await c.page.waitForSelector('#livreur:not([hidden])',{timeout:10000});
+    assert.match(await c.page.textContent('#livreurTexte'),/Maison bleue derrière la mosquée/);
+    assert.deepEqual(c.erreurs,[]);
+  }finally{await c.fermer();}
+});
+
 test('écran Trajets : Domicile, recherche, récents et départ choisi',async()=>{
   const LIEUX={lieux:[{nom:'Pharmacie du Plateau',libelle:'Pharmacie',commune:'Plateau',lat:5.3353,lng:-4.0213,distance_m:1100}]};
   const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD,api:{'/lieux':LIEUX}});
