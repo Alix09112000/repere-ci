@@ -176,7 +176,7 @@ const RaccourcisTrajet = (() => {
     }
     let api = [];
     try {
-      const d = await Api.lieux(q, 10, Geo.derniere);
+      const d = await Api.lieux(q, 10, positionRecherche());
       api = (d.lieux || []).map((l) => ({ nom: l.nom,
         sous: [l.libelle, l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune].filter(Boolean).join(' · '),
         lat: l.lat, lng: l.lng }));

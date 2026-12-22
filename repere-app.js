@@ -611,11 +611,6 @@ function iconeLieu(lieu) {
           '<span class="repere-place-marker-inner">' + Icones.svg(p.icone, 16) + '</span></span>'
   });
 }
-const VILLES_COUVERTES = Object.freeze([
-  { nom: 'Abidjan', lat: 5.3200, lng: -4.0170 },
-  { nom: 'Lomé', lat: 6.1319, lng: 1.2228 },
-  { nom: 'Dakar', lat: 14.6928, lng: -17.4467 }
-]);
 function listeRepereAutour(lieux, message, horsZone) {
   const boite = $('repereNearbyItems'), nombre = $('repereNearbyCount');
   boite.replaceChildren();
@@ -628,7 +623,10 @@ function listeRepereAutour(lieux, message, horsZone) {
     if (horsZone) {
       const villes = document.createElement('div');
       villes.className = 'repere-nearby-villes';
-      VILLES_COUVERTES.forEach((v) => {
+      const ici = map.getCenter();
+      // Hors d'Afrique de l'Ouest, « proche » n'a pas de sens : nos trois premières villes.
+      const V = CarteHorsLigne.VILLES;
+      (!dansZoneCouverte(ici.lat, ici.lng) ? ['abidjan', 'lome', 'dakar'].map(CarteHorsLigne.ville) : V.slice().sort((x, y) => Math.hypot(x.lat - ici.lat, x.lng - ici.lng) - Math.hypot(y.lat - ici.lat, y.lng - ici.lng)).slice(0, 3)).forEach((v) => {
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'repere-nearby-ville';
@@ -639,7 +637,7 @@ function listeRepereAutour(lieux, message, horsZone) {
       boite.appendChild(villes);
     }
     const sous = $('repereSheetSousTitre');
-    if (sous) sous.textContent = horsZone ? 'Lieux disponibles à Abidjan, Lomé et Dakar' : 'Lieux utiles autour du centre de la carte';
+    if (sous) sous.textContent = horsZone ? 'Villes à explorer' : 'Lieux utiles autour du centre de la carte';
     return;
   }
   const centre = map.getCenter();
@@ -688,7 +686,7 @@ async function chargerLieux() {
   if (!carteDansCI()) {
     coucheLieux.clearLayers();
     if (typeof Repere3D !== 'undefined') Repere3D.updatePlaces([]);
-    listeRepereAutour([], 'Pas encore de lieux référencés ici. Ils sont disponibles en Côte d’Ivoire, à Lomé et à Dakar.', true);
+    listeRepereAutour([], 'Pas encore de lieux référencés ici.', true);
     S.nbLieux = 0;
     majEtat();
     return;
@@ -2604,7 +2602,7 @@ async function chercherDestination() {
     }
   }
   try {
-    const d = await Api.lieux(q, 12, Geo.derniere);
+    const d = await Api.lieux(q, 12, positionRecherche());
     if (demande !== numeroRecherche || $('qDest').value.trim() !== q) return;
     const resultatsApi = (d.lieux || []).map((l) => ({
       nom: l.nom, etiquette: l.libelle, libelle: l.libelle,
@@ -2620,7 +2618,7 @@ async function chercherDestination() {
     if (demande !== numeroRecherche) return;
     const villes = villesRegionales(q);
     if (villes.length) proposer(villes);
-    else etatRecherche(navigator.onLine === false ? 'Sans réseau, la recherche a besoin de la carte d’Abidjan : Profil, puis Hors ligne.'
+    else etatRecherche(navigator.onLine === false ? 'Sans réseau, téléchargez d’abord votre ville : Profil, puis Hors ligne.'
       : 'La recherche est indisponible. Vérifiez votre connexion puis réessayez.');
   }
 }
@@ -3027,7 +3025,7 @@ $('pTheme').addEventListener('change', () => {
   appliquerJourNuit();
 });
 $('pInviter').addEventListener('click', async () => {
-  const texte = 'RepèreMaps : la carte d’Abidjan, avec les itinéraires, les bus et les repères.', url = 'https://reperemaps.com';
+  const texte = 'RepèreMaps : la carte faite avec ses habitants, avec les itinéraires et les repères.', url = 'https://reperemaps.com';
   if (navigator.share) {
     try { await navigator.share({ title: 'RepèreMaps', text: texte, url }); return; }
     catch (e) { if (e && e.name === 'AbortError') return; }
@@ -3037,32 +3035,50 @@ $('pInviter').addEventListener('click', async () => {
 
 /* ─── Carte hors ligne ─── */
 const enMo = (o) => (o / 1e6).toFixed(o < 1e7 ? 1 : 0).replace('.', ',') + ' Mo';
+const deVille = (nom) => (/^[AEIOUÉ]/.test(nom) ? 'd’' : 'de ') + nom;
+$('hlVille').replaceChildren(...CarteHorsLigne.VILLES.map((v) => new Option(v.nom, v.cle)));
+let villeChoisie = null;
+/* Par défaut : une ville déjà téléchargée, sinon la plus proche de la carte. */
+function villeHorsLigne() {
+  if (!villeChoisie) {
+    const deja = CarteHorsLigne.telechargees();
+    villeChoisie = CarteHorsLigne.enCours() || (deja[0] || CarteHorsLigne.plusProche(Geo.derniere || map.getCenter())).cle;
+  }
+  return villeChoisie;
+}
 function majHorsLigne(fait, total) {
-  const e = CarteHorsLigne.etat(), cours = CarteHorsLigne.enCours();
+  const v = villeHorsLigne(), e = CarteHorsLigne.etat(v), cours = CarteHorsLigne.enCours();
+  $('hlVille').value = v;
+  $('hlVille').disabled = !!cours;
   $('hlJauge').hidden = !cours;
-  $('hlSupprimer').hidden = !e || cours;
+  $('hlSupprimer').hidden = !e || !!cours;
   $('hlAction').textContent = cours ? 'Arrêter' : !e ? 'Télécharger' : e.complet ? 'Mettre à jour' : 'Reprendre';
   if (cours) {
     const p = total ? Math.floor(fait / total * 100) : 0;
     $('hlBarre').style.width = p + '%';
     $('hlEtat').textContent = 'Téléchargement : ' + p + ' %';
   } else {
-    $('hlEtat').textContent = !e ? 'Environ ' + CarteHorsLigne.MO_ESTIMES + ' Mo, de préférence en Wi-Fi'
-      : e.complet ? 'Enregistrée le ' + new Date(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' · ' + enMo(e.octets) + ' occupés'
+    $('hlEtat').textContent = !e ? (v === 'abidjan' ? 'Environ ' + CarteHorsLigne.MO_ESTIMES + ' Mo' : 'Moins de 20 Mo')
+      : e.complet ? 'Enregistrée le ' + new Date(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' · ' + enMo(e.octets)
         : 'Téléchargement incomplet';
   }
 }
+$('hlVille').addEventListener('change', () => { villeChoisie = $('hlVille').value; majHorsLigne(); });
 $('hlAction').addEventListener('click', async () => {
   if (CarteHorsLigne.enCours()) { CarteHorsLigne.arreter(); return; }
-  const fin = CarteHorsLigne.telecharger(majHorsLigne);
+  const v = villeHorsLigne();
+  const fin = CarteHorsLigne.telecharger(majHorsLigne, v);
   majHorsLigne(0, 1);
-  try { if (await fin) toast('La carte d’Abidjan est sur votre téléphone.'); }
+  try { if (await fin) toast('La carte ' + deVille(CarteHorsLigne.ville(v).nom) + ' est sur votre téléphone.'); }
   catch (err) { toast(err && err.message || 'Téléchargement impossible.'); }
+  RechercheLocale.oublier();
   majHorsLigne();
 });
 $('hlSupprimer').addEventListener('click', async () => {
-  if (!confirm('Supprimer la carte d’Abidjan de ce téléphone ? Vous pourrez la télécharger à nouveau.')) return;
-  await CarteHorsLigne.supprimer();
+  const v = villeHorsLigne();
+  if (!confirm('Supprimer la carte ' + deVille(CarteHorsLigne.ville(v).nom) + ' de ce téléphone ? Vous pourrez la télécharger à nouveau.')) return;
+  await CarteHorsLigne.supprimer(v);
+  RechercheLocale.oublier();
   majHorsLigne();
 });
 // iPhone : Safari efface les données d'un site après 7 jours sans visite, sauf installé.
@@ -3070,9 +3086,9 @@ if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !window.
   $('hlNote').textContent += ' Sur iPhone, ajoutez RepèreMaps à l’écran d’accueil pour que Safari ne l’efface pas après 7 jours sans visite.';
 }
 function majReseau() {
-  const h = navigator.onLine === false, e = CarteHorsLigne.etat();
+  const h = navigator.onLine === false, l = CarteHorsLigne.telechargees().filter((v) => CarteHorsLigne.etat(v.cle).complet);
   $('pastilleHorsLigne').hidden = !h;
-  $('pastilleHorsLigne').textContent = e && e.complet ? 'Hors ligne · Abidjan enregistré' : 'Hors ligne';
+  $('pastilleHorsLigne').textContent = l.length ? 'Hors ligne · ' + (l.length === 1 ? l[0].nom + ' enregistré' : l.length + ' villes') : 'Hors ligne';
   document.documentElement.classList.toggle('repere-hors-ligne', h);
 }
 window.addEventListener('online', majReseau);

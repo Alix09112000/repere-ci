@@ -82,3 +82,25 @@ test('« Tout effacer » vide aussi les zones de carte vues', async () => {
   await C.toutEffacer();
   assert.equal(magasins.has('repere-carte-vues'), false);
 });
+test('chaque ville a sa réserve : Lomé se télécharge et se supprime sans toucher Abidjan', async () => {
+  const { C, reseau, magasins } = monde();
+  const v = C.ville('lome'), n = C.tuiles(v.zone, C.ZOOM_MAX).length;
+  assert.ok(n > 300 && n < 1000, String(n));
+  assert.equal(await C.telecharger(null, 'lome'), true);
+  assert.ok(reseau.appels.some((u) => u.endsWith('/lieux/hors-ligne/lome')), 'noms de Lomé');
+  assert.equal(C.etat('lome').complet, true);
+  assert.equal(C.etat(), null);
+  assert.deepEqual(Array.from(C.telechargees(), (x) => x.nom), ['Lomé']);
+  assert.equal((await C.noms()).length, 1);
+  reseau.ok = false;
+  const [z, x, y] = C.tuiles(v.zone, 15).at(-1);
+  assert.match(lu(await C.lire('https://tuiles-production.up.railway.app/afrique-ouest/' + z + '/' + x + '/' + y + '.mvt')), /tuile/);
+  await C.supprimer('lome');
+  assert.equal(magasins.has('repere-carte-lome'), false);
+});
+test('au moins une ville par pays couvert, et la plus proche est la bonne', () => {
+  const { C } = monde();
+  assert.equal(C.VILLES.length, 19);
+  assert.equal(C.plusProche({ lat: 6.36, lng: 2.40 }).nom, 'Cotonou');
+  assert.equal(C.plusProche({ lat: 5.35, lng: -4.0 }).nom, 'Abidjan');
+});

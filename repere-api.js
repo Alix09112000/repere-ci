@@ -16,15 +16,29 @@ const API = 'https://api-production-0a0674ae.up.railway.app';
    deux côtés à jour en même temps. */
 const CLE_PUBLIQUE = 'rc_pub_SY5jcNHPayDaZhaPEIsVUpJJBfG098Qd';
 
-/* Bornes de la Côte d'Ivoire : les lieux référencés (OpenStreetMap importé
-   dans la base) ne couvrent encore que ce pays. */
+/* Bornes de la Côte d'Ivoire : tout le pays a ses lieux référencés
+   (OpenStreetMap importé dans la base) ; ailleurs, la ville principale. */
 const CI = { latMin: 4.30, latMax: 10.80, lngMin: -8.70, lngMax: -2.40 };
 
-/* Villes pilotes hors Côte d'Ivoire dont les lieux OpenStreetMap sont importés
+/* Villes hors Côte d'Ivoire dont les lieux OpenStreetMap sont importés
    (osm_lieux.VILLES_PILOTES, même carré que le cadre GeoCode de la ville). */
 const VILLES_AVEC_LIEUX = {
-  lome:  [5.9073, 6.3565, 0.9969, 1.4487],
-  dakar: [14.4921, 14.9413, -17.6999, -17.2355]
+  lome: [5.9073, 6.3565, 0.9969, 1.4487],
+  dakar: [14.4921, 14.9413, -17.6999, -17.2355],
+  cotonou: [6.1457, 6.5949, 2.1652, 2.6172],
+  'porto-novo': [6.2723, 6.7215, 2.4029, 2.8549],
+  ouagadougou: [12.1468, 12.596, -1.7496, -1.2898],
+  bamako: [12.4146, 12.8638, -8.2331, -7.7727],
+  niamey: [13.287, 13.7362, 1.8944, 2.3564],
+  conakry: [9.4166, 9.8658, -13.8062, -13.3506],
+  nouakchott: [17.8489, 18.2981, -16.1944, -15.722],
+  praia: [14.7085, 15.1577, -23.7457, -23.2809],
+  bissau: [11.6571, 12.1063, -15.8465, -15.3875],
+  banjul: [13.2303, 13.6795, -16.8099, -16.3481],
+  freetown: [8.2411, 8.6903, -13.4588, -13.0046],
+  monrovia: [6.091, 6.5402, -11.0333, -10.5815],
+  accra: [5.3791, 5.8283, -0.4127, 0.0387],
+  lagos: [6.2998, 6.749, 3.1532, 3.6052]
 };
 function lieuxDisponibles(lat, lng) {
   if (lat >= CI.latMin && lat <= CI.latMax && lng >= CI.lngMin && lng <= CI.lngMax) return true;
@@ -246,6 +260,14 @@ const Geo = {
     );
   }
 };
+
+/* Où chercher d'abord : autour de la personne, sinon là où elle regarde. */
+function positionRecherche() {
+  if (Geo.derniere) return Geo.derniere;
+  if (typeof map === 'undefined' || !map || !map.getCenter) return null;
+  const c = map.getCenter();
+  return { lat: c.lat, lng: c.lng };
+}
 
 /* ═══ API ═══ */
 const Api = {

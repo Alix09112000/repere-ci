@@ -13,23 +13,23 @@
 <link rel="apple-touch-icon" href="logo-icon.svg"/>
 <link rel="icon" href="logo-icon.svg"/>
 <title>RepèreMaps — Afrique de l’Ouest</title>
-<meta property="og:title" content="RepèreMaps : la carte d’Abidjan"/>
-<meta property="og:description" content="Itinéraires, bus, repères. Gratuit, même sans réseau."/>
+<meta property="og:title" content="RepèreMaps : la carte faite avec ses habitants"/>
+<meta property="og:description" content="Itinéraires, repères, signalements. Gratuit."/>
 <meta property="og:image" content="https://reperemaps.com/partage-appli.png"/>
 <meta property="og:url" content="https://reperemaps.com/"/>
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="vendor/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=79"/>
-<link rel="stylesheet" href="repere-maps.css?v=79"/>
-<link rel="stylesheet" href="repere-v8.css?v=79"/>
-<link rel="stylesheet" href="repere-v8-2.css?v=79"/>
-<link rel="stylesheet" href="repere-refonte.css?v=79"/>
+<link rel="stylesheet" href="repere.css?v=80"/>
+<link rel="stylesheet" href="repere-maps.css?v=80"/>
+<link rel="stylesheet" href="repere-v8.css?v=80"/>
+<link rel="stylesheet" href="repere-v8-2.css?v=80"/>
+<link rel="stylesheet" href="repere-refonte.css?v=80"/>
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow-y:auto}
 #tabs button[data-scr="scrContribution"] svg,#tabs button[data-scr="scrLieux"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-</style><link rel="stylesheet" href="repere-west-africa.css?v=79">
-<link rel="stylesheet" href="repere-design.css?v=79"/>
+</style><link rel="stylesheet" href="repere-west-africa.css?v=80">
+<link rel="stylesheet" href="repere-design.css?v=80"/>
 </head>
 <body>
 <div id="app">
@@ -380,12 +380,12 @@
       <h2 class="repere-pf-section">Hors ligne</h2>
       <div class="repere-pf-groupe">
         <div class="repere-hl" id="hlBloc">
-          <div class="repere-pf-ligne"><span class="repere-icone" data-icone="telecharger" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Carte d’Abidjan</span><span class="sub" id="hlEtat" role="status"></span></span><button type="button" class="chip acc" id="hlAction">Télécharger</button></div>
+          <div class="repere-pf-ligne"><span class="repere-icone" data-icone="telecharger" data-taille="20" aria-hidden="true"></span><span class="grow"><select id="hlVille" class="repere-hl-ville" aria-label="Ville à télécharger"></select><span class="sub" id="hlEtat" role="status"></span></span><button type="button" class="chip acc" id="hlAction">Télécharger</button></div>
           <div class="jauge" id="hlJauge" hidden><i id="hlBarre" style="width:0%"></i></div>
           <button type="button" class="repere-hl-supprimer" id="hlSupprimer" hidden>Supprimer du téléphone</button>
         </div>
       </div>
-      <p class="repere-pf-aide" id="hlNote">La carte et la recherche de lieux marchent alors sans réseau. Le calcul d’itinéraire a toujours besoin d’Internet.</p>
+      <p class="repere-pf-aide" id="hlNote">Téléchargez de préférence en Wi-Fi. La carte et la recherche marchent alors sans réseau. Le calcul d’itinéraire a toujours besoin d’Internet.</p>
 
       <h2 class="repere-pf-section">RepèreMaps</h2>
       <div class="repere-pf-groupe">
@@ -663,29 +663,29 @@
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="vendor/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
-<script src="version.js?v=79"></script>
-<script src="repere-erreurs.js?v=79"></script>
-<script src="repere-icones.js?v=79"></script>
-<script src="repere-api.js?v=79"></script>
+<script src="version.js?v=80"></script>
+<script src="repere-erreurs.js?v=80"></script>
+<script src="repere-icones.js?v=80"></script>
+<script src="repere-api.js?v=80"></script>
 <script src="vendor/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-<script src="repere-horsligne.js?v=79"></script>
-<script src="repere-recherche-locale.js?v=79"></script>
-<script src="repere-carte.js?v=79"></script>
-<script src="repere-lieux-gl.js?v=79"></script>
-<script src="repere-routing.js?v=79"></script>
-<script src="repere-voies.js?v=79"></script>
-<script src="repere-poi.js?v=79"></script>
-<script src="repere-satellite-config.js?v=79"></script>
-    <script src="repere-app.js?v=79"></script>
-<script src="repere-transit.js?v=79"></script>
-<script src="repere-trajets.js?v=79"></script>
-<script src="repere-fiche.js?v=79"></script>
-<script src="repere-contribuer.js?v=79"></script>
-<script src="repere-mon-repere.js?v=79"></script>
-<script src="repere-simulation.js?v=79"></script>
-<script src="repere-maps.js?v=79"></script>
-<script src="repere-3d.js?v=79"></script>
-    <script src="repere-satellite.js?v=79"></script>
+<script src="repere-horsligne.js?v=80"></script>
+<script src="repere-recherche-locale.js?v=80"></script>
+<script src="repere-carte.js?v=80"></script>
+<script src="repere-lieux-gl.js?v=80"></script>
+<script src="repere-routing.js?v=80"></script>
+<script src="repere-voies.js?v=80"></script>
+<script src="repere-poi.js?v=80"></script>
+<script src="repere-satellite-config.js?v=80"></script>
+    <script src="repere-app.js?v=80"></script>
+<script src="repere-transit.js?v=80"></script>
+<script src="repere-trajets.js?v=80"></script>
+<script src="repere-fiche.js?v=80"></script>
+<script src="repere-contribuer.js?v=80"></script>
+<script src="repere-mon-repere.js?v=80"></script>
+<script src="repere-simulation.js?v=80"></script>
+<script src="repere-maps.js?v=80"></script>
+<script src="repere-3d.js?v=80"></script>
+    <script src="repere-satellite.js?v=80"></script>
 <script>
   // Coque hors-ligne / installation sur l'écran d'accueil. N'importe jamais
   // les réponses de l'API — voir sw.js.
@@ -748,6 +748,6 @@ if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();eve
  setState('compact');
 })();
 </script>
-<script src="repere-west-africa.js?v=79"></script>
+<script src="repere-west-africa.js?v=80"></script>
 </body>
 </html>

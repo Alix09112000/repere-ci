@@ -1,6 +1,6 @@
-/* RepèreMaps — recherche et lieux d'Abidjan sans réseau.
+/* RepèreMaps — recherche et lieux sans réseau, dans les villes téléchargées.
 
-   Lit data/abidjan-lieux.txt (fabriqué par scripts/index-hors-ligne.cjs à
+   Abidjan : data/abidjan-lieux.txt (fabriqué par scripts/index-hors-ligne.cjs à
    partir d'OpenStreetMap, ODbL), gardé avec la carte hors ligne. Sert de
    relais quand notre serveur ne répond pas : même forme de réponse que l'API,
    donc les écrans n'ont rien à savoir. La recherche se fait sur le téléphone ;
@@ -100,7 +100,8 @@ const RechercheLocale = (() => {
 
   let promesse = null;
   function charger() {
-    promesse = promesse || CarteHorsLigne.noms().then(lire).catch((e) => { promesse = null; throw e; });
+    promesse = promesse || CarteHorsLigne.noms().then((l) => l.map(lire))
+      .then((l) => (l.length === 1 ? l[0] : { items: l.flatMap((x) => x.items), mots: null })).catch((e) => { promesse = null; throw e; });
     return promesse;
   }
   /* Relais de l'API : si l'index manque aussi, c'est l'erreur d'origine qui remonte. */
@@ -110,7 +111,7 @@ const RechercheLocale = (() => {
     try { index = await charger(); } catch (e) { throw erreur; }
     return { lieux: faire(index), local: true };
   }
-  return Object.freeze({ lire, chercher, autour,
+  return Object.freeze({ lire, chercher, autour, oublier() { promesse = null; },
     lieux: (erreur, q, limite, pos) => relais(erreur, (i) => chercher(i, q, limite, pos)),
     proches: (erreur, lat, lng, rayon, cat) => relais(erreur, (i) => autour(i, lat, lng, rayon, cat)) });
 })();
