@@ -284,6 +284,16 @@
           } }, premierTrait ? premierTrait._id : undefined);
       } catch (e) { /* style pas prêt : « style.load » le remontera */ }
     }
+    /* Tout le trajet d'un coup, nord en haut. La marge laissée par la vue de
+       guidage est retirée d'abord : elle s'ajouterait à celle du cadrage. */
+    vueEnsemble(points, marges) {
+      const b = new maplibregl.LngLatBounds();
+      points.forEach((p) => b.extend([p[1], p[0]]));
+      this._gl.stop();
+      this._gl.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+      this._gl.fitBounds(b, { padding: marges, bearing: 0, pitch: 0, maxZoom: 16, duration: 600 });
+      return this;
+    }
     vueNormale() {
       this._gl.easeTo({ bearing: 0, pitch: 0, padding: { top: 0, bottom: 0, left: 0, right: 0 }, duration: 500 });
       return this;
@@ -500,7 +510,20 @@
       return this;
     }
     bringToFront() { if (this._carte) { this._demonter(); this._monter(); } return this; }
-    bringToBack() { return this; }
+    bringToBack() {
+      const c = this._carte, g = c && c._gl;
+      if (!g) return this;
+      // L'ordre de la liste est aussi l'ordre de remontage après un changement de style.
+      const autres = c._couchesGL.filter((x) => x !== this);
+      const rang = autres.findIndex((x) => !(x instanceof TuileImage));
+      autres.splice(rang < 0 ? autres.length : rang, 0, this);
+      c._couchesGL = autres;
+      try {
+        const suivant = autres.slice(autres.indexOf(this) + 1).find((x) => g.getLayer(x._id));
+        if (suivant && g.getLayer(this._id)) g.moveLayer(this._id, suivant._id);
+      } catch (e) { /* style en cours de chargement */ }
+      return this;
+    }
   }
 
   /* Tuiles images (vue « Détails », satellite). */

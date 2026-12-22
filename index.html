@@ -15,16 +15,16 @@
 <title>RepèreMaps — Afrique de l’Ouest</title>
 <link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="vendor/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=73"/>
-<link rel="stylesheet" href="repere-maps.css?v=73"/>
-<link rel="stylesheet" href="repere-v8.css?v=73"/>
-<link rel="stylesheet" href="repere-v8-2.css?v=73"/>
-<link rel="stylesheet" href="repere-refonte.css?v=73"/>
+<link rel="stylesheet" href="repere.css?v=74"/>
+<link rel="stylesheet" href="repere-maps.css?v=74"/>
+<link rel="stylesheet" href="repere-v8.css?v=74"/>
+<link rel="stylesheet" href="repere-v8-2.css?v=74"/>
+<link rel="stylesheet" href="repere-refonte.css?v=74"/>
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow-y:auto}
 #tabs button[data-scr="scrContribution"] svg,#tabs button[data-scr="scrLieux"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-</style><link rel="stylesheet" href="repere-west-africa.css?v=73">
-<link rel="stylesheet" href="repere-design.css?v=73"/>
+</style><link rel="stylesheet" href="repere-west-africa.css?v=74">
+<link rel="stylesheet" href="repere-design.css?v=74"/>
 </head>
 <body>
 <div id="app">
@@ -126,9 +126,6 @@
           <span id="consigneTexte" style="font-size:14px;font-weight:600;line-height:1.3">—</span>
           <span class="repere-gps-status" id="repereGpsStatus" data-quality="waiting">En attente du signal GPS…</span>
         </div>
-        <button id="btnVoix" aria-label="Voix">
-          <svg viewBox="0 0 24 24" id="voixIcone"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 010 6"/></svg>
-        </button>
         <button id="btnFinGuidage" aria-label="Terminer le guidage">
           <svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
@@ -137,6 +134,12 @@
       </div>
       <div class="repere-vitesse" id="navVitesse" hidden><strong id="navVitesseVal">--</strong><span>km/h</span><b class="repere-limite" id="navLimite" aria-label="Limite de vitesse" hidden></b></div>
 
+      <div class="repere-nav-cote" id="navCote" role="group" aria-label="Commandes du guidage">
+        <button type="button" id="navBoussole" aria-pressed="false" aria-label="Nord en haut"><svg viewBox="0 0 24 24" id="navAiguille" aria-hidden="true"><path d="M12 2.5l3.6 9.5H8.4z" fill="#D93025"/><path d="M12 21.5L8.4 12h7.2z" fill="#B6C1C6"/></svg></button>
+        <button type="button" id="navChercher" aria-label="Chercher un lieu et l’ajouter comme arrêt"><span class="repere-icone" data-icone="search" data-taille="21" aria-hidden="true"></span></button>
+        <button type="button" id="btnVoix" aria-label="Couper ou remettre la voix"><svg viewBox="0 0 24 24" id="voixIcone"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 010 6"/></svg></button>
+        <button type="button" id="navRoutes" aria-label="Voir tout le trajet et les autres itinéraires"><span class="repere-icone" data-icone="fourche" data-taille="21" aria-hidden="true"></span></button>
+      </div>
       <div class="repere-nav-bas" id="navBas" aria-label="Trajet en cours">
         <button type="button" class="repere-nav-recentrer" id="navRecentrer" hidden><span class="repere-icone" data-icone="navigation" data-taille="16" aria-hidden="true"></span> Recentrer</button>
         <div class="repere-nav-infos">
@@ -454,6 +457,7 @@
       </div>
     </div>
     <div class="repere-tr-definir-bandeau"><strong id="trDefinir" hidden></strong><button type="button" id="trEffacerRaccourci" class="repere-tr-effacer">Effacer</button></div>
+    <div class="repere-tr-categories" id="trCategories" role="group" aria-label="Chercher autour de moi" hidden></div>
     <div class="repere-tr-raccourcis">
       <button type="button" class="repere-tr-sc" data-raccourci="domicile"><span class="repere-tr-sc-icone"><span class="repere-icone" data-icone="house" data-taille="20" aria-hidden="true"></span></span><span class="repere-tr-sc-texte"><strong>Domicile</strong><span class="repere-tr-sc-sous">Ajouter</span></span></button>
       <button type="button" class="repere-tr-sc" data-raccourci="travail"><span class="repere-tr-sc-icone"><span class="repere-icone" data-icone="briefcase" data-taille="20" aria-hidden="true"></span></span><span class="repere-tr-sc-texte"><strong>Travail</strong><span class="repere-tr-sc-sous">Ajouter</span></span></button>
@@ -461,6 +465,42 @@
     </div>
     <div class="repere-tr-liste" id="trListe" aria-live="polite"></div>
   </div>
+
+  <!-- Modifier les arrêts d'un trajet. -->
+  <div class="repere-etapes" id="ecranEtapes" role="dialog" aria-modal="true" aria-label="Modifier les arrêts" hidden>
+    <div class="repere-et-haut"><button type="button" id="etRetour" aria-label="Annuler"><span class="repere-icone" data-icone="arrow-left" data-taille="22" aria-hidden="true"></span></button><h2>Arrêts du trajet</h2></div>
+    <ol id="etListe"></ol>
+    <button type="button" class="repere-et-ajout" id="etAjouter"><span class="repere-icone" data-icone="plus" data-taille="20" aria-hidden="true"></span><span>Ajouter un arrêt</span></button>
+    <div class="repere-et-bas"><span id="etTotal" role="status"></span><button type="button" class="cta" id="etOk">OK</button></div>
+  </div>
+
+  <!-- Parcourir les manœuvres sans partir. -->
+  <div class="repere-apercu" id="apercuEtapes" hidden>
+    <div class="repere-ap-haut"><svg viewBox="0 0 24 24" id="apFleche" aria-hidden="true"></svg><div><span id="apTexte" role="status"></span><strong id="apDistance"></strong></div></div>
+    <div class="repere-ap-bas"><button type="button" id="apAvant" aria-label="Étape précédente"><span class="repere-icone" data-icone="arrow-left" data-taille="22" aria-hidden="true"></span></button><span id="apRang"></span><button type="button" id="apApres" aria-label="Étape suivante"><span class="repere-icone" data-icone="arrow-right" data-taille="22" aria-hidden="true"></span></button><button type="button" class="fin" id="apFermer">Fermer</button></div>
+  </div>
+
+  <dialog class="repere-menu-trajet" id="dlgMenuTrajet" aria-label="Options du trajet"></dialog>
+
+  <dialog class="repere-dlg-quand" id="dlgRappel" aria-labelledby="rapTitre">
+    <h3 id="rapTitre">Rappel de départ</h3>
+    <p class="repere-rap-aide">À quelle heure voulez-vous arriver ? L’heure de départ est calculée avec la durée du trajet.</p>
+    <div class="repere-quand-choix">
+      <label><span class="sr-only">Jour</span><select id="rapJour"><option value="0">Aujourd’hui</option><option value="1">Demain</option></select></label>
+      <label><span class="sr-only">Heure d’arrivée</span><input type="time" id="rapHeure"/></label>
+    </div>
+    <label class="repere-rap-avance">Me prévenir <select id="rapAvance"><option value="5">5 min avant le départ</option><option value="10" selected>10 min avant le départ</option><option value="15">15 min avant le départ</option><option value="30">30 min avant le départ</option></select></label>
+    <p class="repere-rap-calcul" id="rapCalcul" role="status"></p>
+    <div class="repere-quand-actions"><button type="button" class="cta" id="rapCalendrier">Ajouter au calendrier</button><a class="cta out" id="rapGoogle" target="_blank" rel="noopener">Google Agenda</a></div>
+    <p class="repere-quand-note">C’est le calendrier de votre téléphone qui vous prévient, même si RepèreMaps est fermée. Heure d’Abidjan.</p>
+    <button type="button" class="repere-rap-fermer" id="rapFermer">Annuler</button>
+  </dialog>
+
+  <dialog class="repere-dlg-quand" id="dlgApropos" aria-labelledby="aproposTitre">
+    <h3 id="aproposTitre">À propos de ces résultats</h3>
+    <div id="aproposTexte"></div>
+    <div class="repere-quand-actions"><button type="button" class="cta" id="aproposFermer">Compris</button></div>
+  </dialog>
 
   <!-- ═══════════ ONGLETS ═══════════ -->
   <nav class="tabs" id="tabs">
@@ -483,22 +523,26 @@
 </div>
 
 <!-- Panneau d'itinéraire V4 : résumé clair, comparaison et étapes sur demande. -->
-<section class="trajet" id="trajet" role="region" aria-label="Prévisualisation d'itinéraire">
-  <div class="repere-route-grip" aria-hidden="true"></div>
-  <div class="tete">
-    <div class="repere-route-heading">
-      <span class="repere-route-eyebrow">ITINÉRAIRE · VOITURE</span>
-      <div class="repere-route-path">
-        <span class="repere-route-start" aria-hidden="true"></span>
-        <span class="repere-route-origin">Ma position</span>
-        <span class="repere-route-arrow" aria-hidden="true"><span class="repere-icone" data-icone="arrow-down" data-taille="16" aria-hidden="true"></span></span>
-        <span class="repere-route-end" aria-hidden="true"></span>
-        <strong class="nm" id="tDest">—</strong>
-      </div>
-    </div>
-    <button class="ico" id="tFermer" aria-label="Fermer l'itinéraire">
-      <svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg>
-    </button>
+<!-- Carte départ / destination, en haut de l'écran pendant l'aperçu. -->
+<div class="repere-tc" id="trajetCarte" role="group" aria-label="Départ et destination">
+  <span class="repere-tc-rail" aria-hidden="true"><i></i><u></u><span class="repere-icone" data-icone="map-pin" data-taille="18" aria-hidden="true"></span></span>
+  <div class="repere-tc-lignes">
+    <button type="button" id="tcDepart" aria-label="Changer le départ"><span id="tcDepartNom">Votre position</span></button>
+    <button type="button" id="tcEtapes" hidden aria-label="Modifier les arrêts"><span id="tcEtapesNom"></span></button>
+    <button type="button" id="tcArrivee" aria-label="Changer la destination"><span id="tDest">—</span></button>
+  </div>
+  <div class="repere-tc-actions">
+    <button type="button" id="tcMenu" aria-label="Plus d’options" aria-haspopup="dialog"><span class="repere-icone" data-icone="ellipsis" data-taille="22" aria-hidden="true"></span></button>
+    <button type="button" id="tcInverser" aria-label="Inverser départ et destination"><span class="repere-icone" data-icone="arrow-up-down" data-taille="20" aria-hidden="true"></span></button>
+  </div>
+</div>
+<section class="trajet" id="trajet" data-hauteur="moitie" role="region" aria-label="Prévisualisation d'itinéraire">
+  <button type="button" class="repere-fiche-poignee" id="fichePoignee" aria-label="Agrandir ou réduire la fiche"><span></span></button>
+  <div class="tete" id="ficheTete">
+    <h2 id="tTitre">Voiture</h2>
+    <button type="button" class="ico" id="btnOptionsTrajet" aria-label="Options de conduite"><span class="repere-icone" data-icone="sliders" data-taille="19" aria-hidden="true"></span></button>
+    <button type="button" class="ico" id="btnPartagerItineraire" aria-label="Partager l’itinéraire"><span class="repere-icone" data-icone="partager" data-taille="19" aria-hidden="true"></span></button>
+    <button type="button" class="ico" id="tFermer" aria-label="Fermer l'itinéraire"><span class="repere-icone" data-icone="x" data-taille="20" aria-hidden="true"></span></button>
   </div>
   <div class="repere-mode-picker" id="repereRoutingControls" aria-label="Options de trajet">
     <fieldset class="repere-mode-options">
@@ -510,6 +554,11 @@
     </fieldset>
     <div class="repere-route-parameters">
       <button type="button" id="btnQuand" class="repere-quand" hidden aria-haspopup="dialog"><span class="repere-icone" data-icone="clock" data-taille="16" aria-hidden="true"></span><span id="quandLibelle">Départ maintenant</span><span aria-hidden="true">▾</span></button>
+      <div class="repere-tc-filtres" id="tcFiltres" hidden>
+        <label><span class="sr-only">Véhicules</span><select id="tcModes"><option value="">Tous les véhicules</option></select></label>
+        <label><span class="sr-only">Trier les propositions</span><select id="tcTri">
+          <option value="">Meilleur trajet</option><option value="marche">Moins de marche</option><option value="correspondances">Moins de correspondances</option></select></label>
+      </div>
       <details id="routeOptionsVoiture" class="repere-road-options">
         <summary>Options de conduite</summary>
         <label for="routeAutoroutes">Autoroutes
@@ -534,14 +583,17 @@
   </div>
   <div class="repere-route-resume" aria-label="Résumé de l'itinéraire">
     <strong id="tDuree">—</strong>
-    <p class="repere-route-meta"><span id="tDistance">—</span><span class="pt" aria-hidden="true">·</span><span>Arrivée <span id="tArrivee">—</span></span><span class="repere-route-signaux" id="tSignaux" hidden></span></p>
+    <p class="repere-route-meta"><span id="tDistance">—</span><span class="pt" aria-hidden="true">·</span><span><span id="tArriveeMot">Arrivée à</span> <span id="tArrivee">—</span></span><span class="repere-route-signaux" id="tSignaux" hidden></span></p>
   </div>
-  <p class="repere-route-hint" id="tResume" hidden></p>
-  <div class="repere-route-alternatives" id="tAlternatives" role="group" aria-label="Itinéraires alternatifs" hidden></div>
   <div class="repere-route-actions">
     <button class="cta" id="btnDemarrer"><span class="repere-icone" data-icone="navigation" data-taille="18" aria-hidden="true"></span><span>Démarrer</span></button>
-    <button class="cta out" id="btnPartagerTrajet" aria-label="Partager ce trajet en direct"><span class="repere-icone" data-icone="share-2" data-taille="18" aria-hidden="true"></span><span>Partager</span></button>
+    <button type="button" class="cta" id="btnApercu" hidden><span class="repere-icone" data-icone="etapes" data-taille="18" aria-hidden="true"></span><span>Aperçu</span></button>
+    <button type="button" class="cta out" id="btnAjouterArret"><span class="repere-icone" data-icone="plus" data-taille="18" aria-hidden="true"></span><span>Arrêt</span></button>
+    <button class="cta out" id="btnPartagerTrajet" aria-label="Partager ce trajet en direct"><span class="repere-icone" data-icone="share-2" data-taille="18" aria-hidden="true"></span><span>En direct</span></button>
   </div>
+  <div class="repere-squelette" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="repere-route-hint" id="tResume" hidden></p>
+  <div class="repere-route-alternatives" id="tAlternatives" role="group" aria-label="Itinéraires alternatifs" hidden></div>
   <button type="button" class="repere-route-steps-toggle" id="btnEtapes" aria-expanded="false" aria-controls="tEtapes">
     <span>Voir les étapes de l'itinéraire</span><span aria-hidden="true" class="repere-steps-chevron"><span class="repere-icone" data-icone="chevron-down" data-taille="16" aria-hidden="true"></span></span>
   </button>
@@ -612,25 +664,26 @@
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="vendor/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
-<script src="version.js?v=73"></script>
-<script src="repere-erreurs.js?v=73"></script>
-<script src="repere-icones.js?v=73"></script>
-<script src="repere-api.js?v=73"></script>
+<script src="version.js?v=74"></script>
+<script src="repere-erreurs.js?v=74"></script>
+<script src="repere-icones.js?v=74"></script>
+<script src="repere-api.js?v=74"></script>
 <script src="vendor/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-<script src="repere-carte.js?v=73"></script>
-<script src="repere-lieux-gl.js?v=73"></script>
-<script src="repere-routing.js?v=73"></script>
-<script src="repere-voies.js?v=73"></script>
-<script src="repere-poi.js?v=73"></script>
-<script src="repere-satellite-config.js?v=73"></script>
-    <script src="repere-app.js?v=73"></script>
-<script src="repere-transit.js?v=73"></script>
-<script src="repere-trajets.js?v=73"></script>
-<script src="repere-contribuer.js?v=73"></script>
-<script src="repere-simulation.js?v=73"></script>
-<script src="repere-maps.js?v=73"></script>
-<script src="repere-3d.js?v=73"></script>
-    <script src="repere-satellite.js?v=73"></script>
+<script src="repere-carte.js?v=74"></script>
+<script src="repere-lieux-gl.js?v=74"></script>
+<script src="repere-routing.js?v=74"></script>
+<script src="repere-voies.js?v=74"></script>
+<script src="repere-poi.js?v=74"></script>
+<script src="repere-satellite-config.js?v=74"></script>
+    <script src="repere-app.js?v=74"></script>
+<script src="repere-transit.js?v=74"></script>
+<script src="repere-trajets.js?v=74"></script>
+<script src="repere-fiche.js?v=74"></script>
+<script src="repere-contribuer.js?v=74"></script>
+<script src="repere-simulation.js?v=74"></script>
+<script src="repere-maps.js?v=74"></script>
+<script src="repere-3d.js?v=74"></script>
+    <script src="repere-satellite.js?v=74"></script>
 <script>
   // Coque hors-ligne / installation sur l'écran d'accueil. N'importe jamais
   // les réponses de l'API — voir sw.js.
@@ -693,6 +746,6 @@ if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();eve
  setState('compact');
 })();
 </script>
-<script src="repere-west-africa.js?v=73"></script>
+<script src="repere-west-africa.js?v=74"></script>
 </body>
 </html>

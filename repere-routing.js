@@ -49,6 +49,48 @@ const RepereRouting = (() => {
     return coordonneeValide(p.lat, 90) && coordonneeValide(p.lng, 180);
   }
 
+  const MAX_ETAPES = 8;
+  function etapesValides(choix) {
+    return (choix && Array.isArray(choix.etapes) ? choix.etapes : []).filter(validPoint).slice(0, MAX_ETAPES);
+  }
+
+  /* Trajet avec arrêts : le moteur rend un tronçon par arrêt. On les met bout
+     à bout en un seul, car le guidage suit une liste unique de manœuvres.
+     L'arrivée à un arrêt devient une manœuvre « Arrêt : <nom> » ; le départ
+     qui suit, au même endroit, lui est fusionné pour garder les distances. */
+  function fusionnerTroncons(route, etapes) {
+    if (!route || !Array.isArray(route.legs) || route.legs.length < 2) return route;
+    const steps = [], maxspeed = [];
+    let vitessesConnues = true;
+    route.legs.forEach((leg, i) => {
+      const pas = (leg.steps || []).slice();
+      if (i > 0 && steps.length && pas.length) {
+        const depart = pas.shift(), arret = steps[steps.length - 1];
+        const e = etapes[i - 1] || {};
+        steps[steps.length - 1] = Object.assign({}, arret, {
+          distance: (Number(arret.distance) || 0) + (Number(depart.distance) || 0),
+          duration: (Number(arret.duration) || 0) + (Number(depart.duration) || 0),
+          name: depart.name || arret.name || '',
+          instructionTexte: 'Arrêt ' + i + ' : ' + (e.nom || 'étape'),
+          etape: { lat: Number(e.lat), lng: Number(e.lng), nom: e.nom || 'Étape ' + i }
+        });
+      }
+      steps.push(...pas);
+      const v = leg.annotation && leg.annotation.maxspeed;
+      if (Array.isArray(v)) maxspeed.push(...v); else vitessesConnues = false;
+    });
+    return Object.assign({}, route, {
+      troncons: route.legs.map((l) => ({ duration: l.duration, distance: l.distance })),
+      legs: [Object.assign({ steps }, vitessesConnues ? { annotation: { maxspeed } } : {})]
+    });
+  }
+  function avecEtapes(resultat, etapes) {
+    if (etapes.length) {
+      resultat.routes = resultat.routes.map((r) => Object.assign(fusionnerTroncons(r, etapes), { etapes }));
+    }
+    return resultat;
+  }
+
   function requeteValhalla(depart, arrivee, choix) {
     if (!validPoint(depart) || !validPoint(arrivee)) throw Error('Coordonnées du trajet invalides.');
     const o = options(choix), costing = MODES[o.mode].costing;
@@ -64,11 +106,9 @@ const RepereRouting = (() => {
         : o.autoroutes === 'favoriser' ? 1 : 0.5;
       if (o.sansPeage) preference.use_tolls = 0;
     }
+    const etapes = etapesValides(choix);
     return {
-      locations: [
-        { lat: Number(depart.lat), lon: Number(depart.lng) },
-        { lat: Number(arrivee.lat), lon: Number(arrivee.lng) }
-      ],
+      locations: [depart].concat(etapes, [arrivee]).map((p) => ({ lat: Number(p.lat), lon: Number(p.lng) })),
       costing,
       costing_options: { [costing]: preference },
       // Valhalla fournit des instructions OSRM exploitables par Nav.direManoeuvre.
@@ -76,7 +116,8 @@ const RepereRouting = (() => {
       shape_format: 'geojson',
       units: 'km',
       language: 'fr-FR',
-      alternates: 3,
+      // Avec des arrêts, le moteur ne sait proposer qu'un seul itinéraire.
+      alternates: etapes.length ? 0 : 3,
       // Routes signalées coupées, inondées ou impraticables : Valhalla évite les
       // tronçons qui passent à ces endroits (comme Waze).
       ...(Array.isArray(choix && choix.eviter) && choix.eviter.length
@@ -336,10 +377,13 @@ const RepereRouting = (() => {
   }
 
   async function calculer(depart, arrivee, choix, signal) {
-    const o = options(choix);
+    const o = options(choix), etapes = etapesValides(choix);
+    if (o.mode === 'transport' && etapes.length) {
+      throw Error('Les transports en commun ne gèrent pas les arrêts ajoutés. Retirez-les ou changez de mode.');
+    }
     if (o.mode === 'transport') return calculerTransport(depart, arrivee, signal,
       Object.assign({}, choix && choix.quand, choix && choix.estimation ? { estimation: true } : {}));
-    let valhalla = requeteValhalla(depart, arrivee, Object.assign({}, o, { eviter: choix && choix.eviter }));
+    let valhalla = requeteValhalla(depart, arrivee, Object.assign({}, o, { eviter: choix && choix.eviter, etapes }));
     if (sansLimites) valhalla = sansFiltre(valhalla);
     if (serveurRepereActif() && couvert(depart) && couvert(arrivee)) {
       try {
@@ -362,7 +406,7 @@ const RepereRouting = (() => {
         }
         const r = validerReponse(Object.assign({}, d, { source: 'Valhalla RepèreMaps' }), o);
         r.contourne = contourne ? valhalla.exclude_locations.length : 0;
-        return r;
+        return avecEtapes(r, etapes);
       } catch (erreur) {
         if (signal && signal.aborted) throw erreur;
         // Serveur indisponible ou trajet hors carte : service public.
@@ -372,16 +416,16 @@ const RepereRouting = (() => {
     try {
       // Identifiant demandé par FOSSGIS pour les applications publiques.
       const d = await recuperer(url, { headers: { 'X-Client-Id': 'alix09112000.github.io/repere-ci' } }, signal);
-      return validerReponse(d, o);
+      return avecEtapes(validerReponse(d, o), etapes);
     } catch (erreur) {
       if (signal && signal.aborted) throw erreur;
       if (!repliOSRMPermis(o)) throw erreur;
-      const p = [depart, arrivee].map(v => Number(v.lng) + ',' + Number(v.lat)).join(';');
-      const u = OSRM_CAR + p + '?overview=full&geometries=geojson&steps=true&alternatives=3';
+      const p = [depart].concat(etapes, [arrivee]).map(v => Number(v.lng) + ',' + Number(v.lat)).join(';');
+      const u = OSRM_CAR + p + '?overview=full&geometries=geojson&steps=true&alternatives=' + (etapes.length ? 'false' : '3');
       const d = await recuperer(u, {}, signal);
-      return validerReponse(Object.assign({}, d, { source: 'OSRM (secours voiture)' }), o);
+      return avecEtapes(validerReponse(Object.assign({}, d, { source: 'OSRM (secours voiture)' }), o), etapes);
     }
   }
 
-  return Object.freeze({ options, requeteValhalla, couvert, classer, validerReponse, repliOSRMPermis, calculer, MODES, convertirTransport, decoderPolyline6 });
+  return Object.freeze({ options, requeteValhalla, couvert, classer, validerReponse, repliOSRMPermis, calculer, fusionnerTroncons, MODES, convertirTransport, decoderPolyline6 });
 })();
