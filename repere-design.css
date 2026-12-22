@@ -83,3 +83,48 @@
   background:var(--rm-soft);color:var(--rm-accent-2);border:0;padding:0 18px;
 }
 #trajet .repere-route-steps-toggle{font-size:14px}
+
+/* ---------- Accueil (téléphone) : la carte d'abord, comme Google Maps ----------
+   Recherche en haut, filtres dessous, boutons ronds à droite. La marque
+   n'occupe plus une barre entière. */
+@media (max-width:899px){
+  #scrCarte .repere-topbar{
+    top:calc(env(safe-area-inset-top) + 118px);left:auto;right:12px;width:auto;height:auto;
+    padding:0;background:none;box-shadow:none;border:0;backdrop-filter:none;border-radius:0;
+  }
+  #scrCarte .repere-brand{display:none}
+  #scrCarte .repere-topbar .repere-layers-trigger{
+    width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;justify-content:center;
+    background:#fff;border:0;box-shadow:0 4px 14px rgba(10,40,50,.16);color:var(--rm-ink);
+  }
+  #scrCarte .repere-topbar .repere-layers-trigger span{display:none}
+  #scrCarte .repere-country-button{
+    top:calc(env(safe-area-inset-top) + 170px);right:12px;width:44px;height:44px;min-height:44px;
+    padding:0;border-radius:50%;justify-content:center;border:0;background:#fff;
+    box-shadow:0 4px 14px rgba(10,40,50,.16);color:var(--rm-ink);
+  }
+  #scrCarte .repere-country-button span{display:none}
+  #scrCarte .chercher{top:calc(env(safe-area-inset-top) + 10px);height:52px;border-radius:26px;border:0;
+    box-shadow:0 4px 16px rgba(10,40,50,.16)}
+  #scrCarte .chercher input{font-size:16px}
+  #scrCarte .chercher button#btnChercher{background:none;color:var(--rm-accent);box-shadow:none}
+  #scrCarte .chercher button#btnChercher svg{stroke:currentColor}
+  #scrCarte .suggest{top:calc(env(safe-area-inset-top) + 68px);z-index:900}
+  #scrCarte .filtres{top:calc(env(safe-area-inset-top) + 68px)}
+  #scrCarte .filtres .chip{box-shadow:0 2px 8px rgba(10,40,50,.12);border:0}
+}
+/* Doublons de la feuille du bas : retirés. Le compteur ne reste que s'il dit
+   quelque chose d'utile (erreur, alertes, hors zone). */
+#scrCarte .repere-map-context{display:none}
+#scrCarte .etat.repere-etat-compte{display:none}
+.repere-sheet-heading p{display:none}
+.repere-explore-actions .cta,.feuille-bas .cta{white-space:nowrap}
+.feuille-bas .duo b{white-space:nowrap}
+.feuille-bas .duo .repere-icone{display:inline-flex}
+
+/* « Pour le livreur » : pas d'image cassée, un vrai bouton pour la photo. */
+dialog.repere-details-livraison [hidden]{display:none !important}
+dialog.repere-details-livraison img{max-width:100%;border-radius:12px;margin:6px 0}
+dialog.repere-details-livraison .repere-dl-photo{position:relative;display:inline-flex !important;width:auto;justify-content:center;align-items:center;min-height:40px;padding:0 16px;margin:6px 0;
+  border-radius:999px;background:var(--rm-soft);color:var(--rm-accent-2);font-weight:700;font-size:14px;cursor:pointer}
+.repere-dl-photo input{position:absolute;inset:0;opacity:0;cursor:pointer}

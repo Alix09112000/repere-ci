@@ -942,10 +942,12 @@ window.infirmerAlerte = async (id) => {
 function majEtat() {
   const horsCI = !carteDansCI();
   const bouts = [horsCI ? 'Repères disponibles en Côte d’Ivoire, à Lomé et à Dakar'
-    : (S.nbLieux === null ? 'Repères indisponibles — toucher pour réessayer' : S.nbLieux + ' repères')];
+    : (S.nbLieux === null ? 'Repères indisponibles — toucher pour réessayer' : S.nbLieux + (S.nbLieux > 1 ? ' repères' : ' repère'))];
   if (S.alertes.length) bouts.push(S.alertes.length + ' alerte' + (S.alertes.length > 1 ? 's' : ''));
   const el = $('carteEtat');
   el.textContent = bouts.join(' · ');
+  // Un simple compteur n'apporte rien sur la carte : on le cache.
+  el.classList.toggle('repere-etat-compte', !horsCI && S.nbLieux !== null && !S.alertes.length);
   el.style.color = S.alertes.length ? 'var(--accent)' : 'var(--ink-70)';
   el.style.cursor = !horsCI && S.nbLieux === null ? 'pointer' : '';
   el.style.textDecoration = !horsCI && S.nbLieux === null ? 'underline' : 'none';
@@ -2658,7 +2660,7 @@ async function ouvrirDetailsLivraison(lieu) {
     '<textarea id="dlIndication" maxlength="280" rows="3" placeholder="Ex. maison bleue derrière la mosquée, portail noir"></textarea>' +
     '<label>Photo du portail</label>' +
     '<img id="dlApercu" alt="Photo du portail" hidden/>' +
-    '<input type="file" id="dlPhoto" accept="image/*" capture="environment"/>' +
+    '<label class="repere-dl-photo"><input type="file" id="dlPhoto" accept="image/*" capture="environment"/><span>Ajouter une photo</span></label>' +
     '<button type="button" class="chip dim" id="dlRetirer" hidden>Retirer la photo</button>' +
     '<p class="sub">Visible par toute personne qui a ce code. N\u2019y mets pas ton numéro.</p>' +
     '<div class="row"><button type="button" class="chip dim" id="dlAnnuler">Annuler</button>' +
