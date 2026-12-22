@@ -1118,8 +1118,10 @@ test('carte : plus de ronds numérotés, un toucher sur un lieu ouvre sa fiche',
     assert.equal(await p.evaluate(()=>{coucheLieux.setLieux([{nom:'Marché d’Aẹ مسجد',lat:5.3253,lng:-4.0213}]);const n=coucheLieux._donnees.features[0].properties.nom;chargerLieux();return n;}),"Marché d'Ae");
     await p.waitForFunction(()=>coucheLieux.nombre()===40&&map._gl.queryRenderedFeatures({layers:['repere-lieux-points']}).length>5);
     assert.equal(await p.evaluate(()=>map._gl.getStyle().layers.some((l)=>/grappes|nombres/.test(l.id))),false);
+    // Le point de ma position recouvre certains lieux : on en prend un dégagé.
     const pos=await p.evaluate(()=>{const g=map._gl,r=g.getCanvas().getBoundingClientRect();
-      const f=g.queryRenderedFeatures({layers:['repere-lieux-points']}).map((x)=>g.project(x.geometry.coordinates)).find((q)=>q.y>200&&q.y<550&&q.x>30&&q.x<300);return {x:f.x+r.left,y:f.y+r.top};});
+      const f=g.queryRenderedFeatures({layers:['repere-lieux-points']}).map((x)=>g.project(x.geometry.coordinates)).find((q)=>q.y>200&&q.y<550&&q.x>30&&q.x<300&&
+        document.elementFromPoint(q.x+r.left,q.y+r.top)===g.getCanvas());return {x:f.x+r.left,y:f.y+r.top};});
     await p.mouse.click(pos.x,pos.y);
     await p.waitForSelector('#feuille.on.lieu');
     assert.match(await p.textContent('#fTitre'),/^Lieu \d+$/);
