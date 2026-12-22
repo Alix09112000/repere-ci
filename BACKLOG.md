@@ -68,7 +68,7 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 
 | ID | Tâche | Prio | Statut | Critères d'acceptation | Tests | Dépend de | Commit / PR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| NAV-01 | Mode moto (Valhalla `motorcycle`) | P1 | À faire | Itinéraire moto calculé et affiché | Tests de requête | — | — |
+| NAV-01 | Mode moto (Valhalla `motorcycle`) | P1 | Testé (v75, données d’exemple ; essai réel à faire) | Itinéraire moto calculé et affiché | Tests de requête | — | — |
 | NAV-02 | Guidage vocal et recalcul testés sur appareils réels | P1 | À faire | Essai terrain documenté | Manuel | — | — |
 | NAV-03 | Mention explicite « durée sans trafic » | P1 | À faire | Libellé affiché sous chaque durée | Test UI | — | — |
 

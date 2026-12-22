@@ -24,7 +24,7 @@ const fixture = { routes: [route(4200,500),route(3400,650),route(5000,800)] };
 
 test('modes voiture, vélo, pied transmis à Valhalla', () => {
   const moteurTest = moteur(async () => ({ok:true,json:async()=>fixture}));
-  for (const [mode,costing] of Object.entries({voiture:'auto',velo:'bicycle',pied:'pedestrian'})) {
+  for (const [mode,costing] of Object.entries({voiture:'auto',moto:'motorcycle',velo:'bicycle',pied:'pedestrian'})) {
     const payload = moteurTest.requeteValhalla(origine,destination,{mode});
     assert.equal(payload.costing,costing);
     assert.equal(payload.format,'osrm');
@@ -246,4 +246,12 @@ test('transports : propositions différentes gardées, variante en échec ignor�
   const m = moteur(async () => { const k = ++n; if (k === 3) return { ok: false, status: 500, json: async () => ({}) }; return { ok: true, json: async () => (k === 2 ? autre : REP_TRANSPORT) }; });
   const r = await m.calculer(origine, destination, { mode: 'transport' });
   assert.equal(JSON.stringify(r.routes.map((x) => x.variante)), JSON.stringify(['recommande', 'correspondances']));
+});
+
+test('moto : préférences routières transmises, comme en voiture', () => {
+  const m = moteur(async()=>({ok:true,json:async()=>fixture}));
+  const r = m.requeteValhalla(origine,destination,{mode:'moto',autoroutes:'eviter',sansPeage:true});
+  assert.equal(r.costing_options.motorcycle.use_highways,0);
+  assert.equal(r.costing_options.motorcycle.use_tolls,0);
+  assert.equal(m.requeteValhalla(origine,destination,{mode:'velo',autoroutes:'eviter'}).costing_options.bicycle.use_highways,undefined);
 });

@@ -1031,14 +1031,18 @@ function lireOptionsTrajet() {
 }
 function ajusterOptionsTrajet() {
   const o = lireOptionsTrajet();
-  $('routeOptionsVoiture').hidden = o.mode !== 'voiture' || !$('routeOptionsVoiture').open;
+  $('routeOptionsVoiture').hidden = !['voiture', 'moto'].includes(o.mode) || !$('routeOptionsVoiture').open;
   $('tcFiltres').hidden = o.mode !== 'transport';
   $('btnQuand').hidden = o.mode !== 'transport' && !Quand.type;
-  const noms = { voiture:'Voiture', velo:'Vélo', pied:'À pied', transport:'Transports en commun' };
+  const noms = { voiture:'Voiture', moto:'Moto', velo:'Vélo', pied:'À pied', transport:'Transports en commun' };
   $('tTitre').textContent = noms[o.mode];
   $('trajet').dataset.mode = o.mode;
+  // Cinq modes ne tiennent pas sur un petit écran : garder le mode choisi visible.
+  const choisi = document.querySelector('input[name="routeMode"]:checked'), bande = choisi && choisi.closest('.repere-mode-options');
+  if (bande) bande.scrollLeft = choisi.parentElement.offsetLeft - (bande.clientWidth - choisi.parentElement.offsetWidth) / 2;
   const libelleTraces = {
     voiture: 'Tracé routier continu — voiture',
+    moto: 'Tracé routier continu — moto',
     velo: 'Tracé bleu segmenté — vélo',
     pied: 'Tracé orange pointillé — à pied',
     transport: 'Tracé violet — marche et transports en commun'
@@ -1046,9 +1050,16 @@ function ajusterOptionsTrajet() {
   $('repereRouteVisualDescription').textContent = libelleTraces[o.mode];
   $('routeModeInfo').textContent = '';
 }
+try {
+  if (localStorage.getItem('repere-vehicule') === 'moto') document.querySelector('input[name="routeMode"][value="moto"]').checked = true;
+} catch (err) { /* stockage refusé : voiture par défaut */ }
 $('repereRoutingControls').addEventListener('change', (e) => {
   if (e.target.closest && e.target.closest('.repere-tc-filtres')) return; // tri local, sans recalcul
   if (Nav.actif) return; // ne jamais changer de mode pendant le guidage
+  if (e.target.name === 'routeMode' && ['voiture', 'moto'].includes(e.target.value)) {
+    // Un livreur à moto ne doit pas rechoisir son véhicule à chaque trajet.
+    try { localStorage.setItem('repere-vehicule', e.target.value); } catch (err) { /* stockage refusé */ }
+  }
   ajusterOptionsTrajet();
   if (!derniereDestination) return;
   // Grouper les changements successifs pour ne pas solliciter le service public.
@@ -1248,6 +1259,11 @@ function etatSignalGPS(message, quality) {
    Les couleurs et pointillés ne prétendent pas mesurer le trafic. */
 const STYLES_PAR_MODE = Object.freeze({
   voiture: Object.freeze({
+    couleur: '#087F68', epaisseur: 8, cap: 'round', dash: null,
+    parcoure: '#58756C', halo: 13, animation: true
+  }),
+  // La moto roule sur les mêmes routes que la voiture : même tracé continu.
+  moto: Object.freeze({
     couleur: '#087F68', epaisseur: 8, cap: 'round', dash: null,
     parcoure: '#58756C', halo: 13, animation: true
   }),
@@ -1752,7 +1768,7 @@ function estimerAutresModes(depart, dest, modeActuel, routeActuelle, etapes) {
   if (routeActuelle) poser(modeActuel, routeActuelle.duration);
   setTimeout(() => {
     if (signal.aborted) return;
-    ['voiture', 'velo', 'pied', 'transport'].filter((m) => m !== modeActuel).forEach((mode) => {
+    ['voiture', 'moto', 'velo', 'pied', 'transport'].filter((m) => m !== modeActuel).forEach((mode) => {
       RepereRouting.calculer(depart, dest, { mode, estimation: true, etapes }, signal)
         .then((r) => { if (!signal.aborted) poser(mode, r.routes[0] && r.routes[0].duration); })
         .catch(() => {});

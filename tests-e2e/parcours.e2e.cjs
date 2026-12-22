@@ -860,3 +860,21 @@ test('guidage : boussole, voix, autres itinéraires avec leur écart',async()=>{
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('mode moto : profil motorcycle demandé, options de conduite, véhicule retenu',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS});
+  try{
+    const p=b.page, vus=[];
+    p.on('request',(r)=>{if(/valhalla/.test(r.url()))vus.push(JSON.parse(new URL(r.url()).searchParams.get('json')).costing);});
+    await p.evaluate(()=>tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody'));
+    await fichePrete(p);
+    vus.length=0;
+    await p.click('.repere-mode-options label:has(input[value="moto"])');
+    await p.waitForFunction(()=>document.getElementById('tTitre').textContent==='Moto'&&!document.querySelector('#trajet.calcul'));
+    assert.equal(vus[0],'motorcycle');
+    assert.ok(await p.isVisible('#btnOptionsTrajet'));
+    await p.reload(); await p.waitForFunction(()=>typeof lireOptionsTrajet==='function');
+    assert.equal(await p.evaluate(()=>lireOptionsTrajet().mode),'moto');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

@@ -1,5 +1,5 @@
 /* Repère Maps V5 — routage multimodal.
-   Valhalla : moteur OSM avec profils auto / bicycle / pedestrian.
+   Valhalla : moteur OSM avec profils auto / motorcycle / bicycle / pedestrian.
    1) Notre instance Valhalla (Railway) pour la Côte d'Ivoire, le Togo,
       le Sénégal et la Gambie ;
    2) sinon le service public de démonstration FOSSGIS (capacité limitée,
@@ -20,6 +20,8 @@ const RepereRouting = (() => {
   const OSRM_CAR = 'https://router.project-osrm.org/route/v1/driving/';
   const MODES = Object.freeze({
     voiture: { costing: 'auto', libelle: 'Voiture' },
+    // Même profil que l'API pour les livreurs : grands axes et voies rapides permis.
+    moto: { costing: 'motorcycle', libelle: 'Moto' },
     velo: { costing: 'bicycle', libelle: 'Vélo' },
     pied: { costing: 'pedestrian', libelle: 'À pied' },
     // Marche + bus SOTRA, bateaux-bus, gbaka, woro-woro (GTFS Abidjan sur notre serveur).
@@ -28,15 +30,16 @@ const RepereRouting = (() => {
   const PARAMETRES = Object.freeze({
     mode: 'voiture', critere: 'rapide', autoroutes: 'normal', sansPeage: false
   });
+  const motorise = (mode) => mode === 'voiture' || mode === 'moto';
   const prend = (objet, liste, defaut) => liste.includes(objet) ? objet : defaut;
 
   function options(entree) {
     const v = Object.assign({}, PARAMETRES, entree || {});
     const mode = prend(v.mode, Object.keys(MODES), PARAMETRES.mode);
     const critere = prend(v.critere, ['rapide', 'court', 'alternatives'], PARAMETRES.critere);
-    const autoroutes = mode === 'voiture'
+    const autoroutes = motorise(mode)
       ? prend(v.autoroutes, ['normal', 'eviter', 'favoriser'], 'normal') : 'normal';
-    return { mode, critere, autoroutes, sansPeage: mode === 'voiture' && v.sansPeage === true };
+    return { mode, critere, autoroutes, sansPeage: motorise(mode) && v.sansPeage === true };
   }
 
   function validPoint(p) {
@@ -98,10 +101,10 @@ const RepereRouting = (() => {
     // Valhalla ignore use_highways et use_tolls avec shortest=true.
     // S'il y a une préférence routière, garder celle-ci et choisir le
     // plus court parmi les alternatives réellement renvoyées.
-    const contrainteAuto = o.mode === 'voiture' &&
+    const contrainteAuto = motorise(o.mode) &&
       (o.autoroutes !== 'normal' || o.sansPeage);
     if (o.critere === 'court' && !contrainteAuto) preference.shortest = true;
-    if (o.mode === 'voiture') {
+    if (motorise(o.mode)) {
       preference.use_highways = o.autoroutes === 'eviter' ? 0
         : o.autoroutes === 'favoriser' ? 1 : 0.5;
       if (o.sansPeage) preference.use_tolls = 0;
@@ -212,7 +215,7 @@ const RepereRouting = (() => {
     const c = options(choix);
     // Ne JAMAIS remplacer un itinéraire vélo/piéton ou « sans autoroute »
     // par un itinéraire voiture standard : ce serait trompeur.
-    return c.mode === 'voiture' && c.critere === 'rapide' &&
+    return motorise(c.mode) && c.critere === 'rapide' &&
       c.autoroutes === 'normal' && !c.sansPeage;
   }
 

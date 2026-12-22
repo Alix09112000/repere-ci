@@ -5,6 +5,7 @@
 const Icones = (() => {
   'use strict';
   const TRACES = {
+  "moto": "<circle cx=\"5\" cy=\"16.5\" r=\"3.3\" /> <circle cx=\"19\" cy=\"16.5\" r=\"3.3\" /> <path d=\"M8.3 16.5h4.2l4-5.5M5 13.2c2.6-.6 4 .8 4.6 2M3.5 10h5l2 1.5h6M19 16.5L15.5 6.5H13\" />",
   "sliders": "<path d=\"M4 7h9M19 7h1M4 17h3M13 17h7\" /> <circle cx=\"16\" cy=\"7\" r=\"2.6\" /> <circle cx=\"10\" cy=\"17\" r=\"2.6\" />",
   "partager": "<path d=\"M12 15V3.5M7.8 7.5L12 3.3l4.2 4.2\" /> <path d=\"M8 11H6v9.5h12V11h-2\" />",
   "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" /> <path d=\"M15.4 15.4L21 21\" />",

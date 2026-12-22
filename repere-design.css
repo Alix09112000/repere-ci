@@ -488,3 +488,6 @@ body:has(#trajet.on) .toast{bottom:calc(env(safe-area-inset-bottom) + 20px);z-in
 #trajet[data-mode="transport"] .repere-route-parameters > *{flex:none}
 #trajet .repere-tc-filtres{flex-wrap:nowrap}
 #trajet .repere-quand{white-space:nowrap}
+
+#trajet .repere-mode-options label > span{padding:0 8px}
+#trajet .repere-mode-options{position:relative}
