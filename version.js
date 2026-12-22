@@ -12,7 +12,28 @@
    sans le savoir. */
 (function () {
   'use strict';
-  window.REPERE_VERSION = '81';
+  window.REPERE_VERSION = '82';
+
+  /* Page et fichiers de versions différentes : pendant une mise en ligne, le
+     serveur peut donner l'ancienne page avec les nouveaux scripts, et l'appli
+     planterait. On s'arrête là et on recharge, le temps qu'il se mette d'accord. */
+  const MELANGE = 'repere-melange', script = document.currentScript;
+  const attendue = script && script.src ? new URL(script.src).searchParams.get('v') : null;
+  try {
+    const essais = Number(sessionStorage.getItem(MELANGE)) || 0;
+    if (attendue && attendue !== window.REPERE_VERSION && essais < 5) {
+      sessionStorage.setItem(MELANGE, String(essais + 1));
+      const info = document.createElement('div');
+      info.className = 'repere-maj';
+      info.setAttribute('role', 'status');
+      info.textContent = 'Mise à jour en cours…';
+      if (document.body) document.body.appendChild(info);
+      setTimeout(() => location.reload(), 1500 * (essais + 1));
+      window.stop();
+      return;
+    }
+    if (attendue === window.REPERE_VERSION) sessionStorage.removeItem(MELANGE);
+  } catch (e) { /* stockage indisponible : on continue sans recharger */ }
 
   const CLE = 'repere-maj-tentee';
   let bandeau = null;

@@ -1007,3 +1007,35 @@ test('« Tout effacer sur cet appareil » retire domicile, trajets récents et r
     assert.equal(await p.evaluate(()=>RaccourcisTrajet.lire('domicile')),null);
   }finally{await b.fermer();}
 });
+
+test('ancienne page avec nouveaux fichiers : l’appli recharge au lieu de planter',async()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const page=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+  let sert=0;
+  // Première réponse : la page demande une autre version que celle des fichiers.
+  const b=await ouvrir({fichiers:{'/index.html':()=>(++sert===1?page.replace(/version\.js\?v=\d+/,'version.js?v=1'):page)},pret:'typeof map!=="undefined"'});
+  try{
+    await b.page.waitForFunction(()=>typeof MonRepere!=='undefined');
+    assert.equal(sert,2);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('lien d’un partenaire : une visite par jour, sans identifiant, adresse nettoyée',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.addInitScript(()=>{window.REPERE_MESURE_TEST=true;});
+    const lire=()=>b.appels.filter((a)=>a.chemin==='/mesure').map((a)=>JSON.parse(a.corps));
+    await p.goto(new URL('/?de=Ghotica',p.url()).href);
+    await p.waitForFunction(()=>typeof Mesure!=='undefined'&&!location.search);
+    await p.waitForTimeout(600);
+    assert.deepEqual(lire(),[{genre:'visite',origine:'ghotica'},{genre:'nouveau',origine:'ghotica'}]);
+    await p.reload();
+    await p.waitForFunction(()=>typeof Mesure!=='undefined');
+    await p.waitForTimeout(400);
+    assert.equal(lire().length,2,'une seule visite comptée par jour');
+    await p.evaluate(()=>Mesure.compter('repere'));
+    assert.deepEqual(lire()[2],{genre:'repere',origine:'ghotica'});
+  }finally{await b.fermer();}
+});

@@ -71,7 +71,7 @@ const MonRepere = (() => {
       // Gardé à part : l'effacement doit le retrouver même retiré d'Enregistrés.
       if (!compte) Store.ecrire('mesCodes', [...new Set([a.geocode, ...Store.lire('mesCodes', [])])]);
       $('toast').classList.remove('on');
-      if (a.nouveau !== false && !avant) Points.crediter('repere');
+      if (a.nouveau !== false && !avant) { Points.crediter('repere'); Mesure.compter('repere'); }
       allerA('scrPartager');
       habiller();
     } catch (e) {
@@ -144,7 +144,7 @@ const MonRepere = (() => {
     montrer('pret');
   }
   const texte = () => Partage.texte(courant.geocode, courant.phrase, courant.note, S.user && S.user.nom, courant.nom);
-  const noter = (canal) => Lieux.noterPartage({ geocode: courant.geocode, phrase: courant.note || courant.phrase, nom: courant.nom, canal });
+  const noter = (canal) => Mesure.compter('partage') && Lieux.noterPartage({ geocode: courant.geocode, phrase: courant.note || courant.phrase, nom: courant.nom, canal });
 
   function brancher() {
     $('btnCapturer').addEventListener('click', placer);
