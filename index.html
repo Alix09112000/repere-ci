@@ -15,16 +15,16 @@
 <title>RepèreMaps — Afrique de l’Ouest</title>
 <link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="vendor/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=71"/>
-<link rel="stylesheet" href="repere-maps.css?v=71"/>
-<link rel="stylesheet" href="repere-v8.css?v=71"/>
-<link rel="stylesheet" href="repere-v8-2.css?v=71"/>
-<link rel="stylesheet" href="repere-refonte.css?v=71"/>
+<link rel="stylesheet" href="repere.css?v=72"/>
+<link rel="stylesheet" href="repere-maps.css?v=72"/>
+<link rel="stylesheet" href="repere-v8.css?v=72"/>
+<link rel="stylesheet" href="repere-v8-2.css?v=72"/>
+<link rel="stylesheet" href="repere-refonte.css?v=72"/>
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow-y:auto}
 #tabs button[data-scr="scrContribution"] svg,#tabs button[data-scr="scrLieux"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-</style><link rel="stylesheet" href="repere-west-africa.css?v=71">
-<link rel="stylesheet" href="repere-design.css?v=71"/>
+</style><link rel="stylesheet" href="repere-west-africa.css?v=72">
+<link rel="stylesheet" href="repere-design.css?v=72"/>
 </head>
 <body>
 <div id="app">
@@ -503,12 +503,13 @@
   <div class="repere-mode-picker" id="repereRoutingControls" aria-label="Options de trajet">
     <fieldset class="repere-mode-options">
       <legend>Mode de déplacement</legend>
-      <label><input type="radio" name="routeMode" value="voiture" checked/><span><span class="repere-icone" data-icone="car" data-taille="16" aria-hidden="true"></span> Voiture</span></label>
-      <label><input type="radio" name="routeMode" value="velo"/><span><span class="repere-icone" data-icone="bike" data-taille="16" aria-hidden="true"></span> Vélo</span></label>
-      <label><input type="radio" name="routeMode" value="pied"/><span><span class="repere-icone" data-icone="footprints" data-taille="16" aria-hidden="true"></span> À pied</span></label>
-      <label><input type="radio" name="routeMode" value="transport"/><span><span class="repere-icone" data-icone="bus" data-taille="16" aria-hidden="true"></span> Transports</span></label>
+      <label><input type="radio" name="routeMode" value="voiture" checked/><span><span class="repere-icone" data-icone="car" data-taille="16" aria-hidden="true"></span> Voiture<small class="repere-mode-duree" data-mode="voiture"></small></span></label>
+      <label><input type="radio" name="routeMode" value="velo"/><span><span class="repere-icone" data-icone="bike" data-taille="16" aria-hidden="true"></span> Vélo<small class="repere-mode-duree" data-mode="velo"></small></span></label>
+      <label><input type="radio" name="routeMode" value="pied"/><span><span class="repere-icone" data-icone="footprints" data-taille="16" aria-hidden="true"></span> À pied<small class="repere-mode-duree" data-mode="pied"></small></span></label>
+      <label><input type="radio" name="routeMode" value="transport"/><span><span class="repere-icone" data-icone="bus" data-taille="16" aria-hidden="true"></span> Transports<small class="repere-mode-duree" data-mode="transport"></small></span></label>
     </fieldset>
     <div class="repere-route-parameters">
+      <button type="button" id="btnQuand" class="repere-quand" hidden aria-haspopup="dialog"><span class="repere-icone" data-icone="clock" data-taille="16" aria-hidden="true"></span><span id="quandLibelle">Départ maintenant</span><span aria-hidden="true">▾</span></button>
       <details id="routeOptionsVoiture" class="repere-road-options">
         <summary>Options de conduite</summary>
         <label for="routeAutoroutes">Autoroutes
@@ -536,8 +537,8 @@
     <p class="repere-route-meta"><span id="tDistance">—</span><span class="pt" aria-hidden="true">·</span><span>Arrivée <span id="tArrivee">—</span></span><span class="repere-route-signaux" id="tSignaux" hidden></span></p>
   </div>
   <p class="repere-route-hint" id="tResume" hidden></p>
-  <div class="repere-transport" id="tTransport" hidden></div>
   <div class="repere-route-alternatives" id="tAlternatives" role="group" aria-label="Itinéraires alternatifs" hidden></div>
+  <div class="repere-transport" id="tTransport" hidden></div>
   <div class="repere-route-actions">
     <button class="cta" id="btnDemarrer"><span class="repere-icone" data-icone="navigation" data-taille="18" aria-hidden="true"></span><span>Démarrer</span></button>
     <button class="cta out" id="btnPartagerTrajet" aria-label="Partager ce trajet en direct"><span class="repere-icone" data-icone="share-2" data-taille="18" aria-hidden="true"></span><span>Partager</span></button>
@@ -573,29 +574,45 @@
   </div>
 </div>
 
+<dialog id="dlgQuand" class="repere-dlg-quand" aria-labelledby="dlgQuandTitre">
+  <form method="dialog">
+    <h3 id="dlgQuandTitre">Quand partez-vous ?</h3>
+    <div class="repere-seg" role="radiogroup">
+      <label><input type="radio" name="quandType" value="0" checked/><span>Maintenant</span></label>
+      <label><input type="radio" name="quandType" value="1"/><span>Partir à</span></label>
+      <label><input type="radio" name="quandType" value="2"/><span>Arriver à</span></label>
+    </div>
+    <div class="repere-quand-choix" id="quandChoix">
+      <select id="quandJour" aria-label="Jour"><option value="0">Aujourd’hui</option><option value="1">Demain</option></select>
+      <input type="time" id="quandHeure" aria-label="Heure" step="300"/>
+    </div>
+    <p class="repere-quand-note">Heure d’Abidjan</p>
+    <div class="repere-quand-actions"><button value="annuler" class="cta out">Annuler</button><button value="ok" id="quandOk" class="cta">Valider</button></div>
+  </form>
+</dialog>
 <script src="vendor/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
 <!-- Fond de carte vectoriel (MapLibre dans Leaflet) : INF-05 / CAR-02 -->
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="vendor/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
-<script src="version.js?v=71"></script>
-<script src="repere-erreurs.js?v=71"></script>
-<script src="repere-icones.js?v=71"></script>
-<script src="repere-api.js?v=71"></script>
+<script src="version.js?v=72"></script>
+<script src="repere-erreurs.js?v=72"></script>
+<script src="repere-icones.js?v=72"></script>
+<script src="repere-api.js?v=72"></script>
 <script src="vendor/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-<script src="repere-carte.js?v=71"></script>
-<script src="repere-lieux-gl.js?v=71"></script>
-<script src="repere-routing.js?v=71"></script>
-<script src="repere-voies.js?v=71"></script>
-<script src="repere-poi.js?v=71"></script>
-<script src="repere-satellite-config.js?v=71"></script>
-    <script src="repere-app.js?v=71"></script>
-<script src="repere-trajets.js?v=71"></script>
-<script src="repere-contribuer.js?v=71"></script>
-<script src="repere-simulation.js?v=71"></script>
-<script src="repere-maps.js?v=71"></script>
-<script src="repere-3d.js?v=71"></script>
-    <script src="repere-satellite.js?v=71"></script>
+<script src="repere-carte.js?v=72"></script>
+<script src="repere-lieux-gl.js?v=72"></script>
+<script src="repere-routing.js?v=72"></script>
+<script src="repere-voies.js?v=72"></script>
+<script src="repere-poi.js?v=72"></script>
+<script src="repere-satellite-config.js?v=72"></script>
+    <script src="repere-app.js?v=72"></script>
+<script src="repere-trajets.js?v=72"></script>
+<script src="repere-contribuer.js?v=72"></script>
+<script src="repere-simulation.js?v=72"></script>
+<script src="repere-maps.js?v=72"></script>
+<script src="repere-3d.js?v=72"></script>
+    <script src="repere-satellite.js?v=72"></script>
 <script>
   // Coque hors-ligne / installation sur l'écran d'accueil. N'importe jamais
   // les réponses de l'API — voir sw.js.
@@ -658,6 +675,6 @@ if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();eve
  setState('compact');
 })();
 </script>
-<script src="repere-west-africa.js?v=71"></script>
+<script src="repere-west-africa.js?v=72"></script>
 </body>
 </html>

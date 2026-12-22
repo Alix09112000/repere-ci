@@ -213,8 +213,29 @@ test('transports : seulement notre serveur, requête multimodale à l’heure du
   const urls = [];
   const m = moteur(async (url) => { urls.push(decodeURIComponent(url)); return { ok: true, json: async () => REP_TRANSPORT }; });
   const r = await m.calculer(origine, destination, { mode: 'transport' });
-  assert.equal(urls.length, 1);
-  assert.match(urls[0], /railway\.app\/route\?json=.*"costing":"multimodal".*"date_time":\{"type":0\}/);
+  // Trois variantes (meilleur, moins de correspondances, moins de marche), toutes vers notre serveur.
+  assert.equal(urls.length, 3);
+  urls.forEach((u) => assert.match(u, /railway\.app\/route\?json=.*"costing":"multimodal".*"date_time":\{"type":0\}/));
+  assert.match(urls[1], /"use_transfers":0/);
+  assert.match(urls[2], /"transit_start_end_max_distance":800/);
   assert.equal(r.transport, true);
+  // Mêmes lignes dans le même ordre : une seule proposition gardée.
+  assert.equal(r.routes.length, 1);
   assert.equal(r.routes[0].segments.length, 4);
+});
+
+test('transports : partir à / arriver à une heure choisie', async () => {
+  const urls = [];
+  const m = moteur(async (url) => { urls.push(decodeURIComponent(url)); return { ok: true, json: async () => REP_TRANSPORT }; });
+  await m.calculer(origine, destination, { mode: 'transport', quand: { type: 2, value: '2026-12-23T08:00' } });
+  assert.match(urls[0], /"date_time":\{"type":2,"value":"2026-12-23T08:00"\}/);
+});
+
+test('transports : propositions différentes gardées, variante en échec ignorée', async () => {
+  let n = 0;
+  const autre = JSON.parse(JSON.stringify(REP_TRANSPORT));
+  autre.trip.legs[0].maneuvers[2].transit_info.short_name = '801';
+  const m = moteur(async () => { const k = ++n; if (k === 3) return { ok: false, status: 500, json: async () => ({}) }; return { ok: true, json: async () => (k === 2 ? autre : REP_TRANSPORT) }; });
+  const r = await m.calculer(origine, destination, { mode: 'transport' });
+  assert.equal(JSON.stringify(r.routes.map((x) => x.variante)), JSON.stringify(['recommande', 'correspondances']));
 });
