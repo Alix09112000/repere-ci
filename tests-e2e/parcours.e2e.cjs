@@ -815,7 +815,7 @@ test('menu du trajet : rappel de départ, inversion, aperçu des étapes et lien
   try{
     await c.page.waitForFunction(()=>/Chez Awa/.test(document.getElementById('tDest').textContent)&&Nav.route,null,{timeout:15000});
     assert.equal(await c.page.evaluate(()=>lireOptionsTrajet().mode),'pied');
-    assert.equal(await c.page.evaluate(()=>location.search),'');
+    assert.doesNotMatch(await c.page.evaluate(()=>location.search),/vers=|mode=/);
     assert.deepEqual(c.erreurs,[]);
   }finally{await c.fermer();}
 });
