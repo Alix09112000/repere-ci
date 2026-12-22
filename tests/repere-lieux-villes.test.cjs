@@ -12,11 +12,12 @@ function charger(){
   return new Function(ci+api.slice(d,f)+'; return lieuxDisponibles;')();
 }
 
-test('lieux chargés à Abidjan, Lomé, Dakar ; pas à Bamako ni Paris',()=>{
+test('lieux chargés à Abidjan, Lomé, Dakar, Bamako ; pas en brousse malienne ni à Paris',()=>{
   const ok=charger();
   assert.ok(ok(5.3235,-4.0195));
   assert.ok(ok(6.1319,1.2228));
   assert.ok(ok(14.672,-17.433));
-  assert.ok(!ok(12.6392,-8.0029));
+  assert.ok(ok(12.6392,-8.0029));
+  assert.ok(!ok(17.0,-3.0));
   assert.ok(!ok(48.85,2.35));
 });

@@ -698,3 +698,4 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 .repere-pointage-satellite{position:absolute;right:12px;top:calc(82px + env(safe-area-inset-top));pointer-events:auto;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:var(--rm-ink);font:700 14px/1 var(--font,system-ui);box-shadow:0 3px 12px rgba(10,40,50,.25);cursor:pointer}
 .repere-pointage-satellite[hidden]{display:none}
 .repere-mr-suite .grow{flex:1;min-width:0}
+.repere-pf-ligne .repere-hl-ville{display:block;min-height:32px;padding:0 24px 0 0;text-align:left;text-align-last:left;font-size:16px;color:var(--rm-ink)}

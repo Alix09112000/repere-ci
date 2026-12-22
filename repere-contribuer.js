@@ -263,7 +263,7 @@ const Contribuer = (() => {
         const k = ++n;
         if (v.length < 2) { res.replaceChildren(); return; }
         try {
-          const d = await Api.lieux(v, 8, Geo.derniere);
+          const d = await Api.lieux(v, 8, positionRecherche());
           if (k !== n) return;
           res.replaceChildren();
           (d.lieux || []).forEach((l) => {

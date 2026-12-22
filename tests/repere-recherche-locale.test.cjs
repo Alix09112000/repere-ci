@@ -5,7 +5,7 @@ const lire = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const api = lire('repere-api.js');
 const outils = api.slice(api.indexOf('function normaliserRecherche'), api.indexOf('/* Score de correspondance'));
 const texte = lire('data/abidjan-lieux.txt');
-const L = vm.runInNewContext(outils + lire('repere-recherche-locale.js') + '\nRechercheLocale', { Set, Math, Number, Promise, CarteHorsLigne: { noms: async () => texte } });
+const L = vm.runInNewContext(outils + lire('repere-recherche-locale.js') + '\nRechercheLocale', { Set, Math, Number, Promise, CarteHorsLigne: { noms: async () => [texte] } });
 const index = L.lire(texte), PLATEAU = { lat: 5.3253, lng: -4.0213 };
 const noms = (q, pos) => Array.from(L.chercher(index, q, 12, pos), (x) => x.nom);
 
