@@ -430,6 +430,27 @@ test('repère au virage : « Au niveau de la pharmacie Koro, tourne à droite su
   }finally{await b.fermer();}
 });
 
+test('inondation signalée : le calcul la contourne et le dit',async()=>{
+  const b=await ouvrir({chemin:'index.html?simulation=1',route:ROUTE_VIRAGE,
+    api:{'/signalements/proches':{signalements:[
+      {id:1,type:'inondation',lat:5.3280,lng:-4.0213},
+      {id:2,type:'embouteillage',lat:5.3290,lng:-4.0213}]}}});
+  try{
+    const p=b.page;
+    const urls=[];
+    p.on('request',(r)=>{if(/valhalla/.test(r.url()))urls.push(decodeURIComponent(r.url()));});
+    await p.evaluate(()=>RepereSimulation.placerDepart({lat:5.3253,lng:-4.0213}));
+    await p.evaluate(()=>tracerTrajet({lat:5.3307,lng:-4.0177},'Arrivée'));
+    await p.waitForFunction(()=>Nav.route&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+    // Seule l'inondation est évitée (un embouteillage ne ferme pas la route).
+    const u=urls.find((x)=>x.includes('exclude_locations'));
+    assert.ok(u,'exclude_locations envoyé');
+    assert.match(u,/"exclude_locations":\[\{"lat":5\.328,"lon":-4\.0213\}\]/);
+    assert.match(await p.textContent('#routeModeInfo'),/Évite 1 route signalée/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('écran Trajets : Domicile, recherche, récents et départ choisi',async()=>{
   const LIEUX={lieux:[{nom:'Pharmacie du Plateau',libelle:'Pharmacie',commune:'Plateau',lat:5.3353,lng:-4.0213,distance_m:1100}]};
   const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_NORD,api:{'/lieux':LIEUX}});

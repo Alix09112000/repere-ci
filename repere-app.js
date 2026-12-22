@@ -1353,6 +1353,25 @@ function afficherRoute(route, dest, nom, enGuidage) {
   if (typeof Repere3D !== 'undefined') Repere3D.updateRoute(Nav.route);
 }
 
+/* Routes signalées coupées, inondées ou impraticables entre le départ et
+   l'arrivée (cercle qui couvre les deux, + 2 km). Rien en simulation, sans
+   réseau, ou si le serveur tarde : le calcul ne doit jamais attendre ça. */
+async function signalementsAEviter(a, b) {
+  if (typeof Api === 'undefined' || !Api.alertes || typeof SIGNAUX_A_EVITER === 'undefined') return [];
+  if (!a || !b) return [];
+  const c = { lat: (a.lat + b.lat) / 2, lng: (a.lng + b.lng) / 2 };
+  const rayon = Math.min(20000, Math.round(Nav.distanceM(a, b) / 2 + 2000));
+  try {
+    const r = await Promise.race([
+      Api.alertes(c.lat, c.lng, rayon),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('délai')), 2500))
+    ]);
+    const liste = (r && (r.signalements || r.alertes)) || [];
+    return liste.filter((s) => SIGNAUX_A_EVITER.includes(s.type) &&
+      Number.isFinite(s.lat) && Number.isFinite(s.lng)).map((s) => ({ lat: s.lat, lng: s.lng }));
+  } catch (e) { return []; }
+}
+
 /* Comparaison accessible : sélection d'une route sans appel réseau supplémentaire. */
 function afficherAlternatives(routes, dest, nom) {
   const z = $('tAlternatives');
@@ -1469,7 +1488,9 @@ async function tracerTrajet(dest, nom, options) {
       options: departChoisi ? { depart: departChoisi } : undefined };
   }
   try {
-    const d = await RepereRouting.calculer(p, dest, choix, controleTrajet.signal);
+    const eviter = await signalementsAEviter(p, dest);
+    if (demande !== sequenceTrajet) return;
+    const d = await RepereRouting.calculer(p, dest, Object.assign({}, choix, { eviter }), controleTrajet.signal);
     if (demande !== sequenceTrajet) return;
     if (enGuidage) {
       afficherRoute(d.routes[0], dest, nom, true);
@@ -1487,6 +1508,7 @@ async function tracerTrajet(dest, nom, options) {
       d.source,
       d.routes.length === 1 ? 'Une seule route trouvée' :
         d.routes.length + ' trajets proposés',
+      d.contourne ? 'Évite ' + d.contourne + (d.contourne > 1 ? ' routes signalées' : ' route signalée') : null,
       'Pas de trafic en temps réel'
     ].filter(Boolean).join(' · ');
     // Le guidage part toujours de la position réelle.

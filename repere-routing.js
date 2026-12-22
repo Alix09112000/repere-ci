@@ -75,6 +75,11 @@ const RepereRouting = (() => {
       units: 'km',
       language: 'fr-FR',
       alternates: 3,
+      // Routes signalées coupées, inondées ou impraticables : Valhalla évite les
+      // tronçons qui passent à ces endroits (comme Waze).
+      ...(Array.isArray(choix && choix.eviter) && choix.eviter.length
+        ? { exclude_locations: choix.eviter.slice(0, 50).map((p) => ({ lat: Number(p.lat), lon: Number(p.lng) })) }
+        : {}),
       // Limites de vitesse le long du tracé (annotation maxspeed, km/h).
       filters: { attributes: ['shape_attributes.speed_limit'], action: 'include' }
     };
@@ -86,6 +91,11 @@ const RepereRouting = (() => {
   function sansFiltre(requete) {
     const r = Object.assign({}, requete);
     delete r.filters;
+    return r;
+  }
+  function sansExclusions(requete) {
+    const r = Object.assign({}, requete);
+    delete r.exclude_locations;
     return r;
   }
 
@@ -165,26 +175,36 @@ const RepereRouting = (() => {
 
   async function calculer(depart, arrivee, choix, signal) {
     const o = options(choix);
-    let valhalla = requeteValhalla(depart, arrivee, o);
+    let valhalla = requeteValhalla(depart, arrivee, Object.assign({}, o, { eviter: choix && choix.eviter }));
     if (sansLimites) valhalla = sansFiltre(valhalla);
     if (serveurRepereActif() && couvert(depart) && couvert(arrivee)) {
       try {
-        let d;
+        let d, contourne = !!valhalla.exclude_locations;
         try {
           d = await viaRepere(valhalla, signal);
         } catch (erreur) {
-          if (!/HTTP 400/.test(erreur.message) || !valhalla.filters) throw erreur;
-          sansLimites = true;
-          valhalla = sansFiltre(valhalla);
-          d = await viaRepere(valhalla, signal);
+          if (!/HTTP 400/.test(erreur.message)) throw erreur;
+          // Un signalement posé pile sur le seul accès rend le trajet impossible :
+          // on garde l'itinéraire, sans contournement, plutôt que rien.
+          if (valhalla.exclude_locations) { valhalla = sansExclusions(valhalla); contourne = false; }
+          else if (valhalla.filters) { sansLimites = true; valhalla = sansFiltre(valhalla); }
+          else throw erreur;
+          try { d = await viaRepere(valhalla, signal); }
+          catch (e2) {
+            if (!/HTTP 400/.test(e2.message) || !valhalla.filters) throw e2;
+            sansLimites = true; valhalla = sansFiltre(valhalla);
+            d = await viaRepere(valhalla, signal);
+          }
         }
-        return validerReponse(Object.assign({}, d, { source: 'Valhalla RepèreMaps' }), o);
+        const r = validerReponse(Object.assign({}, d, { source: 'Valhalla RepèreMaps' }), o);
+        r.contourne = contourne ? valhalla.exclude_locations.length : 0;
+        return r;
       } catch (erreur) {
         if (signal && signal.aborted) throw erreur;
         // Serveur indisponible ou trajet hors carte : service public.
       }
     }
-    const url = VALHALLA + '?json=' + encodeURIComponent(JSON.stringify(sansFiltre(valhalla)));
+    const url = VALHALLA + '?json=' + encodeURIComponent(JSON.stringify(sansExclusions(sansFiltre(valhalla))));
     try {
       // Identifiant demandé par FOSSGIS pour les applications publiques.
       const d = await recuperer(url, { headers: { 'X-Client-Id': 'alix09112000.github.io/repere-ci' } }, signal);
