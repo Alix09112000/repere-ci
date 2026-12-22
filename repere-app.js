@@ -65,6 +65,8 @@ document.querySelectorAll('#tabs button').forEach((b) => {
 function allerA(id) {
   // L'onglet « Trajets » n'a pas d'écran propre : il ouvre la recherche d'itinéraire.
   if (!$(id)) return;
+  // Sur ordinateur, le menu reste visible à côté de l'écran Trajets.
+  if (id !== 'trajets' && window.RepereTrajets) RepereTrajets.fermer();
   document.querySelectorAll('.scr').forEach((x) => x.classList.remove('on'));
   $(id).classList.add('on');
   document.querySelectorAll('#tabs button').forEach((x) => {
@@ -334,7 +336,7 @@ function effacerFlecheManoeuvre() {
 function manoeuvreVisible(etape) {
   const m = (etape && etape.maneuver) || {};
   if (!etape || m.type === 'arrive' || m.type === 'depart' || m.type === 'new name') return false;
-  return !((m.type === 'continue' || m.type === 'notification') && (!m.modifier || m.modifier === 'straight'));
+  return !((m.type === 'continuez' || m.type === 'notification') && (!m.modifier || m.modifier === 'straight'));
 }
 function majFlecheManoeuvre(indice, restant) {
   const etape = Nav.route && Nav.route.etapes ? Nav.route.etapes[indice] : null;
@@ -565,10 +567,13 @@ function monterMinimap() {
    mot ne soit coupé. */
 const bandeFiltres = document.createElement('div');
 bandeFiltres.className = 'filtres';
+const ICONES_FILTRES = { pharmacie: 'cross', marche: 'store', ecole: 'graduation-cap', sante: 'stethoscope',
+  commerce: 'shopping-bag', restaurant: 'utensils', station: 'fuel', banque: 'landmark' };
 CATEGORIES.forEach((c) => {
   const b = document.createElement('button');
   b.className = 'chip' + (c.id === S.filtre ? ' acc' : '');
-  b.textContent = c.nom;
+  b.innerHTML = (ICONES_FILTRES[c.id] ? Icones.svg(ICONES_FILTRES[c.id], 16) : '') + '<span></span>';
+  b.querySelector('span').textContent = c.nom;
   b.dataset.cat = c.id;
   b.addEventListener('click', () => {
     S.filtre = c.id;
@@ -1089,13 +1094,13 @@ $('btnRecalculerTrajet').addEventListener('click', () => {
 const OSRM = 'https://router.project-osrm.org/route/v1/driving/';
 
 const MANOEUVRES = {
-  'turn-left': 'Tourne à gauche', 'turn-right': 'Tourne à droite',
-  'turn-sharp left': 'Tourne franchement à gauche', 'turn-sharp right': 'Tourne franchement à droite',
-  'turn-slight left': 'Serre à gauche', 'turn-slight right': 'Serre à droite',
-  'turn-straight': 'Continue tout droit', 'new name-straight': 'Continue tout droit',
-  'depart-straight': 'Démarre', 'arrive-straight': 'Arrivée à destination',
-  'roundabout-straight': 'Au rond-point, continue', 'rotary-straight': 'Au rond-point, continue',
-  'merge-straight': 'Insère-toi', 'fork-left': 'À l\u2019embranchement, à gauche',
+  'turn-left': 'Tournez à gauche', 'turn-right': 'Tournez à droite',
+  'turn-sharp left': 'Tournez franchement à gauche', 'turn-sharp right': 'Tournez franchement à droite',
+  'turn-slight left': 'Serrez à gauche', 'turn-slight right': 'Serrez à droite',
+  'turn-straight': 'Continuez tout droit', 'new name-straight': 'Continuez tout droit',
+  'depart-straight': 'Démarrez', 'arrive-straight': 'Arrivée à destination',
+  'roundabout-straight': 'Au rond-point, continuez', 'rotary-straight': 'Au rond-point, continuez',
+  'merge-straight': 'Insérez-vous', 'fork-left': 'À l\u2019embranchement, à gauche',
   'fork-right': 'À l\u2019embranchement, à droite', 'end of road-left': 'Au bout, à gauche',
   'end of road-right': 'Au bout, à droite'
 };
@@ -1119,16 +1124,16 @@ function direManoeuvre(pas) {
   if (!t) {
     const dir = DIRECTIONS[m.modifier] || '';
     if (m.type === 'roundabout' || m.type === 'rotary')
-      t = 'Au rond-point, prends la ' + (m.exit || 1) + 'e sortie';
-    else if (m.modifier === 'uturn') t = 'Fais demi-tour';
-    else if (m.type === 'on ramp') t = 'Prends la bretelle' + (dir && dir !== 'tout droit' ? ' ' + dir : '');
-    else if (m.type === 'off ramp') t = 'Prends la sortie' + (dir && dir !== 'tout droit' ? ' ' + dir : '');
-    else if (m.type === 'fork') t = 'À l\u2019embranchement, ' + (dir || 'continue');
-    else if (m.type === 'merge') t = 'Insère-toi' + (dir && dir !== 'tout droit' ? ' ' + dir : '');
-    else if (m.type === 'end of road') t = 'Au bout de la route, ' + (dir || 'continue');
-    else if (dir === 'tout droit') t = 'Continue tout droit';
-    else if (dir) t = (m.type === 'turn' ? 'Tourne ' : 'Continue ') + dir;
-    else t = 'Continue';
+      t = 'Au rond-point, prenez la ' + (m.exit || 1) + 'e sortie';
+    else if (m.modifier === 'uturn') t = 'Faites demi-tour';
+    else if (m.type === 'on ramp') t = 'Prenez la bretelle' + (dir && dir !== 'tout droit' ? ' ' + dir : '');
+    else if (m.type === 'off ramp') t = 'Prenez la sortie' + (dir && dir !== 'tout droit' ? ' ' + dir : '');
+    else if (m.type === 'fork') t = 'À l\u2019embranchement, ' + (dir || 'continuez');
+    else if (m.type === 'merge') t = 'Insérez-vous' + (dir && dir !== 'tout droit' ? ' ' + dir : '');
+    else if (m.type === 'end of road') t = 'Au bout de la route, ' + (dir || 'continuez');
+    else if (dir === 'tout droit') t = 'Continuez tout droit';
+    else if (dir) t = (m.type === 'turn' ? 'Tournez ' : 'Continuez ') + dir;
+    else t = 'Continuez';
   }
   const rue = (pas.name || '').trim();
   let phrase = rue ? t + ' sur ' + rue : t;
@@ -1140,7 +1145,7 @@ function direManoeuvre(pas) {
   }
   return phrase;
 }
-// Manœuvres où un repère aide (pas le départ, l'arrivée ni « continue tout droit »).
+// Manœuvres où un repère aide (pas le départ, l'arrivée ni « continuez tout droit »).
 const MANOEUVRES_AVEC_REPERE = ['turn', 'end of road', 'fork', 'off ramp', 'on ramp'];
 function minusculeInitiale(t) {
   return t ? t.charAt(0).toLowerCase() + t.slice(1) : t;
@@ -1205,7 +1210,7 @@ function tronconTrace(debut, fin) {
   return out;
 }
 /* Jusqu'où cadrer : la prochaine manœuvre qui demande d'agir — on saute les
-   simples changements de nom de rue et les « continue tout droit » — plus
+   simples changements de nom de rue et les « continuez tout droit » — plus
    60 m pour voir de quel côté on part. */
 function finCadrage(avance) {
   const e = Nav.route.etapes || [], off = Nav.offsets || [0];
@@ -1213,7 +1218,7 @@ function finCadrage(avance) {
   while (j < e.length - 1) {
     const m = (e[j] && e[j].maneuver) || {};
     const anodin = m.type === 'new name' ||
-      ((m.type === 'continue' || m.type === 'notification') && (!m.modifier || m.modifier === 'straight'));
+      ((m.type === 'continuez' || m.type === 'notification') && (!m.modifier || m.modifier === 'straight'));
     if (!anodin) break;
     j += 1;
   }
@@ -2163,7 +2168,7 @@ const Nav = {
 
   demarrer() {
     if ($('btnDemarrer').disabled) return toast('L’itinéraire n’est pas prêt.');
-    if (!Nav.route) return toast('Choisis d’abord une destination.');
+    if (!Nav.route) return toast('Choisissez d’abord une destination.');
     if (!('geolocation' in navigator)) return toast('Ce téléphone ne donne pas la position.');
 
     Nav.actif = true;
@@ -2467,7 +2472,7 @@ $('btnPartagerTrajet').addEventListener('click', async () => {
     Nav.suiviDernierEnvoi = Date.now();
     majBoutonSuivi();
     window.open(Partage.whatsapp('Je partage ma position en direct.\n' + suiviLien(d.code)), '_blank');
-  } catch (e) { toast('Partage impossible — réessaie.'); }
+  } catch (e) { toast('Partage impossible. Réessayez.'); }
   b.disabled = false;
 });
 $('btnVoix').addEventListener('click', () => {
@@ -2680,7 +2685,7 @@ function afficherEtape(laquelle) {
 $('btnCapturer').addEventListener('click', () => {
   const b = $('btnCapturer');
   b.disabled = true;
-  b.firstChild.textContent = 'Recherche de ta position…';
+  b.firstChild.textContent = 'Recherche de votre position…';
   const fini = () => { b.disabled = false; b.firstChild.textContent = 'Capturer ce point'; };
 
   Geo.obtenir(async (p) => {
@@ -2696,12 +2701,12 @@ $('btnCapturer').addEventListener('click', () => {
       note.style.borderColor = 'var(--accent)';
       note.innerHTML = '<span class="lab acc">Trop imprécis</span>' +
         '<span style="font-size:15px;line-height:1.45">Précision ' + Math.round(p.precision) +
-        ' m. À cette distance, le code désignerait la porte du voisin. Sors sur le pas de ta porte et réessaie.</span>';
+        ' m. À cette distance, le code désignerait la porte du voisin. Sortez sur le pas de votre porte et réessayez.</span>';
       return fini();
     }
     note.style.borderColor = 'var(--ink)';
     note.innerHTML = '<span class="lab">Précision</span>' +
-      '<span style="font-size:15px">' + Math.round(p.precision) + ' m — assez pour désigner ta porte.</span>';
+      '<span style="font-size:15px">' + Math.round(p.precision) + ' m — assez pour désigner votre porte.</span>';
 
     try {
       const [attribution, description] = await Promise.all([
@@ -2901,7 +2906,7 @@ function ouvrirApport(a) {
 
   const note = document.createElement('span');
   note.className = 'sub';
-  note.textContent = 'La position de ton téléphone est jointe. Ne renseigne l\u2019adresse de quelqu\u2019un qu\u2019avec son accord.';
+  note.textContent = 'La position de votre téléphone est jointe. Ne renseignez l\u2019adresse de quelqu\u2019un qu\u2019avec son accord.';
   c.appendChild(note);
 
   const env = document.createElement('button');
@@ -2931,7 +2936,7 @@ function majAlertes() {
   const l = $('listeAlertes');
   $('rAutour').textContent = S.alertes.length;
   if (!S.alertes.length) {
-    l.innerHTML = '<div class="empty">Rien à signaler autour de toi.<br/>Bonne route.</div>';
+    l.innerHTML = '<div class="empty">Rien à signaler autour de vous.<br/>Bonne route.</div>';
     return;
   }
   l.innerHTML = '';
@@ -3006,7 +3011,7 @@ function majRaccourcis() {
 /* Indication et photo du portail, pour qu'un livreur trouve la porte du
    premier coup. Visibles par toute personne qui a le code. */
 async function ouvrirDetailsLivraison(lieu) {
-  if (!S.user) { toast('Connecte-toi pour ajouter une indication à ton adresse.'); return; }
+  if (!S.user) { toast('Connectez-vous pour ajouter une indication à votre adresse.'); return; }
   const dlg = document.createElement('dialog');
   dlg.className = 'repere-details-livraison';
   dlg.innerHTML =
@@ -3019,7 +3024,7 @@ async function ouvrirDetailsLivraison(lieu) {
     '<img id="dlApercu" alt="Photo du portail" hidden/>' +
     '<label class="repere-dl-photo"><input type="file" id="dlPhoto" accept="image/*" capture="environment"/><span>Ajouter une photo</span></label>' +
     '<button type="button" class="chip dim" id="dlRetirer" hidden>Retirer la photo</button>' +
-    '<p class="sub">Visible par toute personne qui a ce code. N\u2019y mets pas ton numéro.</p>' +
+    '<p class="sub">Visible par toute personne qui a ce code. N\u2019y mettez pas votre numéro.</p>' +
     '<div class="row"><button type="button" class="chip dim" id="dlAnnuler">Annuler</button>' +
     '<button type="button" class="chip acc" id="dlEnregistrer">Enregistrer</button></div>' +
     '</form>';
@@ -3051,7 +3056,7 @@ async function ouvrirDetailsLivraison(lieu) {
     if (photo !== undefined) corps.photo = photo;
     try {
       await Api.ecrireDetails(lieu.geocode, corps);
-      toast('Enregistré : le livreur le verra en ouvrant ton code.');
+      toast('Enregistré : le livreur le verra en ouvrant votre code.');
       fermer();
     } catch (e) { toast(e.message || 'Enregistrement impossible.'); }
   });
@@ -3064,7 +3069,11 @@ function majLieux() {
   const mes = Lieux.liste();
   l.innerHTML = '';
   if (!mes.length) {
-    l.innerHTML = '<div class="empty">Aucun lieu enregistré.<br/>Capture ta position pour commencer.</div>';
+    l.innerHTML = '<div class="repere-en-vide">' + Icones.svg('bookmark', 26) + '<strong>Aucun lieu enregistré</strong><span>Enregistrez votre maison ou votre boutique pour la partager en un geste.</span></div>';
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'repere-tc-actualiser'; b.textContent = 'Créer mon repère';
+    b.addEventListener('click', () => allerA('scrPartager'));
+    l.firstChild.appendChild(b);
   }
   mes.forEach((x) => {
     const d = document.createElement('div');
@@ -3105,7 +3114,7 @@ function majLieux() {
   const envois = Lieux.partages();
   p.innerHTML = '';
   if (!envois.length) {
-    p.innerHTML = '<div class="empty">Rien de partagé pour l\u2019instant.</div>';
+    p.innerHTML = '<div class="repere-en-vide petit"><span>Les lieux que vous envoyez apparaîtront ici.</span></div>';
     return;
   }
   envois.forEach((x) => {
@@ -3137,10 +3146,13 @@ function majProfil() {
   $('pRang').textContent = '—';
 
   const pionnier = pts >= 100;
-  $('pBadge').textContent = pionnier ? 'Pionnier' : 'Nouveau';
-  $('pBadgeNote').textContent = pionnier
-    ? 'Ton nom figure sur la page publique de ta commune.'
-    : 'Les 100 premiers d\u2019une commune deviennent Pionniers.';
+  $('pBadge').textContent = pionnier ? 'Pionnier' : 'Vers Pionnier';
+  $('pBadgeNote').textContent = pionnier ? 'Merci : vous avez dépassé 100 points.'
+    : pts ? 'Encore ' + (100 - pts) + ' points pour devenir Pionnier.' : 'Ajoutez un lieu ou signalez un problème pour gagner vos premiers points.';
+  const vehicule = document.querySelector('input[name="routeMode"]:checked');
+  $('pVehicule').value = vehicule && vehicule.value === 'moto' ? 'moto' : 'voiture';
+  $('pTheme').value = choixNuit;
+  $('pVersion').textContent = typeof REPERE_VERSION === 'string' ? REPERE_VERSION : '';
   $('pProgres').style.width = Math.min(100, pts) + '%';
   $('pProgresTexte').textContent = Math.min(pts, 100) + ' / 100';
 
@@ -3150,7 +3162,7 @@ function majProfil() {
     $('pTel').textContent = (S.user.tel || '') + (S.user.email ? ' · ' + S.user.email : '');
     $('pInitiales').textContent = S.user.nom.trim().split(/\s+/).map((m) => m[0]).join('').slice(0, 2).toUpperCase();
     bc.querySelector('.nm').textContent = 'Se déconnecter';
-    bc.querySelector('.sub').textContent = 'Tes points et tes lieux restent sur ton compte';
+    $('pCompteAide').textContent = 'Vos points et vos lieux restent sur votre compte';
     // Le rang vient du serveur : il n'existe que pour un compte confirmé.
     Api.classement().then((d) => {
       $('pRang').textContent = d.moi ? '#' + d.moi.rang : '—';
@@ -3158,11 +3170,32 @@ function majProfil() {
   } else {
     $('pNom').textContent = 'Contributeur anonyme';
     $('pTel').textContent = 'Aucun compte sur cet appareil';
-    $('pInitiales').textContent = 'RC';
-    bc.querySelector('.nm').textContent = 'Créer un compte ou se connecter';
-    bc.querySelector('.sub').textContent = 'Pour garder tes lieux et entrer au classement';
+    $('pInitiales').innerHTML = Icones.svg('personne', 26);
+    bc.querySelector('.nm').textContent = 'Se connecter ou créer un compte';
+    $('pCompteAide').textContent = 'Pour garder vos lieux et entrer au classement';
   }
 }
+
+$('pVehicule').addEventListener('change', () => {
+  const v = $('pVehicule').value;
+  try { localStorage.setItem('repere-vehicule', v); } catch (e) { /* stockage refusé */ }
+  if (Nav.actif) return;
+  document.querySelector('input[name="routeMode"][value="' + v + '"]').checked = true;
+  ajusterOptionsTrajet();
+});
+$('pTheme').addEventListener('change', () => {
+  choixNuit = $('pTheme').value;
+  try { localStorage.setItem('repere-nuit', choixNuit); } catch (e) { /* stockage refusé */ }
+  appliquerJourNuit();
+});
+$('pInviter').addEventListener('click', async () => {
+  const texte = 'RepèreMaps : la carte d’Abidjan, avec les itinéraires, les bus et les repères.', url = 'https://reperemaps.com';
+  if (navigator.share) {
+    try { await navigator.share({ title: 'RepèreMaps', text: texte, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  window.open(Partage.whatsapp(texte + '\n' + url), '_blank');
+});
 
 /* Indicateur de robustesse : une ligne par règle, cochée au fil de la frappe. */
 function jaugeMotDePasse(parent, champMdp) {
@@ -3205,7 +3238,7 @@ function feuilleInscription() {
   const nom = champ(c, 'Nom', 'Ton nom');
   const tel = champ(c, 'Téléphone', '+225 07 00 00 00 00');
   tel.type = 'tel';
-  const email = champ(c, 'Email', 'toi@exemple.com');
+  const email = champ(c, 'Email', 'vous@exemple.com');
   email.type = 'email'; email.autocomplete = 'email';
   const mdp = champ(c, 'Mot de passe', '10 caractères minimum');
   mdp.type = 'password'; mdp.autocomplete = 'new-password';
@@ -3229,7 +3262,7 @@ function feuilleInscription() {
     voir.firstChild.textContent = cache ? 'Masquer' : 'Afficher';
   });
 
-  note(c, 'Ton numéro sert à retrouver tes adresses. Il n\u2019est jamais affiché en entier, et personne ne peut retrouver ton adresse à partir de lui. Un code de confirmation part sur ton email.');
+  note(c, 'Votre numéro sert à retrouver vos adresses. Il n\u2019est jamais affiché en entier, et personne ne peut retrouver votre adresse à partir de lui. Un code de confirmation part sur votre email.');
 
   const env = bouton(c, 'Recevoir mon code');
   env.addEventListener('click', async () => {
@@ -3253,7 +3286,7 @@ function feuilleInscription() {
 }
 
 function feuilleCode(email, message) {
-  const c = ouvrirFeuille('Confirme ton email');
+  const c = ouvrirFeuille('Confirmez votre email');
   note(c, 'Un code à 6 chiffres vient de partir à ' + email + '. Il est valable 10 minutes. Regarde aussi dans les indésirables.');
   const code = champ(c, 'Code', '000000');
   code.inputMode = 'numeric'; code.autocomplete = 'one-time-code'; code.maxLength = 6;
@@ -3295,7 +3328,7 @@ function feuilleCode(email, message) {
 
 function feuilleConnexion() {
   const c = ouvrirFeuille('Se connecter');
-  const email = champ(c, 'Email', 'toi@exemple.com');
+  const email = champ(c, 'Email', 'vous@exemple.com');
   email.type = 'email'; email.autocomplete = 'email';
   const mdp = champ(c, 'Mot de passe', '');
   mdp.type = 'password'; mdp.autocomplete = 'current-password';
@@ -3329,7 +3362,7 @@ $('btnCompte').addEventListener('click', () => {
   if (Compte.connecte()) {
     Compte.fermer();
     majProfil();
-    return toast('Déconnecté. Tes données restent sur ton compte.');
+    return toast('Déconnecté. Vos données restent sur votre compte.');
   }
   feuilleInscription();
 });
@@ -3340,14 +3373,14 @@ $('btnEffacer').addEventListener('click', () => {
   const t = document.createElement('p');
   t.style.cssText = 'font-size:15px;line-height:1.5';
   t.textContent = connecte
-    ? 'Le serveur garde ton nom, ton numéro, ton email, tes points, tes lieux enregistrés et les GeoCodes créés avec ton numéro. Les signalements de la route ne sont pas liés à ton compte.'
-    : 'Cet appareil garde ton repère, tes lieux enregistrés, ton historique de partages et ton compteur de contributions. Rien d\u2019autre n\u2019est lié à toi sur le serveur.';
+    ? 'Le serveur garde votre nom, votre numéro, votre email, vos points, vos lieux enregistrés et les GeoCodes créés avec votre numéro. Les signalements de la route ne sont pas liés à votre compte.'
+    : 'Cet appareil garde votre repère, vos lieux enregistrés, votre historique de partages et votre compteur de contributions. Rien d\u2019autre n\u2019est lié à vous sur le serveur.';
   c.appendChild(t);
 
   const b = bouton(c, connecte ? 'Effacer mon compte et mes adresses' : 'Tout effacer sur cet appareil');
   b.addEventListener('click', async () => {
     if (connecte) {
-      if (!confirm('Effacer définitivement ton compte, tes points et tes adresses ? Ce n\u2019est pas réversible.')) return;
+      if (!confirm('Effacer définitivement votre compte, vos points et vos adresses ? Ce n\u2019est pas réversible.')) return;
       b.disabled = true;
       try { const d = await Api.effacerCompte(); toast(d.message); }
       catch (e) { b.disabled = false; return toast(String(e.message || e)); }

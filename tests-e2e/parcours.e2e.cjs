@@ -410,7 +410,7 @@ test('voies et limite : flèches de voies avant le virage, panneau 50',async()=>
   }finally{await b.fermer();}
 });
 
-test('repère au virage : « Au niveau de la pharmacie Koro, tourne à droite sur Rue B »',async()=>{
+test('repère au virage : « Au niveau de la pharmacie Koro, tournez à droite sur Rue B »',async()=>{
   const b=await ouvrir({chemin:'index.html?simulation=1',route:ROUTE_VIRAGE,
     api:{'/lieux/reperes-manoeuvres':(req)=>{
       const corps=JSON.parse(req.postData());
@@ -426,7 +426,7 @@ test('repère au virage : « Au niveau de la pharmacie Koro, tourne à droite su
     const appel=b.appels.find((x)=>x.chemin==='/lieux/reperes-manoeuvres');
     assert.equal(JSON.parse(appel.corps).points.length,1);
     await p.click('#btnDemarrer');
-    await p.waitForFunction(()=>/Au niveau de la pharmacie Koro, tourne à droite sur Rue B/.test(document.getElementById('consigneTexte').textContent),null,{timeout:10000});
+    await p.waitForFunction(()=>/Au niveau de la pharmacie Koro, tournez à droite sur Rue B/.test(document.getElementById('consigneTexte').textContent),null,{timeout:10000});
     await p.click('#navQuitter');
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
@@ -875,6 +875,41 @@ test('mode moto : profil motorcycle demandé, options de conduite, véhicule ret
     assert.ok(await p.isVisible('#btnOptionsTrajet'));
     await p.reload(); await p.waitForFunction(()=>typeof lireOptionsTrajet==='function');
     assert.equal(await p.evaluate(()=>lireOptionsTrajet().mode),'moto');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('sur ordinateur : la carte reste visible à côté du menu et des panneaux',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.setViewportSize({width:1280,height:800});
+    for(const id of ['scrLieux','scrContribution','scrProfil']){
+      await p.click('#tabs button[data-scr="'+id+'"]');
+      const [panneau,carte]=await p.evaluate((x)=>[x,'map'].map((i)=>{const r=document.getElementById(i).getBoundingClientRect();return {l:r.left,d:r.right,h:r.height};}),id);
+      assert.ok(panneau.d<520,id+' ne couvre pas la carte'); assert.ok(carte.d>=1270&&carte.h>700);
+    }
+    await p.click('#tabs button[data-scr="trajets"]');
+    assert.ok(await p.isVisible('#ecranTrajets'));
+    await p.click('#tabs button[data-scr="scrCarte"]');
+    assert.equal(await p.isVisible('#ecranTrajets'),false);
+    assert.equal(await p.isVisible('#scrProfil'),false);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('profil : véhicule et couleurs de la carte sont retenus',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.click('#tabs button[data-scr="scrProfil"]');
+    await p.selectOption('#pVehicule','moto'); await p.selectOption('#pTheme','1');
+    assert.equal(await p.evaluate(()=>lireOptionsTrajet().mode),'moto');
+    assert.equal(await p.evaluate(()=>document.documentElement.classList.contains('repere-nuit')),true);
+    await p.reload(); await p.waitForFunction(()=>typeof majProfil==='function');
+    await p.click('#tabs button[data-scr="scrProfil"]');
+    assert.equal(await p.inputValue('#pVehicule'),'moto'); assert.equal(await p.inputValue('#pTheme'),'1');
+    assert.match(await p.textContent('#pVersion'),/^\d+$/);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

@@ -15,16 +15,16 @@
 <title>RepèreMaps — Afrique de l’Ouest</title>
 <link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="vendor/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=75"/>
-<link rel="stylesheet" href="repere-maps.css?v=75"/>
-<link rel="stylesheet" href="repere-v8.css?v=75"/>
-<link rel="stylesheet" href="repere-v8-2.css?v=75"/>
-<link rel="stylesheet" href="repere-refonte.css?v=75"/>
+<link rel="stylesheet" href="repere.css?v=76"/>
+<link rel="stylesheet" href="repere-maps.css?v=76"/>
+<link rel="stylesheet" href="repere-v8.css?v=76"/>
+<link rel="stylesheet" href="repere-v8-2.css?v=76"/>
+<link rel="stylesheet" href="repere-refonte.css?v=76"/>
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow-y:auto}
 #tabs button[data-scr="scrContribution"] svg,#tabs button[data-scr="scrLieux"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-</style><link rel="stylesheet" href="repere-west-africa.css?v=75">
-<link rel="stylesheet" href="repere-design.css?v=75"/>
+</style><link rel="stylesheet" href="repere-west-africa.css?v=76">
+<link rel="stylesheet" href="repere-design.css?v=76"/>
 </head>
 <body>
 <div id="app">
@@ -52,7 +52,7 @@
       </header>
       <div class="chercher">
         <span class="mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.8 4.8"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M12 1.8c-4.4 0-7.9 3.4-7.9 7.8 0 5.6 7.9 12.9 7.9 12.9s7.9-7.3 7.9-12.9c0-4.4-3.5-7.8-7.9-7.8z" fill="currentColor"/><circle cx="12" cy="9.5" r="3.2" fill="#fff"/></svg>
         </span>
         <input id="qDest" placeholder="Rechercher un lieu, une adresse…" autocomplete="off" enterkeyhint="search"
           aria-label="Rechercher un lieu ou un GeoCode" aria-controls="suggest" aria-expanded="false"/>
@@ -113,7 +113,7 @@
         <button class="pos" id="btnRecentrer" aria-label="Ma position">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
         </button>
-        <button class="sig" id="btnSignaler">
+        <button class="sig" id="btnSignaler" aria-label="Signaler un problème sur la route">
           <span class="repere-icone" data-icone="triangle-alert" data-taille="20" aria-hidden="true"></span>
           <span>Signaler</span>
         </button>
@@ -244,14 +244,14 @@
       <div id="etapeCapture" class="grp" style="gap:15px">
         <div class="box">
           <span class="lab acc">Pourquoi</span>
-          <p style="font-size:15px;line-height:1.5">Ici, il n'y a ni numéro de rue ni code postal. Ton repère est un code court qui désigne ta porte, avec une phrase que ton contact peut suivre.</p>
+          <p style="font-size:15px;line-height:1.5">Ici, il n'y a ni numéro de rue ni code postal. Votre repère est un code court qui désigne votre porte, avec une phrase que votre contact peut suivre.</p>
         </div>
         <div class="mapwrap" style="flex:none;height:230px;border-radius:26px;box-shadow:0 8px 24px rgba(10,40,50,.12)">
           <div id="minimap"></div>
         </div>
         <div id="precisionNote" class="box plat" style="display:none"></div>
         <button class="cta" id="btnCapturer">Capturer ce point<i>&rarr;</i></button>
-        <span class="sub">Aucun compte demandé. La position vient de ton téléphone, à cet instant.</span>
+        <span class="sub">Aucun compte demandé. La position vient de votre téléphone, à cet instant.</span>
       </div>
 
       <!-- Étape 2 : la phrase -->
@@ -263,13 +263,13 @@
         </div>
 
         <div class="grp">
-          <span class="lab">Ce que ton contact lira</span>
+          <span class="lab">Ce que votre contact lira</span>
           <textarea class="fld" id="maPhrase" rows="3"></textarea>
-          <span class="sub">Écrit à partir des repères autour de toi. Corrige-le si tes voisins disent autrement.</span>
+          <span class="sub">Écrit à partir des repères autour de vous. Corrigez-le si vos voisins disent autrement.</span>
         </div>
 
         <div class="grp">
-          <span class="lab">Ajouter de ta main</span>
+          <span class="lab">Ajouter à la main</span>
           <textarea class="fld" id="maNote" placeholder="ex. portail vert, deuxième cour après le kiosque"></textarea>
         </div>
 
@@ -306,7 +306,7 @@
           <span class="lab">Précision (facultatif)</span>
           <input class="fld" id="signalNote" placeholder="ex. sur deux voies, direction Plateau"/>
         </div>
-        <span class="sub">Ton signalement disparaît tout seul après sa durée de vie. Personne ne saura que c'est toi.</span>
+        <span class="sub">Votre signalement disparaît tout seul après sa durée de vie. Personne ne saura que c'est vous.</span>
         <button class="cta" id="btnEnvoyerSignal" disabled>Envoyer<i>&rarr;</i></button>
       </div>
 
@@ -325,15 +325,13 @@
         <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
       </button>
     </div>
-    <div class="bd flush">
-      <div style="padding:16px 16px 4px" class="lab">Raccourcis</div>
-      <div style="padding:0 16px" id="mesRaccourcis"></div>
-      <hr class="rule" style="margin-top:10px"/>
-      <div style="padding:16px 16px 4px" class="lab">Mes lieux</div>
-      <div style="padding:0 16px" id="mesLieux"></div>
-      <hr class="rule" style="margin-top:10px"/>
-      <div style="padding:16px 16px 4px" class="lab">Partagés récemment</div>
-      <div style="padding:0 16px calc(env(safe-area-inset-bottom) + 24px)" id="mesPartages"></div>
+    <div class="bd flush repere-en">
+      <h2 class="repere-pf-section">Raccourcis</h2>
+      <div class="repere-pf-groupe" id="mesRaccourcis"></div>
+      <h2 class="repere-pf-section">Mes lieux</h2>
+      <div class="repere-pf-groupe" id="mesLieux"></div>
+      <h2 class="repere-pf-section">Partagés récemment</h2>
+      <div class="repere-pf-groupe" id="mesPartages"></div>
     </div>
   </section>
 
@@ -347,7 +345,7 @@
     </div>
     <div class="bd flush">
       <div class="cells3">
-        <div><span class="lab">Autour de toi</span><span class="big" id="rAutour">—</span></div>
+        <div><span class="lab">Autour de vous</span><span class="big" id="rAutour">—</span></div>
         <div><span class="lab">Abidjan</span><span class="big" id="rVille">—</span></div>
         <div><span class="lab">24 heures</span><span class="big" id="rJour">—</span></div>
       </div>
@@ -357,49 +355,40 @@
 
   <!-- ═══════════ 06 · PROFIL ═══════════ -->
   <section class="scr" id="scrProfil" data-screen-label="06 Profil">
-    <div class="top"><h1>Profil</h1></div>
-    <div class="bd flush">
+    <div class="repere-pf">
+      <h1 class="repere-ct-titre">Profil</h1>
+      <div class="repere-pf-tete">
+        <span class="repere-pf-avatar" id="pInitiales"><span class="repere-icone" data-icone="personne" data-taille="26" aria-hidden="true"></span></span>
+        <div class="grow"><span class="nm" id="pNom">Contributeur anonyme</span><span class="sub" id="pTel">Aucun compte sur cet appareil</span></div>
+      </div>
+      <button type="button" class="cta" id="btnCompte"><span class="nm">Se connecter ou créer un compte</span></button>
+      <p class="repere-pf-aide" id="pCompteAide">Pour garder vos lieux et vos points en changeant de téléphone.</p>
 
-      <div style="padding:8px 16px 16px;display:flex;gap:14px;align-items:center">
-        <div class="ico acc" style="width:58px;height:58px;min-width:58px;font-size:22px;font-weight:800" id="pInitiales">RC</div>
-        <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px">
-          <span class="nm" id="pNom" style="font-size:18px">Contributeur anonyme</span>
-          <span class="sub" id="pTel">Aucun compte sur cet appareil</span>
+      <div class="repere-pf-carte">
+        <div class="repere-pf-chiffres">
+          <div><strong id="pPoints">0</strong><span>Points</span></div>
+          <div><strong id="pApports">0</strong><span>Contributions</span></div>
+          <div><strong id="pRang">—</strong><span>Rang</span></div>
         </div>
+        <div class="repere-pf-progres"><span id="pBadge">Nouveau</span><span id="pProgresTexte">0 / 100</span></div>
+        <div class="jauge"><i id="pProgres" style="width:0%"></i></div>
+        <p class="repere-pf-aide" id="pBadgeNote"></p>
       </div>
 
-      <div class="cells3">
-        <div><span class="lab">Points</span><span class="big" id="pPoints">0</span></div>
-        <div><span class="lab">Apports</span><span class="big" id="pApports">0</span></div>
-        <div><span class="lab">Rang</span><span class="big" id="pRang">—</span></div>
+      <h2 class="repere-pf-section">Préférences</h2>
+      <div class="repere-pf-groupe">
+        <label class="repere-pf-ligne"><span class="repere-icone" data-icone="moto" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Mon véhicule</span></span><select id="pVehicule"><option value="voiture">Voiture</option><option value="moto">Moto</option></select></label>
+        <label class="repere-pf-ligne"><span class="repere-icone" data-icone="lune" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Couleurs de la carte</span></span><select id="pTheme"><option value="auto">Selon l’heure</option><option value="0">Claires</option><option value="1">Sombres</option></select></label>
       </div>
 
-      <div style="margin:0 16px 8px;padding:16px;display:flex;flex-direction:column;gap:12px;background:#fff;border-radius:18px;box-shadow:0 3px 10px rgba(10,40,50,.08)">
-        <div style="display:flex;align-items:center;gap:11px;flex-wrap:wrap">
-          <span class="chip acc" id="pBadge">Nouveau</span>
-          <span class="sub" id="pBadgeNote">Les 100 premiers d'une commune deviennent Pionniers.</span>
-        </div>
-        <div class="grp">
-          <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--ink-55)">
-            <span>Vers Pionnier</span><span id="pProgresTexte">0 / 100</span>
-          </div>
-          <div class="jauge"><i id="pProgres" style="width:0%"></i></div>
-        </div>
+      <h2 class="repere-pf-section">RepèreMaps</h2>
+      <div class="repere-pf-groupe">
+        <button class="repere-pf-ligne" id="pInviter" type="button"><span class="repere-icone" data-icone="partager" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Partager l’application</span><span class="sub">Envoyer le lien à un proche</span></span><span class="repere-icone" data-icone="chevron-droite" data-taille="18" aria-hidden="true"></span></button>
+        <a class="repere-pf-ligne" id="pAvis" href="mailto:contact@reperemaps.com?subject=Avis%20sur%20Rep%C3%A8reMaps"><span class="repere-icone" data-icone="message" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Donner votre avis</span><span class="sub">Écrire à contact@reperemaps.com</span></span><span class="repere-icone" data-icone="chevron-droite" data-taille="18" aria-hidden="true"></span></a>
+        <button class="repere-pf-ligne" id="btnEffacer" type="button"><span class="repere-icone" data-icone="bouclier" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Mes données et effacement</span><span class="sub">Tout ce que cet appareil garde de vous</span></span><span class="repere-icone" data-icone="chevron-droite" data-taille="18" aria-hidden="true"></span></button>
+        <a class="repere-pf-ligne" id="pConfid" href="confidentialite.html"><span class="repere-icone" data-icone="info" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Confidentialité</span><span class="sub">Ce que RepèreMaps enregistre, et pourquoi</span></span><span class="repere-icone" data-icone="chevron-droite" data-taille="18" aria-hidden="true"></span></a>
       </div>
-
-      <div style="padding:6px 16px calc(env(safe-area-inset-bottom) + 24px)">
-        <button class="item" id="btnCompte">
-          <span class="grow"><span class="nm">Créer mon compte</span>
-          <span class="sub">Pour garder tes lieux si tu changes de téléphone</span></span>
-          <span class="lab">&rarr;</span>
-        </button>
-        <button class="item" id="btnEffacer">
-          <span class="grow"><span class="nm">Mes données et effacement</span>
-          <span class="sub">Tout ce que cet appareil garde de toi</span></span>
-          <span class="lab">&rarr;</span>
-        </button>
-        <p class="sub" style="padding-top:16px">Repères et fond de carte : © les contributeurs OpenStreetMap, licence ODbL.</p>
-      </div>
+      <p class="repere-pf-pied">RepèreMaps version <span id="pVersion"></span><br/>Repères et fond de carte : © les contributeurs OpenStreetMap, licence ODbL.</p>
     </div>
   </section>
 
@@ -504,12 +493,13 @@
   </dialog>
 
   <!-- ═══════════ ONGLETS ═══════════ -->
-  <nav class="tabs" id="tabs">
+  <nav class="tabs" id="tabs" aria-label="Menu principal">
+    <span class="repere-rail-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 1.8c-4.4 0-7.9 3.4-7.9 7.8 0 5.6 7.9 12.9 7.9 12.9s7.9-7.3 7.9-12.9c0-4.4-3.5-7.8-7.9-7.8z" fill="currentColor"/><circle cx="12" cy="9.5" r="3.2" fill="#fff"/></svg></span>
     <button class="on" data-scr="scrCarte">
-      <svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg><span>Carte</span>
+      <svg viewBox="0 0 24 24"><path d="M12 21.5s7-6.6 7-12.2a7 7 0 10-14 0c0 5.6 7 12.2 7 12.2z"/><circle cx="12" cy="9.3" r="2.5"/></svg><span>Explorer</span>
     </button>
     <button data-scr="trajets" aria-label="Trajets : rechercher un itinéraire">
-      <svg viewBox="0 0 24 24"><path d="M4 12v8h16v-8"/><path d="M12 3v11M8 7l4-4 4 4"/></svg><span>Trajets</span>
+      <svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8.4 19H15a3.5 3.5 0 000-7H9a3.5 3.5 0 010-7h6.6"/></svg><span>Trajets</span>
     </button>
     <button type="button" data-scr="scrLieux" aria-label="Enregistrés : vos lieux">
       <svg viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg><span>Enregistrés</span>
@@ -626,7 +616,7 @@
   <img src="logo-icon.svg" alt=""/>
   <span class="grow">
     <b>Installer Repère CI</b>
-    <span id="installTexte">Ouverture plus rapide, icône sur ton écran d'accueil.</span>
+    <span id="installTexte">Ouverture plus rapide, icône sur votre écran d'accueil.</span>
   </span>
   <button class="go" id="btnInstaller">Installer</button>
   <button class="fermer" id="btnFermerInstall" aria-label="Fermer">&times;</button>
@@ -666,26 +656,26 @@
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="vendor/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
-<script src="version.js?v=75"></script>
-<script src="repere-erreurs.js?v=75"></script>
-<script src="repere-icones.js?v=75"></script>
-<script src="repere-api.js?v=75"></script>
+<script src="version.js?v=76"></script>
+<script src="repere-erreurs.js?v=76"></script>
+<script src="repere-icones.js?v=76"></script>
+<script src="repere-api.js?v=76"></script>
 <script src="vendor/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-<script src="repere-carte.js?v=75"></script>
-<script src="repere-lieux-gl.js?v=75"></script>
-<script src="repere-routing.js?v=75"></script>
-<script src="repere-voies.js?v=75"></script>
-<script src="repere-poi.js?v=75"></script>
-<script src="repere-satellite-config.js?v=75"></script>
-    <script src="repere-app.js?v=75"></script>
-<script src="repere-transit.js?v=75"></script>
-<script src="repere-trajets.js?v=75"></script>
-<script src="repere-fiche.js?v=75"></script>
-<script src="repere-contribuer.js?v=75"></script>
-<script src="repere-simulation.js?v=75"></script>
-<script src="repere-maps.js?v=75"></script>
-<script src="repere-3d.js?v=75"></script>
-    <script src="repere-satellite.js?v=75"></script>
+<script src="repere-carte.js?v=76"></script>
+<script src="repere-lieux-gl.js?v=76"></script>
+<script src="repere-routing.js?v=76"></script>
+<script src="repere-voies.js?v=76"></script>
+<script src="repere-poi.js?v=76"></script>
+<script src="repere-satellite-config.js?v=76"></script>
+    <script src="repere-app.js?v=76"></script>
+<script src="repere-transit.js?v=76"></script>
+<script src="repere-trajets.js?v=76"></script>
+<script src="repere-fiche.js?v=76"></script>
+<script src="repere-contribuer.js?v=76"></script>
+<script src="repere-simulation.js?v=76"></script>
+<script src="repere-maps.js?v=76"></script>
+<script src="repere-3d.js?v=76"></script>
+    <script src="repere-satellite.js?v=76"></script>
 <script>
   // Coque hors-ligne / installation sur l'écran d'accueil. N'importe jamais
   // les réponses de l'API — voir sw.js.
@@ -748,6 +738,6 @@ if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();eve
  setState('compact');
 })();
 </script>
-<script src="repere-west-africa.js?v=75"></script>
+<script src="repere-west-africa.js?v=76"></script>
 </body>
 </html>
