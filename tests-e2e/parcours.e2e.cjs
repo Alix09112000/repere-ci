@@ -1093,9 +1093,13 @@ test('fiche d’un lieu : la carte reste visible, on enregistre, on partage un l
     await p.click('#fFermer');
     await p.waitForFunction(()=>!document.querySelector('.repere-epingle-lieu'));
     const base=p.url().split('?')[0];
+    // Safari compte comme erreur une police coupée par le changement de page.
+    await p.waitForLoadState('networkidle');await p.waitForFunction(()=>!map._gl||map._gl.loaded());
     await p.goto(base+'?'+partage.split('?')[1]);
     await p.waitForSelector('#feuille.on.lieu');
     assert.equal(await p.textContent('#fTitre'),'Pharmacie du Test');
+    // Safari compte comme erreur une police coupée par le changement de page.
+    await p.waitForLoadState('networkidle');await p.waitForFunction(()=>!map._gl||map._gl.loaded());
     await p.goto(base+'?lieu=abc');
     await p.waitForFunction(()=>typeof tracerTrajet==='function');
     assert.equal(await p.evaluate(()=>document.getElementById('feuille').classList.contains('on')),false);
