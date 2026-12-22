@@ -906,10 +906,61 @@ test('profil : véhicule et couleurs de la carte sont retenus',async()=>{
     await p.selectOption('#pVehicule','moto'); await p.selectOption('#pTheme','1');
     assert.equal(await p.evaluate(()=>lireOptionsTrajet().mode),'moto');
     assert.equal(await p.evaluate(()=>document.documentElement.classList.contains('repere-nuit')),true);
+    // Laisser la carte charger ses icônes de nuit : WebKit signale comme erreur
+    // les requêtes interrompues par un rechargement.
+    await p.waitForTimeout(1500);
     await p.reload(); await p.waitForFunction(()=>typeof majProfil==='function');
     await p.click('#tabs button[data-scr="scrProfil"]');
     assert.equal(await p.inputValue('#pVehicule'),'moto'); assert.equal(await p.inputValue('#pTheme'),'1');
     assert.match(await p.textContent('#pVersion'),/^\d+$/);
     assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('contribuer : chaque action tient sur une seule ligne, même sur un petit écran',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.setViewportSize({width:320,height:640});
+    await p.click('#tabs button[data-scr="scrContribution"]');
+    const l=await p.$$eval('#ctActions b',(x)=>x.map((e)=>({t:e.textContent,h:e.getBoundingClientRect().height,deborde:e.scrollWidth>e.clientWidth+1})));
+    assert.equal(l.length,4);
+    l.forEach((x)=>assert.ok(x.h<32&&!x.deborde,x.t+' : '+x.h));
+  }finally{await b.fermer();}
+});
+
+test('hors ligne : télécharger Abidjan, couper le réseau, la carte répond encore',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.context().route(/tuiles-production.*\.mvt|protomaps\.github\.io/,(r)=>r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},body:'{}'}));
+    await p.click('#tabs button[data-scr="scrProfil"]');
+    assert.match(await p.textContent('#hlEtat'),/17 Mo/);
+    await p.click('#hlAction');
+    await p.waitForFunction(()=>/Enregistrée le/.test(document.getElementById('hlEtat').textContent),null,{timeout:60000});
+    await p.context().setOffline(true);
+    await p.waitForSelector('#pastilleHorsLigne:not([hidden])',{state:'attached'});
+    const n=await p.evaluate(async()=>(await CarteHorsLigne.lire('https://tuiles-production.up.railway.app/afrique-ouest/14/8009/7948.mvt')).byteLength);
+    assert.equal(n,2);
+    await p.context().setOffline(false);
+    p.once('dialog',(d)=>d.accept());
+    await p.click('#hlSupprimer');
+    await p.waitForFunction(()=>/17 Mo/.test(document.getElementById('hlEtat').textContent));
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('« Tout effacer sur cet appareil » retire domicile, trajets récents et réglages',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.evaluate(()=>RaccourcisTrajet.ecrire('domicile',{nom:'Chez moi',lat:5.33,lng:-4.02}));
+    await p.click('#tabs button[data-scr="scrProfil"]'); await p.selectOption('#pVehicule','moto');
+    assert.ok((await p.evaluate(()=>Object.keys(localStorage))).length>0);
+    await p.click('#btnEffacer');
+    await Promise.all([p.waitForNavigation(),p.click('text=Tout effacer sur cet appareil')]);
+    await p.waitForFunction(()=>typeof lireOptionsTrajet==='function');
+    assert.equal(await p.evaluate(()=>lireOptionsTrajet().mode),'voiture');
+    assert.equal(await p.evaluate(()=>RaccourcisTrajet.lire('domicile')),null);
   }finally{await b.fermer();}
 });

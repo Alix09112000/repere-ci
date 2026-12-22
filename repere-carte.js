@@ -160,7 +160,9 @@
         dragRotate: true, touchPitch: true, pitchWithRotate: true, maxPitch: 65,
         // Sur un téléphone lent, une tuile annulée en plein chargement laisse un
         // trou : on la laisse finir, même si le zoom a changé entre-temps.
-        cancelPendingTileRequestsWhileZooming: false
+        cancelPendingTileRequestsWhileZooming: false,
+        // Tuiles, polices et icônes passent par la réserve du téléphone.
+        transformRequest: (url) => (typeof CarteHorsLigne === 'undefined' ? undefined : CarteHorsLigne.versProtocole(url))
       });
       this._couchesGL = [];
       this._popupOuvert = null;
