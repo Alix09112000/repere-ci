@@ -159,8 +159,10 @@ function creerFondPlan(options) {
       // compte pas : seule la description des tuiles (TileJSON) est testée.
       fetch(FOND_VECTORIEL.tilejson, { cache: 'no-store' })
         .then((r) => (r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))))
-        .then((j) => { if (!j || !Array.isArray(j.tiles)) basculer(); })
-        .catch(basculer);
+        .then((j) => { if (!j || !Array.isArray(j.tiles)) throw new Error('TileJSON illisible'); })
+        // Sans réseau, le secours ne répondrait pas non plus : garder notre
+        // carte, que la réserve du téléphone peut encore afficher.
+        .catch(() => fetch(FOND_VECTORIEL.secours).then((r) => { if (r.ok) basculer(); }).catch(() => {}));
     });
     return couche;
   }
@@ -585,14 +587,12 @@ CATEGORIES.forEach((c) => {
 document.querySelector('#scrCarte .mapwrap').appendChild(bandeFiltres);
 
 /* ═══ REPÈRES SUR LA CARTE ═══ */
-/* ═══ RÉVEIL DU SERVEUR ═══
-   Render gratuit endort le service après 15 min sans appel : la première
-   requête qui le relance peut prendre jusqu'à une minute. Sans message,
-   c'est indiscernable d'une panne. On prévient une seule fois par session,
-   seulement si ça traîne vraiment, et seulement si rien n'a encore réussi. */
+/* ═══ CONNEXION LENTE ═══
+   Prévenir une seule fois par session, seulement si rien n'a répondu après
+   quelques secondes : sans message, c'est indiscernable d'une panne. */
 let reveilMinuteur = setTimeout(() => {
   reveilMinuteur = null;
-  toast('Le serveur se réveille après une pause — ça peut prendre jusqu’à une minute la première fois.');
+  if (navigator.onLine !== false) toast('Connexion lente. Les lieux arrivent…');
 }, 4000);
 function serveurEstReveille() {
   if (reveilMinuteur) { clearTimeout(reveilMinuteur); reveilMinuteur = null; }
@@ -1867,7 +1867,8 @@ async function tracerTrajet(dest, nom, options) {
     $('feuilleBas').style.display = 'none';
   } catch (err) {
     if (demande !== sequenceTrajet || controleTrajet.signal.aborted) return;
-    const message = err && err.message ? err.message : 'Calcul indisponible.';
+    const message = navigator.onLine === false ? 'pas de connexion Internet.'
+      : err && err.message ? err.message : 'Calcul indisponible.';
     if (!enGuidage) {
       $('trajet').classList.remove('calcul');
       bouton.disabled = true;
@@ -3152,6 +3153,7 @@ function majProfil() {
   const vehicule = document.querySelector('input[name="routeMode"]:checked');
   $('pVehicule').value = vehicule && vehicule.value === 'moto' ? 'moto' : 'voiture';
   $('pTheme').value = choixNuit;
+  if (!CarteHorsLigne.enCours()) majHorsLigne();
   $('pVersion').textContent = typeof REPERE_VERSION === 'string' ? REPERE_VERSION : '';
   $('pProgres').style.width = Math.min(100, pts) + '%';
   $('pProgresTexte').textContent = Math.min(pts, 100) + ' / 100';
@@ -3196,6 +3198,50 @@ $('pInviter').addEventListener('click', async () => {
   }
   window.open(Partage.whatsapp(texte + '\n' + url), '_blank');
 });
+
+/* ─── Carte hors ligne ─── */
+const enMo = (o) => (o / 1e6).toFixed(o < 1e7 ? 1 : 0).replace('.', ',') + ' Mo';
+function majHorsLigne(fait, total) {
+  const e = CarteHorsLigne.etat(), cours = CarteHorsLigne.enCours();
+  $('hlJauge').hidden = !cours;
+  $('hlSupprimer').hidden = !e || cours;
+  $('hlAction').textContent = cours ? 'Arrêter' : !e ? 'Télécharger' : e.complet ? 'Mettre à jour' : 'Reprendre';
+  if (cours) {
+    const p = total ? Math.floor(fait / total * 100) : 0;
+    $('hlBarre').style.width = p + '%';
+    $('hlEtat').textContent = 'Téléchargement : ' + p + ' %';
+  } else {
+    $('hlEtat').textContent = !e ? 'Environ ' + CarteHorsLigne.MO_ESTIMES + ' Mo, de préférence en Wi-Fi'
+      : e.complet ? 'Enregistrée le ' + new Date(e.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' · ' + enMo(e.octets) + ' occupés'
+        : 'Téléchargement incomplet';
+  }
+}
+$('hlAction').addEventListener('click', async () => {
+  if (CarteHorsLigne.enCours()) { CarteHorsLigne.arreter(); return; }
+  const fin = CarteHorsLigne.telecharger(majHorsLigne);
+  majHorsLigne(0, 1);
+  try { if (await fin) toast('La carte d’Abidjan est sur votre téléphone.'); }
+  catch (err) { toast(err && err.message || 'Téléchargement impossible.'); }
+  majHorsLigne();
+});
+$('hlSupprimer').addEventListener('click', async () => {
+  if (!confirm('Supprimer la carte d’Abidjan de ce téléphone ? Vous pourrez la télécharger à nouveau.')) return;
+  await CarteHorsLigne.supprimer();
+  majHorsLigne();
+});
+// iPhone : Safari efface les données d'un site après 7 jours sans visite, sauf installé.
+if (/iPhone|iPad/.test(navigator.userAgent) && !navigator.standalone && !window.Capacitor) {
+  $('hlNote').textContent += ' Sur iPhone, ajoutez RepèreMaps à l’écran d’accueil pour que Safari ne l’efface pas après 7 jours sans visite.';
+}
+function majReseau() {
+  const h = navigator.onLine === false, e = CarteHorsLigne.etat();
+  $('pastilleHorsLigne').hidden = !h;
+  $('pastilleHorsLigne').textContent = e && e.complet ? 'Hors ligne · Abidjan enregistré' : 'Hors ligne';
+  document.documentElement.classList.toggle('repere-hors-ligne', h);
+}
+window.addEventListener('online', majReseau);
+window.addEventListener('offline', majReseau);
+majReseau();
 
 /* Indicateur de robustesse : une ligne par règle, cochée au fil de la frappe. */
 function jaugeMotDePasse(parent, champMdp) {
@@ -3374,7 +3420,7 @@ $('btnEffacer').addEventListener('click', () => {
   t.style.cssText = 'font-size:15px;line-height:1.5';
   t.textContent = connecte
     ? 'Le serveur garde votre nom, votre numéro, votre email, vos points, vos lieux enregistrés et les GeoCodes créés avec votre numéro. Les signalements de la route ne sont pas liés à votre compte.'
-    : 'Cet appareil garde votre repère, vos lieux enregistrés, votre historique de partages et votre compteur de contributions. Rien d\u2019autre n\u2019est lié à vous sur le serveur.';
+    : 'Cet appareil garde votre repère, vos lieux enregistrés, vos trajets récents, votre historique de partages, vos réglages, la carte téléchargée et votre compteur de contributions. Rien d\u2019autre n\u2019est lié à vous sur le serveur.';
   c.appendChild(t);
 
   const b = bouton(c, connecte ? 'Effacer mon compte et mes adresses' : 'Tout effacer sur cet appareil');
@@ -3385,10 +3431,12 @@ $('btnEffacer').addEventListener('click', () => {
       try { const d = await Api.effacerCompte(); toast(d.message); }
       catch (e) { b.disabled = false; return toast(String(e.message || e)); }
     }
-    /* On n'efface que les clés rc_ : les autres applications GeoDeliver
-       peuvent partager ce domaine, leurs données ne nous appartiennent pas. */
-    Object.keys(localStorage).filter((k) => k.indexOf('rc_') === 0)
+    /* Toutes nos clés : « rc_ » (lieux, compte, points) et « repere »
+       (domicile, travail, trajets récents, réglages, carte téléchargée). */
+    Object.keys(localStorage).filter((k) => /^(rc_|repere)/i.test(k))
       .forEach((k) => localStorage.removeItem(k));
+    // Les zones de carte déjà vues disent où l'on est allé.
+    await CarteHorsLigne.toutEffacer().catch(() => {});
     feuille.classList.remove('on');
     setTimeout(() => location.reload(), 900);
   });

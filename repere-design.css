@@ -626,3 +626,23 @@ body:has(#trajet.on) .toast{bottom:calc(env(safe-area-inset-bottom) + 20px);z-in
   #scrCarte .repere-attribution,#scrCarte .mapwrap .repere-attribution{bottom:4px !important}
 }
 @media (min-width:900px){#scrCarte.repere-guiding .consigne{top:20px;left:20px;right:auto;width:410px}}
+
+/* v77 — Contribuer : une action par ligne, jamais de texte sur deux lignes. */
+#app .repere-ct-actions{display:block;padding:12px 0 0}
+#app .repere-ct-actions button{display:flex;width:100%;min-height:64px;gap:16px;padding:8px 2px;border:0;border-bottom:1px solid var(--rm-line);border-radius:0;font-size:16px}
+#app .repere-ct-actions button:last-child{border-bottom:0}
+#app .repere-ct-actions b{flex:1;font-weight:600;white-space:nowrap}
+#app .repere-ct-actions button > .repere-icone{color:#A9B7BC;line-height:0}
+/* Le bandeau de simulation ne sert que sur la carte. */
+body:has(.scr.on:not(#scrCarte)) .repere-simu{display:none}
+/* Hors ligne */
+.repere-hl .repere-pf-ligne{border-bottom:0;cursor:default}
+#app .repere-hl .chip.acc{flex:none;background:var(--rm-accent-soft);color:var(--rm-accent-2);border:0;box-shadow:none;font-weight:700;min-height:40px;white-space:nowrap}
+.repere-hl .jauge{height:8px;border-radius:9px;background:#DDE7EA;overflow:hidden;margin:2px 0 12px}
+.repere-hl .jauge[hidden]{display:none}
+.repere-hl .jauge i{display:block;height:100%;border-radius:9px;background:var(--rm-accent);transition:width .2s}
+.repere-hl-supprimer{border:0;background:none;padding:6px 0 10px 38px;font:600 14px/1.3 var(--font,system-ui);color:#B3261E;cursor:pointer}
+.repere-pastille-hl{position:absolute;z-index:540;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 118px);max-width:calc(100% - 140px);padding:9px 15px;border-radius:999px;background:#13232A;color:#fff;font-size:13px;font-weight:600;line-height:1.3;white-space:nowrap}
+html.repere-hors-ligne #scrCarte .etat{display:none}
+.repere-pastille-hl[hidden],#scrCarte.repere-guiding .repere-pastille-hl,#scrCarte.repere-route-preview .repere-pastille-hl{display:none}
+@media (min-width:900px){.repere-pastille-hl{top:80px;left:calc(50% + 200px)}}
