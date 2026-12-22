@@ -812,7 +812,11 @@ test('durées sur les tracés : toucher l’autre route la choisit',async()=>{
   try{
     const p=b.page;
     await p.evaluate(()=>tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody'));
-    await fichePrete(p); await p.waitForTimeout(800);
+    await fichePrete(p);
+    // La carte glisse vers le trajet : attendre que l'étiquette soit à l'écran et immobile.
+    await p.waitForFunction(()=>{const e=document.querySelector('.repere-duree-route:not(.choisie) span');if(!e)return false;
+      const r=e.getBoundingClientRect(),k=Math.round(r.x)+','+Math.round(r.y),pareil=window.__k===k;window.__k=k;
+      return pareil&&r.top>0&&r.left>0&&r.bottom<innerHeight&&r.right<innerWidth;},null,{polling:300,timeout:15000});
     assert.match(await p.textContent('.repere-duree-route.choisie'),/16 min/);
     await p.click('.repere-duree-route:not(.choisie) span');
     assert.match(await p.textContent('.repere-duree-route.choisie'),/18 min/);
