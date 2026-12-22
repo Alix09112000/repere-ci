@@ -102,12 +102,26 @@ test('notre serveur Valhalla est essayé en premier dans les pays couverts', asy
 test('notre serveur en panne : bascule sur le service public', async () => {
   const urls=[];
   const m=moteur(async url=>{urls.push(url);
-    if(url.includes('railway.app'))return {ok:false,status:400,json:async()=>({})};
+    if(url.includes('railway.app'))return {ok:false,status:503,json:async()=>({})};
     return {ok:true,json:async()=>fixture};});
   const r=await m.calculer(origine,destination,{mode:'velo'});
   assert.equal(urls.length,2);
   assert.match(urls[1],/valhalla1\.openstreetmap\.de/);
   assert.equal(r.source,'Valhalla');
+});
+test('limites de vitesse demandées ; refusées (400) : redemande sans, puis plus jamais', async () => {
+  const urls=[];
+  const m=moteur(async url=>{urls.push(decodeURIComponent(url));
+    if(url.includes('railway.app')&&decodeURIComponent(url).includes('speed_limit'))return {ok:false,status:400,json:async()=>({})};
+    return {ok:true,json:async()=>fixture};});
+  const r=await m.calculer(origine,destination,{mode:'voiture'});
+  assert.equal(r.source,'Valhalla RepèreMaps');
+  assert.equal(urls.length,2);
+  assert.match(urls[0],/shape_attributes\.speed_limit/);
+  assert.doesNotMatch(urls[1],/speed_limit/);
+  await m.calculer(origine,destination,{mode:'voiture'});
+  assert.equal(urls.length,3);
+  assert.doesNotMatch(urls[2],/speed_limit/);
 });
 test('hors des pays couverts : directement le service public', async () => {
   const urls=[];

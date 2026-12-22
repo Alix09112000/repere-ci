@@ -441,7 +441,16 @@ function majVitesse() {
   const z = $('navVitesse');
   if (!z) return;
   z.hidden = !Nav.actif;
-  $('navVitesseVal').textContent = Number.isFinite(Nav.vitesse) ? String(Math.round(Nav.vitesse * 3.6)) : '--';
+  const v = Number.isFinite(Nav.vitesse) ? Math.round(Nav.vitesse * 3.6) : null;
+  $('navVitesseVal').textContent = v === null ? '--' : String(v);
+  // Panneau de limite, seulement là où la route en a une dans OSM.
+  const panneau = $('navLimite');
+  if (!panneau) return;
+  const lim = (Nav.actif && Nav.route && Nav.dernierPoint && typeof RepereVoies !== 'undefined')
+    ? RepereVoies.limite(Nav.route.maxspeed, Nav.cum, Nav.progres(Nav.dernierPoint).avance) : null;
+  panneau.hidden = lim === null;
+  if (lim !== null) panneau.textContent = String(lim);
+  z.classList.toggle('depasse', lim !== null && RepereVoies.depasse(v, lim));
 }
 function majBarreGuidage(avance) {
   if (!Nav.route || !Nav.longueur) return;
@@ -1288,8 +1297,10 @@ function afficherRoute(route, dest, nom, enGuidage) {
   });
   $('btnEtapes').disabled = e.children.length === 0;
 
+  const annotation = (route.legs[0] && route.legs[0].annotation) || {};
   Nav.route = { ligne: ligne, etapes: etapes, dest: dest, nom: nom, mode: lireOptionsTrajet().mode,
-                duree: Number(route.duration) || 0, distance: Number(route.distance) || 0 };
+                duree: Number(route.duration) || 0, distance: Number(route.distance) || 0,
+                maxspeed: Array.isArray(annotation.maxspeed) ? annotation.maxspeed : null };
   Nav.preparer();
   if (typeof Repere3D !== 'undefined') Repere3D.updateRoute(Nav.route);
 }
@@ -1759,6 +1770,8 @@ const Nav = {
     if (lignesRestantes[1]) lignesRestantes[1].setStyle({ weight: st.epaisseur });
     if ($('consignePuis')) $('consignePuis').hidden = true;
     if ($('navVitesse')) $('navVitesse').hidden = true;
+    if ($('navLimite')) $('navLimite').hidden = true;
+    if ($('consigneVoies')) { $('consigneVoies').hidden = true; $('consigneVoies').replaceChildren(); delete $('consigneVoies').dataset.cle; }
     etatSignalGPS('Guidage terminé', 'waiting');
     $('consigne').classList.remove('on');
     document.querySelector('#scrCarte .mapwrap').classList.remove('guidage');
@@ -1783,6 +1796,31 @@ const Nav = {
     else if (mod.indexOf('right') !== -1) d = 'M12 20V10a3 3 0 013-3h4M15 4l4 3-4 3';
     if (m.type === 'arrive') d = 'M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z';
     $('consigneFleche').innerHTML = '<path d="' + d + '"/>';
+    Nav.afficherVoies(etape, distance);
+  },
+
+  /* Voies à prendre au prochain carrefour, comme Google Maps : une flèche par
+     voie, les bonnes en blanc. Montrées à moins de 1 km de la manœuvre. */
+  afficherVoies(etape, distance) {
+    const zone = $('consigneVoies');
+    if (!zone) return;
+    const liste = typeof RepereVoies !== 'undefined' ? RepereVoies.voies(etape) : null;
+    if (!liste || distance === null || !(distance < 1000)) { zone.hidden = true; zone.replaceChildren(); return; }
+    const cle = JSON.stringify(liste);
+    if (zone.dataset.cle !== cle) {
+      zone.dataset.cle = cle;
+      zone.replaceChildren(...liste.map((v) => {
+        const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        s.setAttribute('viewBox', '0 0 24 24');
+        s.setAttribute('class', 'voie' + (v.bonne ? ' bonne' : ''));
+        const chemin = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        chemin.setAttribute('d', RepereVoies.trace(v.fleche));
+        s.appendChild(chemin);
+        return s;
+      }));
+      zone.setAttribute('aria-label', 'Voies : ' + liste.map((v, i) => (i + 1) + (v.bonne ? ' conseillée' : '')).join(', '));
+    }
+    zone.hidden = false;
   },
 
   /* « Puis » : la manœuvre suivante quand elle arrive vite après celle-ci
