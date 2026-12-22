@@ -123,6 +123,22 @@ test('limites de vitesse demandées ; refusées (400) : redemande sans, puis plu
   assert.equal(urls.length,3);
   assert.doesNotMatch(urls[2],/speed_limit/);
 });
+test('routes signalées : exclude_locations envoyé ; refusé (400) : trajet sans contournement', async () => {
+  const urls=[];
+  const m=moteur(async url=>{const u=decodeURIComponent(url);urls.push(u);
+    if(u.includes('exclude_locations'))return {ok:false,status:400,json:async()=>({})};
+    return {ok:true,json:async()=>fixture};});
+  const r=await m.calculer(origine,destination,{mode:'voiture',eviter:[{lat:5.33,lng:-4.02}]});
+  assert.match(urls[0],/"exclude_locations":\[\{"lat":5\.33,"lon":-4\.02\}\]/);
+  assert.doesNotMatch(urls[1],/exclude_locations/);
+  assert.equal(r.contourne,0);
+  assert.equal(r.source,'Valhalla RepèreMaps');
+});
+test('routes signalées acceptées : le nombre contourné est rendu', async () => {
+  const m=moteur(async()=>({ok:true,json:async()=>fixture}));
+  const r=await m.calculer(origine,destination,{mode:'voiture',eviter:[{lat:5.33,lng:-4.02},{lat:5.34,lng:-4.01}]});
+  assert.equal(r.contourne,2);
+});
 test('hors des pays couverts : directement le service public', async () => {
   const urls=[];
   const m=moteur(async url=>{urls.push(url);return {ok:true,json:async()=>fixture};});

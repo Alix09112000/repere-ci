@@ -549,9 +549,15 @@ const SIGNAUX = [
     icone: 'construction' },
   { id: 'nid_de_poule', nom: 'Nid-de-poule', duree: '30 jours',
     icone: 'circle-dot' },
+  { id: 'route_impraticable', nom: 'Route impraticable', duree: '2 jours',
+    icone: 'mountain' },
+  { id: 'feu_en_panne', nom: 'Feu en panne', duree: '6 h',
+    icone: 'traffic-light' },
   { id: 'danger', nom: 'Autre danger', duree: '3 h',
     icone: 'triangle-alert' }
 ];
+/* Signalements que l'itinéraire contourne (signalements.A_EVITER côté serveur). */
+const SIGNAUX_A_EVITER = ['route_coupee', 'inondation', 'route_impraticable'];
 
 /* Les cinq façons d'enrichir la base d'adresses. */
 const APPORTS = [
