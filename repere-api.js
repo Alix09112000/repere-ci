@@ -326,8 +326,43 @@ const Api = {
   classement(commune) {
     return Api.json('/citoyens/classement' + (commune ? '?commune=' + encodeURIComponent(commune) : ''));
   },
-  effacerCompte() { return Api.json('/citoyens/moi', { method: 'DELETE' }); }
+  effacerCompte() { return Api.json('/citoyens/moi', { method: 'DELETE' }); },
+  /* Indication et photo du portail d'un GeoCode : lues par qui a le code,
+     écrites par son propriétaire (compte connecté, même numéro). */
+  detailsGeocode(code) { return Api.json('/geocode/' + encodeURIComponent(code) + '/details'); },
+  photoGeocode(code) { return API + '/geocode/' + encodeURIComponent(code) + '/photo'; },
+  ecrireDetails(code, corps) {
+    return Api.json('/citoyens/moi/geocodes/' + encodeURIComponent(code) + '/details', {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps)
+    });
+  }
 };
+
+/* Réduit une photo avant l'envoi : 1280 px de côté au plus, JPEG, sous
+   280 Ko (le serveur refuse au-delà de 300 Ko). Rend une data-URL. */
+function reduirePhoto(fichier, maxOctets = 280 * 1024) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(fichier);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let cote = 1280, qualite = 0.72, sortie = '';
+      for (let essai = 0; essai < 8; essai++) {
+        const k = Math.min(1, cote / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k);
+        c.height = Math.round(img.naturalHeight * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        sortie = c.toDataURL('image/jpeg', qualite);
+        if (sortie.length * 0.75 <= maxOctets) return ok(sortie);
+        if (qualite > 0.5) qualite -= 0.12; else cote = Math.round(cote * 0.75);
+      }
+      ko(new Error('Photo trop lourde, même réduite.'));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); ko(new Error('Image illisible.')); };
+    img.src = url;
+  });
+}
 
 /* ═══ COMPTE ═══
    Le jeton et le profil sont gardés sur l'appareil ; les points et les lieux
