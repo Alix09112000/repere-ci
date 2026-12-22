@@ -2,7 +2,7 @@
    Objectif : afficher les mises à jour dès qu'une connexion est disponible,
    et conserver un secours hors ligne pour les seuls fichiers statiques.
    Ni les appels API ni les données personnelles ne sont stockés ici. */
-const CACHE = 'repere-ci-coque-v73';
+const CACHE = 'repere-ci-coque-v74';
 const PREFIXE_CACHE = 'repere-ci-coque-';
 const FICHIERS_COQUE = [
   './',
@@ -22,6 +22,7 @@ const FICHIERS_COQUE = [
   './repere-routing.js',
   './repere-voies.js',
   './repere-transit.js',
+  './repere-fiche.js',
   // Bibliothèques servies par le site (plus de CDN) : l'appli démarre hors ligne.
   './vendor/leaflet@1.9.4/dist/leaflet.css',
   './vendor/leaflet@1.9.4/dist/leaflet.js',

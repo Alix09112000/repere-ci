@@ -291,3 +291,200 @@ html.repere-volet-ouvert #scrCarte .repere-country-button,html.repere-volet-ouve
 .repere-option-tc:active{background:var(--rm-soft)}
 .repere-volet .repere-frise .ligne{padding:0;background:none;border:0}
 html.repere-volet-ouvert .toast{bottom:calc(env(safe-area-inset-bottom) + 132px)}
+
+/* ═══════════ v74 — fiche d'itinéraire et guidage ═══════════ */
+/* Carte départ / destination. */
+.repere-tc{position:fixed;z-index:685;display:none;top:calc(env(safe-area-inset-top) + 10px);left:10px;right:10px;max-width:540px;margin:0 auto;
+  gap:10px;padding:4px 6px 4px 14px;background:#fff;border-radius:18px;box-shadow:0 4px 18px rgba(10,40,50,.2)}
+body:has(#trajet.on) .repere-tc{display:flex}
+html.repere-volet-ouvert .repere-tc,html.repere-apercu-ouvert .repere-tc,html.repere-apercu-ouvert #trajet{display:none !important}
+.repere-tc [hidden]{display:none !important}
+.repere-tc-rail{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:17px 0 13px;color:#D93025}
+.repere-tc-rail i{width:12px;height:12px;border-radius:50%;background:#1A73E8;border:2.5px solid #fff;box-shadow:0 0 0 1.5px #1A73E8;flex:none}
+.repere-tc-rail u{flex:1;width:3px;margin:5px 0 3px;background:radial-gradient(circle,#8C9BA1 1.5px,transparent 2px) center/3px 7px repeat-y}
+.repere-tc-rail .repere-icone{line-height:0}
+.repere-tc-lignes{flex:1;min-width:0}
+.repere-tc button{border:0;background:none;font:inherit;color:var(--rm-ink);cursor:pointer}
+.repere-tc-lignes button{display:block;width:100%;height:46px;padding:0;text-align:left;font-size:16px;border-top:1px solid var(--rm-line)}
+.repere-tc-lignes button:first-child{border-top:0}
+.repere-tc-lignes span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.repere-tc-lignes .position{color:#1A66D0}
+#tcEtapes{color:var(--rm-ink-2)}
+.repere-tc-actions{display:flex;flex-direction:column;justify-content:space-between}
+.repere-tc-actions button{width:44px;height:46px;padding:0;display:grid;place-items:center}
+/* L'écran d'itinéraire prend toute la place : ni recherche, ni onglets. */
+#scrCarte.repere-route-preview .chercher,#scrCarte.repere-route-preview .repere-country-button,#scrCarte.repere-route-preview .suggest,
+#scrCarte.repere-route-preview #btnSignaler,#scrCarte.repere-route-preview .etat{display:none}
+body:has(#trajet.on) .tabs{display:none}
+
+/* Fiche. */
+#trajet h2{flex:1;margin:0;font-size:23px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--rm-ink)}
+#trajet .tete{align-items:center;gap:8px;padding:2px 16px 8px 20px;touch-action:none}
+#trajet .tete .ico{display:grid;place-items:center;width:40px;height:40px;min-width:40px;padding:0;border:0;border-radius:50%;background:var(--rm-soft);box-shadow:none;color:var(--rm-ink)}
+#trajet .tete .ico[hidden]{display:none}
+#trajet #tFermer svg,#trajet .tete .ico svg{stroke:currentColor;fill:none}
+.repere-fiche-poignee{flex:none;width:100%;height:22px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:grab;touch-action:none}
+.repere-fiche-poignee span{width:42px;height:4px;border-radius:9px;background:#C5CED2}
+#trajet .repere-mode-picker{padding:0;gap:0;border:0;margin:0}
+#trajet .repere-mode-options{display:flex;gap:0;margin:0;padding:0 8px;overflow-x:auto;border-bottom:1px solid var(--rm-line);scrollbar-width:none}
+#trajet .repere-mode-options::-webkit-scrollbar{display:none}
+#trajet .repere-mode-options label{flex:1 0 auto}
+#trajet .repere-mode-options label > span{flex-direction:row;gap:6px;min-height:46px;padding:0 10px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;
+  font-size:0;color:var(--rm-ink-2)}
+#trajet .repere-mode-options input:checked + span{background:none;border:0;border-bottom:3px solid var(--rm-accent);color:var(--rm-accent-2)}
+#trajet .repere-mode-options label > span .repere-icone svg{width:20px;height:20px}
+#trajet .repere-mode-duree{font-size:14px;line-height:1;min-height:0;font-weight:600;color:inherit}
+#trajet .repere-route-parameters{gap:0;flex-direction:row;flex-wrap:wrap;align-items:center;padding:0 16px}
+#trajet .repere-route-parameters > :not([hidden]){margin:10px 4px 2px}
+#trajet .repere-quand{margin:10px 4px 2px;min-height:38px}
+.repere-tc-filtres{display:flex;gap:8px;min-width:0;flex-wrap:wrap}
+.repere-tc-filtres[hidden]{display:none !important}
+#trajet .repere-route-parameters .repere-tc-filtres label{display:block;padding:0;margin:0}
+#trajet .repere-tc-filtres select{appearance:none;-webkit-appearance:none;width:auto;max-width:190px;min-height:38px;padding:0 30px 0 14px;border:0;border-radius:999px;font:600 14px/1 var(--font,system-ui);color:var(--rm-ink);
+  background:var(--rm-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%234A5C63'/%3E%3C/svg%3E") right 12px center/9px no-repeat}
+#trajet .repere-road-options{width:100%;margin:10px 4px 4px !important}
+#trajet .repere-route-mode-info{padding:8px 20px 0;margin:0}
+#trajet .repere-route-retry{margin:10px 20px 0}
+#trajet .repere-route-resume{padding:12px 20px 12px}
+#trajet .repere-route-resume strong{font-size:28px}
+#trajet .repere-route-actions{display:flex;flex:none;gap:8px;padding:0 20px 14px;overflow-x:auto;scrollbar-width:none}
+#trajet .repere-route-actions .cta{flex:none;min-height:46px;padding:0 18px;font-size:15px;white-space:nowrap}
+#trajet .repere-route-actions .cta[hidden]{display:none}
+#trajet .repere-route-actions .cta.out{background:var(--rm-accent-soft);padding:0 16px}
+#trajet .repere-route-option{padding:14px;border-radius:14px}
+#trajet .repere-route-option-name{font-size:12px;color:var(--rm-ink-2)}
+#trajet .etape{cursor:pointer}
+#trajet .etape strong{font-size:14px}
+#trajet .etape .repere-step-text span{font-size:12px}
+.repere-tc-vide{margin:6px 0;font-size:14px;color:var(--rm-ink-2)}
+.repere-tc-actualiser{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:var(--rm-accent-soft);color:var(--rm-accent-2);font:700 14px/1 var(--font,system-ui);cursor:pointer}
+/* Calcul en cours : lignes grises à la place des chiffres. */
+.repere-squelette{display:none;padding:16px 20px 22px}
+.repere-squelette i{display:block;height:16px;margin-bottom:12px;border-radius:9px;background:linear-gradient(90deg,#E9EEF0 25%,#F6F8F9 45%,#E9EEF0 65%) 0/300% 100%;animation:repere-attente 1.3s linear infinite}
+.repere-squelette i:nth-child(1){width:34%;height:24px}.repere-squelette i:nth-child(2){width:72%}.repere-squelette i:nth-child(3){width:52%}
+@keyframes repere-attente{from{background-position:100% 0}to{background-position:0 0}}
+#trajet.calcul .repere-squelette{display:block}
+#trajet.calcul .repere-route-resume,#trajet.calcul .repere-route-actions,#trajet.calcul .repere-route-alternatives,#trajet.calcul .repere-route-steps-toggle,
+#trajet.calcul .etapes,#trajet.calcul .repere-route-hint,#trajet.calcul .repere-route-mode-info{display:none !important}
+@media (max-width:719px){
+  #trajet.trajet{bottom:0;border-radius:24px 24px 0 0;padding-bottom:env(safe-area-inset-bottom);max-height:46vh;max-height:46dvh;transition:max-height .25s cubic-bezier(.2,.8,.25,1)}
+  #trajet.trajet[data-hauteur="plein"]{max-height:86vh;max-height:86dvh}
+  #trajet.trajet[data-hauteur="mini"]{max-height:calc(122px + env(safe-area-inset-bottom));overflow:hidden}
+  #trajet.trajet.tire{max-height:none;transition:none;overflow:hidden}
+  #trajet > *{flex-shrink:0}
+  #scrCarte.repere-route-preview .cmds{bottom:calc(var(--repere-route-panel-height,320px) + 14px)}
+  #scrCarte.repere-route-preview .repere-topbar{top:calc(env(safe-area-inset-top) + 122px)}
+  body:has(#tcEtapes:not([hidden])) #scrCarte.repere-route-preview .repere-topbar{top:calc(env(safe-area-inset-top) + 168px)}
+}
+@media (min-width:720px){
+  .repere-tc{left:24px;right:auto;top:24px;width:392px}
+  #trajet.trajet{top:136px;max-height:calc(100dvh - 160px)}
+  body:has(#tcEtapes:not([hidden])) #trajet.trajet{top:184px;max-height:calc(100dvh - 208px)}
+  .repere-fiche-poignee{display:none}
+  #trajet .tete{padding-top:16px}
+}
+/* Durées sur les tracés, touchables. */
+.repere-duree-route{overflow:visible}
+.repere-duree-route span{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;padding:7px 11px;border-radius:9px;background:#fff;color:var(--rm-ink);
+  font:700 14px/1 var(--font,system-ui);box-shadow:0 2px 8px rgba(10,30,40,.28);cursor:pointer}
+.repere-duree-route.choisie span{background:var(--rm-accent-2);color:#fff;cursor:default}
+.repere-duree-route.choisie.mode-velo span{background:#1D5FB8}
+.repere-duree-route.choisie.mode-pied span{background:#B4500F}
+.repere-arret-lettre b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid #13232A;color:#13232A;font:800 12px/1 var(--font,system-ui);box-sizing:border-box}
+
+/* Menu « … ». */
+dialog.repere-menu-trajet{width:100%;max-width:560px;margin:auto auto 0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;background:#fff;color:var(--rm-ink)}
+dialog.repere-menu-trajet::backdrop{background:rgba(10,25,32,.45)}
+.repere-menu-trajet button{display:flex;align-items:center;gap:22px;width:100%;min-height:52px;padding:0 22px;border:0;background:none;font:500 16px/1.3 var(--font,system-ui);color:inherit;text-align:left;cursor:pointer}
+.repere-menu-trajet button:active,.repere-menu-trajet button:hover{background:var(--rm-soft)}
+.repere-menu-trajet svg{flex:none;color:var(--rm-ink-2)}
+@media (min-width:720px){dialog.repere-menu-trajet{width:380px;margin:auto;border-radius:22px;padding:10px 0}}
+
+/* Arrêts. */
+.repere-etapes{position:fixed;inset:0;z-index:2900;display:flex;flex-direction:column;background:#fff;color:var(--rm-ink);padding-top:env(safe-area-inset-top);font-family:var(--font)}
+.repere-etapes [hidden],.repere-etapes[hidden]{display:none !important}
+.repere-etapes button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.repere-et-haut{display:flex;align-items:center;gap:6px;padding:8px}
+.repere-et-haut h2{margin:0;font-size:19px}
+.repere-et-haut button{width:46px;height:46px;display:grid;place-items:center}
+#etListe{list-style:none;margin:0;padding:0 8px 0 16px;overflow-y:auto}
+#etListe li{display:flex;align-items:center;gap:8px;height:58px;background:#fff;transition:transform .15s}
+#etListe li.tenu{position:relative;z-index:2;transition:none;box-shadow:0 6px 20px rgba(10,30,40,.18);border-radius:14px}
+#etListe .rang{width:26px;flex:none;display:grid;place-items:center;color:#D93025}
+#etListe .rang i{width:12px;height:12px;border-radius:50%;border:3px solid #1A73E8;box-sizing:content-box}
+#etListe .rang b{display:grid;place-items:center;width:24px;height:24px;border:2px solid var(--rm-ink);border-radius:50%;font-size:12px;color:var(--rm-ink);box-sizing:border-box}
+#etListe .nom{flex:1;min-width:0;height:46px;padding:0 14px;text-align:left;border:1px solid #C9D3D7;border-radius:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
+#etListe .poignee,#etListe .retirer{width:42px;height:46px;flex:none;display:grid;place-items:center;color:var(--rm-ink-2)}
+#etListe .poignee{touch-action:none;cursor:grab}
+#etListe .retirer:disabled{opacity:.25}
+.repere-et-ajout{display:flex;align-items:center;gap:12px;margin:6px 16px;min-height:48px;padding:0 4px !important;color:var(--rm-accent-2) !important;font-weight:700 !important;font-size:16px !important}
+.repere-et-bas{display:flex;align-items:center;gap:12px;margin-top:6px;padding:14px 18px;border-top:1px solid var(--rm-line);font-size:15px;font-weight:600}
+.repere-et-bas span{flex:1}
+.repere-et-bas .cta{width:auto;min-height:44px;margin:0;padding:0 26px;border-radius:999px;background:var(--rm-accent);color:#fff}
+@media (min-width:720px){.repere-etapes{inset:24px auto auto 24px;width:392px;border-radius:22px;box-shadow:0 16px 44px rgba(9,58,46,.25);max-height:calc(100dvh - 48px)}}
+.repere-tr-choisir .repere-tr-champ[data-champ="depart"],.repere-tr-choisir .repere-tr-points,.repere-tr-choisir .repere-tr-inverser,.repere-tr-choisir .repere-tr-modes,
+.repere-tr-choisir [data-raccourci="lieux"]{display:none !important}
+.repere-tr-choisir .repere-tr-haut{padding-bottom:10px}
+.repere-tr-categories{display:flex;flex:none;gap:8px;padding:12px 14px 2px;overflow-x:auto;scrollbar-width:none}
+.repere-tr-categories[hidden]{display:none}
+.repere-tr-categories button{display:inline-flex;align-items:center;gap:7px;flex:none;min-height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--rm-soft);color:var(--rm-ink);font:600 14px/1 var(--font,system-ui);cursor:pointer}
+
+/* Rappel et à propos. */
+.repere-rap-aide,#aproposTexte p{margin:0 0 10px;font-size:14px;line-height:1.45;color:var(--rm-ink-2)}
+.repere-rap-avance{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--rm-ink-2)}
+.repere-rap-avance select{flex:1;min-width:0;min-height:44px;border-radius:12px;border:1px solid var(--rm-line);background:#fff;padding:0 10px;font-size:15px}
+.repere-rap-calcul{margin:14px 0 0;font-size:16px;font-weight:700;color:var(--rm-accent-2)}
+#dlgRappel .repere-quand-actions,#dlgApropos .repere-quand-actions{grid-template-columns:1fr;margin-top:14px}
+#dlgRappel a.cta{display:flex;align-items:center;justify-content:center;text-decoration:none}
+#dlgRappel .cta:disabled,#dlgRappel .inactif{opacity:.4;pointer-events:none}
+.repere-rap-fermer{width:100%;min-height:44px;margin-top:6px;border:0;background:none;font:600 15px/1 var(--font,system-ui);color:var(--rm-ink-2);cursor:pointer}
+
+/* Aperçu des étapes. */
+.repere-apercu{position:fixed;inset:0;z-index:700;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;max-width:560px;margin:0 auto}
+.repere-apercu[hidden]{display:none}
+.repere-apercu > *{pointer-events:auto}
+.repere-ap-haut{display:flex;align-items:center;gap:14px;margin:calc(env(safe-area-inset-top) + 10px) 10px 0;padding:16px 18px;border-radius:18px;background:var(--rm-accent-2);color:#fff;box-shadow:0 6px 20px rgba(0,40,40,.3)}
+.repere-ap-haut svg{width:38px;height:38px;flex:none;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.repere-ap-haut span{display:block;font-size:18px;font-weight:600;line-height:1.3}
+.repere-ap-haut strong{font-size:13px;font-weight:600;opacity:.85}
+.repere-ap-bas{display:flex;align-items:center;gap:10px;padding:14px 16px calc(14px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0;background:#fff;color:var(--rm-ink);box-shadow:0 -6px 24px rgba(10,30,40,.18)}
+.repere-ap-bas button{border:0;font:700 15px/1 var(--font,system-ui);cursor:pointer;color:var(--rm-ink)}
+.repere-ap-bas button:not(.fin){width:50px;height:46px;display:grid;place-items:center;border-radius:999px;background:var(--rm-accent-soft)}
+.repere-ap-bas button:disabled{opacity:.35}
+.repere-ap-bas span:not(.repere-icone){min-width:64px;text-align:center;font-size:14px;font-weight:600}
+.repere-ap-bas .fin{margin-left:auto;min-height:46px;padding:0 20px;border-radius:999px;background:var(--rm-soft)}
+
+/* Guidage : barre blanche, durée en vert, commandes à droite. */
+#scrCarte.repere-guiding .consigne{background:var(--rm-accent-2);border-radius:18px;left:8px;right:8px}
+#btnFinGuidage{display:none !important}
+#scrCarte.repere-guiding .repere-nav-bas{left:0;right:0;bottom:0;border-radius:22px 22px 0 0;background:#fff;color:var(--rm-ink);padding:14px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -6px 24px rgba(10,30,40,.18)}
+.repere-nav-infos{align-items:flex-start;text-align:left;padding-left:4px}
+.repere-nav-infos strong{color:#137A3D;font-size:26px;line-height:1.15}
+.repere-nav-infos span{color:var(--rm-ink-2);opacity:1;font-size:15px}
+.repere-nav-infos small{color:var(--rm-ink-3);opacity:1}
+.repere-nav-quitter{background:#C5221F;min-height:50px;padding:0 24px;font-size:16px}
+.repere-nav-recentrer{left:12px;background:#fff;color:var(--rm-accent-2);box-shadow:0 3px 12px rgba(10,30,40,.25);min-height:46px;padding:0 18px}
+.repere-nav-cote{display:none}
+#scrCarte.repere-guiding .repere-nav-cote{display:flex;flex-direction:column;gap:10px;position:absolute;z-index:560;right:12px;bottom:calc(env(safe-area-inset-bottom) + 172px)}
+.repere-nav-cote button{display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--rm-ink);box-shadow:0 3px 12px rgba(10,30,40,.25);cursor:pointer}
+.repere-nav-cote button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.repere-nav-cote #navAiguille{width:28px;height:28px;stroke:none;transition:transform .15s}
+.repere-nav-cote #navBoussole[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--rm-accent),0 3px 12px rgba(10,30,40,.25)}
+.repere-nav-cote .muet{color:#C5221F}
+#scrCarte.repere-guiding .cmds{bottom:calc(env(safe-area-inset-bottom) + 108px);right:12px}
+#scrCarte.repere-guiding .cmds .pos{display:none}
+#scrCarte.repere-guiding .repere-vitesse{background:#fff;color:var(--rm-ink);bottom:calc(env(safe-area-inset-bottom) + 108px)}
+body:has(#navRecentrer:not([hidden])) #scrCarte.repere-guiding .repere-vitesse{bottom:calc(env(safe-area-inset-bottom) + 166px)}
+@media (max-height:640px){.repere-nav-cote button{width:42px;height:42px}#scrCarte.repere-guiding .repere-nav-cote{gap:6px}}
+@media (prefers-reduced-motion:reduce){.repere-squelette i{animation:none}#trajet.trajet{transition:none}}
+#trajet .repere-route-actions{flex-direction:row}
+#trajet .repere-route-actions .cta{width:auto}
+#trajet .repere-route-actions #btnDemarrer{flex:1 0 auto}
+dialog.repere-dlg-quand{margin:auto}
+#dlgRappel .cta{justify-content:center;text-align:center}
+body:has(#scrCarte.repere-guiding.on) .toast{bottom:calc(env(safe-area-inset-bottom) + 118px)}
+body:has(#trajet.on) .toast{bottom:calc(env(safe-area-inset-bottom) + 20px);z-index:3100}
+#trajet[data-mode="transport"] .repere-route-parameters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:12px}
+#trajet[data-mode="transport"] .repere-route-parameters > *{flex:none}
+#trajet .repere-tc-filtres{flex-wrap:nowrap}
+#trajet .repere-quand{white-space:nowrap}

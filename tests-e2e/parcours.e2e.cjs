@@ -670,7 +670,8 @@ test('écran Trajets : Domicile, recherche, récents et départ choisi',async()=
     await p.click('.repere-tr-ligne-btn:has-text("Pharmacie du Plateau")');
     await p.fill('#trArrivee','pharmacie');
     await p.click('.repere-tr-ligne-btn:has-text("Pharmacie du Plateau")');
-    await p.waitForFunction(()=>/aperçu/.test(document.getElementById('routeModeInfo').textContent),null,{timeout:10000});
+    await p.waitForSelector('#btnApercu:not([hidden])',{timeout:10000});
+    assert.ok(!/Votre position/.test(await p.textContent('#tcDepartNom')),'le départ choisi est affiché');
     assert.ok(!(await p.isVisible('#btnDemarrer')));
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
@@ -761,5 +762,101 @@ test('journal des erreurs : un plantage part à l’API, une seule fois, sans po
     assert.match(recus[0].message,/Essai de plantage/);
     assert.equal(recus[0].version,await p.evaluate(()=>String(window.REPERE_VERSION)));
     assert.ok(!('lat' in recus[0])&&!('position' in recus[0]));
+  }finally{await b.fermer();}
+});
+
+// Trois itinéraires possibles entre le Plateau et Cocody (tracés simplifiés).
+const pasR=(d,n,type,modifier,location)=>({distance:d,duration:d/8,name:n,mode:'driving',maneuver:{type,modifier,location},geometry:{type:'LineString',coordinates:[location,location]}});
+const itineraire=(c,duration,distance)=>({duration,distance,geometry:{type:'LineString',coordinates:c},legs:[{duration,distance,steps:[
+  pasR(500,'Avenue A','depart','',c[0]),pasR(distance-500,'Rue B','turn','right',c[1]),pasR(0,'','arrive','',c[c.length-1])]}]});
+const P0=[-4.0213,5.3253],P1=[-4.0205,5.3300],PF=[-3.9890,5.3560];
+const TROIS={code:'Ok',routes:[itineraire([P0,P1,[-4.0120,5.3440],PF],960,5600),itineraire([P0,P1,[-3.9930,5.3370],PF],1080,6100)]};
+const DEPART={latitude:5.3253,longitude:-4.0213,accuracy:8};
+const fichePrete=(p)=>p.waitForFunction(()=>Nav.route&&!document.querySelector('#trajet.calcul')&&!document.getElementById('btnDemarrer').disabled,null,{timeout:10000});
+
+test('durées sur les tracés : toucher l’autre route la choisit',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody'));
+    await fichePrete(p); await p.waitForTimeout(800);
+    assert.match(await p.textContent('.repere-duree-route.choisie'),/16 min/);
+    await p.click('.repere-duree-route:not(.choisie) span');
+    assert.match(await p.textContent('.repere-duree-route.choisie'),/18 min/);
+    assert.match(await p.textContent('#tDuree'),/18 min/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('menu du trajet : rappel de départ, inversion, aperçu des étapes et lien partagé',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody'));
+    await fichePrete(p);
+    await p.click('#tcMenu');
+    await p.click('text=Programmer un rappel de départ');
+    await p.selectOption('#rapJour','1'); await p.fill('#rapHeure','08:00');
+    assert.match(await p.textContent('#rapCalcul'),/Partez à 07:44/);
+    const [f]=await Promise.all([p.waitForEvent('download'),p.click('#rapCalendrier')]);
+    const ics=require('node:fs').readFileSync(await f.path(),'utf8');
+    assert.match(ics,/DTSTART:\d{8}T074400Z/); assert.match(ics,/TRIGGER:-PT10M/);
+    await p.click('#tcInverser');
+    await p.waitForSelector('#btnApercu:not([hidden])');
+    assert.equal(await p.textContent('#tcDepartNom'),'Cocody');
+    assert.equal(await p.isVisible('#btnDemarrer'),false);
+    await p.waitForFunction(()=>!document.querySelector('#trajet.calcul'));
+    await p.click('#btnApercu'); await p.click('#apApres');
+    assert.match(await p.textContent('#apTexte'),/Rue B/); assert.equal(await p.textContent('#apRang'),'2 sur 3');
+    await p.click('#apFermer');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+  const c=await ouvrir({position:DEPART,route:TROIS,chemin:'index.html?vers=5.35600,-3.98900,Chez+Awa&mode=pied'});
+  try{
+    await c.page.waitForFunction(()=>/Chez Awa/.test(document.getElementById('tDest').textContent)&&Nav.route,null,{timeout:15000});
+    assert.equal(await c.page.evaluate(()=>lireOptionsTrajet().mode),'pied');
+    assert.equal(await c.page.evaluate(()=>location.search),'');
+    assert.deepEqual(c.erreurs,[]);
+  }finally{await c.fermer();}
+});
+
+test('arrêts : ajouter, changer l’ordre, retirer ; le serveur reçoit les points dans l’ordre',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS,api:{'/lieux/proches':{lieux:[{nom:'Station A',lat:5.3290,lng:-4.0180},{nom:'Station B',lat:5.3360,lng:-4.0200}]}}});
+  try{
+    const p=b.page; let derniere=null;
+    p.on('request',(r)=>{if(/valhalla/.test(r.url())){const j=JSON.parse(new URL(r.url()).searchParams.get('json'));if(j.costing==='auto')derniere=j;}});
+    await p.evaluate(()=>tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody'));
+    await fichePrete(p);
+    for(const n of ['Station A','Station B']){
+      await p.click('#btnAjouterArret'); await p.click('#trCategories button'); await p.click('#trListe >> text='+n); await fichePrete(p);
+    }
+    assert.deepEqual(derniere.locations.map((x)=>x.lat),[5.3253,5.3290,5.3360,5.3560]);
+    assert.equal(derniere.alternates,0);
+    await p.click('#tcEtapes');
+    await p.focus('#etListe li:nth-child(2) .poignee'); await p.keyboard.press('ArrowDown');
+    await p.waitForFunction(()=>/Trajet complet/.test(document.getElementById('etTotal').textContent));
+    await p.click('#etOk'); await fichePrete(p);
+    assert.deepEqual(derniere.locations.map((x)=>x.lat),[5.3253,5.3360,5.3290,5.3560]);
+    await p.click('#tcEtapes'); await p.click('#etListe li:nth-child(2) .retirer'); await p.click('#etOk'); await fichePrete(p);
+    assert.match(await p.textContent('#tcEtapesNom'),/Par Station A/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('guidage : boussole, voix, autres itinéraires avec leur écart',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody'));
+    await fichePrete(p); await p.click('#btnDemarrer'); await p.waitForFunction(()=>Nav.actif&&Nav.dernierPoint);
+    await p.click('#navBoussole'); assert.equal(await p.getAttribute('#navBoussole','aria-pressed'),'true');
+    await p.click('#btnVoix'); assert.equal(await p.evaluate(()=>Nav.muet),true); await p.click('#btnVoix');
+    await p.click('#navRoutes');
+    await p.waitForSelector('.repere-duree-route'); await p.waitForTimeout(900);
+    assert.match(await p.textContent('.repere-duree-route'),/\+2 min/);
+    await p.click('.repere-duree-route span');
+    assert.equal(await p.evaluate(()=>Math.round(Nav.route.duree)),1080);
+    assert.equal(await p.evaluate(()=>Nav.actif),true);
+    assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

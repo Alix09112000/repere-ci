@@ -53,7 +53,7 @@ const RaccourcisTrajet = (() => {
   if (!ecran) return;
   const MA_POSITION = Object.freeze({ position: true, nom: 'Votre position' });
   const NOMS = { domicile: 'Domicile', travail: 'Travail' };
-  const etat = { depart: MA_POSITION, arrivee: null, champ: 'arrivee', definir: null };
+  const etat = { depart: MA_POSITION, arrivee: null, champ: 'arrivee', definir: null, choisir: null, etapes: [] };
   let numero = 0, minuteur = null;
 
   const champ = (c) => $(c === 'depart' ? 'trDepart' : 'trArrivee');
@@ -215,6 +215,13 @@ const RaccourcisTrajet = (() => {
   }
 
   function choisir(lieu) {
+    if (etat.choisir) {
+      // Écran ouvert pour rendre un seul lieu (arrêt à ajouter).
+      const rendre = (l) => { const f = etat.choisir; fermer(); f(l); };
+      if (lieu.position) Geo.obtenir((p) => rendre({ nom: 'Ma position', lat: p.lat, lng: p.lng }), (m) => toast(m));
+      else rendre({ nom: String(lieu.nom || 'Lieu'), lat: Number(lieu.lat), lng: Number(lieu.lng) });
+      return;
+    }
     if (etat.definir) {
       const type = etat.definir;
       const enregistrer = (l) => {
@@ -246,13 +253,14 @@ const RaccourcisTrajet = (() => {
       tracerTrajet(dest, nom, options);
     };
     const depart = d.position ? null : { lat: d.lat, lng: d.lng, nom: d.nom };
+    const options = Object.assign({}, depart ? { depart } : {}, etat.etapes.length ? { etapes: etat.etapes } : {});
     if (a.position) {
       // Retour vers soi : la destination est la position GPS actuelle.
-      Geo.obtenir((p) => suite({ lat: p.lat, lng: p.lng }, 'Votre position', { depart }), (m) => toast(m));
+      Geo.obtenir((p) => suite({ lat: p.lat, lng: p.lng }, 'Votre position', options), (m) => toast(m));
       return;
     }
     TrajetsRecents.ajouter(a);
-    suite({ lat: a.lat, lng: a.lng }, a.nom, depart ? { depart } : undefined);
+    suite({ lat: a.lat, lng: a.lng }, a.nom, Object.keys(options).length ? options : undefined);
   }
 
   function activer(c) {
@@ -266,18 +274,25 @@ const RaccourcisTrajet = (() => {
   }
 
   function ouvrir(options) {
-    etat.depart = MA_POSITION;
-    etat.arrivee = null;
-    etat.definir = (options && options.definir) || null;
+    const o = options || {};
+    etat.depart = o.depart || MA_POSITION;
+    etat.arrivee = o.arrivee || null;
+    etat.definir = o.definir || null;
+    etat.choisir = o.choisir || null;
+    etat.etapes = Array.isArray(o.etapes) ? o.etapes : [];
+    ecran.classList.toggle('repere-tr-choisir', !!etat.choisir);
+    $('trArrivee').placeholder = etat.choisir ? 'Ajouter un arrêt' : 'Choisissez une destination';
+    $('trCategories').hidden = !etat.choisir;
     ecran.hidden = false;
     document.documentElement.classList.add('repere-trajets-ouvert');
     majChamps(); majModes(); majRaccourcis();
-    activer('arrivee');
+    activer(o.champ === 'depart' ? 'depart' : 'arrivee');
   }
   function fermer() {
     ++numero;
     ecran.hidden = true;
     etat.definir = null;
+    etat.choisir = null;
     document.documentElement.classList.remove('repere-trajets-ouvert');
     if (document.activeElement && ecran.contains(document.activeElement)) document.activeElement.blur();
   }
@@ -334,7 +349,8 @@ const RaccourcisTrajet = (() => {
       if (long) { long = false; return; }
       if (type === 'lieux') { fermer(); allerA('scrLieux'); return; }
       const l = RaccourcisTrajet.lire(type);
-      if (!l) { definir(); return; }
+      if (!l) { if (etat.choisir) toast(NOMS[type] + ' n’est pas encore enregistré.'); else definir(); return; }
+      if (etat.choisir) { choisir({ nom: NOMS[type], lat: l.lat, lng: l.lng }); return; }
       etat.arrivee = { nom: NOMS[type], sous: l.nom, lat: l.lat, lng: l.lng };
       majChamps();
       lancer();
@@ -352,6 +368,33 @@ const RaccourcisTrajet = (() => {
     toast(NOMS[etat.definir] + ' effacé.');
     etat.definir = null;
     majRaccourcis(); majChamps(); afficherDefaut();
+  });
+
+  /* Stations, pharmacies… autour de soi, pour ajouter un arrêt en chemin. */
+  [['station', 'Stations', 'fuel'], ['pharmacie', 'Pharmacies', 'cross'], ['restaurant', 'Maquis', 'utensils'],
+    ['banque', 'Banques', 'landmark'], ['marche', 'Marchés', 'store']].forEach(([id, nom, ic]) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.innerHTML = icone(ic, 17) + '<span></span>';
+    b.querySelector('span').textContent = nom;
+    b.addEventListener('click', async () => {
+      const n = ++numero, zone = $('trListe');
+      const dire = (t) => { const p = document.createElement('p'); p.className = 'repere-tr-vide'; p.textContent = t; zone.replaceChildren(p); };
+      if (!Geo.derniere) { dire('Position inconnue pour l’instant.'); return; }
+      const ici = { lat: Geo.derniere.lat, lng: Geo.derniere.lng };
+      dire('Recherche…');
+      try {
+        const d = await Api.lieuxProches(ici.lat, ici.lng, 5000, id);
+        if (n !== numero) return;
+        const l = (d.lieux || []).filter((x) => Number.isFinite(x.lat) && Number.isFinite(x.lng))
+          .map((x) => ({ nom: x.nom || nom, lat: x.lat, lng: x.lng, m: Nav.distanceM(ici, x) }))
+          .sort((x, y) => x.m - y.m).slice(0, 15);
+        if (!l.length) { dire('Aucun résultat à moins de 5 km.'); return; }
+        zone.replaceChildren(titreSection(nom + ' près de vous'), ...l.map((x) => ligne({ icone: ic, titre: x.nom,
+          sous: 'à ' + fmt.distance(x.m) + ' à vol d’oiseau', action: () => choisir(x) })));
+      } catch (e) { if (n === numero) dire('La recherche est indisponible. Vérifiez votre connexion.'); }
+    });
+    $('trCategories').appendChild(b);
   });
 
   window.RepereTrajets = Object.freeze({ ouvrir, fermer });
