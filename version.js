@@ -12,7 +12,7 @@
    sans le savoir. */
 (function () {
   'use strict';
-  window.REPERE_VERSION = '82';
+  window.REPERE_VERSION = '83';
 
   /* Page et fichiers de versions différentes : pendant une mise en ligne, le
      serveur peut donner l'ancienne page avec les nouveaux scripts, et l'appli

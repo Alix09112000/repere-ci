@@ -170,7 +170,7 @@
     if (Nav.actif) { if (typeof toast === 'function') toast('Termine le guidage avant de changer le départ.'); return; }
     const c = map.getCenter();
     if (typeof dansZoneCouverte === 'function' && !dansZoneCouverte(c.lat, c.lng)) {
-      if (typeof toast === 'function') toast('Place le centre de la carte dans un des 16 pays couverts.');
+      if (typeof toast === 'function') toast('Placez le centre de la carte dans un des 16 pays couverts.');
       return;
     }
     placerDepart(c);

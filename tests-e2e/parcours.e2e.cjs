@@ -1067,3 +1067,64 @@ test('GPS en retard : la carte ne saute pas si on l’a déjà déplacée',async
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('fiche d’un lieu : la carte reste visible, on enregistre, on partage un lien qui rouvre le lieu',async()=>{
+  const lieu={nom:'Pharmacie du Test',categorie:'pharmacie',libelle:'Pharmacie',lat:5.3262,lng:-4.0205,geocode:'CI-ABI-TEST22',distance_m:120};
+  const b=await ouvrir({position:DEPART,route:TROIS,api:{'/lieux':{lieux:[lieu]},'/lieux/proches':{lieux:[lieu]}}});
+  try{
+    const p=b.page;
+    await p.evaluate((l)=>ouvrirFicheLieu(l),lieu);
+    await p.waitForSelector('#feuille.on.lieu .repere-lieu-action');
+    const vu=await p.evaluate(()=>({fond:getComputedStyle(document.getElementById('feuille')).backgroundColor,
+      epingle:document.querySelectorAll('.repere-epingle-lieu').length,
+      haut:document.querySelector('.repere-epingle-lieu').getBoundingClientRect().bottom,
+      feuille:document.querySelector('#feuille .in').getBoundingClientRect().top}));
+    assert.equal(vu.fond,'rgba(0, 0, 0, 0)','la carte n’est pas assombrie');
+    assert.equal(vu.epingle,1);
+    await p.waitForFunction(()=>document.querySelector('.repere-epingle-lieu').getBoundingClientRect().bottom<document.querySelector('#feuille .in').getBoundingClientRect().top);
+    await p.click('.repere-lieu-action:has-text("Enregistrer")');
+    assert.equal(await p.evaluate(()=>Lieux.liste().some((x)=>x.geocode==='CI-ABI-TEST22')),true);
+    await p.click('.repere-lieu-action:has-text("Enregistré")');
+    assert.equal(await p.evaluate(()=>Lieux.liste().some((x)=>x.geocode==='CI-ABI-TEST22')),false);
+    // Le lien partagé rouvre la même fiche ; un lien abîmé ne casse rien.
+    const partage=await p.evaluate(async()=>{let u=null;Object.defineProperty(navigator,'share',{configurable:true,value:async(d)=>{u=d.url;}});
+      [...document.querySelectorAll('.repere-lieu-action')].find((x)=>x.textContent.trim()==='Partager').click();await new Promise((r)=>setTimeout(r,50));return u;});
+    assert.match(partage,/\?lieu=5\.326200%2C-4\.020500%2CPharmacie/);
+    await p.click('#fFermer');
+    await p.waitForFunction(()=>!document.querySelector('.repere-epingle-lieu'));
+    const base=p.url().split('?')[0];
+    // Safari compte comme erreur une police coupée par le changement de page.
+    await p.waitForLoadState('networkidle');await p.waitForFunction(()=>!map._gl||map._gl.loaded());
+    await p.goto(base+'?'+partage.split('?')[1]);
+    await p.waitForSelector('#feuille.on.lieu');
+    assert.equal(await p.textContent('#fTitre'),'Pharmacie du Test');
+    // Safari compte comme erreur une police coupée par le changement de page.
+    await p.waitForLoadState('networkidle');await p.waitForFunction(()=>!map._gl||map._gl.loaded());
+    await p.goto(base+'?lieu=abc');
+    await p.waitForFunction(()=>typeof tracerTrajet==='function');
+    assert.equal(await p.evaluate(()=>document.getElementById('feuille').classList.contains('on')),false);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('carte : plus de ronds numérotés, un toucher sur un lieu ouvre sa fiche',async()=>{
+  if(process.env.MOTEUR==='leaflet')return;
+  const lieux=Array.from({length:40},(_,i)=>({nom:'Lieu '+i,categorie:i%2?'commerce':'pharmacie',libelle:'x',lat:5.3253+(i%8-4)*2e-4,lng:-4.0213+(Math.floor(i/8)-2)*2e-4,geocode:'CI-ABI-T'+i,distance_m:i}));
+  const b=await ouvrir({position:DEPART,route:TROIS,api:{'/lieux/proches':{lieux}}});
+  try{
+    const p=b.page;
+    await p.waitForFunction(()=>map._gl.getLayer('repere-lieux-points')&&map._gl.queryRenderedFeatures({layers:['repere-lieux-points']}).length>5,null,{timeout:30000});
+    // Un nom en arabe ou à lettres rares ne doit pas réclamer une autre police.
+    assert.equal(await p.evaluate(()=>{coucheLieux.setLieux([{nom:'Marché d’Aẹ مسجد',lat:5.3253,lng:-4.0213}]);const n=coucheLieux._donnees.features[0].properties.nom;chargerLieux();return n;}),"Marché d'Ae");
+    await p.waitForFunction(()=>coucheLieux.nombre()===40&&map._gl.queryRenderedFeatures({layers:['repere-lieux-points']}).length>5);
+    assert.equal(await p.evaluate(()=>map._gl.getStyle().layers.some((l)=>/grappes|nombres/.test(l.id))),false);
+    // Le point de ma position recouvre certains lieux : on en prend un dégagé.
+    const pos=await p.evaluate(()=>{const g=map._gl,r=g.getCanvas().getBoundingClientRect();
+      const f=g.queryRenderedFeatures({layers:['repere-lieux-points']}).map((x)=>g.project(x.geometry.coordinates)).find((q)=>q.y>200&&q.y<550&&q.x>30&&q.x<300&&
+        document.elementFromPoint(q.x+r.left,q.y+r.top)===g.getCanvas());return {x:f.x+r.left,y:f.y+r.top};});
+    await p.mouse.click(pos.x,pos.y);
+    await p.waitForSelector('#feuille.on.lieu');
+    assert.match(await p.textContent('#fTitre'),/^Lieu \d+$/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

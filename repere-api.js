@@ -305,7 +305,7 @@ const Api = {
   },
   lieuxProches(lat, lng, rayon, categorie) {
     return Api.json('/lieux/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) +
-      '&rayon=' + rayon + '&limite=200' + (categorie ? '&categorie=' + categorie : ''))
+      '&rayon=' + rayon + '&limite=200' + (rayon > 600 ? '&repartis=true' : '') + (categorie ? '&categorie=' + categorie : ''))
       .catch((e) => RechercheLocale.proches(e, lat, lng, rayon, categorie));
   },
   alertes(lat, lng, rayon) {

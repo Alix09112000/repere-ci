@@ -246,7 +246,19 @@ test('transports : propositions différentes gardées, variante en échec ignor�
   autre.trip.legs[0].maneuvers[2].transit_info.short_name = '801';
   const m = moteur(async () => { const k = ++n; if (k === 3) return { ok: false, status: 500, json: async () => ({}) }; return { ok: true, json: async () => (k === 2 ? autre : REP_TRANSPORT) }; });
   const r = await m.calculer(origine, destination, { mode: 'transport' });
-  assert.equal(JSON.stringify(r.routes.map((x) => x.variante)), JSON.stringify(['recommande', 'correspondances']));
+  assert.equal(JSON.stringify(r.routes.map((x) => x.variante)), JSON.stringify(['meilleur', 'correspondances']));
+});
+test('transports : le meilleur trajet passe devant celui que le calculateur préfère', async () => {
+  let n = 0;
+  const long = JSON.parse(JSON.stringify(REP_TRANSPORT));
+  long.trip.legs[0].summary.time += 1500;
+  long.trip.legs[0].maneuvers[2].transit_info.short_name = '801';
+  const m = moteur(async () => { const k = ++n; return { ok: true, json: async () => (k === 1 ? long : REP_TRANSPORT) }; });
+  const r = await m.calculer(origine, destination, { mode: 'transport' });
+  assert.equal(r.routes.length, 2);
+  assert.ok(r.routes[0].duration < r.routes[1].duration);
+  assert.equal(r.routes[0].variante, 'meilleur');
+  assert.equal(r.routes[1].variante, null);
 });
 
 test('moto : préférences routières transmises, comme en voiture', () => {

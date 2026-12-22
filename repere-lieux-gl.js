@@ -6,9 +6,10 @@
    tombait d'environ 32 à 18 images par seconde, avec des saccades.
 
    Ici, comme dans Google Maps, les repères sont une couche de la carte :
-   la carte de la carte graphique les dessine, les regroupe en cercles
-   numérotés et fait de la place entre les noms. Un toucher sur un repère
-   ouvre sa fiche ; sur un cercle, la carte se rapproche.
+   la carte graphique les dessine. Les lieux les plus utiles montrent leur
+   pictogramme et leur nom, sans jamais se chevaucher ; les autres restent un
+   petit point de couleur, et prennent leur nom quand on se rapproche. Plus de
+   cercles numérotés : ils cachaient la carte sans rien dire.
 
    Le moteur Leaflet (secours) garde ses marqueurs habituels. */
 (() => {
@@ -16,10 +17,12 @@
   if (typeof window === 'undefined') return;
 
   const SOURCE = 'repere-lieux';
-  const C_GRAPPES = 'repere-lieux-grappes';
-  const C_NOMBRES = 'repere-lieux-nombres';
+  /* Les points ont leur propre source : si une police manque (hors ligne, nom
+     dans une autre écriture), les noms se taisent mais les points restent. */
+  const SOURCE_POINTS = 'repere-lieux-pts';
+  const C_POINTS = 'repere-lieux-points';
   const C_ICONES = 'repere-lieux-icones';
-  const C_NOMS = 'repere-lieux-noms';
+  const COUCHES = [C_ICONES, C_POINTS];
   const RATIO = 2;          // images dessinées en double densité (écrans nets)
   const TAILLE = 30;        // diamètre du rond, en pixels CSS
   const PREFIXE = 'repere-poi-';
@@ -77,6 +80,14 @@
     } catch (e) { /* style en cours de remplacement : style.load reposera */ }
   }
 
+  /* Apostrophes et tirets typographiques ramenés aux signes simples : une seule
+     plage de police à télécharger au lieu de plusieurs. */
+  const simple = (t) => String(t || '').replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u2010-\u2015]/g, '-')
+    .replace(/[\u201C\u201D]/g, '"').replace(/\u0153/g, 'oe').replace(/\u0152/g, 'Oe').replace(/\u2026/g, '...')
+    // Une lettre hors de l'alphabet latin réclame une police absente, et son
+    // échec effaçait les pictogrammes de tout le quartier : on la simplifie.
+    .replace(/[^\u0000-\u024F]/g, (c) => c.normalize('NFKD').replace(/[^\u0000-\u024F]/g, '')).trim();
+
   class CoucheLieuxGL {
     constructor(options) {
       this.options = Object.assign({ surClic: null }, options);
@@ -85,7 +96,6 @@
       this._carte = null;
       this._monter = this._monter.bind(this);
       this._clicLieu = this._clicLieu.bind(this);
-      this._clicGrappe = this._clicGrappe.bind(this);
       this._survol = () => { if (this._g) this._g.getCanvas().style.cursor = 'pointer'; };
       this._sortie = () => { if (this._g) this._g.getCanvas().style.cursor = ''; };
       this._manquante = (e) => this._imageManquante(e);
@@ -99,13 +109,8 @@
       this._g = c._gl;
       this._g.on('style.load', this._monter);
       this._g.on('styleimagemissing', this._manquante);
-      [C_ICONES, C_NOMS].forEach((id) => {
-        this._g.on('click', id, this._clicLieu);
-        this._g.on('mouseenter', id, this._survol);
-        this._g.on('mouseleave', id, this._sortie);
-      });
-      [C_GRAPPES, C_NOMBRES].forEach((id) => {
-        this._g.on('click', id, this._clicGrappe);
+      this._g.on('click', this._clicLieu);
+      COUCHES.forEach((id) => {
         this._g.on('mouseenter', id, this._survol);
         this._g.on('mouseleave', id, this._sortie);
       });
@@ -118,19 +123,14 @@
       if (!g) return this;
       g.off('style.load', this._monter);
       g.off('styleimagemissing', this._manquante);
-      [C_ICONES, C_NOMS].forEach((id) => {
-        g.off('click', id, this._clicLieu);
-        g.off('mouseenter', id, this._survol);
-        g.off('mouseleave', id, this._sortie);
-      });
-      [C_GRAPPES, C_NOMBRES].forEach((id) => {
-        g.off('click', id, this._clicGrappe);
+      g.off('click', this._clicLieu);
+      COUCHES.forEach((id) => {
         g.off('mouseenter', id, this._survol);
         g.off('mouseleave', id, this._sortie);
       });
       try {
-        [C_NOMS, C_ICONES, C_NOMBRES, C_GRAPPES].forEach((id) => { if (g.getLayer(id)) g.removeLayer(id); });
-        if (g.getSource(SOURCE)) g.removeSource(SOURCE);
+        COUCHES.forEach((id) => { if (g.getLayer(id)) g.removeLayer(id); });
+        [SOURCE, SOURCE_POINTS].forEach((id) => { if (g.getSource(id)) g.removeSource(id); });
       } catch (e) { /* style déjà remplacé */ }
       g.getCanvas().style.cursor = '';
       this._carte = null;
@@ -158,8 +158,8 @@
             type: 'Feature',
             geometry: { type: 'Point', coordinates: [Number(l.lng), Number(l.lat)] },
             properties: {
-              i, image: nomImage,
-              nom: String(l.nom || '').slice(0, 60),
+              i, image: nomImage, couleur: p.couleur || '#087F68',
+              nom: simple(l.nom).slice(0, 60),
               rang: o.priorite ? Number(o.priorite(l, i)) || i : i
             }
           };
@@ -171,6 +171,8 @@
         });
       });
       const s = this._g && this._g.getSource(SOURCE);
+      const pts = this._g && this._g.getSource(SOURCE_POINTS);
+      if (pts) pts.setData(this._donnees);
       if (s) s.setData(this._donnees);
       else if (this._g) this._monter();
       return this;
@@ -188,50 +190,32 @@
       try {
         images.forEach((r, nom) => poser(g, nom, r));
         if (!g.getSource(SOURCE)) {
-          g.addSource(SOURCE, {
-            type: 'geojson', data: this._donnees,
-            cluster: true, clusterMaxZoom: 17, clusterRadius: 48
-          });
+          g.addSource(SOURCE, { type: 'geojson', data: this._donnees });
         }
-        if (!g.getLayer(C_GRAPPES)) {
+        if (!g.getSource(SOURCE_POINTS)) {
+          g.addSource(SOURCE_POINTS, { type: 'geojson', data: this._donnees });
+        }
+        if (!g.getLayer(C_POINTS)) {
           g.addLayer({
-            id: C_GRAPPES, type: 'circle', source: SOURCE, filter: ['has', 'point_count'],
+            id: C_POINTS, type: 'circle', source: SOURCE_POINTS, minzoom: 13.5,
             paint: {
-              'circle-color': '#0F766E',
-              'circle-radius': ['step', ['get', 'point_count'], 17, 10, 20, 50, 24],
-              'circle-stroke-width': 3, 'circle-stroke-color': '#ffffff', 'circle-opacity': 0.95
+              'circle-color': ['get', 'couleur'],
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 1.8, 16, 3.4, 18, 4.5],
+              'circle-stroke-width': 1.2, 'circle-stroke-color': '#ffffff', 'circle-opacity': 0.85
             }
-          });
-        }
-        if (!g.getLayer(C_NOMBRES)) {
-          g.addLayer({
-            id: C_NOMBRES, type: 'symbol', source: SOURCE, filter: ['has', 'point_count'],
-            layout: {
-              'text-field': ['get', 'point_count_abbreviated'],
-              'text-font': ['Noto Sans Medium'], 'text-size': 13,
-              'text-allow-overlap': true, 'text-ignore-placement': true
-            },
-            paint: { 'text-color': '#ffffff' }
           });
         }
         if (!g.getLayer(C_ICONES)) {
           g.addLayer({
-            id: C_ICONES, type: 'symbol', source: SOURCE, filter: ['!', ['has', 'point_count']],
+            id: C_ICONES, type: 'symbol', source: SOURCE,
             layout: {
-              'icon-image': ['get', 'image'], 'icon-size': 1,
-              'icon-allow-overlap': true, 'icon-ignore-placement': false,
-              'symbol-sort-key': ['get', 'rang']
-            }
-          });
-        }
-        if (!g.getLayer(C_NOMS)) {
-          g.addLayer({
-            id: C_NOMS, type: 'symbol', source: SOURCE, minzoom: 16,
-            filter: ['all', ['!', ['has', 'point_count']], ['!=', ['get', 'nom'], '']],
-            layout: {
+              'icon-image': ['get', 'image'], 'icon-size': 0.86,
+              // Pictogramme et nom ensemble, ou rien : le point reste dessous.
+              'icon-allow-overlap': false, 'icon-padding': 5,
               'text-field': ['get', 'nom'], 'text-font': ['Noto Sans Medium'],
-              'text-size': 12, 'text-max-width': 9, 'text-anchor': 'top',
-              'text-offset': [0, 1.25], 'text-optional': true,
+              'text-size': 12, 'text-max-width': 8.5, 'text-padding': 6,
+              'text-variable-anchor': ['top', 'left', 'right'], 'text-radial-offset': 1.25,
+              'text-justify': 'auto', 'text-optional': false,
               'symbol-sort-key': ['get', 'rang']
             },
             paint: { 'text-color': '#16352e', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 }
@@ -240,23 +224,19 @@
       } catch (e) { /* style pas encore prêt : style.load rappellera */ }
     }
 
+    /* Un doigt n'est pas précis : on cherche dans un carré de 28 px, d'abord un
+       pictogramme, sinon le point le plus proche. */
     _clicLieu(e) {
-      const f = e && e.features && e.features[0];
-      if (!f) return;
-      const l = this._lieux[f.properties.i];
-      if (l && typeof this.options.surClic === 'function') this.options.surClic(l);
-    }
-
-    _clicGrappe(e) {
-      const f = e && e.features && e.features[0];
       const g = this._g;
-      if (!f || !g) return;
-      const s = g.getSource(SOURCE);
-      const centre = f.geometry.coordinates;
-      const p = s.getClusterExpansionZoom(f.properties.cluster_id);
-      const aller = (z) => g.easeTo({ center: centre, zoom: Math.min(19, z + 0.3), duration: 450 });
-      // MapLibre 3+ : promesse ; versions plus anciennes : rappel.
-      if (p && typeof p.then === 'function') p.then(aller).catch(() => {});
+      if (!g || !e || !e.point || typeof this.options.surClic !== 'function') return;
+      const r = 14, boite = [[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]];
+      for (const id of COUCHES) {
+        if (!g.getLayer(id)) continue;
+        const ecart = (f) => { const p = g.project(f.geometry.coordinates); return Math.hypot(p.x - e.point.x, p.y - e.point.y); };
+        const f = g.queryRenderedFeatures(boite, { layers: [id] }).sort((x, y) => ecart(x) - ecart(y))[0];
+        const l = f && this._lieux[f.properties.i];
+        if (l) { this.options.surClic(l); return; }
+      }
     }
   }
 
