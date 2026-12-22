@@ -3374,7 +3374,8 @@ localiser((p) => {
   const c = map.getCenter();
   const bougee = Math.abs(c.lat - centreInitial.lat) > 1e-4 || Math.abs(c.lng - centreInitial.lng) > 1e-4;
   if (bougee || Nav.route || Nav.actif || document.documentElement.classList.contains('repere-pointage')) return;
-  map.setView([p.lat, p.lng], 16);
+  // Sans animation : un zoom en cours écraserait le cadrage d'un trajet ouvert aussitôt.
+  map.setView([p.lat, p.lng], 16, { animate: false });
 }, () => {});
 
 /* Déplacer la carte à la main suspend le suivi, comme dans une appli de
