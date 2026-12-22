@@ -429,7 +429,8 @@ async function chargerSignaux(ligne) {
   if (Nav.route) Nav.route.signaux = r.signaux;
   const texte = texteSignaux(r.comptes || {});
   if (zone && texte) {
-    zone.textContent = texte + ' sur ce trajet (OpenStreetMap, peut être incomplet)';
+    zone.textContent = texte;
+    zone.title = 'D’après OpenStreetMap, peut être incomplet';
     zone.hidden = false;
   }
 }
@@ -941,10 +942,12 @@ window.infirmerAlerte = async (id) => {
 function majEtat() {
   const horsCI = !carteDansCI();
   const bouts = [horsCI ? 'Repères disponibles en Côte d’Ivoire, à Lomé et à Dakar'
-    : (S.nbLieux === null ? 'Repères indisponibles — toucher pour réessayer' : S.nbLieux + ' repères')];
+    : (S.nbLieux === null ? 'Repères indisponibles — toucher pour réessayer' : S.nbLieux + (S.nbLieux > 1 ? ' repères' : ' repère'))];
   if (S.alertes.length) bouts.push(S.alertes.length + ' alerte' + (S.alertes.length > 1 ? 's' : ''));
   const el = $('carteEtat');
   el.textContent = bouts.join(' · ');
+  // Un simple compteur n'apporte rien sur la carte : on le cache.
+  el.classList.toggle('repere-etat-compte', !horsCI && S.nbLieux !== null && !S.alertes.length);
   el.style.color = S.alertes.length ? 'var(--accent)' : 'var(--ink-70)';
   el.style.cursor = !horsCI && S.nbLieux === null ? 'pointer' : '';
   el.style.textDecoration = !horsCI && S.nbLieux === null ? 'underline' : 'none';
@@ -1004,8 +1007,8 @@ function lireOptionsTrajet() {
 function ajusterOptionsTrajet() {
   const o = lireOptionsTrajet();
   $('routeOptionsVoiture').hidden = o.mode !== 'voiture';
-  const noms = { voiture:'VOITURE', velo:'VÉLO', pied:'À PIED', transport:'TRANSPORTS EN COMMUN' };
-  document.querySelector('.repere-route-eyebrow').textContent = 'VOTRE ITINÉRAIRE · ' + noms[o.mode];
+  const noms = { voiture:'VOITURE', velo:'VÉLO', pied:'À PIED', transport:'TRANSPORTS' };
+  document.querySelector('.repere-route-eyebrow').textContent = 'ITINÉRAIRE · ' + noms[o.mode];
   $('trajet').dataset.mode = o.mode;
   const libelleTraces = {
     voiture: 'Tracé routier continu — voiture',
@@ -1014,9 +1017,7 @@ function ajusterOptionsTrajet() {
     transport: 'Tracé violet — marche et transports en commun'
   };
   $('repereRouteVisualDescription').textContent = libelleTraces[o.mode];
-  $('routeModeInfo').textContent = o.autoroutes !== 'normal' && o.mode === 'voiture'
-    ? 'Itinéraire automatique. L’évitement des autoroutes reste une préférence.'
-    : 'Meilleur trajet proposé automatiquement, alternatives comparées si disponibles.';
+  $('routeModeInfo').textContent = '';
 }
 $('repereRoutingControls').addEventListener('change', () => {
   if (Nav.actif) return; // ne jamais changer de mode pendant le guidage
@@ -1306,9 +1307,9 @@ function afficherRoute(route, dest, nom, enGuidage) {
   $('tDistance').textContent = fmt.distance(route.distance);
   $('tArrivee').textContent = fmt.heure(new Date(Date.now() + route.duration * 1000));
   const res = $('tResume');
-  res.textContent = 'Aperçu du tracé · le GPS suit votre position après « Démarrer » · sans trafic en temps réel' +
-    (surLaRoute.length ? ' · ' + surLaRoute.length + ' signalement(s) sur le trajet' : '');
-  res.style.color = surLaRoute.length ? 'var(--alert-ink)' : '';
+  // Une seule ligne, et seulement quand il y a quelque chose à savoir.
+  res.textContent = surLaRoute.length ? surLaRoute.length + (surLaRoute.length > 1 ? ' signalements' : ' signalement') + ' sur le trajet' : '';
+  res.hidden = !surLaRoute.length;
 
   const e = $('tEtapes');
   e.replaceChildren();
@@ -1397,10 +1398,9 @@ function afficherChaineTransport(route) {
   });
   const src = document.createElement('p');
   src.className = 'source';
-  src.textContent = 'Lignes de 2020 (Jungle Bus, © contributeurs OpenStreetMap, ODbL) : certaines ont pu changer. Fréquences moyennes, pas d’horaires en temps réel.';
+  src.textContent = 'Horaires estimés · lignes 2020, Jungle Bus / © OpenStreetMap';
   z.appendChild(src);
   z.hidden = false;
-  if ($('tResume')) $('tResume').textContent = 'Durée estimée avec les fréquences moyennes des lignes, attente comprise.';
 }
 
 /* Routes signalées coupées, inondées ou impraticables entre le départ et
@@ -1532,7 +1532,7 @@ async function tracerTrajet(dest, nom, options) {
   const bouton = $('btnDemarrer');
   if (!enGuidage) {
     bouton.disabled = true;
-    $('routeModeInfo').textContent = 'Calcul en cours…';
+    $('routeModeInfo').textContent = '';
     // Ne garder qu'une destination courante pour le recalcul après changement d'option.
     derniereDestination = { dest: { lat: dest.lat, lng: dest.lng }, nom,
       options: departChoisi ? { depart: departChoisi } : undefined };
@@ -1553,18 +1553,14 @@ async function tracerTrajet(dest, nom, options) {
     if (typeof TrajetsRecents !== 'undefined' && nom !== 'Point sur la carte') {
       TrajetsRecents.ajouter({ nom, lat: dest.lat, lng: dest.lng });
     }
+    // Seulement ce qui change la décision : départ choisi, routes évitées.
     $('routeModeInfo').textContent = [
       departChoisi ? 'Départ : ' + (departChoisi.nom || 'point choisi') + ' (aperçu)' : null,
-      choix.mode === 'voiture' ? 'Voiture' : choix.mode === 'velo' ? 'Vélo' : choix.mode === 'transport' ? 'Transports en commun · horaires estimés' : 'À pied',
-      d.source,
-      d.routes.length === 1 ? 'Une seule route trouvée' :
-        d.routes.length + ' trajets proposés',
-      d.contourne ? 'Évite ' + d.contourne + (d.contourne > 1 ? ' routes signalées' : ' route signalée') : null,
-      'Pas de trafic en temps réel'
+      d.contourne ? 'Évite ' + d.contourne + (d.contourne > 1 ? ' routes signalées' : ' route signalée') : null
     ].filter(Boolean).join(' · ');
-    // Le guidage part toujours de la position réelle. Pas de guidage pas à pas
-    // en transports en commun : la liste des étapes suffit (monter, descendre).
-    $('btnDemarrer').style.display = departChoisi || d.transport ? 'none' : 'flex';
+    $('btnRecalculerTrajet').hidden = true;
+    // Le guidage part toujours de la position réelle.
+    $('btnDemarrer').style.display = departChoisi ? 'none' : 'flex';
     bouton.disabled = false;
     $('trajet').classList.add('on');
     document.getElementById('scrCarte').classList.add('repere-route-preview');
@@ -1575,12 +1571,12 @@ async function tracerTrajet(dest, nom, options) {
     const message = err && err.message ? err.message : 'Calcul indisponible.';
     if (!enGuidage) {
       bouton.disabled = true;
-      $('routeModeInfo').textContent = 'Ce profil n’a pas pu être calculé : ' + message;
+      $('routeModeInfo').textContent = 'Itinéraire indisponible : ' + message;
+      $('btnRecalculerTrajet').hidden = false;
       $('tDest').textContent = nom;
       $('tDuree').textContent = '—';
       $('tDistance').textContent = '—';
       $('tArrivee').textContent = '—';
-      $('tResume').textContent = 'Aucun nouvel itinéraire confirmé.';
       $('tAlternatives').hidden = true;
       $('tAlternatives').replaceChildren();
       $('tEtapes').replaceChildren();
@@ -1916,7 +1912,10 @@ const Nav = {
     if (mod.indexOf('left') !== -1) d = 'M12 20V10a3 3 0 00-3-3H5M9 4L5 7l4 3';
     else if (mod.indexOf('right') !== -1) d = 'M12 20V10a3 3 0 013-3h4M15 4l4 3-4 3';
     if (m.type === 'arrive') d = 'M12 21s7-6.5 7-12a7 7 0 10-14 0c0 5.5 7 12 7 12z';
-    $('consigneFleche').innerHTML = '<path d="' + d + '"/>';
+    // Montée dans un bus ou un bateau : le pictogramme du véhicule, pas une flèche.
+    const vehicule = m.type === 'transit' && typeof Icones !== 'undefined'
+      ? Icones.svg(etape.transport && etape.transport.type === 'bateau' ? 'ship' : 'bus', 24).replace(/^<svg[^>]*>|<\/svg>$/g, '') : '';
+    $('consigneFleche').innerHTML = vehicule || '<path d="' + d + '"/>';
     Nav.afficherVoies(etape, distance);
   },
 
@@ -2086,7 +2085,8 @@ $('btnDemarrer').addEventListener('click', () => Nav.demarrer());
    jusque-là que le point figé de l'écran Partager. */
 function majBoutonSuivi() {
   const b = $('btnPartagerTrajet');
-  b.firstChild.textContent = Nav.suiviCode ? 'Partage actif — renvoyer le lien' : 'Partager ce trajet en direct';
+  b.querySelector('span:last-child').textContent = Nav.suiviCode ? 'Partage actif' : 'Partager';
+  b.setAttribute('aria-label', Nav.suiviCode ? 'Partage actif : renvoyer le lien' : 'Partager ce trajet en direct');
 }
 
 function suiviLien(code) {
@@ -2660,7 +2660,7 @@ async function ouvrirDetailsLivraison(lieu) {
     '<textarea id="dlIndication" maxlength="280" rows="3" placeholder="Ex. maison bleue derrière la mosquée, portail noir"></textarea>' +
     '<label>Photo du portail</label>' +
     '<img id="dlApercu" alt="Photo du portail" hidden/>' +
-    '<input type="file" id="dlPhoto" accept="image/*" capture="environment"/>' +
+    '<label class="repere-dl-photo"><input type="file" id="dlPhoto" accept="image/*" capture="environment"/><span>Ajouter une photo</span></label>' +
     '<button type="button" class="chip dim" id="dlRetirer" hidden>Retirer la photo</button>' +
     '<p class="sub">Visible par toute personne qui a ce code. N\u2019y mets pas ton numéro.</p>' +
     '<div class="row"><button type="button" class="chip dim" id="dlAnnuler">Annuler</button>' +
