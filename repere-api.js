@@ -237,7 +237,7 @@ const Geo = {
       (p) => {
         const { latitude: lat, longitude: lng, accuracy: precision } = p.coords;
         if (!dansZoneCouverte(lat, lng))
-          return onErr && onErr('Tu sembles hors des 16 pays couverts par Repère.');
+          return onErr && onErr('Vous semblez hors des 16 pays couverts par Repère.');
         Geo.derniere = { lat, lng, precision };
         onOk(Geo.derniere);
       },
@@ -279,11 +279,12 @@ const Api = {
   lieux(q, limite, pos) {
     let u = '/lieux?q=' + encodeURIComponent(q) + '&limite=' + (limite || 12);
     if (pos) u += '&lat=' + pos.lat.toFixed(5) + '&lng=' + pos.lng.toFixed(5);
-    return Api.json(u);
+    return Api.json(u).catch((e) => RechercheLocale.lieux(e, q, limite, pos));
   },
   lieuxProches(lat, lng, rayon, categorie) {
     return Api.json('/lieux/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) +
-      '&rayon=' + rayon + '&limite=200' + (categorie ? '&categorie=' + categorie : ''));
+      '&rayon=' + rayon + '&limite=200' + (categorie ? '&categorie=' + categorie : ''))
+      .catch((e) => RechercheLocale.proches(e, lat, lng, rayon, categorie));
   },
   alertes(lat, lng, rayon) {
     return Api.json('/signalements/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) + '&rayon=' + rayon);

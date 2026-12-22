@@ -840,7 +840,7 @@ function ouvrirFicheLieu(l) {
   });
   if (!coord) carte.disabled = true;
   if (coord && !centreIndicatif && !l.geocode && typeof Contribuer !== 'undefined') {
-    bouton('Suggérer une modification', 'secondaire', () => {
+    bouton('Modifier ce lieu', 'secondaire', () => {
       Contribuer.modifierLieu({ nom, lat: coord.lat, lng: coord.lng });
     });
   }
@@ -2619,8 +2619,8 @@ async function chercherDestination() {
     if (demande !== numeroRecherche || $('qDest').value.trim() !== q) return;
     const resultatsApi = (d.lieux || []).map((l) => ({
       nom: l.nom, etiquette: l.libelle, libelle: l.libelle,
-      sous: [l.approche ? 'Nom proche' : null, l.libelle, l.commune,
-        l.distance_m != null ? fmt.distance(l.distance_m) : null]
+      sous: [l.approche ? 'Nom proche' : null, l.libelle,
+        l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune]
         .filter(Boolean).join(' · '),
       commune: l.commune, quartier: l.quartier, ville: l.ville,
       geocode: l.geocode, distance_m: l.distance_m, lat: l.lat, lng: l.lng
@@ -2631,7 +2631,8 @@ async function chercherDestination() {
     if (demande !== numeroRecherche) return;
     const villes = villesRegionales(q);
     if (villes.length) proposer(villes);
-    else etatRecherche('La recherche est indisponible. Vérifiez votre connexion puis réessayez.');
+    else etatRecherche(navigator.onLine === false ? 'Sans réseau, la recherche a besoin de la carte d’Abidjan : Profil, puis Hors ligne.'
+      : 'La recherche est indisponible. Vérifiez votre connexion puis réessayez.');
   }
 }
 
@@ -3242,6 +3243,7 @@ function majReseau() {
 window.addEventListener('online', majReseau);
 window.addEventListener('offline', majReseau);
 majReseau();
+setTimeout(() => CarteHorsLigne.completer().catch(() => {}), 6000);
 
 /* Indicateur de robustesse : une ligne par règle, cochée au fil de la frappe. */
 function jaugeMotDePasse(parent, champMdp) {
