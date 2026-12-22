@@ -229,7 +229,7 @@ const Contribuer = (() => {
     });
   }
 
-  /* Suggérer une modification : depuis la fiche d'un lieu, ou après l'avoir
+  /* Modifier ce lieu : depuis la fiche d'un lieu, ou après l'avoir
      cherché. */
   function modifierLieu(lieu) {
     if (lieu) return formulaireModification(lieu);

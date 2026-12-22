@@ -178,7 +178,7 @@ const RaccourcisTrajet = (() => {
     try {
       const d = await Api.lieux(q, 10, Geo.derniere);
       api = (d.lieux || []).map((l) => ({ nom: l.nom,
-        sous: [l.libelle, l.commune, l.distance_m != null ? fmt.distance(l.distance_m) : null].filter(Boolean).join(' · '),
+        sous: [l.libelle, l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune].filter(Boolean).join(' · '),
         lat: l.lat, lng: l.lng }));
     } catch (e) {
       if (typeof villesRegionales !== 'function') throw e;
@@ -209,7 +209,8 @@ const RaccourcisTrajet = (() => {
         sous: it.sous ? String(it.sous) : '', action: () => choisir(it) })));
     } catch (e) {
       if (n !== numero) return;
-      attente.textContent = 'La recherche est indisponible. Vérifiez votre connexion.';
+      attente.textContent = navigator.onLine === false ? 'Sans réseau, la recherche a besoin de la carte d’Abidjan : Profil, puis Hors ligne.'
+      : 'La recherche est indisponible. Vérifiez votre connexion.';
       zone.replaceChildren(attente);
     }
   }

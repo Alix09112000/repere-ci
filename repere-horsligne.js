@@ -20,7 +20,9 @@ const CarteHorsLigne = (() => {
   const MAX_VUES = 1500, AGE_MAX = 30 * 86400000;
   // Abidjan, Bingerville, Anyama, Songon, Port-Bouët (ouest, sud, est, nord).
   const ZONE = Object.freeze([-4.20, 5.22, -3.82, 5.52]);
-  const ZOOM_MAX = 15, MO_ESTIMES = 17;
+  const ZOOM_MAX = 15, MO_ESTIMES = 18;
+  // Noms de lieux d'Abidjan pour la recherche sans réseau (sur notre site).
+  const NOMS = typeof location === 'undefined' ? null : new URL('data/abidjan-lieux.txt', location.href.split(/[?#]/)[0]).href;
 
   const gere = (url) => typeof url === 'string' && (url.startsWith(TUILES) || url.startsWith(DECOR));
   const versProtocole = (url) => (gere(url) ? { url: PROTOCOLE + '://' + url.slice(8) } : undefined);
@@ -43,6 +45,7 @@ const CarteHorsLigne = (() => {
     const polices = ['Noto Sans Regular', 'Noto Sans Medium', 'Noto Sans Italic'];
     return ['0-255', '256-511', '8192-8447'].flatMap((p) => polices.map((f) => DECOR + 'fonts/' + encodeURIComponent(f) + '/' + p + '.pbf'))
       .concat(['light', 'dark'].flatMap((t) => ['', '@2x'].flatMap((e) => ['.json', '.png'].map((x) => DECOR + 'sprites/v4/' + t + e + x))))
+      .concat(NOMS || [])
       .concat(tuiles(ZONE, ZOOM_MAX).map(([z, x, y]) => modele.replace('{z}', z).replace('{x}', x).replace('{y}', y)));
   }
 
@@ -175,6 +178,20 @@ const CarteHorsLigne = (() => {
       return true;
     } finally { controle = null; }
   }
+  /* Le fichier des noms : la copie du téléphone, sinon le site. */
+  async function noms() {
+    const g = await trouver(NOMS);
+    return new TextDecoder().decode(g ? await g.reponse.arrayBuffer() : (await reseau(NOMS)).tampon);
+  }
+  /* Carte téléchargée avant l'arrivée de la recherche hors ligne : ajouter les
+     noms (0,5 Mo) sans rien demander, la personne a déjà choisi le hors ligne. */
+  async function completer() {
+    const e = etat();
+    if (!e || !e.complet || controle || navigator.onLine === false || await trouver(NOMS)) return false;
+    const d = await reseau(NOMS);
+    return garder(PACK, NOMS, d.tampon, d.type);
+  }
+
   const arreter = () => { if (controle) controle.abort(); };
   async function supprimer() {
     arreter();
@@ -189,7 +206,7 @@ const CarteHorsLigne = (() => {
     if ('caches' in self) await caches.delete(VUES);
   }
 
-  return Object.freeze({ toutEffacer, versProtocole, installer, telecharger, arreter, supprimer, etat, enCours: () => !!controle,
+  return Object.freeze({ toutEffacer, noms, completer, versProtocole, installer, telecharger, arreter, supprimer, etat, enCours: () => !!controle,
     tuiles, adresses, lire, ZONE, ZOOM_MAX, MO_ESTIMES });
 })();
 if (typeof maplibregl !== 'undefined') CarteHorsLigne.installer(maplibregl);

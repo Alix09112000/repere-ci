@@ -16,7 +16,7 @@ const aLaRacine = fs.readdirSync(racine).filter((f) =>
   fs.statSync(path.join(racine, f)).isFile());
 for (const f of aLaRacine) fs.copyFileSync(path.join(racine, f), path.join(www, f));
 
-const dossiers = { cartes: /\.json$/, vendor: /./ };
+const dossiers = { cartes: /\.json$/, data: /abidjan-lieux\.txt$/, vendor: /./ };
 for (const [dossier, garder] of Object.entries(dossiers)) {
   fs.cpSync(path.join(racine, dossier), path.join(www, dossier), {
     recursive: true,

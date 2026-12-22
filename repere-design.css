@@ -646,3 +646,7 @@ body:has(.scr.on:not(#scrCarte)) .repere-simu{display:none}
 html.repere-hors-ligne #scrCarte .etat{display:none}
 .repere-pastille-hl[hidden],#scrCarte.repere-guiding .repere-pastille-hl,#scrCarte.repere-route-preview .repere-pastille-hl{display:none}
 @media (min-width:900px){.repere-pastille-hl{top:80px;left:calc(50% + 200px)}}
+
+/* v78 — résultats : une ligne pour le nom, une pour le détail. */
+.repere-result-item .grow{min-width:0}
+.repere-result-item .nm,.repere-result-item .sub{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -935,17 +935,26 @@ test('hors ligne : télécharger Abidjan, couper le réseau, la carte répond en
     const p=b.page;
     await p.context().route(/tuiles-production.*\.mvt|protomaps\.github\.io/,(r)=>r.fulfill({status:200,headers:{'Access-Control-Allow-Origin':'*'},body:'{}'}));
     await p.click('#tabs button[data-scr="scrProfil"]');
-    assert.match(await p.textContent('#hlEtat'),/17 Mo/);
+    assert.match(await p.textContent('#hlEtat'),/18 Mo/);
     await p.click('#hlAction');
     await p.waitForFunction(()=>/Enregistrée le/.test(document.getElementById('hlEtat').textContent),null,{timeout:60000});
     await p.context().setOffline(true);
     await p.waitForSelector('#pastilleHorsLigne:not([hidden])',{state:'attached'});
     const n=await p.evaluate(async()=>(await CarteHorsLigne.lire('https://tuiles-production.up.railway.app/afrique-ouest/14/8009/7948.mvt')).byteLength);
     assert.equal(n,2);
+    // Recherche sans réseau : un quartier, une faute de frappe, une catégorie.
+    await p.click('#tabs button[data-scr="scrCarte"]');
+    await p.context().route(/railway\.app\/(?!afrique)|api\.reperemaps\.com/,(r)=>r.abort());
+    await p.fill('#qDest','siporeks');
+    await p.waitForSelector('.repere-result-item:has-text("Siporex")');
+    await p.fill('#qDest','pharmacie angre');
+    await p.waitForSelector('.repere-result-item:has-text("Pharmacie")');
+    assert.ok((await p.evaluate(()=>Api.lieuxProches(5.3253,-4.0213,1500,'pharmacie'))).lieux.length>0);
+    await p.click('#tabs button[data-scr="scrProfil"]');
     await p.context().setOffline(false);
     p.once('dialog',(d)=>d.accept());
     await p.click('#hlSupprimer');
-    await p.waitForFunction(()=>/17 Mo/.test(document.getElementById('hlEtat').textContent));
+    await p.waitForFunction(()=>/18 Mo/.test(document.getElementById('hlEtat').textContent));
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
