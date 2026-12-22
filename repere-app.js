@@ -1281,6 +1281,29 @@ function afficherRoute(route, dest, nom, enGuidage) {
       interactive: false, className: 'repere-route-flow'
     }).addTo(coucheTrajet));
   }
+  // Transports en commun, comme Google Maps : la marche en pointillés, chaque
+  // ligne dans sa couleur, un rond blanc aux arrêts de montée et de descente.
+  if (mode === 'transport' && Array.isArray(route.segments) && route.segments.some((sg) => sg.coords)) {
+    lignesRestantes.forEach((l) => l.setStyle({ opacity: 0 }));
+    route.segments.forEach((sg) => {
+      const pts = (sg.coords || []).map((c) => [c[1], c[0]]);
+      if (pts.length < 2) return;
+      if (sg.type === 'marche') {
+        L.polyline(pts, { color: '#3E5560', weight: 5, opacity: .9, dashArray: '1 10', lineCap: 'round',
+          interactive: false, className: 'repere-route-marche' }).addTo(coucheTrajet);
+        return;
+      }
+      const couleur = sg.couleur || '#5B3FB3';
+      L.polyline(pts, { color: '#fff', weight: 12, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false }).addTo(coucheTrajet);
+      L.polyline(pts, { color: couleur, weight: 8, opacity: 1, lineCap: 'round', lineJoin: 'round', interactive: false,
+        className: 'repere-route-ligne' }).addTo(coucheTrajet);
+      [[pts[0], sg.arretDepart], [pts[pts.length - 1], sg.arretArrivee]].forEach(([q, arret]) => {
+        const m = L.marker(q, { icon: L.divIcon({ className: 'repere-arret', iconSize: [16, 16], iconAnchor: [8, 8], html: '<i></i>' }),
+          interactive: false, keyboard: false }).addTo(coucheTrajet);
+        if (arret && arret.nom && m.bindTooltip) m.bindTooltip(arret.nom, { permanent: true, direction: 'right', offset: [8, 0], className: 'repere-arret-nom' });
+      });
+    });
+  }
   // Aucune progression sans nouveau relevé GPS.
   coucheParcourue = L.polyline([], {
     color: style.parcoure, weight: Math.max(3, style.epaisseur - 3), opacity: .35,
@@ -1305,7 +1328,9 @@ function afficherRoute(route, dest, nom, enGuidage) {
   $('tDest').textContent = nom;
   $('tDuree').textContent = fmt.duree(route.duration);
   $('tDistance').textContent = fmt.distance(route.distance);
-  $('tArrivee').textContent = fmt.heure(new Date(Date.now() + route.duration * 1000));
+  $('tArrivee').textContent = route.heureArrivee
+    ? fmt.heure(new Date(new Date().setHours(+route.heureArrivee.slice(0, 2), +route.heureArrivee.slice(3, 5), 0, 0)))
+    : fmt.heure(new Date(Date.now() + route.duration * 1000));
   const res = $('tResume');
   // Une seule ligne, et seulement quand il y a quelque chose à savoir.
   res.textContent = surLaRoute.length ? surLaRoute.length + (surLaRoute.length > 1 ? ' signalements' : ' signalement') + ' sur le trajet' : '';
@@ -1364,6 +1389,57 @@ function afficherRoute(route, dest, nom, enGuidage) {
 
 /* Résumé d'un trajet en transports en commun, comme Google Maps :
    « marche 4 › bus 720 › bus 726 › marche 4 », puis une ligne par véhicule. */
+/* Frise du trajet, comme Google Maps : point de départ, marche, montée
+   (ligne, direction, nombre d'arrêts), descente, … arrivée, avec les heures. */
+const exploitantLisible = (x) => String(x || '').replace(/^monbus.*/i, 'SOTRA').replace(/^monbato.*/i, 'SOTRA bateau-bus');
+function friseTransport(route) {
+  const ol = document.createElement('ol');
+  ol.className = 'repere-frise';
+  const point = (classe, titre, heure, icone) => {
+    const li = document.createElement('li');
+    li.className = 'pt ' + classe;
+    li.innerHTML = '<span class="rail"><i class="nd">' + (icone || '') + '</i></span><div class="c"><b></b></div><time></time>';
+    li.querySelector('b').textContent = titre;
+    li.querySelector('time').textContent = heure || '';
+    ol.appendChild(li);
+    return li;
+  };
+  point('depart', 'Votre position', route.heureDepart);
+  route.segments.forEach((sg) => {
+    if (sg.type === 'marche') {
+      const li = document.createElement('li');
+      li.className = 'marche';
+      li.innerHTML = '<span class="rail"></span><div class="c">' + Icones.svg('footprints', 16) + '<span></span></div>';
+      li.querySelector('.c span').textContent = 'Marchez ' + sg.minutes + ' min' + (sg.metres ? ' (' + fmt.distance(sg.metres) + ')' : '');
+      ol.appendChild(li);
+      return;
+    }
+    const couleur = sg.couleur || '#5B3FB3';
+    const li = document.createElement('li');
+    li.className = 'vehicule';
+    li.style.setProperty('--ligne', couleur);
+    const ad = sg.arretDepart || {}, aa = sg.arretArrivee || {};
+    li.innerHTML =
+      '<div class="pt monte"><span class="rail"><i class="nd">' + Icones.svg(sg.type === 'bateau' ? 'ship' : 'bus', 16) + '</i></span>' +
+        '<div class="c"><b class="arret"></b><div class="ligne"><span class="badge"></span><span class="vers"></span></div>' +
+        '<div class="sous"></div></div><time class="fort"></time></div>' +
+      '<div class="pt descend"><span class="rail"><i class="nd"></i></span><div class="c"><b class="arret"></b></div><time></time></div>';
+    li.querySelector('.monte .arret').textContent = ad.nom || 'Arrêt de montée';
+    const badge = li.querySelector('.badge');
+    badge.textContent = sg.ligne || '?';
+    badge.style.background = couleur; badge.style.color = sg.texte || '#fff';
+    li.querySelector('.vers').textContent = sg.vers || '';
+    li.querySelector('.sous').textContent = [sg.arrets + (sg.arrets > 1 ? ' arrêts' : ' arrêt'), sg.minutes + ' min',
+      exploitantLisible(sg.exploitant)].filter(Boolean).join(' · ');
+    li.querySelector('.monte time').textContent = ad.heure || '';
+    li.querySelector('.descend .arret').textContent = aa.nom || 'Arrêt de descente';
+    li.querySelector('.descend time').textContent = aa.heure || '';
+    ol.appendChild(li);
+  });
+  point('arrivee', ($('tDest') && $('tDest').textContent) || 'Arrivée', route.heureArrivee, Icones.svg('map-pin', 16));
+  return ol;
+}
+
 function afficherChaineTransport(route) {
   const z = $('tTransport');
   if (!z) return;
@@ -1388,14 +1464,7 @@ function afficherChaineTransport(route) {
     chaine.appendChild(el);
   });
   z.appendChild(chaine);
-  route.segments.filter((s) => s.type !== 'marche').forEach((s) => {
-    const p = document.createElement('p');
-    p.className = 'detail';
-    p.textContent = (s.type === 'bateau' ? 'Bateau ' : 'Ligne ') + s.ligne +
-      (s.vers ? ' vers ' + s.vers : '') + ' · ' + s.arrets + (s.arrets > 1 ? ' arrêts' : ' arrêt') +
-      (s.exploitant ? ' · ' + s.exploitant.replace(/^monbus.*/, 'SOTRA').replace(/^monbato/, 'SOTRA bateau-bus') : '');
-    z.appendChild(p);
-  });
+  z.appendChild(friseTransport(route));
   const src = document.createElement('p');
   src.className = 'source';
   src.textContent = 'Horaires estimés · lignes 2020, Jungle Bus / © OpenStreetMap';
@@ -2077,7 +2146,12 @@ function majBoutonVoix() {
     : '<path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9a4 4 0 010 6"/>';
 }
 
-$('btnDemarrer').addEventListener('click', () => Nav.demarrer());
+$('btnDemarrer').addEventListener('click', () => {
+  // En transports en commun, la barre du bas parle d'horaires, pas de trafic.
+  const enCommun = !!(Nav.route && lireOptionsTrajet().mode === 'transport');
+  $('navNote').textContent = enCommun ? 'Le trajet a débuté · horaires estimés' : 'Estimation sans trafic en temps réel';
+  Nav.demarrer();
+});
 
 /* ═══ PARTAGE DE TRAJET EN DIRECT ═══
    Un lien que n'importe qui ouvre sans installer l'application, et qui montre

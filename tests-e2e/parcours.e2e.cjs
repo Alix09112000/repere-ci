@@ -503,7 +503,13 @@ test('transports en commun : chaîne marche › 720 › 726 › marche, puis gui
     await p.waitForSelector('#tTransport:not([hidden])',{timeout:10000});
     const chaine=(await p.textContent('#tTransport .chaine')).replace(/\s+/g,'');
     assert.equal(chaine,'4›720›726›3');
-    assert.match(await p.textContent('#tTransport'),/Ligne 720 vers Yopougon Lavage Saint André · 5 arrêts · SOTRA/);
+    // Frise façon Google Maps : départ, marche, montée (ligne, direction, arrêts), descente, arrivée.
+    const frise=await p.textContent('#tTransport .repere-frise');
+    assert.match(frise,/Votre position/);
+    assert.match(frise,/Marchez 4 min/);
+    assert.match(frise,/720\s*Yopougon Lavage Saint André/);
+    assert.match(frise,/5 arrêts · 15 min · SOTRA/);
+    assert.match(frise,/Yopougon/);
     assert.match(await p.textContent('#tTransport'),/Jungle Bus/);
     assert.equal(await p.evaluate(()=>direManoeuvre(Nav.route.etapes[1])),'Prenez le 720 en direction de Yopougon Lavage Saint André.');
     await p.evaluate(()=>document.getElementById('tTransport').scrollIntoView({block:'center'}));await p.waitForTimeout(300);

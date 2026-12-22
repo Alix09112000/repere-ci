@@ -128,3 +128,40 @@ dialog.repere-details-livraison img{max-width:100%;border-radius:12px;margin:6px
 dialog.repere-details-livraison .repere-dl-photo{position:relative;display:inline-flex !important;width:auto;justify-content:center;align-items:center;min-height:40px;padding:0 16px;margin:6px 0;
   border-radius:999px;background:var(--rm-soft);color:var(--rm-accent-2);font-weight:700;font-size:14px;cursor:pointer}
 .repere-dl-photo input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ---------- Transports en commun : frise et carte ---------- */
+.repere-frise{list-style:none;margin:14px 0 0;padding:0}
+.repere-frise li{position:relative}
+.repere-frise .pt{display:grid;grid-template-columns:28px 1fr auto;align-items:start;column-gap:12px;min-height:44px}
+.repere-frise .rail{position:relative;display:flex;justify-content:center;align-self:stretch}
+.repere-frise .nd{position:relative;z-index:1;display:grid;place-items:center;width:14px;height:14px;margin-top:3px;border-radius:50%;
+  background:#fff;border:3px solid var(--rm-ink)}
+.repere-frise .nd svg{width:14px;height:14px}
+.repere-frise .depart .nd{background:#1A73E8;border-color:#fff;box-shadow:0 0 0 2px #1A73E8}
+.repere-frise .arrivee .nd{width:22px;height:22px;border:0;background:none;color:#D93025;margin-top:0}
+.repere-frise .arrivee .nd svg{width:22px;height:22px}
+.repere-frise .c{font-size:15px;color:var(--rm-ink);padding-bottom:12px;min-width:0}
+.repere-frise .c b{font-weight:700}
+.repere-frise time{font-size:15px;color:var(--rm-ink-2);font-variant-numeric:tabular-nums;padding-top:1px}
+.repere-frise time.fort{font-weight:800;color:var(--rm-ink);font-size:17px}
+/* Marche : rail en pointillés gris. */
+.repere-frise .marche{display:grid;grid-template-columns:28px 1fr;column-gap:12px;min-height:48px;align-items:center}
+.repere-frise .marche .rail{background:radial-gradient(circle,#B8C4C9 2.5px,transparent 3px) center/8px 10px repeat-y;width:8px;margin:0 auto}
+.repere-frise .marche .c{display:flex;align-items:center;gap:8px;padding:0;color:var(--rm-ink-2)}
+.repere-frise .marche svg{width:18px;height:18px;flex:none}
+/* Véhicule : rail épais à la couleur de la ligne, de la montée à la descente. */
+.repere-frise .vehicule .rail::before{content:"";position:absolute;top:10px;bottom:-12px;left:50%;width:8px;margin-left:-4px;background:var(--ligne)}
+.repere-frise .vehicule .descend .rail::before{display:none}
+.repere-frise .vehicule .monte .nd{width:28px;height:28px;margin-top:-4px;border:0;background:#fff;color:var(--rm-ink);
+  box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.repere-frise .vehicule .descend .nd{border-color:var(--rm-ink)}
+.repere-frise .ligne{display:flex;align-items:center;gap:8px;margin-top:8px}
+.repere-frise .badge{display:inline-block;min-width:40px;padding:3px 10px;border-radius:7px;font-weight:800;font-size:15px;text-align:center}
+.repere-frise .vers{font-size:14px;color:var(--rm-ink)}
+.repere-frise .sous{margin-top:6px;font-size:13px;color:var(--rm-ink-2)}
+.repere-frise .monte .c{padding-bottom:18px}
+/* Carte : arrêts en rond blanc cerclé, nom à côté. */
+.repere-arret i{display:block;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #13232A;box-sizing:border-box}
+.repere-arret-nom,.repere-ml-etiquette.repere-arret-nom{font:700 12px/1.2 var(--font,system-ui);color:#13232A;background:none;border:0;box-shadow:none;
+  text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;white-space:nowrap}
+#trajet .repere-transport{background:#fff}
