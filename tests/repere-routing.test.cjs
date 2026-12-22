@@ -192,6 +192,23 @@ test('transports : étapes et résumé « marche › 720 › 726 › marche »',
   assert.equal(r.legs[0].steps[4].maneuver.type, 'arrive');
 });
 
+test('transports : frise — arrêts, heures de montée et de descente, tracé par segment', () => {
+  const m = moteur(async () => ({}));
+  const rep = JSON.parse(JSON.stringify(REP_TRANSPORT));
+  rep.trip.legs[0].maneuvers[1].transit_info.transit_stops = [{ name: 'Gare Sud', departure_date_time: '2026-12-22T07:34' }, {}, {}, {}, {}, { name: 'Adjamé', arrival_date_time: '2026-12-22T07:49' }];
+  const r = m.convertirTransport(rep);
+  assert.equal(r.heureDepart, '07:30');
+  const b = r.segments[1];
+  assert.equal(b.arretDepart.nom, 'Gare Sud'); assert.equal(b.arretDepart.heure, '07:34');
+  assert.equal(b.arretArrivee.nom, 'Adjamé'); assert.equal(b.arretArrivee.heure, '07:49');
+  // Sans horaires (726), l'heure suit la durée : 07:49 + 12 min.
+  assert.equal(r.segments[2].arretDepart.heure, '07:49');
+  assert.equal(r.segments[2].arretArrivee.heure, '08:01');
+  assert.equal(r.segments[0].metres, 200);
+  assert.ok(r.segments.every((s) => Array.isArray(s.coords) && s.coords.length >= 2));
+  assert.equal(r.heureArrivee, '08:05');
+});
+
 test('transports : seulement notre serveur, requête multimodale à l’heure du départ', async () => {
   const urls = [];
   const m = moteur(async (url) => { urls.push(decodeURIComponent(url)); return { ok: true, json: async () => REP_TRANSPORT }; });

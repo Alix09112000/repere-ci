@@ -199,38 +199,66 @@ const RepereRouting = (() => {
     const v = typeof n === 'number' ? n : parseInt(String(n).replace('#', ''), 16);
     return Number.isFinite(v) ? '#' + v.toString(16).padStart(6, '0') : null;
   }
+  /* Heure « HH:MM » d'un horaire Valhalla (« 2026-12-22T07:35 »). */
+  function heureDe(texte) {
+    const m = /T(\d{2}):(\d{2})/.exec(String(texte || ''));
+    return m ? m[1] + ':' + m[2] : null;
+  }
+  function plusMinutes(hhmm, min) {
+    if (!hhmm) return null;
+    const [h, m] = hhmm.split(':').map(Number);
+    const t = (h * 60 + m + Math.round(min)) % 1440;
+    return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+  }
   function convertirTransport(rep) {
     const leg = rep && rep.trip && rep.trip.legs && rep.trip.legs[0];
     if (!leg || !leg.shape) throw Error('Aucun trajet en transport en commun trouvé.');
     const coords = decoderPolyline6(leg.shape);
     const steps = [], segments = [];
+    // Horloge du trajet : l'heure de départ donnée par le serveur, sinon maintenant.
+    const loc0 = rep.trip.locations && rep.trip.locations[0];
+    const maintenant = new Date();
+    let horloge = heureDe(loc0 && loc0.date_time) ||
+      String(maintenant.getHours()).padStart(2, '0') + ':' + String(maintenant.getMinutes()).padStart(2, '0');
+    const departHeure = horloge;
     (leg.maneuvers || []).forEach((m, i) => {
       const enCommun = m.travel_mode === 'transit' && m.transit_info;
       const loc = coords[Math.min(m.begin_shape_index || 0, coords.length - 1)];
       const t = m.transit_info || {};
+      const trace = coords.slice(m.begin_shape_index || 0, (m.end_shape_index || 0) + 1);
       const pas = {
         distance: Math.round((m.length || 0) * 1000), duration: m.time || 0,
         name: (m.street_names && m.street_names[0]) || '',
         instructionTexte: m.instruction || '',
         maneuver: { type: i === 0 ? 'depart' : (m.type === 4 || m.type === 5 || m.type === 6 ? 'arrive' : (enCommun ? 'transit' : 'turn')), modifier: 'straight', location: loc },
-        geometry: { type: 'LineString', coordinates: coords.slice(m.begin_shape_index || 0, (m.end_shape_index || 0) + 1) }
+        geometry: { type: 'LineString', coordinates: trace }
       };
+      const debut = horloge;
       if (enCommun) {
+        const arrets = (t.transit_stops || []);
+        const premier = arrets[0] || {}, dernier = arrets[arrets.length - 1] || {};
+        const monte = heureDe(premier.departure_date_time) || debut;
+        const descend = heureDe(dernier.arrival_date_time) || plusMinutes(monte, (m.time || 0) / 60);
         pas.transport = {
           type: TYPES_TRANSPORT[m.travel_type] || 'bus',
           ligne: t.short_name || t.long_name || '', nom: t.long_name || '',
           vers: t.headsign || '', exploitant: t.operator_name || '',
-          arrets: Math.max(0, (t.transit_stops || []).length - 1),
-          couleur: couleurHex(t.color), texte: couleurHex(t.text_color)
+          arrets: Math.max(0, arrets.length - 1),
+          couleur: couleurHex(t.color), texte: couleurHex(t.text_color),
+          arretDepart: { nom: premier.name || '', heure: monte, lat: premier.lat, lng: premier.lon },
+          arretArrivee: { nom: dernier.name || '', heure: descend, lat: dernier.lat, lng: dernier.lon }
         };
+        horloge = descend || plusMinutes(debut, (m.time || 0) / 60);
+      } else {
+        horloge = plusMinutes(debut, (m.time || 0) / 60);
       }
       steps.push(pas);
       // Résumé : marches consécutives fusionnées, une pastille par véhicule.
       const der = segments[segments.length - 1];
-      if (enCommun) segments.push(Object.assign({ minutes: Math.max(1, Math.round((m.time || 0) / 60)) }, pas.transport));
+      if (enCommun) segments.push(Object.assign({ minutes: Math.max(1, Math.round((m.time || 0) / 60)), coords: trace }, pas.transport));
       else if ((m.time || 0) > 0) {
-        if (der && der.type === 'marche') der.minutes += (m.time || 0) / 60;
-        else segments.push({ type: 'marche', minutes: (m.time || 0) / 60 });
+        if (der && der.type === 'marche') { der.minutes += (m.time || 0) / 60; der.metres += pas.distance; der.coords = der.coords.concat(trace); }
+        else segments.push({ type: 'marche', minutes: (m.time || 0) / 60, metres: pas.distance, coords: trace, debut });
       }
     });
     segments.forEach((s) => { if (s.type === 'marche') s.minutes = Math.max(1, Math.round(s.minutes)); });
@@ -239,6 +267,7 @@ const RepereRouting = (() => {
       distance: Math.round(((leg.summary && leg.summary.length) || 0) * 1000),
       geometry: { type: 'LineString', coordinates: coords },
       legs: [{ steps }], segments,
+      heureDepart: departHeure, heureArrivee: horloge,
       depart: rep.trip.locations && rep.trip.locations[0] && rep.trip.locations[0].date_time,
       arrivee: rep.trip.locations && rep.trip.locations[1] && rep.trip.locations[1].date_time
     };
