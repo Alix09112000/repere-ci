@@ -10,7 +10,7 @@ const dire=new Function(app.slice(debut,fin)+'; return direManoeuvre;')();
 
 test('« slight left » sur l’autoroute du Nord',()=>{
   assert.equal(dire({maneuver:{type:'continue',modifier:'slight left'},name:'Autoroute du Nord'}),
-    'Continue légèrement à gauche sur Autoroute du Nord');
+    'Continuez légèrement à gauche sur Autoroute du Nord');
 });
 
 test('aucun mot anglais pour toutes les combinaisons',()=>{
@@ -23,8 +23,8 @@ test('aucun mot anglais pour toutes les combinaisons',()=>{
 });
 
 test('cas courants',()=>{
-  assert.equal(dire({maneuver:{type:'turn',modifier:'right'},name:'Rue A34'}),'Tourne à droite sur Rue A34');
-  assert.equal(dire({maneuver:{type:'off ramp',modifier:'slight right'}}),'Prends la sortie légèrement à droite');
-  assert.equal(dire({maneuver:{type:'continue',modifier:'uturn'}}),'Fais demi-tour');
-  assert.equal(dire({maneuver:{type:'roundabout',exit:3}}),'Au rond-point, prends la 3e sortie');
+  assert.equal(dire({maneuver:{type:'turn',modifier:'right'},name:'Rue A34'}),'Tournez à droite sur Rue A34');
+  assert.equal(dire({maneuver:{type:'off ramp',modifier:'slight right'}}),'Prenez la sortie légèrement à droite');
+  assert.equal(dire({maneuver:{type:'continue',modifier:'uturn'}}),'Faites demi-tour');
+  assert.equal(dire({maneuver:{type:'roundabout',exit:3}}),'Au rond-point, prenez la 3e sortie');
 });

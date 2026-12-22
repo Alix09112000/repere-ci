@@ -241,7 +241,7 @@ const Geo = {
         Geo.derniere = { lat, lng, precision };
         onOk(Geo.derniere);
       },
-      () => onErr && onErr('Position refusée. Autorise la localisation pour continuer.'),
+      () => onErr && onErr('Position refusée. Autorisez la localisation pour continuer.'),
       { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
     );
   }
@@ -604,7 +604,7 @@ const APPORTS = [
 ];
 
 const CATEGORIES = [
-  { id: '', nom: 'Tout' }, { id: 'pharmacie', nom: 'Pharma' }, { id: 'marche', nom: 'Marchés' },
+  { id: '', nom: 'Tout' }, { id: 'pharmacie', nom: 'Pharmacies' }, { id: 'marche', nom: 'Marchés' },
   { id: 'ecole', nom: 'Écoles' }, { id: 'sante', nom: 'Santé' }, { id: 'commerce', nom: 'Boutiques' },
   { id: 'restaurant', nom: 'Maquis' }, { id: 'station', nom: 'Stations' }, { id: 'banque', nom: 'Banques' }
 ];

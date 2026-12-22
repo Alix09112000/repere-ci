@@ -6,6 +6,11 @@ const Icones = (() => {
   'use strict';
   const TRACES = {
   "moto": "<circle cx=\"5\" cy=\"16.5\" r=\"3.3\" /> <circle cx=\"19\" cy=\"16.5\" r=\"3.3\" /> <path d=\"M8.3 16.5h4.2l4-5.5M5 13.2c2.6-.6 4 .8 4.6 2M3.5 10h5l2 1.5h6M19 16.5L15.5 6.5H13\" />",
+  "personne": "<circle cx=\"12\" cy=\"8\" r=\"4\" /> <path d=\"M4.5 20.5c.6-3.9 3.7-6.5 7.5-6.5s6.9 2.6 7.5 6.5\" />",
+  "lune": "<path d=\"M20 14.2A8.3 8.3 0 019.8 4 8.3 8.3 0 1020 14.2z\" />",
+  "message": "<path d=\"M4 5.5h16v11H11l-4.5 3.7v-3.7H4z\" />",
+  "bouclier": "<path d=\"M12 3l7.5 2.8v5.4c0 4.6-3.2 8-7.5 9.8-4.3-1.8-7.5-5.2-7.5-9.8V5.8z\" /> <path d=\"M8.8 12l2.3 2.3 4.2-4.4\" />",
+  "chevron-droite": "<path d=\"M9 5.5l6.5 6.5L9 18.5\" />",
   "sliders": "<path d=\"M4 7h9M19 7h1M4 17h3M13 17h7\" /> <circle cx=\"16\" cy=\"7\" r=\"2.6\" /> <circle cx=\"10\" cy=\"17\" r=\"2.6\" />",
   "partager": "<path d=\"M12 15V3.5M7.8 7.5L12 3.3l4.2 4.2\" /> <path d=\"M8 11H6v9.5h12V11h-2\" />",
   "search": "<circle cx=\"10.5\" cy=\"10.5\" r=\"6.5\" /> <path d=\"M15.4 15.4L21 21\" />",

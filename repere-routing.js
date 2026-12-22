@@ -205,7 +205,7 @@ const RepereRouting = (() => {
   async function recuperer(url, init, signal) {
     const reponse = await fetch(url, Object.assign({ signal }, init || {}));
     if (!reponse.ok) {
-      if (reponse.status === 429) throw Error('Service de routage temporairement surchargé. Réessaie plus tard.');
+      if (reponse.status === 429) throw Error('Service de routage temporairement surchargé. Réessayez plus tard.');
       throw Error('Calcul indisponible pour ce mode (HTTP ' + reponse.status + ').');
     }
     return reponse.json();

@@ -12,7 +12,7 @@
    sans le savoir. */
 (function () {
   'use strict';
-  window.REPERE_VERSION = '75';
+  window.REPERE_VERSION = '76';
 
   const CLE = 'repere-maj-tentee';
   let bandeau = null;

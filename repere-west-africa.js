@@ -65,7 +65,7 @@ function init(){
  const cityResults=document.createElement('div');cityResults.className='repere-city-results';cityResults.setAttribute('role','group');cityResults.setAttribute('aria-label','Villes proposées');
  function moveTo(lat,lng,zoom,label){
    const m=(typeof map!=='undefined'&&map&&typeof map.setView==='function')?map:window.map;
-   if(!m||typeof m.setView!=='function'){note.textContent='Carte indisponible pour le moment. Réessaie après son chargement.';return false}
+   if(!m||typeof m.setView!=='function'){note.textContent='Carte indisponible pour le moment. Réessayez après son chargement.';return false}
    m.setView([lat,lng],zoom,{animate:true});button.lastChild.textContent=label;panel.hidden=true;button.setAttribute('aria-expanded','false');return true;
  }
  function renderCities(){
