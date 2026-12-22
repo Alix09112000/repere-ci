@@ -1,0 +1,85 @@
+/* RepèreMaps — couche de design finale (chargée en dernier).
+   Principe : une information par ligne, une action principale par écran,
+   pictogrammes au trait, pas de texte d'avertissement répété. */
+
+:root{
+  --rm-ink:#13232A; --rm-ink-2:#4A5C63; --rm-ink-3:#7A8B91;
+  --rm-line:#E4EBEE; --rm-soft:#F3F7F8;
+  --rm-accent:#0F766E; --rm-accent-2:#0B5F59; --rm-accent-soft:#E3F3F1;
+  --rm-radius:16px;
+}
+
+/* ---------- Fiche itinéraire ---------- */
+#trajet .repere-route-eyebrow{font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--rm-accent)}
+
+/* Modes : une seule rangée, pictogramme au-dessus du libellé. */
+#trajet .repere-mode-options{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#trajet .repere-mode-options legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#trajet .repere-mode-options label > span{
+  flex-direction:column;gap:4px;min-height:58px;padding:8px 2px;border-radius:14px;
+  background:var(--rm-soft);border:1.5px solid transparent;color:var(--rm-ink-2);
+  font-size:12px;font-weight:700;letter-spacing:0;
+}
+#trajet .repere-mode-options label > span .repere-icone{
+  display:inline-flex;min-height:0;padding:0;border:0;background:none;border-radius:0;color:inherit;
+}
+#trajet .repere-mode-options input:checked + span{
+  background:var(--rm-accent-soft);border-color:var(--rm-accent);color:var(--rm-accent-2);
+}
+#trajet .repere-road-options summary{font-size:13px;color:var(--rm-ink-2)}
+
+/* Messages : seulement quand ils servent (départ choisi, route évitée, erreur). */
+#trajet .repere-route-mode-info:empty{display:none}
+#trajet .repere-route-mode-info{font-size:13px;color:var(--rm-accent-2);font-weight:600;margin:2px 0 0}
+#trajet .repere-route-retry[hidden]{display:none}
+#trajet .repere-route-visual-legend{display:none}
+#trajet .repere-route-hint[hidden]{display:none}
+#trajet .repere-route-hint{margin:0 20px 8px;font-size:13px;font-weight:600;color:var(--alert-ink,#92400E)}
+
+/* Résumé façon Google Maps : la durée en grand, le reste sur une ligne. */
+#trajet .repere-route-resume{padding:6px 20px 12px}
+#trajet .repere-route-resume strong{
+  display:block;font-size:34px;line-height:1.1;font-weight:800;letter-spacing:-.02em;color:var(--rm-accent);
+}
+#trajet[data-mode="velo"] .repere-route-resume strong{color:#2563EB}
+#trajet[data-mode="pied"] .repere-route-resume strong{color:#C2410C}
+#trajet[data-mode="transport"] .repere-route-resume strong{color:#5B3FB3}
+#trajet .repere-route-meta{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 0;
+  font-size:15px;color:var(--rm-ink-2);font-weight:500;
+}
+#trajet .repere-route-meta .pt{color:var(--rm-ink-3)}
+#trajet .repere-route-meta .repere-route-signaux{
+  margin:0;padding:2px 9px;border-radius:999px;background:var(--rm-soft);font-size:13px;color:var(--rm-ink-2);
+}
+#trajet .repere-route-meta .repere-route-signaux[hidden]{display:none}
+
+/* Transports en commun : une carte nette, des étiquettes de ligne lisibles. */
+#trajet .repere-transport{
+  margin:0 20px 12px;padding:14px;border-radius:var(--rm-radius);
+  background:#fff;border:1px solid var(--rm-line);
+}
+#trajet .repere-transport .chaine{gap:8px}
+#trajet .repere-transport .chaine .sep{color:var(--rm-ink-3);font-weight:400;font-size:16px}
+#trajet .repere-transport .marche,#trajet .repere-transport .ligne{
+  gap:5px;padding:0;background:none;font-size:15px;color:var(--rm-ink-2);
+}
+#trajet .repere-transport .marche b{font-weight:600}
+#trajet .repere-transport .ligne b{
+  min-width:34px;padding:3px 9px;border-radius:8px;font-size:15px;font-weight:800;
+}
+#trajet .repere-transport svg{width:18px;height:18px}
+#trajet .repere-transport .detail{margin:10px 0 0;font-size:14px;color:var(--rm-ink);font-weight:500}
+#trajet .repere-transport .source{margin:6px 0 0;font-size:12px;color:var(--rm-ink-3)}
+
+/* Actions : Démarrer domine, Partager reste secondaire. */
+#trajet .repere-route-actions{display:grid;grid-template-columns:1fr auto;gap:10px;padding:0 20px 8px}
+#trajet .repere-route-actions .cta{
+  display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;margin:0;
+  border-radius:999px;font-size:16px;font-weight:700;padding:0 22px;
+}
+#trajet .repere-route-actions .cta .repere-icone{display:inline-flex}
+#trajet .repere-route-actions .cta.out{
+  background:var(--rm-soft);color:var(--rm-accent-2);border:0;padding:0 18px;
+}
+#trajet .repere-route-steps-toggle{font-size:14px}

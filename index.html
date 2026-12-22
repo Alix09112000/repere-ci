@@ -15,15 +15,16 @@
 <title>RepèreMaps — Afrique de l’Ouest</title>
 <link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="vendor/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=69"/>
-<link rel="stylesheet" href="repere-maps.css?v=69"/>
-<link rel="stylesheet" href="repere-v8.css?v=69"/>
-<link rel="stylesheet" href="repere-v8-2.css?v=69"/>
-<link rel="stylesheet" href="repere-refonte.css?v=69"/>
+<link rel="stylesheet" href="repere.css?v=70"/>
+<link rel="stylesheet" href="repere-maps.css?v=70"/>
+<link rel="stylesheet" href="repere-v8.css?v=70"/>
+<link rel="stylesheet" href="repere-v8-2.css?v=70"/>
+<link rel="stylesheet" href="repere-refonte.css?v=70"/>
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow-y:auto}
 #tabs button[data-scr="scrContribution"] svg,#tabs button[data-scr="scrLieux"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-</style><link rel="stylesheet" href="repere-west-africa.css?v=69">
+</style><link rel="stylesheet" href="repere-west-africa.css?v=70">
+<link rel="stylesheet" href="repere-design.css?v=70"/>
 </head>
 <body>
 <div id="app">
@@ -486,7 +487,7 @@
   <div class="repere-route-grip" aria-hidden="true"></div>
   <div class="tete">
     <div class="repere-route-heading">
-      <span class="repere-route-eyebrow">VOTRE ITINÉRAIRE · VOITURE</span>
+      <span class="repere-route-eyebrow">ITINÉRAIRE · VOITURE</span>
       <div class="repere-route-path">
         <span class="repere-route-start" aria-hidden="true"></span>
         <span class="repere-route-origin">Ma position</span>
@@ -509,7 +510,7 @@
     </fieldset>
     <div class="repere-route-parameters">
       <details id="routeOptionsVoiture" class="repere-road-options">
-        <summary>Options de conduite (facultatif)</summary>
+        <summary>Options de conduite</summary>
         <label for="routeAutoroutes">Autoroutes
           <select id="routeAutoroutes">
             <option value="normal">Sans préférence</option>
@@ -522,32 +523,29 @@
         </label>
       </details>
     </div>
-    <p id="routeModeInfo" class="repere-route-mode-info" role="status">Meilleur itinéraire sélectionné automatiquement. Les autres options apparaissent si disponibles.</p>
-    <button type="button" id="btnRecalculerTrajet" class="repere-route-retry"><span class="repere-icone" data-icone="rotate-cw" data-taille="16" aria-hidden="true"></span> Recalculer cet itinéraire</button>
+    <p id="routeModeInfo" class="repere-route-mode-info" role="status"></p>
+    <button type="button" id="btnRecalculerTrajet" class="repere-route-retry" hidden><span class="repere-icone" data-icone="rotate-cw" data-taille="16" aria-hidden="true"></span> Recalculer cet itinéraire</button>
   </div>
   <div class="repere-route-visual-legend" aria-label="Style du tracé">
     <span class="repere-route-legend-line" aria-hidden="true"></span>
     <span id="repereRouteVisualDescription">Tracé routier — voiture</span>
     <span class="repere-route-auto-pill">Choix automatique</span>
   </div>
-  <div class="repere-route-metrics" aria-label="Résumé de l'itinéraire">
-    <div class="repere-route-metric"><strong id="tDuree">—</strong><span>Durée estimée</span></div>
-    <div class="repere-route-metric"><strong id="tDistance">—</strong><span>Distance</span></div>
-    <div class="repere-route-metric"><strong id="tArrivee">—</strong><span>Arrivée estimée</span></div>
+  <div class="repere-route-resume" aria-label="Résumé de l'itinéraire">
+    <strong id="tDuree">—</strong>
+    <p class="repere-route-meta"><span id="tDistance">—</span><span class="pt" aria-hidden="true">·</span><span>Arrivée <span id="tArrivee">—</span></span><span class="repere-route-signaux" id="tSignaux" hidden></span></p>
   </div>
-  <p class="repere-route-hint" id="tResume">Estimations sans trafic en temps réel.</p>
+  <p class="repere-route-hint" id="tResume" hidden></p>
   <div class="repere-transport" id="tTransport" hidden></div>
-  <p class="repere-route-signaux" id="tSignaux" hidden></p>
   <div class="repere-route-alternatives" id="tAlternatives" role="group" aria-label="Itinéraires alternatifs" hidden></div>
   <div class="repere-route-actions">
-    <button class="cta" id="btnDemarrer"><span>Démarrer le guidage</span><i aria-hidden="true"><span class="repere-icone" data-icone="arrow-right" aria-hidden="true"></span></i></button>
-    <button class="cta out" id="btnPartagerTrajet"><span>Partager ce trajet en direct</span><i aria-hidden="true">↗</i></button>
+    <button class="cta" id="btnDemarrer"><span class="repere-icone" data-icone="navigation" data-taille="18" aria-hidden="true"></span><span>Démarrer</span></button>
+    <button class="cta out" id="btnPartagerTrajet" aria-label="Partager ce trajet en direct"><span class="repere-icone" data-icone="share-2" data-taille="18" aria-hidden="true"></span><span>Partager</span></button>
   </div>
   <button type="button" class="repere-route-steps-toggle" id="btnEtapes" aria-expanded="false" aria-controls="tEtapes">
     <span>Voir les étapes de l'itinéraire</span><span aria-hidden="true" class="repere-steps-chevron"><span class="repere-icone" data-icone="chevron-down" data-taille="16" aria-hidden="true"></span></span>
   </button>
   <div class="etapes" id="tEtapes" hidden></div>
-  <p class="repere-route-safety">Préparez votre itinéraire à l'arrêt. Les calculs utilisent un service externe : vos points de départ et d'arrivée lui sont transmis. Les temps restent des estimations.</p>
 </section>
 
 <div class="toast" id="toast"></div>
@@ -580,24 +578,24 @@
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="vendor/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
-<script src="version.js?v=69"></script>
-<script src="repere-erreurs.js?v=69"></script>
-<script src="repere-icones.js?v=69"></script>
-<script src="repere-api.js?v=69"></script>
+<script src="version.js?v=70"></script>
+<script src="repere-erreurs.js?v=70"></script>
+<script src="repere-icones.js?v=70"></script>
+<script src="repere-api.js?v=70"></script>
 <script src="vendor/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-<script src="repere-carte.js?v=69"></script>
-<script src="repere-lieux-gl.js?v=69"></script>
-<script src="repere-routing.js?v=69"></script>
-<script src="repere-voies.js?v=69"></script>
-<script src="repere-poi.js?v=69"></script>
-<script src="repere-satellite-config.js?v=69"></script>
-    <script src="repere-app.js?v=69"></script>
-<script src="repere-trajets.js?v=69"></script>
-<script src="repere-contribuer.js?v=69"></script>
-<script src="repere-simulation.js?v=69"></script>
-<script src="repere-maps.js?v=69"></script>
-<script src="repere-3d.js?v=69"></script>
-    <script src="repere-satellite.js?v=69"></script>
+<script src="repere-carte.js?v=70"></script>
+<script src="repere-lieux-gl.js?v=70"></script>
+<script src="repere-routing.js?v=70"></script>
+<script src="repere-voies.js?v=70"></script>
+<script src="repere-poi.js?v=70"></script>
+<script src="repere-satellite-config.js?v=70"></script>
+    <script src="repere-app.js?v=70"></script>
+<script src="repere-trajets.js?v=70"></script>
+<script src="repere-contribuer.js?v=70"></script>
+<script src="repere-simulation.js?v=70"></script>
+<script src="repere-maps.js?v=70"></script>
+<script src="repere-3d.js?v=70"></script>
+    <script src="repere-satellite.js?v=70"></script>
 <script>
   // Coque hors-ligne / installation sur l'écran d'accueil. N'importe jamais
   // les réponses de l'API — voir sw.js.
@@ -660,6 +658,6 @@ if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();eve
  setState('compact');
 })();
 </script>
-<script src="repere-west-africa.js?v=69"></script>
+<script src="repere-west-africa.js?v=70"></script>
 </body>
 </html>

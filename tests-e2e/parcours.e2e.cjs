@@ -494,7 +494,7 @@ const ROUTE_TRANSPORT={trip:{locations:[{date_time:'2026-12-22T07:30'},{date_tim
     {type:2,instruction:'Marchez vers le nord.',time:200,length:0.2,travel_mode:'pedestrian',travel_type:'foot',begin_shape_index:3,end_shape_index:4},
     {type:4,instruction:'Vous êtes arrivé.',time:0,length:0,travel_mode:'pedestrian',travel_type:'foot',begin_shape_index:4,end_shape_index:4}]}]}};
 
-test('transports en commun : chaîne marche › 720 › 726 › marche, sans guidage pas à pas',async()=>{
+test('transports en commun : chaîne marche › 720 › 726 › marche, puis guidage avec le bus',async()=>{
   const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},route:ROUTE_TRANSPORT});
   try{
     const p=b.page;
@@ -505,10 +505,14 @@ test('transports en commun : chaîne marche › 720 › 726 › marche, sans gui
     assert.equal(chaine,'4›720›726›3');
     assert.match(await p.textContent('#tTransport'),/Ligne 720 vers Yopougon Lavage Saint André · 5 arrêts · SOTRA/);
     assert.match(await p.textContent('#tTransport'),/Jungle Bus/);
-    assert.equal(await p.isVisible('#btnDemarrer'),false);
     assert.equal(await p.evaluate(()=>direManoeuvre(Nav.route.etapes[1])),'Prenez le 720 en direction de Yopougon Lavage Saint André.');
     await p.evaluate(()=>document.getElementById('tTransport').scrollIntoView({block:'center'}));await p.waitForTimeout(300);
     await p.screenshot({path:'/tmp/apercu-transport.png'});
+    // Démarrer existe aussi en transports : la consigne de montée montre le bus.
+    assert.equal(await p.isVisible('#btnDemarrer'),true);
+    await p.evaluate(()=>Nav.afficher(Nav.route.etapes[1],180));
+    assert.match(await p.textContent('#consigneTexte'),/Prenez le 720/);
+    assert.ok(await p.evaluate(()=>document.getElementById('consigneFleche').querySelectorAll('path,circle,rect').length>2),'pictogramme bus attendu');
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
