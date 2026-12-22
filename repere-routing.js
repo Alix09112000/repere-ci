@@ -8,14 +8,20 @@
    Aucune API secrète dans le client. */
 const RepereRouting = (() => {
   'use strict';
-  const VALHALLA_REPERE = 'https://valhalla-production-affecf8f.up.railway.app/route';
+  const VALHALLA_REPERE = 'https://valhalla-2-production.up.railway.app/route';
   const VALHALLA = 'https://valhalla1.openstreetmap.de/route';
-  // Emprises (ouest, sud, est, nord) des pays chargés sur notre serveur.
+  // Emprises (ouest, sud, est, nord) des 16 pays chargés sur notre serveur,
+  // les mêmes que PAYS_COUVERTS (repere-api.js).
   const COUVERTURE = Object.freeze([
-    [-8.65, 4.3, -2.45, 10.75],   // Côte d'Ivoire
-    [-0.2, 6.0, 1.9, 11.2],       // Togo
-    [-17.6, 12.3, -11.3, 16.7]    // Sénégal et Gambie
+    [-5.58, 9.34, 2.45, 15.13], [0.7, 6.16, 3.89, 12.45], [-8.67, 4.29, -2.45, 10.78],
+    [-25.42, 14.75, -22.61, 17.25], [-3.32, 4.68, 1.24, 11.22], [-16.88, 13.01, -13.76, 13.87],
+    [-15.14, 7.14, -7.61, 12.73], [-16.78, 10.87, -13.61, 12.73], [-11.53, 4.29, -7.33, 8.62],
+    [-12.32, 10.09, 4.29, 25.05], [-17.14, 14.68, -4.77, 27.34], [0.1, 11.64, 16.03, 23.57],
+    [2.62, 4.22, 14.72, 13.94], [-13.36, 6.86, -10.23, 10.05], [-17.59, 12.25, -11.32, 16.75],
+    [-0.22, 6.05, 1.84, 11.19]
   ]);
+  // Les lignes de bus ne sont connues qu'à Abidjan.
+  const BUS = [-4.25, 5.10, -3.70, 5.62];
   const DELAI_REPERE_MS = 8000;
   const OSRM_CAR = 'https://router.project-osrm.org/route/v1/driving/';
   const MODES = Object.freeze({
@@ -348,7 +354,8 @@ const RepereRouting = (() => {
     return r.segments.filter((sg) => sg.type !== 'marche').map((sg) => sg.ligne).join('>');
   }
   async function calculerTransport(depart, arrivee, signal, quand) {
-    if (!couvert(depart) || !couvert(arrivee)) throw Error('Les transports en commun ne sont disponibles qu’à Abidjan.');
+    const bus = (p) => p.lng >= BUS[0] && p.lng <= BUS[2] && p.lat >= BUS[1] && p.lat <= BUS[3];
+    if (!bus(depart) || !bus(arrivee)) throw Error('Les transports en commun ne sont disponibles qu’à Abidjan.');
     const dt = quand && (quand.type === 1 || quand.type === 2) && quand.value ? { type: quand.type, value: quand.value } : { type: 0 };
     const base = {
       locations: [{ lat: Number(depart.lat), lon: Number(depart.lng) }, { lat: Number(arrivee.lat), lon: Number(arrivee.lng) }],
