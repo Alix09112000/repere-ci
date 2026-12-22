@@ -812,7 +812,11 @@ test('durées sur les tracés : toucher l’autre route la choisit',async()=>{
   try{
     const p=b.page;
     await p.evaluate(()=>tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody'));
-    await fichePrete(p); await p.waitForTimeout(800);
+    await fichePrete(p);
+    // La carte glisse vers le trajet : attendre que l'étiquette soit à l'écran et immobile.
+    await p.waitForFunction(()=>{const e=document.querySelector('.repere-duree-route:not(.choisie) span');if(!e)return false;
+      const r=e.getBoundingClientRect(),k=Math.round(r.x)+','+Math.round(r.y),pareil=window.__k===k;window.__k=k;
+      return pareil&&r.top>0&&r.left>0&&r.bottom<innerHeight&&r.right<innerWidth;},null,{polling:300,timeout:15000});
     assert.match(await p.textContent('.repere-duree-route.choisie'),/16 min/);
     await p.click('.repere-duree-route:not(.choisie) span');
     assert.match(await p.textContent('.repere-duree-route.choisie'),/18 min/);
@@ -1005,5 +1009,61 @@ test('« Tout effacer sur cet appareil » retire domicile, trajets récents et r
     await p.waitForFunction(()=>typeof lireOptionsTrajet==='function');
     assert.equal(await p.evaluate(()=>lireOptionsTrajet().mode),'voiture');
     assert.equal(await p.evaluate(()=>RaccourcisTrajet.lire('domicile')),null);
+  }finally{await b.fermer();}
+});
+
+test('ancienne page avec nouveaux fichiers : l’appli recharge au lieu de planter',async()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const page=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+  let sert=0;
+  // Première réponse : la page demande une autre version que celle des fichiers.
+  const b=await ouvrir({fichiers:{'/index.html':()=>(++sert===1?page.replace(/version\.js\?v=\d+/,'version.js?v=1'):page)},pret:'typeof map!=="undefined"'});
+  try{
+    await b.page.waitForFunction(()=>typeof MonRepere!=='undefined');
+    assert.equal(sert,2);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('lien d’un partenaire : une visite par jour, sans identifiant, adresse nettoyée',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.addInitScript(()=>{window.REPERE_MESURE_TEST=true;});
+    const lire=()=>b.appels.filter((a)=>a.chemin==='/mesure').map((a)=>JSON.parse(a.corps));
+    await p.goto(new URL('/?de=Ghotica',p.url()).href);
+    await p.waitForFunction(()=>typeof Mesure!=='undefined'&&!location.search);
+    await p.waitForTimeout(600);
+    assert.deepEqual(lire(),[{genre:'visite',origine:'ghotica'},{genre:'nouveau',origine:'ghotica'}]);
+    await p.reload();
+    await p.waitForFunction(()=>typeof Mesure!=='undefined');
+    await p.waitForTimeout(400);
+    assert.equal(lire().length,2,'une seule visite comptée par jour');
+    await p.evaluate(()=>Mesure.compter('repere'));
+    assert.deepEqual(lire()[2],{genre:'repere',origine:'ghotica'});
+  }finally{await b.fermer();}
+});
+
+test('GPS en retard : la carte ne saute pas si on l’a déjà déplacée',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS});
+  try{
+    const p=b.page;
+    // Un GPS lent, qui ne répond que lorsqu'on le décide.
+    await p.addInitScript(()=>{window.__gps=[];
+      navigator.geolocation.getCurrentPosition=(ok)=>{window.__gps.push(()=>ok({coords:{latitude:5.3253,longitude:-4.0213,accuracy:8},timestamp:Date.now()}));};});
+    await p.reload();
+    await p.waitForFunction(()=>typeof tracerTrajet==='function'&&window.__gps.length>0);
+    await p.evaluate(()=>{Geo.derniere={lat:5.3253,lng:-4.0213,precision:8};map.setView([5.34,-4.0],13,{animate:false});});
+    const avant=await p.evaluate(()=>map.getCenter());
+    await p.evaluate(()=>window.__gps.forEach((f)=>f()));
+    await p.waitForTimeout(900);
+    const apres=await p.evaluate(()=>map.getCenter());
+    assert.ok(Math.abs(avant.lat-apres.lat)<1e-3&&Math.abs(avant.lng-apres.lng)<1e-3,'la carte a sauté');
+    // Sans rien d'affiché, le GPS centre toujours la carte.
+    await p.reload();
+    await p.waitForFunction(()=>typeof tracerTrajet==='function'&&window.__gps.length>0);
+    await p.evaluate(()=>window.__gps.forEach((f)=>f()));
+    await p.waitForFunction(()=>Math.abs(map.getCenter().lng+4.0213)<1e-3&&Math.abs(map.getCenter().lat-5.3253)<1e-3);
+    assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

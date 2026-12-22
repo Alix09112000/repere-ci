@@ -3366,7 +3366,17 @@ Compte.rafraichir().then((pr) => { if (pr) { majProfil(); majLieux(); } });
 chargerLieux();
 chargerAlertes();
 chargerStatsRoute();
-localiser((p) => { map.setView([p.lat, p.lng], 16); }, () => {});
+/* Au démarrage, la carte va sur la position. Le GPS peut répondre plusieurs
+   secondes plus tard : si entre-temps la carte a bougé (trajet affiché, porte
+   en cours de placement, lieu ouvert), on ne la déplace plus sous le doigt. */
+const centreInitial = map.getCenter();
+localiser((p) => {
+  const c = map.getCenter();
+  const bougee = Math.abs(c.lat - centreInitial.lat) > 1e-4 || Math.abs(c.lng - centreInitial.lng) > 1e-4;
+  if (bougee || Nav.route || Nav.actif || document.documentElement.classList.contains('repere-pointage')) return;
+  // Sans animation : un zoom en cours écraserait le cadrage d'un trajet ouvert aussitôt.
+  map.setView([p.lat, p.lng], 16, { animate: false });
+}, () => {});
 
 /* Déplacer la carte à la main suspend le suivi, comme dans une appli de
    guidage ; « Recentrer » le rétablit. */
