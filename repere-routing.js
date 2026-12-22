@@ -364,9 +364,7 @@ const RepereRouting = (() => {
       date_time: dt,
       units: 'km', language: 'fr-FR'
     };
-    // Une estimation (durée affichée sous le mode) ne demande que le meilleur trajet.
-    const variantes = quand && quand.estimation ? VARIANTES_TRANSPORT.slice(0, 1) : VARIANTES_TRANSPORT;
-    const essais = await Promise.all(variantes.map(async (v) => {
+    const essais = await Promise.all(VARIANTES_TRANSPORT.map(async (v) => {
       const requete = v.costing_options ? Object.assign({}, base, { costing_options: v.costing_options }) : base;
       try {
         const route = convertirTransport(await viaRepere(requete, signal));
@@ -382,6 +380,17 @@ const RepereRouting = (() => {
     const vues = new Set(), routes = [];
     essais.forEach((r) => { if (r && !vues.has(signatureTransport(r))) { vues.add(signatureTransport(r)); routes.push(r); } });
     if (!routes.length) throw Error('Aucune ligne de transport utile pour ce trajet : mieux vaut y aller à pied.');
+    /* Le calculateur évite les correspondances au point de proposer 1 h 06 en
+       direct avant 45 min avec un changement. On classe comme un voyageur : le
+       temps, plus 5 min par changement et une demi-minute par minute à pied. */
+    const effort = (r) => {
+      const marche = r.segments.reduce((t, sg) => t + (sg.type === 'marche' ? sg.minutes * 60 : 0), 0);
+      return r.duration + 300 * Math.max(0, r.segments.filter((sg) => sg.type !== 'marche').length - 1) + marche / 2;
+    };
+    routes.sort((a, b) => effort(a) - effort(b));
+    routes.forEach((r, i) => { if (r.variante === 'recommande' || !i) r.variante = i ? null : 'meilleur'; });
+    const rapide = routes.reduce((m, r) => (r.duration < m.duration ? r : m), routes[0]);
+    if (rapide !== routes[0]) rapide.variante = 'rapide';
     return { routes, options: options({ mode: 'transport' }), alternativesDisponibles: routes.length > 1,
       source: 'Lignes 2020 (Jungle Bus / OpenStreetMap)', transport: true };
   }

@@ -699,3 +699,27 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 .repere-pointage-satellite[hidden]{display:none}
 .repere-mr-suite .grow{flex:1;min-width:0}
 .repere-pf-ligne .repere-hl-ville{display:block;min-height:32px;padding:0 24px 0 0;text-align:left;text-align-last:left;font-size:16px;color:var(--rm-ink)}
+
+/* v83 — Fiche d'un lieu : la carte reste visible */
+.feuille.lieu{background:none;pointer-events:none}
+.feuille.lieu .in{pointer-events:auto;box-shadow:0 -6px 30px rgba(10,40,50,.2);background:#fff;gap:10px}
+.feuille.lieu .rule{display:none}
+.feuille.lieu #fTitre{font-size:23px;line-height:1.2;letter-spacing:-.02em}
+.repere-lieu-info{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;line-height:1.4;color:var(--rm-ink-2)}
+.repere-lieu-picto{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;line-height:0}
+.repere-lieu-actions{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:4px -20px 0;padding:0 20px 2px}
+.repere-lieu-actions::-webkit-scrollbar{display:none}
+.repere-lieu-action{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 17px;border:0;border-radius:999px;background:var(--rm-accent-soft);color:var(--rm-accent-2);font:700 15px/1 var(--font,system-ui);white-space:nowrap;cursor:pointer}
+.repere-lieu-action.primaire{background:var(--rm-accent);color:#fff}
+.repere-lieu-action[aria-pressed="true"]{background:#D3ECE9}
+.repere-lieu-action[aria-pressed="true"] svg{fill:currentColor}
+.repere-lieu-code{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:2px;padding:0;border:0;border-top:1px solid var(--rm-line);background:none;font:500 14.5px/1 var(--font,system-ui);color:var(--rm-ink-2);cursor:pointer}
+.repere-lieu-code span{flex:1;text-align:left}
+.repere-lieu-code b{color:var(--rm-ink);white-space:nowrap}
+.repere-epingle-lieu{color:#D93025;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));pointer-events:none}
+.repere-epingle-lieu svg{fill:#D93025;stroke:#fff}
+@media(min-width:900px){.feuille.lieu{align-items:flex-end;justify-content:flex-start;padding:0 0 16px 98px}.feuille.lieu .in{max-width:392px;border-radius:22px}}
+/* Lieux enregistrés : le nom sur sa ligne, les boutons dessous. */
+#mesLieux .item{flex-wrap:wrap}
+#mesLieux .item .grow{flex:1 0 100%;min-width:0}
+#mesLieux .item .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}

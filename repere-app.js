@@ -35,6 +35,7 @@ $('fFermer').addEventListener('click', () => feuille.classList.remove('on'));
 feuille.addEventListener('click', (e) => { if (e.target === feuille) feuille.classList.remove('on'); });
 
 function ouvrirFeuille(titre) {
+  feuille.classList.remove('lieu');
   $('fTitre').textContent = titre;
   $('fCorps').innerHTML = '';
   feuille.classList.add('on');
@@ -301,7 +302,7 @@ choisirFondCarte(fondActif);
 // MapLibre : repères dessinés par la carte (fluide, voir repere-lieux-gl.js).
 const lieuxGL = !!(map.estMapLibre && window.CoucheLieuxGL);
 const coucheLieux = lieuxGL
-  ? new CoucheLieuxGL({ surClic: (l) => ouvrirFicheLieu(l) }).addTo(map)
+  ? new CoucheLieuxGL({ surClic: (l) => { if (!Nav.actif && !document.documentElement.classList.contains('repere-pointage')) ouvrirFicheLieu(l, true); } }).addTo(map)
   : typeof L.markerClusterGroup === 'function'
   ? L.markerClusterGroup({
       maxClusterRadius: zoom => zoom < 13 ? 72 : zoom < 16 ? 58 : 42,
@@ -696,13 +697,9 @@ async function chargerLieux() {
     serveurEstReveille();
     if (chargeEnCours !== cle) return;   // une requête plus récente a pris la main
     const lieux = (d.lieux || []).filter(ReperePoi.valide);
-    const centre = map.getCenter();
     if (lieuxGL) {
-      // Une seule mise à jour de la couche : la carte dessine et regroupe.
-      const rang = new Map(ReperePoi.selectionner(lieux,
-        l => map.distance(centre, L.latLng(Number(l.lat), Number(l.lng))), lieux.length)
-        .map((item, k) => [item.lieu, k]));
-      coucheLieux.setLieux(lieux, { profil: ReperePoi.profil, priorite: (l, i) => rang.has(l) ? rang.get(l) : 1000 + i });
+      // Une seule mise à jour de la couche : la carte dessine et fait de la place.
+      coucheLieux.setLieux(lieux, { profil: ReperePoi.profil, priorite: (l, i) => (ReperePoi.utilite(l) + 10) * 1000 + i });
       listeRepereAutour(lieux);
       if (typeof Repere3D !== 'undefined') Repere3D.updatePlaces(lieux);
       S.nbLieux = lieux.length;
@@ -710,6 +707,7 @@ async function chargerLieux() {
       return;
     }
     coucheLieux.clearLayers();
+    const centre = map.getCenter();
     const classement = ReperePoi.selectionner(lieux,
       l => map.distance(centre, L.latLng(Number(l.lat), Number(l.lng))), 200);
     const etiquetes = ReperePoi.etiquettes(classement,
@@ -758,86 +756,123 @@ function coordonneesLieu(l) {
     Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
 }
 
-function ouvrirFicheLieu(l) {
+/* La carte reste visible au-dessus de la fiche, avec une épingle sur le lieu. */
+let epingleLieu = null;
+new MutationObserver(() => {
+  if (feuille.classList.contains('on') && feuille.classList.contains('lieu')) return;
+  if (epingleLieu) { map.removeLayer(epingleLieu); epingleLieu = null; }
+}).observe(feuille, { attributes: true, attributeFilter: ['class'] });
+function montrerLieu(coord, zoomMin, dejaVisible) {
+  if (epingleLieu) map.removeLayer(epingleLieu);
+  epingleLieu = L.marker([coord.lat, coord.lng], { interactive: false, keyboard: false, zIndexOffset: 900,
+    icon: L.divIcon({ className: 'repere-epingle-lieu', iconSize: [40, 40], iconAnchor: [20, 38], html: Icones.svg('map-pin', 40) }) }).addTo(map);
+  const z = Math.max(map.getZoom(), zoomMin);
+  // Sur téléphone, le lieu se place dans la moitié haute, au-dessus de la fiche.
+  const decalage = window.innerWidth < 900 ? window.innerHeight * 0.2 : 0;
+  const metresParPixel = 156543.03 * Math.cos(coord.lat * Math.PI / 180) / Math.pow(2, z);
+  if (dejaVisible && z === map.getZoom()) {
+    const p = map.latLngToContainerPoint([coord.lat, coord.lng]);
+    if (p && p.y > 120 && p.y < window.innerHeight * 0.5 && p.x > 30 && p.x < window.innerWidth - 30) return;
+  }
+  map.setView([coord.lat - decalage * metresParPixel / 110574, coord.lng], z, { animate: true });
+}
+map.on('click', () => { if (feuille.classList.contains('lieu')) feuille.classList.remove('on'); });
+
+function ouvrirFicheLieu(l, depuisCarte) {
   const nom = String(l.nom || l.geocode || 'Lieu sans nom');
   const coord = coordonneesLieu(l);
   const centreIndicatif = l.centreIndicatif === true;
+  if (coord) allerA('scrCarte');
   const corps = ouvrirFeuille(nom);
-  const bloc = document.createElement('div');
-  bloc.className = 'repere-place-card';
-  const type = document.createElement('span');
-  type.className = 'repere-place-type';
-  type.textContent = String(l.libelle || l.etiquette || 'Repère local');
-  bloc.appendChild(type);
-
-  const details = [l.commune, l.quartier, l.ville]
+  if (coord) {
+    feuille.classList.add('lieu');
+    montrerLieu(coord, centreIndicatif ? 12 : 17, depuisCarte);
+  }
+  const details = [l.libelle || l.etiquette || 'Repère local', l.commune, l.quartier, l.ville]
     .filter(Boolean).map(String).filter((v, i, all) => all.indexOf(v) === i);
   if (l.distance_m != null && Number.isFinite(Number(l.distance_m)) && Number(l.distance_m) >= 0) {
-    details.push('À ' + fmt.distance(Number(l.distance_m)));
+    details.push('à ' + fmt.distance(Number(l.distance_m)));
   }
-  if (details.length) {
-    const info = document.createElement('p');
-    info.className = 'repere-place-description';
-    info.textContent = details.join(' · ');
-    bloc.appendChild(info);
-  }
-  if (l.geocode) {
-    const code = document.createElement('div');
-    code.className = 'repere-place-code';
-    const identifier = document.createElement('span');
-    identifier.textContent = 'GeoCode';
-    const value = document.createElement('strong');
-    value.textContent = String(l.geocode);
-    code.append(identifier, value);
-    bloc.appendChild(code);
-  }
+  const info = document.createElement('p');
+  info.className = 'repere-lieu-info';
+  const picto = document.createElement('span');
+  const p = ReperePoi.profil(l);
+  picto.className = 'repere-lieu-picto';
+  picto.style.background = p.couleur;
+  picto.innerHTML = Icones.svg(p.icone, 15);
+  const texte = document.createElement('span');
+  texte.textContent = details.join(' · ');
+  info.append(picto, texte);
+  corps.appendChild(info);
   if (centreIndicatif) {
     const avertissement = document.createElement('p');
     avertissement.className = 'repere-place-description';
-    avertissement.textContent = 'Position indicative du centre-ville : ce point ne représente pas une adresse précise. Aucun itinéraire vers ce point n’est proposé.';
-    bloc.appendChild(avertissement);
+    avertissement.textContent = 'Position indicative du centre-ville : aucun itinéraire vers ce point n’est proposé.';
+    corps.appendChild(avertissement);
   }
-  corps.appendChild(bloc);
 
   const boutons = document.createElement('div');
-  boutons.className = 'repere-place-actions';
-  const bouton = (texte, style, action) => {
+  boutons.className = 'repere-lieu-actions';
+  const bouton = (texteBouton, icone, action, primaire) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'repere-place-action ' + style;
-    b.textContent = texte;
-    b.addEventListener('click', action);
+    b.className = 'repere-lieu-action' + (primaire ? ' primaire' : '');
+    b.innerHTML = Icones.svg(icone, 20);
+    const t = document.createElement('span');
+    t.textContent = texteBouton;
+    b.appendChild(t);
+    b.addEventListener('click', () => action(b, t));
     boutons.appendChild(b);
     return b;
   };
-  const trajet = bouton('Itinéraire', 'primaire', () => {
-    if (!coord) return toast('Coordonnées de ce lieu indisponibles.');
-    feuille.classList.remove('on');
-    window.allerVers(coord.lat, coord.lng, nom);
-  });
-  if (!coord || centreIndicatif) {
-    trajet.disabled = true;
-    if (centreIndicatif) trajet.title = 'Itinéraire indisponible vers un centre-ville indicatif';
+  if (coord && !centreIndicatif) {
+    bouton('Itinéraire', 'route', () => {
+      feuille.classList.remove('on');
+      window.allerVers(coord.lat, coord.lng, nom);
+    }, true);
   }
-  const carte = bouton('Voir sur la carte', 'secondaire', () => {
-    if (!coord) return toast('Coordonnées de ce lieu indisponibles.');
-    feuille.classList.remove('on');
-    allerA('scrCarte');
-    map.setView([coord.lat, coord.lng], centreIndicatif ? 12 : 17, { animate: true });
-  });
-  if (!coord) carte.disabled = true;
-  if (coord && !centreIndicatif && !l.geocode && typeof Contribuer !== 'undefined') {
-    bouton('Modifier ce lieu', 'secondaire', () => {
+  if (l.geocode && !centreIndicatif) {
+    const garde = () => Lieux.liste().some((x) => x.geocode === l.geocode);
+    const b = bouton(garde() ? 'Enregistré' : 'Enregistrer', 'bookmark', (el, t) => {
+      if (garde()) Lieux.retirer(l.geocode);
+      else Lieux.ajouter({ nom, geocode: String(l.geocode), phrase: details[0], public: true });
+      t.textContent = garde() ? 'Enregistré' : 'Enregistrer';
+      el.setAttribute('aria-pressed', String(garde()));
+      majLieux();
+      toast(garde() ? 'Ajouté à Enregistrés.' : 'Retiré d’Enregistrés.');
+    });
+    b.setAttribute('aria-pressed', String(garde()));
+  }
+  if (coord && !centreIndicatif) {
+    bouton('Partager', 'partager', async () => {
+      const url = Partage.base() + '?lieu=' + encodeURIComponent(coord.lat.toFixed(6) + ',' + coord.lng.toFixed(6) + ',' + nom);
+      if (navigator.share) {
+        try { await navigator.share({ title: nom, text: nom, url }); return; }
+        catch (e) { if (e && e.name === 'AbortError') return; }
+      }
+      window.open(Partage.whatsapp(nom + '\n' + url), '_blank');
+    });
+  }
+  if (coord && !centreIndicatif && l.categorie && l.categorie !== 'localite' && typeof Contribuer !== 'undefined') {
+    bouton('Modifier', 'pencil', () => {
+      feuille.classList.remove('on');
       Contribuer.modifierLieu({ nom, lat: coord.lat, lng: coord.lng });
     });
   }
-  if (l.geocode) bouton('Copier le GeoCode', 'secondaire', async () => {
-    try {
-      await navigator.clipboard.writeText(String(l.geocode));
-      toast('GeoCode copié.');
-    } catch (_) { toast('Copie indisponible sur cet appareil.'); }
-  });
   corps.appendChild(boutons);
+  if (l.geocode) {
+    const code = document.createElement('button');
+    code.type = 'button';
+    code.className = 'repere-lieu-code';
+    code.innerHTML = '<span>Code du lieu</span><b></b>' + Icones.svg('chevron-droite', 16);
+    code.querySelector('b').textContent = String(l.geocode);
+    code.setAttribute('aria-label', 'Copier le code ' + l.geocode);
+    code.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(String(l.geocode)); toast('Code copié.'); }
+      catch (_) { toast('Copie impossible sur cet appareil.'); }
+    });
+    corps.appendChild(code);
+  }
 }
 
 function popupLieu(l) {
@@ -1466,7 +1501,7 @@ function chaineTransport(route) {
 /* Plusieurs propositions en transports en commun, comme Google Maps :
    durée, plage horaire, pastilles, et d'où l'on part. Toucher une
    proposition ouvre son détail (repere-transit.js). */
-const NOMS_VARIANTES = { recommande: 'Recommandé', correspondances: 'Moins de correspondances', marche: 'Moins de marche' };
+const NOMS_VARIANTES = { meilleur: 'Recommandé', rapide: 'Plus rapide', correspondances: 'Moins de correspondances', marche: 'Moins de marche' };
 const minutesMarche = (r) => r.segments.reduce((t, s) => t + (s.type === 'marche' ? s.minutes : 0), 0);
 const nbVehicules = (r) => r.segments.filter((s) => s.type !== 'marche').length;
 const exploitantsDe = (r) => r.segments.filter((s) => s.type !== 'marche').map((s) => exploitantLisible(s.exploitant) || 'Autre');
@@ -2311,9 +2346,9 @@ const Nav = {
     // directement les coordonnées, y compris une simulation Chrome hors CI.
     // Ne jamais déplacer la carte ou publier le suivi vers l'océan.
     if (!dansZoneCouverte(pos.lat, pos.lng)) {
-      etatSignalGPS('GPS hors des 16 pays couverts · corrige les coordonnées dans Capteurs', 'error');
+      etatSignalGPS('GPS hors des 16 pays couverts · corrigez les coordonnées dans Capteurs', 'error');
       if (!Nav.alerteHorsZone) {
-        toast('GPS hors des 16 pays couverts : vérifie la latitude et la longitude.');
+        toast('GPS hors des 16 pays couverts : vérifiez la latitude et la longitude.');
         Nav.alerteHorsZone = true;
       }
       return;
@@ -2409,7 +2444,7 @@ const Nav = {
     // Retour au point de départ : ne pas « arriver » avant d'avoir fait les arrêts.
     if (total < 30 || (!Nav.etapesRestantes().length && Nav.metres(pos, Nav.route.dest) < 35)) {
       const aLArret = typeof TrajetTC !== 'undefined' && TrajetTC.enNavigation();
-      Nav.dire(aLArret ? Nav.route.nom + ' : vous y êtes.' : 'Tu es arrivé.');
+      Nav.dire(aLArret ? Nav.route.nom + ' : vous y êtes.' : 'Vous êtes arrivé.');
       toast(aLArret ? 'Vous êtes à : ' + Nav.route.nom : 'Arrivé à destination.');
       finirTrajet();
     }
@@ -2515,7 +2550,9 @@ function proposer(items) {
     const picto = document.createElement('span');
     picto.className = 'repere-result-icon';
     picto.setAttribute('aria-hidden', 'true');
-    picto.innerHTML = Icones.svg('map-pin', 18);
+    const pr = ReperePoi.profil(it);
+    picto.innerHTML = Icones.svg(pr.icone, 18);
+    picto.style.color = pr.couleur;
     const corps = document.createElement('span');
     corps.className = 'grow';
     const titre = document.createElement('span');
@@ -2609,7 +2646,7 @@ async function chercherDestination() {
       sous: [l.approche ? 'Nom proche' : null, l.libelle,
         l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune]
         .filter(Boolean).join(' · '),
-      commune: l.commune, quartier: l.quartier, ville: l.ville,
+      categorie: l.categorie, commune: l.commune, quartier: l.quartier, ville: l.ville,
       geocode: l.geocode, distance_m: l.distance_m, lat: l.lat, lng: l.lng
     }));
     proposer(resultatsApi.concat(villesRegionales(q).filter((ville) =>
@@ -2749,7 +2786,7 @@ function ouvrirApport(a) {
   env.className = 'cta';
   env.innerHTML = 'Envoyer<i>&rarr;</i>';
   env.addEventListener('click', () => {
-    if (!f1.value.trim()) return toast('Remplis au moins le premier champ.');
+    if (!f1.value.trim()) return toast('Remplissez au moins le premier champ.');
     env.disabled = true;
     Geo.obtenir(async (p) => {
       const texte = [f1.value.trim(), f2 && f2.value.trim()].filter(Boolean).join(' — ');
@@ -2941,7 +2978,15 @@ function majLieux() {
     g.textContent = 'Pour le livreur';
     g.addEventListener('click', () => ouvrirDetailsLivraison(x));
 
-    d.append(y, s, g);
+    d.append(y, s);
+    // Un lieu public n'est pas à soi : pas de photo de portail à lui ajouter.
+    if (x.public) {
+      const o = document.createElement('button');
+      o.className = 'chip dim';
+      o.textContent = 'Retirer';
+      o.addEventListener('click', () => { Lieux.retirer(x.geocode); majLieux(); });
+      d.append(o);
+    } else d.append(g);
     l.appendChild(d);
   });
 
@@ -3352,7 +3397,7 @@ $('btnEffacer').addEventListener('click', () => {
   const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
   if (iOS) {
     $('installTexte').textContent =
-      'Appuie sur Partager, puis « Sur l’écran d’accueil ».';
+      'Appuyez sur Partager, puis « Sur l’écran d’accueil ».';
     $('btnInstaller').style.display = 'none';
     setTimeout(() => banniere.classList.add('on'), 2000);
   }
@@ -3377,6 +3422,16 @@ localiser((p) => {
   // Sans animation : un zoom en cours écraserait le cadrage d'un trajet ouvert aussitôt.
   map.setView([p.lat, p.lng], 16, { animate: false });
 }, () => {});
+
+/* Lien « ?lieu=lat,lng,nom » envoyé depuis la fiche d'un lieu. */
+(function () {
+  const v = new URLSearchParams(location.search).get('lieu');
+  if (!v) return;
+  const m = v.match(/^(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?),?([\s\S]*)$/);
+  history.replaceState(null, '', location.pathname);
+  if (!m || !dansZoneCouverte(Number(m[1]), Number(m[2]))) return toast('Ce lien ne contient pas de lieu valide.');
+  ouvrirFicheLieu({ nom: m[3].trim().slice(0, 80) || 'Lieu partagé', libelle: 'Lieu partagé', lat: Number(m[1]), lng: Number(m[2]) });
+})();
 
 /* Déplacer la carte à la main suspend le suivi, comme dans une appli de
    guidage ; « Recentrer » le rétablit. */

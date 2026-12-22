@@ -11,6 +11,8 @@ const ReperePoi = (() => {
     restaurant: Object.freeze({ icone: 'utensils', couleur: '#CF6B21', nom: 'Restaurant' }),
     station: Object.freeze({ icone: 'fuel', couleur: '#156AA1', nom: 'Station-service' }),
     banque: Object.freeze({ icone: 'landmark', couleur: '#6254BD', nom: 'Banque' }),
+    transport: Object.freeze({ icone: 'bus', couleur: '#2F6FB2', nom: 'Transport' }),
+    administration: Object.freeze({ icone: 'landmark', couleur: '#596B78', nom: 'Administration' }),
     commerce: Object.freeze({ icone: 'shopping-bag', couleur: '#0F8B73', nom: 'Commerce' }),
     autre: Object.freeze({ icone: 'map-pin', couleur: '#087F68', nom: 'Repère local' })
   });
@@ -20,6 +22,7 @@ const ReperePoi = (() => {
   }
   function categorie(lieu) {
     const t = sansAccent([lieu?.categorie, lieu?.type, lieu?.libelle].filter(Boolean).join(' '));
+    if (/arret de bus|gare routiere|bus_stop|\btransport\b/.test(t)) return 'transport';
     if (/pharma|officine/.test(t)) return 'pharmacie';
     if (/sante|hopital|clinique|dispensaire|medical/.test(t)) return 'sante';
     if (/ecole|universite|lycee|college|enseignement/.test(t)) return 'ecole';
@@ -27,8 +30,17 @@ const ReperePoi = (() => {
     if (/restaurant|maquis|cafe|bar|snack/.test(t)) return 'restaurant';
     if (/station|carburant|essence|petrole/.test(t)) return 'station';
     if (/banque|bank|atm|guichet/.test(t)) return 'banque';
+    if (/\badministration\b/.test(t)) return 'administration';
     if (/commerce|boutique|shop|magasin/.test(t)) return 'commerce';
     return 'autre';
+  }
+  /* Ce qu'on montre en premier quand la place manque : là où les gens vont et
+     ce qui sert de repère. Un nom long ou un simple arrêt attend. */
+  const UTILITE = { marche: 0, sante: 1, pharmacie: 1, ecole: 2, station: 2, administration: 2, banque: 3, restaurant: 4, commerce: 5, autre: 6, transport: 7 };
+  function utilite(lieu) {
+    const t = sansAccent(String(lieu?.nom || '') + ' ' + String(lieu?.libelle || ''));
+    const grand = /\b(hopital|chu|universite|grand marche|gare|mairie|stade|centre commercial|supermarche|aeroport|cathedrale|mosquee)\b/.test(t) ? -2 : 0;
+    return UTILITE[categorie(lieu)] + grand + (String(lieu?.nom || '').length > 32 ? 2 : 0);
   }
   function profil(lieu) { return TYPES[categorie(lieu)]; }
   function valide(lieu) {
@@ -62,5 +74,5 @@ const ReperePoi = (() => {
     }
     return choisis;
   }
-  return Object.freeze({ categorie, profil, valide, selectionner, etiquettes });
+  return Object.freeze({ categorie, profil, utilite, valide, selectionner, etiquettes });
 })();
