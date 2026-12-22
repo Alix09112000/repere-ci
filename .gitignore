@@ -3,3 +3,7 @@ www/
 ios/App/App/public/
 ios/App/App/capacitor.config.json
 ios/App/App/config.xml
+
+# Lien vers node_modules recréé par « npx cap sync ios » : il cassait la
+# publication GitHub Pages (Jekyll s'arrête sur un lien cassé).
+ios/App/CapApp-SPM/symlinks/
