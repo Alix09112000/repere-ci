@@ -127,7 +127,7 @@ async function charger() {
   let detail = false;
   try {
     const x = await Api.detailsGeocode(code);
-    if (x && x.photo) { $('livreurPhoto').src = Api.photoGeocode(code); $('livreurPhoto').hidden = false; }
+    if (x && x.photo) { $('livreurPhoto').onerror = () => { $('livreurPhoto').hidden = true; }; $('livreurPhoto').src = Api.photoGeocode(code); $('livreurPhoto').hidden = false; }
     if (x && x.indication) { $('livreurTexte').textContent = x.indication; $('livreur').hidden = false; detail = true; }
   } catch (e) { /* la page reste utile sans */ }
   // Le lieu connu le plus proche, pour s'orienter en arrivant.
