@@ -31,3 +31,48 @@ jobs:
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app/build/outputs/bundle/release/app-release.aab
           retention-days: 30
+
+  demarrer:
+    # L'appli s'ouvre-t-elle vraiment ? Téléphone virtuel, capture gardée.
+    needs: compiler
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: RepereMaps-Android
+      - name: Accélération du téléphone virtuel
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis_playstore
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+            adb install $(find . -name app-debug.apk | head -1)
+            adb shell pm grant com.reperemaps.app android.permission.ACCESS_FINE_LOCATION
+            adb emu geo fix -4.0213 5.3253
+            adb logcat -c
+            adb shell am start -W -n com.reperemaps.app/com.google.androidbrowserhelper.trusted.LauncherActivity
+            sleep 45
+            adb exec-out screencap -p > ecran1.png
+            sleep 20
+            adb exec-out screencap -p > ecran2.png
+            adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | tee actif.txt
+            adb logcat -d -s AndroidRuntime:E TWALauncherActivity TWAClient TWAConnectionPool OriginVerifier > journal.txt
+            ! grep -q "Process: com.reperemaps.app" journal.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: RepereMaps-Android-captures
+          path: |
+            ecran*.png
+            *.txt
+          retention-days: 14
