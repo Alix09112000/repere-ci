@@ -1128,3 +1128,45 @@ test('carte : plus de ronds numérotés, un toucher sur un lieu ouvre sa fiche',
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('installation : consigne adaptée, toujours disponible dans Profil, icônes PNG présentes',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS});
+  try{
+    const p=b.page;
+    await p.addInitScript(()=>Object.defineProperty(navigator,'userAgent',{get:()=>'Mozilla/5.0 (Linux; Android 14; SM-A155F) AppleWebKit/537.36 SamsungBrowser/27.0 Mobile Safari/537.36'}));
+    await p.reload();
+    await p.waitForSelector('#installBanniere.on',{timeout:15000});
+    assert.match(await p.textContent('#installTexte'),/Écran d’accueil/);
+    await p.click('#btnFermerInstall');
+    // Bandeau refusé : il ne revient pas tout seul, mais la ligne du Profil le rouvre.
+    await p.evaluate(()=>allerA('scrProfil'));
+    await p.click('#pInstaller');
+    await p.waitForSelector('#installBanniere.on');
+    const tailles=await p.evaluate(async()=>{
+      const m=await (await fetch('manifest.json')).json();
+      return Promise.all(m.icons.filter((i)=>i.type==='image/png').map(async(i)=>{const x=new Image();x.src=i.src;await x.decode();return x.naturalWidth+'x'+x.naturalHeight===i.sizes;}));});
+    assert.equal(tailles.length,4);
+    assert.ok(tailles.every(Boolean));
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('carte de nuit : noms clairs, et le lieu ouvert n’est pas dessiné sous l’épingle',async()=>{
+  if(process.env.MOTEUR==='leaflet')return;
+  const lieu={nom:'Pharmacie',categorie:'pharmacie',libelle:'Pharmacie',lat:5.3262,lng:-4.0205,geocode:'CI-ABI-TEST22'};
+  const b=await ouvrir({position:DEPART,route:TROIS,api:{'/lieux/proches':{lieux:[lieu]}}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>localStorage.setItem('repere-nuit','1'));
+    await p.reload();
+    await p.waitForFunction(()=>typeof coucheLieux!=='undefined'&&coucheLieux.nombre()===1&&map._gl.getLayer('repere-lieux-icones'));
+    assert.equal(await p.evaluate(()=>map._gl.getPaintProperty('repere-lieux-icones','text-color')),'#E3EAF2');
+    await p.evaluate((l)=>ouvrirFicheLieu(l),lieu);
+    assert.ok(await p.evaluate(()=>map._gl.getFilter('repere-lieux-icones')));
+    // Les quatre actions tiennent à l'écran, sans être coupées.
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.repere-lieu-action')].every((x)=>x.getBoundingClientRect().right<=innerWidth&&x.scrollWidth<=x.clientWidth+1)));
+    await p.click('#fFermer');
+    await p.waitForFunction(()=>!map._gl.getFilter('repere-lieux-icones'));
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

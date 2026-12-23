@@ -707,9 +707,8 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 .feuille.lieu #fTitre{font-size:23px;line-height:1.2;letter-spacing:-.02em}
 .repere-lieu-info{display:flex;align-items:center;gap:10px;margin:0;font-size:15px;line-height:1.4;color:var(--rm-ink-2)}
 .repere-lieu-picto{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;line-height:0}
-.repere-lieu-actions{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:4px -20px 0;padding:0 20px 2px}
-.repere-lieu-actions::-webkit-scrollbar{display:none}
-.repere-lieu-action{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 17px;border:0;border-radius:999px;background:var(--rm-accent-soft);color:var(--rm-accent-2);font:700 15px/1 var(--font,system-ui);white-space:nowrap;cursor:pointer}
+.repere-lieu-actions{display:flex;gap:8px;margin-top:4px}
+.repere-lieu-action{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:62px;padding:0 2px;border:0;border-radius:18px;background:var(--rm-accent-soft);color:var(--rm-accent-2);font:700 clamp(11.5px,3.3vw,13.5px)/1 var(--font,system-ui);letter-spacing:-.01em;white-space:nowrap;cursor:pointer}
 .repere-lieu-action.primaire{background:var(--rm-accent);color:#fff}
 .repere-lieu-action[aria-pressed="true"]{background:#D3ECE9}
 .repere-lieu-action[aria-pressed="true"] svg{fill:currentColor}
