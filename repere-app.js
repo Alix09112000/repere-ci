@@ -3219,7 +3219,7 @@ function feuilleInscription() {
     try {
       const d = await Api.inscription({ nom: nom.value.trim(), telephone: tel.value.trim(),
                                         email: email.value.trim(), mot_de_passe: mdp.value });
-      feuilleCode(d.email, d.message);
+      feuilleCode(d.email, d.envoye === false ? d.message : '');
     } catch (e) { toast(String(e.message || e)); }
     env.disabled = false;
   });
@@ -3232,9 +3232,9 @@ function feuilleInscription() {
   c.appendChild(lien);
 }
 
-function feuilleCode(email, message) {
+function feuilleCode(email, probleme) {
   const c = ouvrirFeuille('Confirmez votre email');
-  note(c, 'Un code à 6 chiffres vient de partir à ' + email + '. Il est valable 10 minutes. Regarde aussi dans les indésirables.');
+  note(c, probleme ? probleme + ' Utilisez « Renvoyer le code » dans un moment.' : 'Un code à 6 chiffres vient de partir à ' + email + '. Il est valable 10 minutes. Regarde aussi dans les indésirables.');
   const code = champ(c, 'Code', '000000');
   code.inputMode = 'numeric'; code.autocomplete = 'one-time-code'; code.maxLength = 6;
   code.style.cssText = 'font-family:var(--mono);font-size:26px;letter-spacing:.3em';
