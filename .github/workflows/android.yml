@@ -56,6 +56,8 @@ jobs:
           disable-animations: true
           script: |
             adb shell 'echo "chrome --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+            adb shell am set-debug-app --persistent com.android.chrome
+            adb shell am force-stop com.android.chrome
             adb install $(find . -name app-debug.apk | head -1)
             adb shell pm grant com.reperemaps.app android.permission.ACCESS_FINE_LOCATION
             adb emu geo fix -4.0213 5.3253
@@ -67,12 +69,16 @@ jobs:
             adb exec-out screencap -p > ecran2.png
             adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | tee actif.txt
             adb logcat -d -s AndroidRuntime:E TWALauncherActivity TWAClient TWAConnectionPool OriginVerifier > journal.txt
+            adb shell uiautomator dump /sdcard/ecran.xml && adb pull /sdcard/ecran.xml ecran.xml
             ! grep -q "Process: com.reperemaps.app" journal.txt
+            ! grep -q "FirstRunActivity" actif.txt
+            grep -o 'text="[^"]*"' ecran.xml | sort -u | head -40 | tee textes.txt
       - name: Aperçu dans le journal
         if: always()
         run: |
-          cat actif.txt journal.txt || true
-          for n in 1 2; do convert ecran$n.png -resize 300x -quality 60 e$n.jpg; echo "IMAGE$n:$(base64 -w0 e$n.jpg)"; done
+          cat actif.txt journal.txt textes.txt || true
+          pip install -q pillow --break-system-packages
+          for n in 1 2; do python3 -c "from PIL import Image; i=Image.open('ecran$n.png').convert('RGB'); i.resize((300, i.height*300//i.width)).save('e$n.jpg', quality=60)"; echo "IMAGE$n:$(base64 -w0 e$n.jpg)"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
