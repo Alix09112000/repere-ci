@@ -72,7 +72,8 @@ test('administration : visites du jour par lien et repères par quartier, sans p
   const b=await ouvrir({chemin:'admin/verifier.html',pret:()=>typeof L!=='undefined'&&document.getElementById('cle'),api:{
     '/propositions':{propositions:[]},
     '/mesure':{jours:1,origines:{direct:{visite:66,nouveau:63,repere:2},whatsapp:{repere:1},linkedin:{visite:3,nouveau:3}}},
-    '/geocodes':{geocodes:[g('Adjamé','2026-12-23'),g('Adjamé','2026-12-23'),g('Zone 4','2026-12-23')]}}});
+    '/geocodes':{geocodes:[g('Adjamé','2026-12-23'),g('Adjamé','2026-12-23'),g('Zone 4','2026-12-23')]},
+    '/mesure/reperes':{total:8,reperes:[{quartier:'Adjamé',cree_le:'2026-12-23T17:46:00Z',photo:true,indication:true,compte:false,meme_appareil:1},{quartier:'Zone 4',cree_le:'2026-12-23T15:50:00Z',photo:false,indication:false,compte:false,meme_appareil:1},{quartier:'Bè',cree_le:null,photo:false,indication:false,compte:false,meme_appareil:3}]}}});
   try{
     const p=b.page;
     await p.fill('#cle','x');await p.click('#entrer');
@@ -80,7 +81,7 @@ test('administration : visites du jour par lien et repères par quartier, sans p
     await p.waitForSelector('.nombres');
     assert.deepEqual(await p.$$eval('.nombres b',(x)=>x.map((e)=>e.textContent)),['69','66','3']);
     assert.match(await p.textContent('#liste'),/Lien normal662LinkedIn30WhatsApp01/);
-    assert.match(await p.textContent('#liste'),/Adjamé23 décembre2Zone 423 décembre1/);
+    assert.match(await p.textContent('#liste'),/8 au total[\s\S]*Adjamé23 déc[^A-Z]*photo, indicationZone 423 déc[^A-Z]*position seuleBè3 du même téléphone/);
     await p.screenshot({path:'/tmp/adm.png'});
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
