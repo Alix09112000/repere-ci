@@ -710,7 +710,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#0B1F3A",
+    "line-color": "#6F88A8",
     "line-dasharray": [
      6,
      0.5
@@ -743,9 +743,11 @@
      7,
      0,
      7.5,
+     0.6,
+     14,
      1,
      20,
-     15
+     2
     ]
    }
   },
@@ -931,7 +933,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#2C4A72",
+    "line-color": "#A9BDD6",
     "line-width": [
      "interpolate",
      [
@@ -1250,7 +1252,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#0B1F3A",
+    "line-color": "#6F88A8",
     "line-gap-width": [
      "interpolate",
      [
@@ -1279,10 +1281,15 @@
      7,
      0,
      7.5,
+     0.6,
+     14,
      1,
      20,
-     15
+     2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1590,7 +1597,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#0B1F3A",
+    "line-color": "#6F88A8",
     "line-gap-width": [
      "interpolate",
      [
@@ -1619,8 +1626,15 @@
      7,
      0,
      7.5,
-     1
+     0.6,
+     14,
+     1,
+     20,
+     2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1649,7 +1663,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#2C4A72",
+    "line-color": "#A9BDD6",
     "line-width": [
      "interpolate",
      [
@@ -1670,6 +1684,10 @@
      18,
      15
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -2154,7 +2172,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#0B1F3A",
+    "line-color": "#6F88A8",
     "line-gap-width": [
      "interpolate",
      [
@@ -2183,10 +2201,15 @@
      7,
      0,
      7.5,
+     0.6,
+     14,
      1,
      20,
-     15
+     2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -2211,7 +2234,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#2C4A72",
+    "line-color": "#A9BDD6",
     "line-width": [
      "interpolate",
      [
@@ -2232,6 +2255,10 @@
      18,
      15
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
