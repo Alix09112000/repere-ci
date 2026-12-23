@@ -1364,3 +1364,23 @@ test('à proximité : 200 lieux reçus sont annoncés comme les plus proches, pa
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('inscription : une personne de Lomé choisit le Togo, son numéro part au format international',async()=>{
+  const b=await ouvrir({api:{'/citoyens/inscription':{succes:true,en_attente:true,envoye:true,email:'afi@example.com'}}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>feuilleInscription());
+    await p.fill('input[placeholder="Ton nom"]','Afi');
+    await p.selectOption('.repere-indicatif','228');
+    await p.fill('input[type=tel]','90 12 34');
+    await p.fill('input[type=email]','afi@example.com');
+    await p.fill('input[autocomplete="new-password"]','Un-bon-mot-2026');
+    const envoyer=()=>p.evaluate(()=>[...document.querySelectorAll('.cta')].find((x)=>/Recevoir mon code/.test(x.textContent)).click());
+    await envoyer();await p.waitForTimeout(200);
+    assert.equal(b.appels.filter((a)=>a.chemin==='/citoyens/inscription').length,0);
+    await p.fill('input[type=tel]','90 12 34 56');await envoyer();
+    await p.waitForFunction(()=>document.body.textContent.includes('Confirmez votre email'));
+    assert.equal(JSON.parse(b.appels.find((a)=>a.chemin==='/citoyens/inscription').corps).telephone,'+22890123456');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
