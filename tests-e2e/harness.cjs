@@ -136,7 +136,17 @@ async function ouvrir(options={}){
     return route.fulfill({status:204,body:''});
   });
   const page=await contexte.newPage();
-  page.on('pageerror',(e)=>erreurs.push(String(e)));
+  /* Safari signale comme erreur chaque requête coupée par un changement de page.
+     On n'écarte ce message précis que pendant un reload ou un goto. */
+  let navigations=0;
+  for(const nom of ['reload','goto']){
+    const origine=page[nom].bind(page);
+    page[nom]=async(...x)=>{navigations++;try{return await origine(...x);}finally{setTimeout(()=>navigations--,300);}};
+  }
+  page.on('pageerror',(e)=>{
+    if(navigations&&/^(\w*Error: )?Fetch API cannot load .* due to access control checks\.$/.test(String(e))) return;
+    erreurs.push(String(e));
+  });
   // MOTEUR=maplibre : toute la suite rejoue avec le moteur MapLibre.
   const chemin=options.chemin||'index.html';
   const moteur=options.moteur||process.env.MOTEUR;
