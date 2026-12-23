@@ -192,6 +192,7 @@ function estNuit(d) {
 function appliquerJourNuit() {
   const nuit = estNuit();
   document.documentElement.classList.toggle('repere-nuit', nuit);
+  document.querySelector('meta[name="theme-color"]').content = nuit ? '#121B24' : '#F5F8F9';
   if (!map.estMapLibre || !FOND_VECTORIEL.styleNuit) return;
   const voulu = nuit ? FOND_VECTORIEL.styleNuit : FOND_VECTORIEL.style;
   const g = map.getMaplibreMap();
