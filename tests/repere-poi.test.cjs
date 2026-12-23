@@ -70,3 +70,12 @@ test('sélecteur de fonds détail avec attributs de copyright', () => {
   // Les fichiers portent un suffixe de version (?v=…) : on cherche le nom seul.
   assert.ok(html.indexOf('src="repere-poi.js')<html.indexOf('src="repere-app.js'));
 });
+
+test('nom de métier : passe après les vrais repères, sans toucher aux noms propres',()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const P=new Function(fs.readFileSync(path.join(__dirname,'..','repere-poi.js'),'utf8')+';return ReperePoi')();
+  for(const nom of ['Grosiste Alimentaire','Demi Grossiste Alimentaire','Kiosque','Kiosque à café','Magasin de Stockage','Salon de coiffure dame','École primaire','Dépôt de gaz','Vente d’Electromenager'])assert.equal(P.generique({nom}),true,nom);
+  for(const nom of ['Mairie d’Adjamé','Pharmacie Koro','Maquis Chez Sissi','Marché VDI','Boulangerie Pain d’Or','Advans','Grand Marché','Barclays'])assert.equal(P.generique({nom}),false,nom);
+  assert.ok(P.utilite({nom:'Grossiste',categorie:'commerce'})>P.utilite({nom:'Chic Shop',categorie:'commerce'}));
+  assert.equal(P.generique({}),false);
+});

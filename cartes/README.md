@@ -3,6 +3,8 @@
 - `reperemaps-style.json` : style MapLibre v0.2 validé par le fondateur le 13/12/2026
   (bleu nuit, émeraude, blanc ; noms en français). Basé sur le style « light » de
   Protomaps (licence BSD), données © les contributeurs OpenStreetMap (ODbL).
+- `palette-jour.cjs` et `autoroutes.cjs` : couleurs de jour (v90, validées le 23/12/2026) et
+  bordures des voies rapides, appliquées par-dessus le style de base.
 - `generer-style.cjs` : régénère le style (`npm i @protomaps/basemaps`, puis
   `node generer-style.cjs <url-pmtiles> sortie.json`).
 

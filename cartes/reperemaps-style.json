@@ -24,7 +24,7 @@
    "id": "background",
    "type": "background",
    "paint": {
-    "background-color": "#F3F8F6"
+    "background-color": "#EEF1EC"
    }
   },
   {
@@ -38,7 +38,7 @@
     "Polygon"
    ],
    "paint": {
-    "fill-color": "#F3F8F6"
+    "fill-color": "#EEF1EC"
    }
   },
   {
@@ -122,87 +122,42 @@
      1
     ],
     "fill-color": [
-     "case",
+     "match",
      [
-      "in",
-      [
-       "get",
-       "kind"
-      ],
-      [
-       "literal",
-       [
-        "national_park",
-        "park",
-        "cemetery",
-        "protected_area",
-        "nature_reserve",
-        "forest",
-        "golf_course"
-       ]
-      ]
+      "get",
+      "kind"
      ],
-     "#A8DCC4",
      [
-      "==",
-      [
-       "get",
-       "kind"
-      ],
+      "national_park",
+      "park",
+      "cemetery",
+      "protected_area",
+      "nature_reserve",
+      "golf_course"
+     ],
+     "#BDE3C4",
+     [
+      "forest",
       "wood"
      ],
-     "#C9E4D5",
+     "#CBE8CE",
      [
-      "in",
-      [
-       "get",
-       "kind"
-      ],
-      [
-       "literal",
-       [
-        "scrub",
-        "grassland",
-        "grass"
-       ]
-      ]
+      "scrub",
+      "grassland",
+      "grass"
      ],
-     "#D3E9DC",
+     "#D8EDD6",
      [
-      "==",
-      [
-       "get",
-       "kind"
-      ],
-      "glacier"
-     ],
-     "#e7e7e7",
-     [
-      "==",
-      [
-       "get",
-       "kind"
-      ],
       "sand"
      ],
-     "#F1EEDF",
+     "#F4EBCB",
      [
-      "in",
-      [
-       "get",
-       "kind"
-      ],
-      [
-       "literal",
-       [
-        "military",
-        "naval_base",
-        "airfield"
-       ]
-      ]
+      "military",
+      "naval_base",
+      "airfield"
      ],
-     "#c6dcdc",
-     "#F3F8F6"
+     "#E3E8E4",
+     "#EEF1EC"
     ]
    }
   },
@@ -219,7 +174,7 @@
     "playground"
    ],
    "paint": {
-    "fill-color": "#A8DCC4",
+    "fill-color": "#BDE3C4",
     "fill-opacity": 0.7
    }
   },
@@ -234,7 +189,7 @@
     "hospital"
    ],
    "paint": {
-    "fill-color": "#F6E3E3"
+    "fill-color": "#FBE3E4"
    }
   },
   {
@@ -248,7 +203,7 @@
     "industrial"
    ],
    "paint": {
-    "fill-color": "#E8ECEC"
+    "fill-color": "#E8E9EC"
    }
   },
   {
@@ -264,7 +219,7 @@
     "college"
    ],
    "paint": {
-    "fill-color": "#E9EEF6"
+    "fill-color": "#E6ECF7"
    }
   },
   {
@@ -278,7 +233,7 @@
     "beach"
    ],
    "paint": {
-    "fill-color": "#F3EFD8"
+    "fill-color": "#F8EFCF"
    }
   },
   {
@@ -292,7 +247,7 @@
     "zoo"
    ],
    "paint": {
-    "fill-color": "#c6dcdc"
+    "fill-color": "#D8EDD6"
    }
   },
   {
@@ -399,7 +354,7 @@
     "Polygon"
    ],
    "paint": {
-    "fill-color": "#9CC9E0"
+    "fill-color": "#8FD0EC"
    }
   },
   {
@@ -461,7 +416,7 @@
     "dam"
    ],
    "paint": {
-    "fill-color": "#EEF3F1"
+    "fill-color": "#F6F7F4"
    }
   },
   {
@@ -968,8 +923,21 @@
     "building_part"
    ],
    "paint": {
-    "fill-color": "#DCE3E1",
-    "fill-opacity": 0.5
+    "fill-color": "#DDE1DC",
+    "fill-opacity": [
+     "interpolate",
+     [
+      "linear"
+     ],
+     [
+      "zoom"
+     ],
+     14,
+     0.45,
+     16,
+     0.85
+    ],
+    "fill-outline-color": "#CDD3CD"
    }
   },
   {
@@ -1030,7 +998,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#D8E0E4",
+    "line-color": "#D5DBD8",
     "line-gap-width": [
      "interpolate",
      [
@@ -1054,11 +1022,16 @@
      [
       "zoom"
      ],
-     13,
+     12,
      0,
-     13.5,
-     0.8
+     13,
+     0.6,
+     18,
+     1.2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1088,7 +1061,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#C2CDD6",
+    "line-color": "#D5DBD8",
     "line-gap-width": [
      "interpolate",
      [
@@ -1118,9 +1091,14 @@
      ],
      12,
      0,
-     12.5,
-     1
+     13,
+     0.6,
+     18,
+     1.2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1134,7 +1112,7 @@
     "is_link"
    ],
    "paint": {
-    "line-color": "#C2CDD6",
+    "line-color": "#D5DBD8",
     "line-gap-width": [
      "interpolate",
      [
@@ -1160,11 +1138,16 @@
      [
       "zoom"
      ],
-     13,
+     12,
      0,
-     13.5,
-     1.5
+     13,
+     0.6,
+     18,
+     1.2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1190,7 +1173,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#8A9BB0",
+    "line-color": "#E3C376",
     "line-gap-width": [
      "interpolate",
      [
@@ -1218,11 +1201,16 @@
      [
       "zoom"
      ],
-     9,
+     12,
      0,
-     9.5,
-     1
+     13,
+     0.6,
+     18,
+     1.2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1335,6 +1323,10 @@
      20,
      12
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -1364,6 +1356,10 @@
      18,
      11
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -1408,6 +1404,10 @@
      18,
      8
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -1437,20 +1437,7 @@
     ]
    ],
    "paint": {
-    "line-color": [
-     "interpolate",
-     [
-      "exponential",
-      1.6
-     ],
-     [
-      "zoom"
-     ],
-     11,
-     "#FFFFFF",
-     16,
-     "#FFFFFF"
-    ],
+    "line-color": "#FFFFFF",
     "line-width": [
      "interpolate",
      [
@@ -1469,6 +1456,10 @@
      18,
      11
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -1494,7 +1485,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#8A9BB0",
+    "line-color": "#E3C376",
     "line-gap-width": [
      "interpolate",
      [
@@ -1520,11 +1511,16 @@
      [
       "zoom"
      ],
-     9,
+     12,
      0,
-     9.5,
-     1
+     13,
+     0.6,
+     18,
+     1.2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1549,7 +1545,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#FFF7E0",
+    "line-color": "#FFE9A6",
     "line-width": [
      "interpolate",
      [
@@ -1568,6 +1564,10 @@
      18,
      13
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -1817,7 +1817,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#e0e0e0",
+    "line-color": "#D5DBD8",
     "line-gap-width": [
      "interpolate",
      [
@@ -1831,7 +1831,26 @@
      0,
      20,
      7
+    ],
+    "line-width": [
+     "interpolate",
+     [
+      "exponential",
+      1.6
+     ],
+     [
+      "zoom"
+     ],
+     12,
+     0,
+     13,
+     0.6,
+     18,
+     1.2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1852,7 +1871,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#8A9BB0",
+    "line-color": "#D5DBD8",
     "line-gap-width": [
      "interpolate",
      [
@@ -1880,9 +1899,14 @@
      ],
      12,
      0,
-     12.5,
-     1.5
+     13,
+     0.6,
+     18,
+     1.2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1904,7 +1928,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#C2CDD6",
+    "line-color": "#D5DBD8",
     "line-gap-width": [
      "interpolate",
      [
@@ -1932,11 +1956,16 @@
      [
       "zoom"
      ],
-     13,
+     12,
      0,
-     13.5,
-     0.8
+     13,
+     0.6,
+     18,
+     1.2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -1958,7 +1987,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#8A9BB0",
+    "line-color": "#E3C376",
     "line-gap-width": [
      "interpolate",
      [
@@ -1984,11 +2013,16 @@
      [
       "zoom"
      ],
-     9,
+     12,
      0,
-     9.5,
-     1.5
+     13,
+     0.6,
+     18,
+     1.2
     ]
+   },
+   "layout": {
+    "line-join": "round"
    }
   },
   {
@@ -2030,6 +2064,10 @@
      20,
      7
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -2070,6 +2108,10 @@
      18,
      11
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -2107,6 +2149,10 @@
      18,
      11
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -2128,7 +2174,7 @@
     ]
    ],
    "paint": {
-    "line-color": "#FFF7E0",
+    "line-color": "#FFE9A6",
     "line-width": [
      "interpolate",
      [
@@ -2147,6 +2193,10 @@
      18,
      13
     ]
+   },
+   "layout": {
+    "line-join": "round",
+    "line-cap": "round"
    }
   },
   {
@@ -2284,7 +2334,7 @@
     "text-size": 12
    },
    "paint": {
-    "text-color": "#5B6F86",
+    "text-color": "#4F6068",
     "text-halo-color": "#FFFFFF",
     "text-halo-width": 1
    }
@@ -3180,8 +3230,8 @@
     "text-letter-spacing": 0.2
    },
    "paint": {
-    "text-color": "#2F5D7C",
-    "text-halo-color": "#9CC9E0",
+    "text-color": "#1F6A8C",
+    "text-halo-color": "#8FD0EC",
     "text-halo-width": 1
    }
   },
@@ -4101,7 +4151,7 @@
     "text-size": 12
    },
    "paint": {
-    "text-color": "#3E5672",
+    "text-color": "#4F6068",
     "text-halo-color": "#FFFFFF",
     "text-halo-width": 1
    }
@@ -5012,9 +5062,9 @@
     "text-transform": "uppercase"
    },
    "paint": {
-    "text-color": "#2F5D7C",
+    "text-color": "#1F6A8C",
     "text-halo-width": 1,
-    "text-halo-color": "#9CC9E0"
+    "text-halo-color": "#8FD0EC"
    }
   },
   {
@@ -6815,8 +6865,8 @@
     "text-max-width": 9
    },
    "paint": {
-    "text-color": "#2F5D7C",
-    "text-halo-color": "#9CC9E0",
+    "text-color": "#1F6A8C",
+    "text-halo-color": "#8FD0EC",
     "text-halo-width": 1
    }
   },
@@ -7814,7 +7864,7 @@
     "text-size": 12
    },
    "paint": {
-    "text-color": "#0B1F3A",
+    "text-color": "#3A4A50",
     "text-halo-color": "#FFFFFF",
     "text-halo-width": 1
    }
@@ -9861,7 +9911,7 @@
     "text-transform": "uppercase"
    },
    "paint": {
-    "text-color": "#3E5672",
+    "text-color": "#4F6068",
     "text-halo-color": "#FFFFFF",
     "text-halo-width": 1
    }
