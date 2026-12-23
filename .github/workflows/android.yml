@@ -68,6 +68,11 @@ jobs:
             adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | tee actif.txt
             adb logcat -d -s AndroidRuntime:E TWALauncherActivity TWAClient TWAConnectionPool OriginVerifier > journal.txt
             ! grep -q "Process: com.reperemaps.app" journal.txt
+      - name: Aperçu dans le journal
+        if: always()
+        run: |
+          cat actif.txt journal.txt || true
+          for n in 1 2; do convert ecran$n.png -resize 300x -quality 60 e$n.jpg; echo "IMAGE$n:$(base64 -w0 e$n.jpg)"; done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
