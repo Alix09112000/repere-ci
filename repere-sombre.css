@@ -1,0 +1,730 @@
+/* Fichier fabriqué par scripts/sombre.cjs : ne pas modifier à la main. */
+html.repere-nuit{
+  color-scheme:dark;
+  --bg:#151C23;--bg-f:#151C23;--bg-t:#F3F8F6;--bg-l:#3B454F;
+  --surface:#1E2730;--surface-f:#1E2730;--surface-t:#fff;--surface-l:#3B454F;
+  --ink:#E7EEF5;--ink-f:#394755;--ink-t:#E7EEF5;--ink-l:#9EA6AE;
+  --accent:#087F68;--accent-f:#087F68;--accent-t:#6FD0B5;--accent-l:#359A81;
+  --accent-600:#066852;--accent-600-f:#066852;--accent-600-t:#7DCDB3;--accent-600-l:#46977F;
+  --accent-50:#161F28;--accent-50-f:#161F28;--accent-50-t:#E7F6F0;--accent-50-l:#3B454F;
+  --alert:#F59E0B;--alert-f:#F59E0B;--alert-t:#EFAB55;--alert-l:#F59E0B;
+  --alert-600:#D97706;--alert-600-f:#D97706;--alert-600-t:#F8A561;--alert-600-l:#D97706;
+  --alert-50:#413813;--alert-50-f:#413813;--alert-50-t:#FEF3C7;--alert-50-l:#3B454F;
+  --alert-ink:#FCA074;--alert-ink-f:#92400E;--alert-ink-t:#FCA074;--alert-ink-l:#C26C40;
+  --ink-70:rgba(231,238,245,0.72);--ink-70-f:rgba(19,35,42,.72);--ink-70-t:rgba(231,238,245,0.72);--ink-70-l:rgba(158,166,174,0.72);
+  --ink-55:rgba(231,238,245,0.56);--ink-55-f:rgba(19,35,42,.56);--ink-55-t:rgba(231,238,245,0.56);--ink-55-l:rgba(158,166,174,0.56);
+  --ink-40:rgba(231,238,245,0.4);--ink-40-f:rgba(19,35,42,.4);--ink-40-t:rgba(231,238,245,0.4);--ink-40-l:rgba(158,166,174,0.4);
+  --ink-18:rgba(231,238,245,0.12);--ink-18-f:rgba(19,35,42,.12);--ink-18-t:rgba(231,238,245,0.12);--ink-18-l:rgba(158,166,174,0.12);
+  --line:#3B454F;--line-f:#2F3943;--line-t:#DFEAE5;--line-l:#3B454F;
+  --v8-green:#087F68;--v8-green-f:#087F68;--v8-green-t:#6FD0B5;--v8-green-l:#359A81;
+  --v8-green-dark:#066B58;--v8-green-dark-f:#066B58;--v8-green-dark-t:#7BCDB7;--v8-green-dark-l:#449783;
+  --v8-text:#E7EEF5;--v8-text-f:#394755;--v8-text-t:#E7EEF5;--v8-text-l:#9EA6AE;
+  --v8-muted:#B8BEC5;--v8-muted-f:#627A71;--v8-muted-t:#B8BEC5;--v8-muted-l:#9EA6AE;
+  --v8-border:#3B454F;--v8-border-f:#2F3943;--v8-border-t:#E1EDE6;--v8-border-l:#3B454F;
+  --v8-panel:#1E2730;--v8-panel-f:#1E2730;--v8-panel-t:#FFFFFF;--v8-panel-l:#3B454F;
+  --repere-ui-green:#087F68;--repere-ui-green-f:#087F68;--repere-ui-green-t:#6FD0B5;--repere-ui-green-l:#359A81;
+  --repere-ui-ink:#E7EEF5;--repere-ui-ink-f:#394755;--repere-ui-ink-t:#E7EEF5;--repere-ui-ink-l:#9EA6AE;
+  --repere-ui-muted:#B8BEC5;--repere-ui-muted-f:#667F75;--repere-ui-muted-t:#B8BEC5;--repere-ui-muted-l:#9EA6AE;
+  --repere-ui-line:#3B454F;--repere-ui-line-f:#2F3943;--repere-ui-line-t:#E5EFE9;--repere-ui-line-l:#3B454F;
+  --rm-ink:#E7EEF5;--rm-ink-f:#394755;--rm-ink-t:#E7EEF5;--rm-ink-l:#9EA6AE;
+  --rm-ink-2:#B8BEC5;--rm-ink-2-f:#4A5C63;--rm-ink-2-t:#B8BEC5;--rm-ink-2-l:#9EA6AE;
+  --rm-ink-3:#9FA5AC;--rm-ink-3-f:#7A8B91;--rm-ink-3-t:#9FA5AC;--rm-ink-3-l:#9EA6AE;
+  --rm-line:#3B454F;--rm-line-f:#2F3943;--rm-line-t:#E4EBEE;--rm-line-l:#3B454F;
+  --rm-soft:#151C23;--rm-soft-f:#151C23;--rm-soft-t:#F3F7F8;--rm-soft-l:#3B454F;
+  --rm-accent:#0F766E;--rm-accent-f:#0F766E;--rm-accent-t:#75CDC3;--rm-accent-l:#3D978E;
+  --rm-accent-2:#0B5F59;--rm-accent-2-f:#0B5F59;--rm-accent-2-t:#82CAC2;--rm-accent-2-l:#4D958E;
+  --rm-accent-soft:#2F3943;--rm-accent-soft-f:#2F3943;--rm-accent-soft-t:#E3F3F1;--rm-accent-soft-l:#3B454F;
+}
+html.repere-nuit body{background:var(--bg-f);color:var(--ink-t)}
+html.repere-nuit button,html.repere-nuit input,html.repere-nuit textarea,html.repere-nuit select{color:var(--ink-t)}
+html.repere-nuit button{background:none;border:0}
+html.repere-nuit ::selection{background:rgba(15,118,110,.18)}
+html.repere-nuit a{color:var(--accent-t)}
+html.repere-nuit a:hover{color:var(--accent-600-t)}
+html.repere-nuit #app{background:var(--bg-f)}
+html.repere-nuit .lab{color:var(--ink-55-t)}
+html.repere-nuit .lab.acc{color:var(--accent-t)}
+html.repere-nuit .sub{color:var(--ink-70-t)}
+html.repere-nuit .cta{background:var(--accent-f);color:#fff}
+html.repere-nuit .cta:hover{background:var(--accent-600-f)}
+html.repere-nuit .cta:active{background:var(--accent-600-f)}
+html.repere-nuit .cta.out{background:var(--surface-f);color:var(--ink-t)}
+html.repere-nuit .cta.out:hover,html.repere-nuit .cta.out:active{background:var(--accent-50-f);color:var(--accent-600-t)}
+html.repere-nuit .cta.ink{background:var(--ink-f);color:#fff}
+html.repere-nuit .ico{background:var(--surface-f)}
+html.repere-nuit .ico:hover,html.repere-nuit .ico:active{background:var(--accent-50-f);color:var(--accent-600-t)}
+html.repere-nuit .ico.acc{background:var(--accent-f);color:#fff}
+html.repere-nuit .ico svg{stroke:currentColor;fill:none}
+html.repere-nuit .chip{background:var(--surface-f);color:var(--ink-t)}
+html.repere-nuit .chip.acc{background:var(--accent-f);color:#fff}
+html.repere-nuit .chip.dim{background:#151C23;color:var(--ink-70-t)}
+html.repere-nuit .fld{border:1.5px solid var(--line-l);background:var(--surface-f)}
+html.repere-nuit .fld:focus{border-color:var(--accent-l)}
+html.repere-nuit .fld::placeholder{color:var(--ink-40-t)}
+html.repere-nuit .seg{background:#2F3943}
+html.repere-nuit .seg button{color:var(--ink-70-t)}
+html.repere-nuit .seg button.on{background:var(--surface-f);color:var(--ink-t)}
+html.repere-nuit .box{background:var(--surface-f)}
+html.repere-nuit .box.plat{background:#151C23}
+html.repere-nuit .codebox{background:var(--surface-f)}
+html.repere-nuit .codebox .val{color:var(--accent-t)}
+html.repere-nuit .item{border-bottom:1px solid var(--line-l)}
+html.repere-nuit .item:hover,html.repere-nuit .item:active{background:rgba(15,118,110,.04)}
+html.repere-nuit .cells3>div{background:var(--surface-f)}
+html.repere-nuit .rule{background:var(--line-f);border:0}
+html.repere-nuit .thin{background:var(--line-f);border:0}
+html.repere-nuit .empty{color:var(--ink-55-t)}
+html.repere-nuit .jauge{background:#2F3943}
+html.repere-nuit .jauge i{background:var(--accent-f)}
+html.repere-nuit .mapwrap{background:#2F3943}
+html.repere-nuit .chercher{background:var(--surface-f)}
+html.repere-nuit .chercher input{border:0;background:none}
+html.repere-nuit .chercher input::placeholder{color:#9FA5AC}
+html.repere-nuit .chercher button{background:var(--accent-f);color:#fff}
+html.repere-nuit .chercher button:hover{background:var(--accent-600-f)}
+html.repere-nuit .chercher button svg{stroke:currentColor;fill:none}
+html.repere-nuit .suggest{background:var(--surface-f)}
+html.repere-nuit .suggest button:hover,html.repere-nuit .suggest button:active{background:var(--accent-50-f)}
+html.repere-nuit .cmds button svg{stroke:currentColor;fill:none}
+html.repere-nuit .cmds .pos{background:var(--surface-f);color:var(--accent-t)}
+html.repere-nuit .cmds .pos:hover,html.repere-nuit .cmds .pos:active{background:var(--accent-50-f)}
+html.repere-nuit .cmds .sig{background:var(--alert-600-f);color:#fff}
+html.repere-nuit .cmds .sig:hover,html.repere-nuit .cmds .sig:active{background:#B45309}
+html.repere-nuit .etat{background:var(--surface-f);color:var(--ink-70-t)}
+html.repere-nuit .feuille-bas{background:var(--surface-f)}
+html.repere-nuit .duo button{background:var(--accent-50-f);color:var(--accent-600-t)}
+html.repere-nuit .duo button svg{stroke:currentColor;fill:none}
+html.repere-nuit .duo button:hover{background:#1B3F3D}
+html.repere-nuit .duo .p{background:var(--accent-f);color:#fff}
+html.repere-nuit .duo .p:hover,html.repere-nuit .duo .p:active{background:var(--accent-600-f)}
+html.repere-nuit .consigne{background:var(--accent-f);color:#fff}
+html.repere-nuit .consigne>svg{stroke:currentColor;fill:none}
+html.repere-nuit .consigne button{background:rgba(255,255,255,.18);color:#fff}
+html.repere-nuit .consigne button svg{stroke:currentColor;fill:none}
+html.repere-nuit .consigne button.muet{background:rgba(255,255,255,.08);color:rgba(255,255,255,.55)}
+html.repere-nuit .etat.guidage{color:var(--accent-t)}
+html.repere-nuit .trajet{background:var(--surface-f)}
+html.repere-nuit .trajet .etapes{border-top:1px solid var(--line-l)}
+html.repere-nuit .etape{border-bottom:1px solid var(--line-l)}
+html.repere-nuit .etape .n{color:var(--accent-t)}
+html.repere-nuit .typ{background:var(--surface-f);border:2px solid transparent}
+html.repere-nuit .typ:hover{border-color:var(--alert-50-l)}
+html.repere-nuit .typ.on{background:var(--alert-50-f);border-color:var(--alert-600-l);color:var(--alert-ink-t)}
+html.repere-nuit .typ svg{stroke:var(--alert-600-t);fill:none}
+html.repere-nuit .typ em{color:var(--ink-55-t)}
+html.repere-nuit .typ.on em{color:var(--alert-ink-t)}
+html.repere-nuit .alerte{border-bottom:1px solid var(--line-l)}
+html.repere-nuit .alerte .pip{background:var(--alert-f)}
+html.repere-nuit .alerte .pip.vieux{background:var(--ink-40-f)}
+html.repere-nuit .tabs{background:var(--surface-f)}
+html.repere-nuit .tabs button{color:#9FA5AC}
+html.repere-nuit .tabs button svg{stroke:currentColor;fill:none}
+html.repere-nuit .tabs button.on{color:var(--accent-t)}
+html.repere-nuit .tabs button.on::after{background:var(--accent-f)}
+html.repere-nuit .toast{background:var(--ink-f);color:#fff}
+html.repere-nuit .installBanniere{background:var(--surface-f);color:var(--ink-t)}
+html.repere-nuit .installBanniere .grow span{color:var(--ink-55-t)}
+html.repere-nuit .installBanniere button.go{background:var(--accent-f);color:#fff}
+html.repere-nuit .installBanniere button.fermer{color:var(--ink-40-t)}
+html.repere-nuit .feuille{background:rgba(19,35,42,.38)}
+html.repere-nuit .feuille .in{background:var(--bg-f)}
+html.repere-nuit .feuille .in::before{background:#2F3943}
+html.repere-nuit .leaflet-control-attribution{background:rgba(30,39,48,0.85)!important}
+html.repere-nuit .leaflet-popup-content-wrapper{background:var(--surface-f);color:var(--ink-t)}
+html.repere-nuit .leaflet-popup-tip{background:var(--surface-f)}
+html.repere-nuit body,html.repere-nuit #app,html.repere-nuit .scr{background:var(--bg-f)}
+html.repere-nuit #scrCarte .chercher{border:1px solid rgba(53,154,129,0.09)}
+html.repere-nuit #scrCarte .suggest{border:1px solid var(--line-l)}
+html.repere-nuit #scrCarte .filtres .chip{background:#1E2730;border:1px solid rgba(53,154,129,0.09)}
+html.repere-nuit #scrCarte .filtres .chip.acc{background:var(--accent-f);color:#fff;border-color:var(--accent-l)}
+html.repere-nuit #scrCarte .feuille-bas{background:rgba(30,39,48,0.98)}
+html.repere-nuit #scrCarte .feuille-bas::before{background:#213F33}
+html.repere-nuit .repere-eyebrow{color:var(--accent-t)}
+html.repere-nuit .repere-sheet-heading p{color:var(--ink-70-t)}
+html.repere-nuit .repere-sheet-toggle{background:var(--accent-50-f);color:var(--accent-t);border:1px solid #3B454F}
+html.repere-nuit .repere-discover-title span{color:var(--ink-55-t)}
+html.repere-nuit .repere-quick-actions button{border:1px solid #3B454F;background:#151C23}
+html.repere-nuit .repere-quick-actions button span{background:#483417}
+html.repere-nuit .repere-quick-actions button:nth-child(2) span{background:#144134}
+html.repere-nuit .repere-quick-actions button:nth-child(3) span{background:#263A4E}
+html.repere-nuit .repere-quick-actions button:nth-child(4) span{background:#3D314F}
+html.repere-nuit .repere-quick-actions button.is-selected{border-color:var(--accent-l);background:#161F28}
+html.repere-nuit #scrCarte .duo .p{background:var(--accent-f);color:#fff}
+html.repere-nuit #scrCarte .etat{background:rgba(30,39,48,0.97);border:1px solid #3B454F}
+html.repere-nuit .tabs{border-top:1px solid var(--line-l)}
+html.repere-nuit .tabs button.on{color:var(--accent-t);background:linear-gradient(180deg,rgba(8,127,104,.06),transparent)}
+@media(min-width:900px){
+html.repere-nuit .tabs{border:1px solid var(--line-l);background:#1E2730}
+}
+html.repere-nuit .repere-coverage-note{border:1px solid #3B454F;background:#161F28}
+html.repere-nuit .repere-coverage-icon{background:#184132}
+html.repere-nuit .repere-coverage-copy p{color:var(--ink-70-t)}
+html.repere-nuit .repere-coverage-copy button{border:0;background:var(--accent-f);color:white}
+html.repere-nuit .repere-coverage-copy button:hover{background:var(--accent-600-f)}
+html.repere-nuit #scrCarte .chercher .repere-search-clear{background:#2F3943;color:#B8BEC5}
+html.repere-nuit #scrCarte .chercher .repere-search-clear:hover{background:#2F3943}
+html.repere-nuit .repere-results-heading{color:#B8BEC5}
+html.repere-nuit #scrCarte .suggest .repere-result-item{background:#1E2730;border:0}
+html.repere-nuit #scrCarte .suggest .repere-result-item + .repere-result-item{border-top:1px solid #3B454F}
+html.repere-nuit #scrCarte .suggest .repere-result-item:hover,html.repere-nuit #scrCarte .suggest .repere-result-item:focus-visible{background:#161F28}
+html.repere-nuit .repere-result-icon{background:#161F28;color:#6FD0B5}
+html.repere-nuit .repere-result-arrow{color:#9FA5AC}
+html.repere-nuit .repere-search-state{color:var(--ink-70-t)}
+html.repere-nuit .repere-map-popup span{color:var(--ink-70-t)}
+html.repere-nuit .repere-place-card{border:1px solid #3B454F;background:#151C23}
+html.repere-nuit .repere-place-type{color:var(--accent-t);background:#1F4030}
+html.repere-nuit .repere-place-description{color:var(--ink-70-t)}
+html.repere-nuit .repere-place-code{border-top:1px solid #3B454F}
+html.repere-nuit .repere-place-code span{color:var(--ink-55-t)}
+html.repere-nuit .repere-place-code strong{color:var(--accent-t)}
+html.repere-nuit .repere-place-action{background:#2F3943;color:#6FD0B5}
+html.repere-nuit .repere-place-action.primaire{background:#087F68;color:#fff}
+html.repere-nuit #trajet.trajet{background:#1E2730}
+html.repere-nuit #trajet .repere-route-grip{background:#213F33}
+html.repere-nuit #trajet .repere-route-eyebrow{color:var(--accent-t)}
+html.repere-nuit #trajet .repere-route-start{border:3px solid #1C88E8}
+html.repere-nuit #trajet .repere-route-origin{color:var(--ink-70-t)}
+html.repere-nuit #trajet .repere-route-arrow{color:#9FA5AC}
+html.repere-nuit #trajet .repere-route-end{background:var(--accent-f)}
+html.repere-nuit #trajet #tFermer{background:#151C23;border:1px solid #3B454F}
+html.repere-nuit #trajet .repere-route-metric{background:#151C23;border:1px solid #3B454F}
+html.repere-nuit #trajet .repere-route-metric strong{color:#7ACEB5}
+html.repere-nuit #trajet .repere-route-metric span{color:#B8BEC5}
+html.repere-nuit #trajet .repere-route-hint{color:#B8BEC5}
+html.repere-nuit #trajet .repere-route-option{border:1.5px solid #3B454F;background:#151C23}
+html.repere-nuit #trajet .repere-route-option.is-selected{border-color:var(--accent-l);background:#161F28}
+html.repere-nuit #trajet .repere-route-option-name{color:var(--ink-70-t)}
+html.repere-nuit #trajet .repere-route-option strong{color:var(--ink-t)}
+html.repere-nuit #trajet .repere-route-option-distance{color:#B8BEC5}
+html.repere-nuit #trajet .repere-route-actions .cta.out{background:#161F28;color:var(--accent-t);border:1px solid #3B454F}
+html.repere-nuit #trajet .repere-route-actions .cta.out:hover{background:#1C4031}
+html.repere-nuit #trajet .repere-route-steps-toggle{color:var(--accent-t);border-top:1px solid #3B454F}
+html.repere-nuit #trajet .etape{border-bottom:1px solid #3B454F}
+html.repere-nuit #trajet .etape .n{background:#161F28;color:var(--accent-t)}
+html.repere-nuit #trajet .repere-step-text span{color:var(--ink-70-t)}
+html.repere-nuit #trajet .repere-route-warning .n{background:#473513;color:#EEAB5B}
+html.repere-nuit #trajet .repere-route-warning .repere-step-text strong{color:#F0A96E}
+html.repere-nuit #scrCarte.repere-guiding .consigne{background:var(--accent-600-f)}
+@media(min-width:900px){
+html.repere-nuit #trajet.trajet{border:1px solid #3B454F}
+}
+html.repere-nuit #trajet .repere-route-safety{color:#B8BEC5}
+@media(min-width:720px){
+html.repere-nuit #trajet.trajet{border:1px solid #3B454F}
+}
+html.repere-nuit #scrCarte .repere-gps-status{color:#D5F5E9}
+html.repere-nuit #scrCarte .repere-gps-status[data-quality="waiting"]{color:#FFECC0}
+html.repere-nuit #scrCarte .repere-gps-status[data-quality="weak"]{color:#FFE5A4}
+html.repere-nuit #scrCarte .repere-gps-status[data-quality="error"]{color:#FFE0D8}
+html.repere-nuit #trajet .repere-mode-picker{border-bottom:1px solid #3B454F}
+html.repere-nuit #trajet .repere-mode-options{border:0}
+html.repere-nuit #trajet .repere-mode-options legend{color:var(--ink-t)}
+html.repere-nuit #trajet .repere-mode-options span{background:#151C23;border:1.5px solid #3B454F;color:#B8BEC5}
+html.repere-nuit #trajet .repere-mode-options input:checked+span{background:#1D4031;border-color:#359A81;color:#7BCDB5}
+html.repere-nuit #trajet .repere-route-parameters label:not(.repere-toll-option){color:#B8BEC5}
+html.repere-nuit #trajet .repere-route-parameters select{border:1.5px solid #3B454F;background:#1E2730;color:#9FC5B4}
+html.repere-nuit #trajet .repere-road-options{background:#151C23;border:1px solid #3B454F}
+html.repere-nuit #trajet .repere-toll-option{color:#B8BEC5}
+html.repere-nuit #trajet .repere-route-mode-info{background:#151C23;color:#B8BEC5}
+html.repere-nuit #trajet .repere-route-retry{color:#6FD0B5;border:1px solid #3B454F;background:#151C23}
+html.repere-nuit #trajet .repere-route-visual-legend{color:#9EC5B7}
+html.repere-nuit #trajet .repere-route-legend-line{background:#087F68}
+html.repere-nuit #trajet .repere-route-auto-pill{color:#6FD0B5;background:#1F4030}
+html.repere-nuit #trajet[data-mode="velo"] .repere-route-legend-line{background:repeating-linear-gradient(90deg,#1877D2 0px,#1877D2 14px,transparent 14px,transparent 22px)}
+html.repere-nuit #trajet[data-mode="pied"] .repere-route-legend-line{background:radial-gradient(circle at 4px 3px,#F07A28 0 3px,transparent 3.5px) 0 0/12px 6px repeat-x}
+html.repere-nuit #trajet[data-mode="velo"] .repere-route-auto-pill{color:#83C0FF;background:#2F3943}
+html.repere-nuit #trajet[data-mode="pied"] .repere-route-auto-pill{color:#FDA06F;background:#493320}
+html.repere-nuit #trajet[data-mode="velo"] .repere-route-metric strong,html.repere-nuit #trajet[data-mode="velo"] .repere-route-steps-toggle{color:#7CBFFF}
+html.repere-nuit #trajet[data-mode="pied"] .repere-route-metric strong,html.repere-nuit #trajet[data-mode="pied"] .repere-route-steps-toggle{color:#FBA266}
+html.repere-nuit #trajet[data-mode="velo"] .repere-route-option.is-selected{border-color:#2E88E4;background:#161F28}
+html.repere-nuit #trajet[data-mode="pied"] .repere-route-option.is-selected{border-color:#ED7D2B;background:#161F28}
+html.repere-nuit #trajet .repere-road-options{border:1px solid #3B454F;background:#151C23}
+html.repere-nuit #trajet .repere-road-options summary{color:#9FC5B5}
+html.repere-nuit #scrCarte .repere-map-style-switch{background:rgba(30,39,48,0.98);border:1px solid rgba(94,147,127,0.1)}
+html.repere-nuit #scrCarte .repere-map-style-switch button{border:0;color:#B8BEC5;background:transparent}
+html.repere-nuit #scrCarte .repere-map-style-switch button[aria-pressed="true"]{color:#fff;background:#087F68}
+html.repere-nuit #scrCarte .repere-nearby{border-top:1px solid #3B454F}
+html.repere-nuit #scrCarte .repere-nearby-head strong{color:#9EC5B6}
+html.repere-nuit #scrCarte .repere-nearby-head span{color:#B8BEC5}
+html.repere-nuit #scrCarte .repere-nearby>p{color:#B8BEC5}
+html.repere-nuit #scrCarte .repere-nearby-item{background:#151C23;border:1px solid #3B454F}
+html.repere-nuit #scrCarte .repere-nearby-item:hover{background:#161F28}
+html.repere-nuit #scrCarte .repere-nearby-icon{color:#fff;background:var(--poi-color,#087F68)}
+html.repere-nuit #scrCarte .repere-nearby-text strong{color:#9DC5B6}
+html.repere-nuit #scrCarte .repere-nearby-text small{color:#B8BEC5}
+html.repere-nuit #scrCarte .repere-nearby-arrow{color:#9FA5AC}
+html.repere-nuit #scrCarte .repere-nearby-empty{color:#B8BEC5}
+html.repere-nuit #scrCarte #map3d{background:#2F3943}
+html.repere-nuit #scrCarte .repere-3d-controls button{background:#1E2730;color:#6FD0B5;border:1px solid #3B454F}
+html.repere-nuit #scrCarte .repere-3d-status{border:1px solid rgba(53,154,129,0.16);background:rgba(30,39,48,0.94);color:#9AC6B5}
+html.repere-nuit #scrCarte .chercher{border:1px solid rgba(59,69,79,0.8)}
+html.repere-nuit #scrCarte .feuille-bas{border:1px solid rgba(59,69,79,0.92);border-bottom:0}
+html.repere-nuit #scrCarte .repere-quick-actions button{background:#151C23}
+html.repere-nuit #scrCarte .repere-quick-actions button.is-selected{background:#161F28;border-color:var(--v8-green-l)}
+html.repere-nuit #scrCarte .repere-nearby-item{background:#151C23}
+html.repere-nuit #scrCarte .repere-layers-trigger{color:var(--v8-text-t);border:1px solid #3B454F;background:#1E2730}
+html.repere-nuit #scrCarte .repere-layers-trigger svg{fill:none;stroke:var(--v8-green-t)}
+html.repere-nuit #scrCarte .repere-layers-trigger[aria-expanded="true"]{background:#161F28;border-color:var(--v8-green-l)}
+html.repere-nuit #scrCarte .repere-layers-panel{background:rgba(30,39,48,0.99);border:1px solid #3B454F}
+html.repere-nuit #scrCarte .repere-layers-heading strong{color:var(--v8-text-t)}
+html.repere-nuit #scrCarte .repere-layers-heading p{color:var(--v8-muted-t)}
+html.repere-nuit #scrCarte #repereLayersClose{background:#151C23;color:#9EC5B3}
+html.repere-nuit #scrCarte .repere-layers-basemaps > *{border:1.5px solid #3B454F;background:#1E2730;color:var(--v8-text-t)}
+html.repere-nuit #scrCarte .repere-layers-basemaps button[aria-pressed="true"]{border-color:var(--v8-green-l);background:#161F28}
+html.repere-nuit #scrCarte .repere-layers-basemaps small{color:var(--v8-muted-t)}
+html.repere-nuit #scrCarte .repere-layer-plan{background:repeating-linear-gradient(26deg,#2F3943 0 9px,#151C23 9px 23px);color:#87CBB0}
+html.repere-nuit #scrCarte .repere-layer-detail{background:linear-gradient(140deg,#234027 0 37%,#443614 37% 67%,#2F3943 67%);color:#87CBB0}
+html.repere-nuit #scrCarte .repere-layer-satellite{background:linear-gradient(135deg,#475F4C,#89A66D 40%,#456073 75%,#284C50);color:#fff}
+html.repere-nuit #scrCarte .repere-layers-options{border-top:1px solid #3B454F}
+html.repere-nuit #scrCarte .repere-layer-setting{border-bottom:1px solid #3B454F}
+html.repere-nuit #scrCarte .repere-layer-setting strong{color:var(--v8-text-t)}
+html.repere-nuit #scrCarte .repere-layer-setting small{color:var(--v8-muted-t)}
+html.repere-nuit #scrCarte .repere-layer-setting-icon{background:#151C23;color:var(--v8-green-t)}
+html.repere-nuit #scrCarte .repere-setting-switch{background:#2F3943}
+html.repere-nuit #scrCarte .repere-setting-switch:after{background:#1E2730}
+html.repere-nuit #scrCarte .repere-layer-setting[aria-pressed="true"] .repere-setting-switch{background:var(--v8-green-f)}
+html.repere-nuit #scrCarte .repere-layers-note{color:var(--v8-muted-t)}
+html.repere-nuit #trajet .repere-route-metric{background:#151C23}
+@media(min-width:900px){
+html.repere-nuit #scrCarte .feuille-bas{border:1px solid rgba(59,69,79,0.94)}
+}
+html.repere-nuit #scrCarte .repere-topbar{border:1px solid rgba(59,69,79,0.96);background:rgba(30,39,48,0.96)}
+html.repere-nuit #scrCarte .repere-brand-icon{background:linear-gradient(135deg,#087F68,#1E9D7A)}
+html.repere-nuit #scrCarte .repere-brand-copy strong{color:#E7EEF5}
+html.repere-nuit #scrCarte .repere-brand-copy small{color:#B8BEC5}
+html.repere-nuit #scrCarte .repere-topbar .repere-layers-trigger{border:1px solid #3B454F;background:#151C23;color:#6FD0B5}
+html.repere-nuit #scrCarte .chercher{border:1px solid #3B454F;background:rgba(30,39,48,0.98)}
+html.repere-nuit #scrCarte .chercher .mark{color:#B8BEC5}
+html.repere-nuit #scrCarte .filtres .chip{border:1px solid #3B454F;background:rgba(30,39,48,0.96)}
+html.repere-nuit #scrCarte .filtres .chip.acc{background:#087F68;color:white;border-color:#359A81}
+html.repere-nuit #scrCarte .repere-map-context{border:1px solid rgba(59,69,79,0.92);background:rgba(30,39,48,0.96);color:#95C7B9}
+html.repere-nuit #scrCarte .repere-map-context svg{stroke:#6FD0B5}
+html.repere-nuit #scrCarte .feuille-bas{border:1px solid #3B454F;background:rgba(30,39,48,0.97)}
+html.repere-nuit #scrCarte .feuille-bas::before{background:#204030}
+html.repere-nuit #scrCarte .repere-sheet-heading p{color:var(--repere-ui-muted-t)}
+html.repere-nuit #scrCarte .repere-explore-shortcut{background:transparent;color:#99C6B7}
+html.repere-nuit #scrCarte .repere-explore-shortcut-icon{color:#6FD0B5}
+html.repere-nuit #app .tabs{border:1px solid #3B454F;background:rgba(30,39,48,0.985)}
+html.repere-nuit #app .tabs button{background:transparent}
+html.repere-nuit #app .tabs button.on{background:#161F28}
+@media(max-width:899px){
+html.repere-nuit #scrCarte .repere-topbar{background:rgba(30,39,48,0.97)}
+html.repere-nuit #scrCarte .chercher{background:#1E2730;border:1px solid #3B454F}
+html.repere-nuit #scrCarte .feuille-bas{background:#1E2730}
+}
+@media(max-width:899px){
+html.repere-nuit #scrCarte .repere-preview-actions button{border:0;background:#161F28;color:#71D0AF}
+html.repere-nuit #scrCarte .repere-preview-actions button:first-child{background:#087d60;color:white}
+html.repere-nuit #scrCarte .repere-preview-contribution{background:#161F28;border:1px solid #3B454F}
+html.repere-nuit #scrCarte .repere-preview-contribution p{color:#B8BEC5}
+html.repere-nuit #scrCarte .repere-preview-contribution a{border:0;background:#087d60;color:white}
+html.repere-nuit #scrCarte .repere-preview-contribution small{color:#B8BEC5}
+}
+html.repere-nuit #scrCarte.repere-guiding .repere-nav-bas{background:#0B1F3A;color:#fff}
+html.repere-nuit .repere-nav-infos strong{color:#6EE7B7}
+html.repere-nuit .repere-nav-quitter{border:0;background:#DC2626;color:#fff}
+html.repere-nuit .repere-nav-recentrer{border:0;background:#0B1F3A;color:#fff}
+html.repere-nuit .repere-route-signaux{color:var(--ink-2,#E7EEF5)}
+html.repere-nuit .repere-route-signaux::before{background:linear-gradient(#EF4444 0 33%,#F59E0B 33% 66%,#22C55E 66%)}
+html.repere-nuit .repere-maplibre .repere-attribution{background:rgba(30,39,48,0.85)}
+html.repere-nuit .repere-attribution a{color:inherit}
+html.repere-nuit .repere-ml-etiquette{background:#1E2730;color:#E7EEF5}
+html.repere-nuit .repere-ml-bulle .maplibregl-popup-content{background:var(--surface-f);color:var(--ink-t)}
+html.repere-nuit .repere-simu{background:#7C2D12;color:#fff}
+html.repere-nuit .repere-simu button{border:0;background:rgba(255,255,255,.18);color:#fff}
+html.repere-nuit .repere-puis{background:inherit;color:inherit}
+html.repere-nuit .repere-puis svg{stroke:currentColor;fill:none}
+html.repere-nuit .repere-vitesse{background:#394755;color:#fff}
+html.repere-nuit .repere-maj{background:#0B1F3A;color:#fff}
+html.repere-nuit .repere-maj button{border:0;background:#174131;color:#A3BDE0}
+html.repere-nuit .repere-rue-actuelle{background:#0F766E;color:#fff}
+html.repere-nuit .repere-simu.repere-simu-alerte{background:#B91C1C}
+html.repere-nuit #scrCarte .repere-layers-heading strong,html.repere-nuit #scrCarte .repere-layers-titre{color:var(--ink-t)}
+html.repere-nuit #scrCarte .repere-layers-basemaps > *{border:0;background:none;color:var(--ink-t)}
+html.repere-nuit #scrCarte .repere-layers-basemaps small{color:#B8BEC5}
+html.repere-nuit #scrCarte .repere-layers-basemaps button[aria-pressed="true"]{color:#75CDC3;background:none}
+html.repere-nuit #scrCarte .repere-layer-plan{background:linear-gradient(35deg,transparent 44%,#1E2730 44% 50%,transparent 50%),
+  linear-gradient(-55deg,transparent 60%,#1E2730 60% 65%,transparent 65%),
+  linear-gradient(90deg,transparent 70%,#134134 70%),#2F3943}
+html.repere-nuit #scrCarte .repere-layer-detail{background:linear-gradient(35deg,transparent 44%,#E8A0A0 44% 51%,transparent 51%),
+  linear-gradient(-55deg,transparent 60%,#F4D9A6 60% 66%,transparent 66%),
+  repeating-linear-gradient(0deg,transparent 0 13px,#D9D3C7 13px 15px),#F2EEE6}
+html.repere-nuit #scrCarte .repere-layer-satellite{background:radial-gradient(circle at 30% 30%,#5F7D4A 0 18%,transparent 19%),
+  radial-gradient(circle at 70% 65%,#3E5B3A 0 22%,transparent 23%),
+  linear-gradient(35deg,transparent 46%,#C9C2B2 46% 50%,transparent 50%),#7A6E55}
+html.repere-nuit #scrCarte .repere-nearby-head span{color:#B8BEC5}
+html.repere-nuit #scrCarte .repere-ajout-lieu{color:#B8BEC5}
+html.repere-nuit #scrCarte .repere-ajout-lieu b{color:#75CDC3}
+html.repere-nuit .sr-only{border:0}
+html.repere-nuit .repere-trajets{background:#1E2730;color:var(--ink-t)}
+html.repere-nuit .repere-tr-haut{border-bottom:1px solid var(--repere-ui-line-l)}
+html.repere-nuit .repere-tr-retour,html.repere-nuit .repere-tr-inverser{border:0;background:none;color:var(--ink-t)}
+html.repere-nuit .repere-tr-retour:active,html.repere-nuit .repere-tr-inverser:active{background:var(--accent-50-f)}
+html.repere-nuit .repere-tr-point-depart{background:#1a73e8}
+html.repere-nuit .repere-tr-pointilles{background:repeating-linear-gradient(#9aa9a4 0 3px,transparent 3px 7px)}
+html.repere-nuit .repere-tr-point-arrivee{color:#FF998A}
+html.repere-nuit .repere-tr-champ{border:1px solid #3B454F;background:#1E2730}
+html.repere-nuit .repere-tr-champ.actif{border-color:var(--accent-l)}
+html.repere-nuit .repere-tr-champ input{border:0;background:none;color:var(--ink-t)}
+html.repere-nuit .repere-tr-champ input.repere-tr-position{color:#85BCFF}
+html.repere-nuit .repere-tr-mode{border:0;background:none;color:#B8BEC5}
+html.repere-nuit .repere-tr-mode.on{background:var(--accent-50-f);color:var(--accent-t)}
+html.repere-nuit .repere-tr-effacer{border:0;background:none;color:#FF998A}
+html.repere-nuit .repere-tr-raccourcis{border-bottom:8px solid #3B454F}
+html.repere-nuit .repere-tr-sc{border:0;background:none;color:var(--ink-t)}
+html.repere-nuit .repere-tr-sc:active{background:#151C23}
+html.repere-nuit .repere-tr-sc-icone{background:var(--accent-50-f);color:var(--accent-t)}
+html.repere-nuit .repere-tr-sc-sous{color:#B8BEC5}
+html.repere-nuit .repere-tr-vide{color:#B8BEC5}
+html.repere-nuit .repere-tr-ligne{border-bottom:1px solid #3B454F}
+html.repere-nuit .repere-tr-ligne-btn{border:0;background:none;color:var(--ink-t)}
+html.repere-nuit .repere-tr-ligne-btn:active{background:#151C23}
+html.repere-nuit .repere-tr-ligne-icone{background:#151C23;color:#E7EEF5}
+html.repere-nuit .repere-tr-ligne-icone.accent{background:rgba(26,115,232,.12);color:#85BCFF}
+html.repere-nuit .repere-tr-ligne-sous{color:#B8BEC5}
+html.repere-nuit .repere-tr-retirer{border:0;background:none;color:#9FA5AC}
+html.repere-nuit .repere-nearby-ville{border:1px solid var(--accent-l);color:var(--accent-t);background:#1E2730}
+html.repere-nuit .repere-nearby-ville:active{background:var(--accent-50-f)}
+html.repere-nuit .repere-raccourci-icone{background:var(--accent-50-f);color:var(--accent-t)}
+html.repere-nuit .repere-ct-titre{color:var(--ink-t)}
+html.repere-nuit .repere-ct-profil{background:#1E2730}
+html.repere-nuit .repere-ct-avatar{background:var(--accent-f);color:#fff}
+html.repere-nuit .repere-ct-qui span{color:#B8BEC5}
+html.repere-nuit .repere-ct-jauge{background:#2F3943}
+html.repere-nuit .repere-ct-jauge span{background:var(--accent-f)}
+html.repere-nuit .repere-ct-prochain{color:#E7EEF5}
+html.repere-nuit .repere-ct-actions button{border:0;background:none;color:#8DC8C1}
+html.repere-nuit .repere-ct-rond{background:#183F3D;color:var(--accent-t)}
+html.repere-nuit .repere-ct-actions button:active .repere-ct-rond{background:#08413E}
+html.repere-nuit .repere-ct-vide{color:#B8BEC5}
+html.repere-nuit .repere-ct-prop{background:#1E2730}
+html.repere-nuit .repere-ct-prop-sous{color:#B8BEC5}
+html.repere-nuit .repere-ct-badge.attente{background:#433712;color:#DCB46E}
+html.repere-nuit .repere-ct-badge.ok{background:#1B402F;color:#7FCF9A}
+html.repere-nuit .repere-ct-badge.non{background:#4F2D2B;color:#FF998A}
+html.repere-nuit .repere-ct-note{color:#B8BEC5}
+html.repere-nuit .repere-ct-aide{color:#E7EEF5}
+html.repere-nuit .repere-ct-puces .chip.on{background:var(--accent-f);color:#fff;border-color:var(--accent-l)}
+html.repere-nuit .repere-ct-consent{color:#E7EEF5}
+html.repere-nuit .repere-ct-option{border-bottom:1px solid #3B454F}
+html.repere-nuit .repere-ct-resultat{border:0;border-bottom:1px solid #3B454F;background:none;color:var(--ink-t)}
+html.repere-nuit .repere-ct-resultat span{color:#B8BEC5}
+html.repere-nuit .repere-pointage-consigne{background:#1E2730;color:var(--ink-t)}
+html.repere-nuit .repere-pointage-repere{color:#FF998A}
+html.repere-nuit .repere-pointage-repere svg{fill:#FF998A;stroke:#fff}
+html.repere-nuit .repere-pointage-annuler{background:#1E2730;color:var(--ink-t);border:1px solid #3B454F}
+html.repere-nuit .repere-pointage-valider{background:var(--accent-f);color:#fff;border:0}
+html.repere-nuit .repere-voies{background:inherit;color:inherit}
+html.repere-nuit .repere-voies .voie{stroke:currentColor;fill:none}
+html.repere-nuit .repere-voies .voie+.voie{border-left:1px dashed rgba(255,255,255,.35)}
+html.repere-nuit .repere-vitesse.depasse strong{color:#FF9893}
+html.repere-nuit .repere-details-livraison{border:0}
+html.repere-nuit .repere-details-livraison::backdrop{background:rgba(0,0,0,.4)}
+html.repere-nuit .repere-details-livraison textarea{border:1px solid #3B454F}
+html.repere-nuit .repere-livreur{background:#151C23;color:#E7EEF5}
+html.repere-nuit .repere-transport{background:#161F28}
+html.repere-nuit .repere-transport .chaine .sep{color:#9FA5AC}
+html.repere-nuit .repere-transport .marche,html.repere-nuit .repere-transport .ligne{background:#1E2730}
+html.repere-nuit .repere-transport .ligne b{background:#5B3FB3;color:#fff}
+html.repere-nuit .repere-transport svg{stroke:currentColor;fill:none}
+html.repere-nuit .repere-transport .detail{color:#BBB6D7}
+html.repere-nuit .repere-transport .source{color:#B8BEC5}
+html.repere-nuit #app .tabs>a.repere-contribuer-tab{color:#B8BEC5}
+html.repere-nuit #app .tabs>a.repere-contribuer-tab svg{fill:none;stroke:currentColor}
+html.repere-nuit .repere-country-button{border:1px solid #3B454F;background:#1E2730;color:#7ACEB0}
+html.repere-nuit .repere-country-panel{background:#1E2730;border:1px solid #3B454F;color:#9DC5B8}
+html.repere-nuit .repere-country-panel select{border:1px solid #3B454F;background:#1E2730}
+html.repere-nuit .repere-country-panel>button{border:0;background:#08775c;color:white}
+html.repere-nuit .repere-country-panel p{color:#B8BEC5}
+html.repere-nuit .repere-country-panel input[type=search]{border:1px solid #3B454F}
+html.repere-nuit .repere-city-results button{border:1px solid #3B454F;background:#151C23;color:#92C8B5}
+html.repere-nuit #trajet .repere-route-eyebrow{color:var(--rm-accent-t)}
+html.repere-nuit #trajet .repere-mode-options label > span{background:var(--rm-soft-f);border:1.5px solid transparent;color:var(--rm-ink-2-t)}
+html.repere-nuit #trajet .repere-mode-options label > span .repere-icone{border:0;background:none;color:inherit}
+html.repere-nuit #trajet .repere-mode-options input:checked + span{background:var(--rm-accent-soft-f);border-color:var(--rm-accent-l);color:var(--rm-accent-2-t)}
+html.repere-nuit #trajet .repere-road-options summary{color:var(--rm-ink-2-t)}
+html.repere-nuit #trajet .repere-route-mode-info{color:var(--rm-accent-2-t)}
+html.repere-nuit #trajet .repere-route-hint{color:var(--alert-ink-t)}
+html.repere-nuit #trajet .repere-route-resume strong{color:var(--rm-accent-t)}
+html.repere-nuit #trajet[data-mode="velo"] .repere-route-resume strong{color:#8EBAFF}
+html.repere-nuit #trajet[data-mode="pied"] .repere-route-resume strong{color:#FF9C7C}
+html.repere-nuit #trajet[data-mode="transport"] .repere-route-resume strong{color:#B8ACFF}
+html.repere-nuit #trajet .repere-route-meta{color:var(--rm-ink-2-t)}
+html.repere-nuit #trajet .repere-route-meta .pt{color:var(--rm-ink-3-t)}
+html.repere-nuit #trajet .repere-route-meta .repere-route-signaux{background:var(--rm-soft-f);color:var(--rm-ink-2-t)}
+html.repere-nuit #trajet .repere-transport{background:#1E2730;border:1px solid var(--rm-line-l)}
+html.repere-nuit #trajet .repere-transport .chaine .sep{color:var(--rm-ink-3-t)}
+html.repere-nuit #trajet .repere-transport .marche,html.repere-nuit #trajet .repere-transport .ligne{background:none;color:var(--rm-ink-2-t)}
+html.repere-nuit #trajet .repere-transport .detail{color:var(--rm-ink-t)}
+html.repere-nuit #trajet .repere-transport .source{color:var(--rm-ink-3-t)}
+html.repere-nuit #trajet .repere-route-actions .cta.out{background:var(--rm-soft-f);color:var(--rm-accent-2-t);border:0}
+@media (max-width:899px){
+html.repere-nuit #scrCarte .repere-topbar{background:none;border:0}
+html.repere-nuit #scrCarte .repere-topbar .repere-layers-trigger{background:#1E2730;border:0;color:var(--rm-ink-t)}
+html.repere-nuit #scrCarte .repere-country-button{border:0;background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit #scrCarte .chercher{border:0}
+html.repere-nuit #scrCarte .chercher button#btnChercher{background:none;color:var(--rm-accent-t)}
+html.repere-nuit #scrCarte .chercher button#btnChercher svg{stroke:currentColor}
+html.repere-nuit #scrCarte .filtres .chip{border:0}
+}
+html.repere-nuit dialog.repere-details-livraison .repere-dl-photo{background:var(--rm-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-frise .nd{background:#1E2730;border:3px solid var(--rm-ink-l)}
+html.repere-nuit .repere-frise .depart .nd{background:#1A73E8;border-color:#3B454F}
+html.repere-nuit .repere-frise .arrivee .nd{border:0;background:none;color:#FF998A}
+html.repere-nuit .repere-frise .c{color:var(--rm-ink-t)}
+html.repere-nuit .repere-frise time{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-frise time.fort{color:var(--rm-ink-t)}
+html.repere-nuit .repere-frise .marche .rail{background:radial-gradient(circle,#2F3943 2.5px,transparent 3px) center/8px 10px repeat-y}
+html.repere-nuit .repere-frise .marche .c{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-frise .vehicule .rail::before{background:var(--ligne)}
+html.repere-nuit .repere-frise .vehicule .monte .nd{border:0;background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-frise .vehicule .descend .nd{border-color:var(--rm-ink-l)}
+html.repere-nuit .repere-frise .vers{color:var(--rm-ink-t)}
+html.repere-nuit .repere-frise .sous{color:var(--rm-ink-2-t)}
+html.repere-nuit #trajet .repere-transport{background:#1E2730}
+html.repere-nuit #trajet .repere-mode-duree{color:var(--rm-ink-3-t)}
+html.repere-nuit #trajet .repere-mode-options input:checked + span .repere-mode-duree{color:var(--rm-accent-2-t)}
+html.repere-nuit #trajet .repere-quand{background:var(--rm-soft-f);border:0;color:var(--rm-ink-t)}
+html.repere-nuit .repere-option-tc{background:#1E2730;border:1.5px solid var(--rm-line-l);color:var(--rm-ink-t)}
+html.repere-nuit .repere-option-tc.is-selected{border-color:var(--rm-accent-l)}
+html.repere-nuit .repere-option-tc .plage{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-option-tc .chaine .marche,html.repere-nuit .repere-option-tc .chaine .ligne{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-option-tc .chaine .ligne b{background:#5B3FB3;color:#fff}
+html.repere-nuit .repere-option-tc .chaine .sep{color:var(--rm-ink-3-t)}
+html.repere-nuit .repere-option-tc .sous{color:var(--rm-ink-2-t)}
+html.repere-nuit dialog.repere-dlg-quand{border:0}
+html.repere-nuit dialog.repere-dlg-quand::backdrop{background:rgba(10,25,32,.45)}
+html.repere-nuit .repere-seg{background:var(--rm-soft-f)}
+html.repere-nuit .repere-seg span{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-seg input:checked + span{background:#1E2730;color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-quand-choix select,html.repere-nuit .repere-quand-choix input{border:1px solid var(--rm-line-l);background:#1E2730}
+html.repere-nuit .repere-quand-note{color:var(--rm-ink-3-t)}
+html.repere-nuit .repere-quand-actions .cta.out{background:var(--rm-soft-f);color:var(--rm-ink-t);border:0}
+html.repere-nuit .repere-volet{background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-volet button{border:0;color:inherit}
+html.repere-nuit .repere-volet-poignee{background:none}
+html.repere-nuit .repere-volet-poignee span{background:#2F3943}
+html.repere-nuit #voletTete{border-bottom:1px solid var(--rm-line-l)}
+html.repere-nuit #voletTete p{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-volet-x{background:var(--rm-soft-f) !important}
+html.repere-nuit .repere-volet-x svg{fill:none;stroke:currentColor}
+html.repere-nuit #voletChaine .marche,html.repere-nuit #voletChaine .ligne{color:var(--rm-ink-2-t)}
+html.repere-nuit #voletChaine .marche{background:var(--rm-soft-f)}
+html.repere-nuit #voletChaine .ligne b{background:#5B3FB3;color:#fff}
+html.repere-nuit #voletChaine .sep{color:var(--rm-ink-3-t)}
+html.repere-nuit .repere-volet .repere-transport{border:0;background:#1E2730}
+html.repere-nuit .repere-volet .source{color:var(--rm-ink-3-t)}
+html.repere-nuit .repere-volet-actions{border-top:1px solid var(--rm-line-l);background:#1E2730}
+html.repere-nuit .repere-volet-actions .fort{background:var(--rm-accent-f);color:#fff}
+html.repere-nuit .repere-volet-actions .fin{background:#C5221F;color:#fff}
+html.repere-nuit .repere-volet-actions .doux{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-volet-bande{background:var(--rm-accent-2-f);color:#fff}
+html.repere-nuit .repere-frise .marche .rail{color:var(--rm-ink-t);background:radial-gradient(circle,#2F3943 3px,transparent 3.5px) center/10px 14px repeat-y}
+html.repere-nuit .repere-frise .marche .rail svg{background:#1E2730}
+html.repere-nuit .repere-frise .marche .c{color:var(--rm-ink-t);border-top:1px solid var(--rm-line-l);border-bottom:1px solid var(--rm-line-l)}
+html.repere-nuit .repere-frise .nav{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t) !important}
+html.repere-nuit .repere-frise .voir{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t) !important}
+html.repere-nuit .repere-frise .attente{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-frise .arrets:not(.vide) summary::after{border-right:2px solid currentColor;border-bottom:2px solid currentColor}
+html.repere-nuit .repere-frise .arrets ol li{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-frise .vehicule .descend .nd{border:0}
+html.repere-nuit .repere-frise > .courant{background:linear-gradient(90deg,transparent,var(--rm-accent-soft-f) 40px)}
+html.repere-nuit .repere-option-tc:active{background:var(--rm-soft-f)}
+html.repere-nuit .repere-volet .repere-frise .ligne{background:none;border:0}
+html.repere-nuit .repere-tc{background:#1E2730}
+html.repere-nuit .repere-tc-rail{color:#FF998A}
+html.repere-nuit .repere-tc-rail i{background:#1A73E8;border:2.5px solid #fff}
+html.repere-nuit .repere-tc-rail u{background:radial-gradient(circle,#8C9BA1 1.5px,transparent 2px) center/3px 7px repeat-y}
+html.repere-nuit .repere-tc button{border:0;background:none;color:var(--rm-ink-t)}
+html.repere-nuit .repere-tc-lignes button{border-top:1px solid var(--rm-line-l)}
+html.repere-nuit .repere-tc-lignes button:first-child{border-top:0}
+html.repere-nuit .repere-tc-lignes .position{color:#86BCFF}
+html.repere-nuit #tcEtapes{color:var(--rm-ink-2-t)}
+html.repere-nuit #trajet h2{color:var(--rm-ink-t)}
+html.repere-nuit #trajet .tete .ico{border:0;background:var(--rm-soft-f);color:var(--rm-ink-t)}
+html.repere-nuit #trajet #tFermer svg,html.repere-nuit #trajet .tete .ico svg{stroke:currentColor;fill:none}
+html.repere-nuit .repere-fiche-poignee{border:0;background:none}
+html.repere-nuit .repere-fiche-poignee span{background:#2F3943}
+html.repere-nuit #trajet .repere-mode-picker{border:0}
+html.repere-nuit #trajet .repere-mode-options{border-bottom:1px solid var(--rm-line-l)}
+html.repere-nuit #trajet .repere-mode-options label > span{border:0;border-bottom:3px solid transparent;background:none;color:var(--rm-ink-2-t)}
+html.repere-nuit #trajet .repere-mode-options input:checked + span{background:none;border:0;border-bottom:3px solid var(--rm-accent-l);color:var(--rm-accent-2-t)}
+html.repere-nuit #trajet .repere-mode-duree{color:inherit}
+html.repere-nuit #trajet .repere-tc-filtres select{border:0;color:var(--rm-ink-t);background:var(--rm-soft-f) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%234A5C63'/%3E%3C/svg%3E") right 12px center/9px no-repeat}
+html.repere-nuit #trajet .repere-route-actions .cta.out{background:var(--rm-accent-soft-f)}
+html.repere-nuit #trajet .repere-route-option-name{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-tc-vide{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-tc-actualiser{border:0;background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-squelette i{background:linear-gradient(90deg,#2F3943 25%,#151C23 45%,#2F3943 65%) 0/300% 100%}
+html.repere-nuit .repere-duree-route span{background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-duree-route.choisie span{background:var(--rm-accent-2-f);color:#fff}
+html.repere-nuit .repere-duree-route.choisie.mode-velo span{background:#1D5FB8}
+html.repere-nuit .repere-duree-route.choisie.mode-pied span{background:#B4500F}
+html.repere-nuit dialog.repere-menu-trajet{border:0;background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit dialog.repere-menu-trajet::backdrop{background:rgba(10,25,32,.45)}
+html.repere-nuit .repere-menu-trajet button{border:0;background:none;color:inherit}
+html.repere-nuit .repere-menu-trajet button:active,html.repere-nuit .repere-menu-trajet button:hover{background:var(--rm-soft-f)}
+html.repere-nuit .repere-menu-trajet svg{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-etapes{background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-etapes button{color:inherit;border:0;background:none}
+html.repere-nuit #etListe li{background:#1E2730}
+html.repere-nuit #etListe .rang{color:#FF998A}
+html.repere-nuit #etListe .rang i{border:3px solid #2C82F8}
+html.repere-nuit #etListe .rang b{border:2px solid var(--rm-ink-l);color:var(--rm-ink-t)}
+html.repere-nuit #etListe .nom{border:1px solid #3B454F}
+html.repere-nuit #etListe .poignee,html.repere-nuit #etListe .retirer{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-et-ajout{color:var(--rm-accent-2-t) !important}
+html.repere-nuit .repere-et-bas{border-top:1px solid var(--rm-line-l)}
+html.repere-nuit .repere-et-bas .cta{background:var(--rm-accent-f);color:#fff}
+html.repere-nuit .repere-tr-categories button{border:0;background:var(--rm-soft-f);color:var(--rm-ink-t)}
+html.repere-nuit .repere-rap-aide,html.repere-nuit #aproposTexte p{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-rap-avance{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-rap-avance select{border:1px solid var(--rm-line-l);background:#1E2730}
+html.repere-nuit .repere-rap-calcul{color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-rap-fermer{border:0;background:none;color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-ap-haut{background:var(--rm-accent-2-f);color:#fff}
+html.repere-nuit .repere-ap-haut svg{stroke:currentColor;fill:none}
+html.repere-nuit .repere-ap-bas{background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-ap-bas button{border:0;color:var(--rm-ink-t)}
+html.repere-nuit .repere-ap-bas button:not(.fin){background:var(--rm-accent-soft-f)}
+html.repere-nuit .repere-ap-bas .fin{background:var(--rm-soft-f)}
+html.repere-nuit #scrCarte.repere-guiding .consigne{background:var(--rm-accent-2-f)}
+html.repere-nuit #scrCarte.repere-guiding .repere-nav-bas{background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-nav-infos strong{color:#77D28F}
+html.repere-nuit .repere-nav-infos span{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-nav-infos small{color:var(--rm-ink-3-t)}
+html.repere-nuit .repere-nav-quitter{background:#C5221F}
+html.repere-nuit .repere-nav-recentrer{background:#1E2730;color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-nav-cote button{border:0;background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-nav-cote button svg{fill:none;stroke:currentColor}
+html.repere-nuit .repere-nav-cote #navAiguille{stroke:none}
+html.repere-nuit .repere-nav-cote .muet{color:#FF998B}
+html.repere-nuit #scrCarte.repere-guiding .repere-vitesse{background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit #app .scr:not(#scrCarte){background:#1E2730}
+html.repere-nuit #app .repere-ct{background:#1E2730}
+html.repere-nuit #app .repere-ct-titre,html.repere-nuit #scrLieux .top h1{color:var(--rm-ink-t)}
+html.repere-nuit .repere-pf-section{color:var(--rm-ink-t)}
+html.repere-nuit .repere-pf-tete .sub{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-pf-avatar{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-pf #btnCompte{background:var(--rm-accent-f);color:#fff}
+html.repere-nuit .repere-pf #btnCompte .nm{color:inherit}
+html.repere-nuit .repere-pf #btnCompte.connecte{background:var(--rm-soft-f);color:var(--rm-ink-t)}
+html.repere-nuit .repere-pf-aide{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-pf-carte{background:var(--rm-soft-f)}
+html.repere-nuit .repere-pf-chiffres > div + div{border-left:1px solid var(--rm-line-l)}
+html.repere-nuit .repere-pf-chiffres strong{color:var(--rm-ink-t)}
+html.repere-nuit .repere-pf-chiffres span{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-pf-progres{color:var(--rm-ink-t)}
+html.repere-nuit .repere-pf-carte .jauge{background:#2F3943}
+html.repere-nuit .repere-pf-carte .jauge i{background:var(--rm-accent-f)}
+html.repere-nuit .repere-pf-ligne{border:0;border-bottom:1px solid var(--rm-line-l);background:none;color:var(--rm-ink-t)}
+html.repere-nuit .repere-pf-groupe > :last-child{border-bottom:0}
+html.repere-nuit .repere-pf-ligne > .repere-icone{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-pf-ligne > .repere-icone:last-child{color:#9FA5AC}
+html.repere-nuit .repere-pf-ligne .sub{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-pf-ligne select{border:0;color:var(--rm-accent-2-t);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%230B5F59'/%3E%3C/svg%3E") right 6px center/9px no-repeat}
+html.repere-nuit .repere-pf-pied{color:var(--rm-ink-3-t)}
+html.repere-nuit #app .repere-en .item{border-color:var(--rm-line-l)}
+html.repere-nuit #app .repere-en .repere-raccourci-icone{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit #app .repere-en .chip.acc{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t);border:0}
+html.repere-nuit .repere-en-vide{background:var(--rm-soft-f);color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-en-vide strong{color:var(--rm-ink-t)}
+html.repere-nuit .repere-en-vide svg{color:var(--rm-accent-t)}
+html.repere-nuit #app .repere-ct-profil{background:var(--rm-soft-f)}
+html.repere-nuit #app .repere-ct-avatar{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit #app .repere-ct-qui span,html.repere-nuit #app .repere-ct-prochain{color:var(--rm-ink-2-t)}
+html.repere-nuit #app .repere-ct-jauge{background:#2F3943}
+html.repere-nuit #app .repere-ct-actions button{border:1px solid var(--rm-line-l);background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit #app .repere-ct-actions button:active{background:var(--rm-soft-f)}
+html.repere-nuit #app .repere-ct-rond{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit #app .repere-ct-actions [data-action="signaler"] .repere-ct-rond{background:#473419;color:#F9A463}
+html.repere-nuit #app .repere-ct-section{color:var(--rm-ink-t)}
+html.repere-nuit #app .repere-ct-prop{border:1px solid var(--rm-line-l)}
+html.repere-nuit #app .repere-ct-vide,html.repere-nuit #app .repere-ct-note{color:var(--rm-ink-2-t)}
+html.repere-nuit #scrCarte .chercher .mark{color:var(--rm-accent-t)}
+html.repere-nuit #scrCarte .chercher .mark svg{stroke:none}
+html.repere-nuit #scrCarte .filtres .chip{color:var(--rm-ink-t)}
+html.repere-nuit #scrCarte .filtres .chip svg{color:var(--rm-accent-t)}
+html.repere-nuit #scrCarte .filtres .chip.acc,html.repere-nuit #scrCarte .filtres .chip.acc svg{color:#fff}
+html.repere-nuit #scrCarte .cmds .sig{background:#1E2730;color:#F8A561}
+html.repere-nuit #scrCarte.repere-guiding .cmds .sig{background:#D97706;color:#fff}
+html.repere-nuit #app .tabs button,html.repere-nuit #app .tabs button.on{background:none}
+html.repere-nuit #app .tabs button svg{fill:none}
+html.repere-nuit #app .tabs button{color:var(--rm-ink-2-t)}
+html.repere-nuit #app .tabs button.on{color:var(--rm-accent-2-t)}
+html.repere-nuit #app .tabs button.on svg{background:#12403D}
+@media (max-width:899px){
+html.repere-nuit #app .tabs{border:0;border-top:1px solid var(--rm-line-l);background:#1E2730}
+html.repere-nuit #scrCarte .feuille-bas,html.repere-nuit #scrCarte.sheet-collapsed .feuille-bas{border:0}
+}
+@media (min-width:900px){
+html.repere-nuit #app .tabs{border:0;border-right:1px solid var(--rm-line-l);background:#1E2730}
+html.repere-nuit .repere-rail-logo{color:var(--rm-accent-t)}
+html.repere-nuit #scrCarte .repere-topbar{background:none;border:0}
+html.repere-nuit #scrCarte .repere-topbar .repere-layers-trigger{border:0;background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit #scrCarte .repere-country-button{border:0}
+html.repere-nuit #scrCarte .chercher{border:0}
+html.repere-nuit #scrCarte .chercher button#btnChercher{background:none;color:var(--rm-accent-t)}
+html.repere-nuit #scrCarte .chercher button#btnChercher svg{stroke:currentColor}
+html.repere-nuit #scrCarte .filtres .chip{border:0}
+html.repere-nuit #scrCarte .feuille-bas,html.repere-nuit #scrCarte.sheet-collapsed .feuille-bas{border:0}
+}
+@media (min-width:900px){
+html.repere-nuit body:has(#ecranTrajets:not([hidden])) #tabs button.on svg{background:none}
+html.repere-nuit body:has(#ecranTrajets:not([hidden])) #tabs button[data-scr="trajets"] svg{background:#12403D}
+}
+html.repere-nuit #app .repere-ct-actions button{border:0;border-bottom:1px solid var(--rm-line-l)}
+html.repere-nuit #app .repere-ct-actions button:last-child{border-bottom:0}
+html.repere-nuit #app .repere-ct-actions button > .repere-icone{color:#9FA5AC}
+html.repere-nuit .repere-hl .repere-pf-ligne{border-bottom:0}
+html.repere-nuit #app .repere-hl .chip.acc{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t);border:0}
+html.repere-nuit .repere-hl .jauge{background:#2F3943}
+html.repere-nuit .repere-hl .jauge i{background:var(--rm-accent-f)}
+html.repere-nuit .repere-hl-supprimer{border:0;background:none;color:#FF998A}
+html.repere-nuit .repere-pastille-hl{background:#394755;color:#fff}
+html.repere-nuit .repere-mr-haut button{border:0;background:none;color:var(--rm-ink-t)}
+html.repere-nuit .repere-mr-haut h1{color:var(--rm-ink-t)}
+html.repere-nuit .repere-mr-haut span:not(.repere-icone){color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-mr-accroche{color:var(--rm-ink-t)}
+html.repere-nuit .repere-mr-etapes li{border-bottom:1px solid var(--rm-line-l)}
+html.repere-nuit .repere-mr-etapes li:last-child{border-bottom:0}
+html.repere-nuit .repere-mr-etapes .repere-icone{background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-mr-etapes b{color:var(--rm-ink-t)}
+html.repere-nuit .repere-mr-etapes small{color:var(--rm-ink-2-t)}
+html.repere-nuit #app .repere-mr-cta{border:0;background:var(--rm-accent-f);color:#fff}
+html.repere-nuit #app .repere-mr-cta.whatsapp{background:#128C4B}
+html.repere-nuit .repere-mr-aide{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-mr-photo{background:var(--rm-accent-soft-f)}
+html.repere-nuit .repere-mr-photo > span{color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-mr-photo small{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-mr-lien{border:0;background:none;color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-mr-lien.rouge{color:#FF998A}
+html.repere-nuit .repere-mr-titre{color:var(--rm-ink-t)}
+html.repere-nuit .repere-mr-puces button{border:0;background:var(--rm-soft-f);color:var(--rm-ink-t)}
+html.repere-nuit .repere-mr-puces button[aria-pressed="true"]{background:#12403D;color:var(--rm-accent-2-t)}
+html.repere-nuit #app .repere-mr .fld{border:1px solid #3B454F;background:#1E2730}
+html.repere-nuit .repere-mr-carte{background:var(--rm-soft-f)}
+html.repere-nuit .repere-mr-carte strong{color:var(--rm-ink-t)}
+html.repere-nuit .repere-mr-carte p{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-mr-carte .mn{color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-mr-deux button{border:0;background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-pointage-satellite{border:0;background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-pf-ligne .repere-hl-ville{color:var(--rm-ink-t)}
+html.repere-nuit .feuille.lieu{background:none}
+html.repere-nuit .feuille.lieu .in{background:#1E2730}
+html.repere-nuit .repere-lieu-info{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-lieu-picto{color:#fff}
+html.repere-nuit .repere-lieu-action{border:0;background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-lieu-action.primaire{background:var(--rm-accent-f);color:#fff}
+html.repere-nuit .repere-lieu-action[aria-pressed="true"]{background:#12403D}
+html.repere-nuit .repere-lieu-action[aria-pressed="true"] svg{fill:currentColor}
+html.repere-nuit .repere-lieu-code{border:0;border-top:1px solid var(--rm-line-l);background:none;color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-lieu-code b{color:var(--rm-ink-t)}
+/* Retouches à la main pour la nuit (recopiées à la fin de repere-sombre.css). */
+/* Ce qui flotte sur la carte se détache du fond bleu nuit. */
+html.repere-nuit #scrCarte .chercher,html.repere-nuit #scrCarte .filtres .chip:not(.acc){background:#2A3642;border:1px solid #3F4C59}
+html.repere-nuit #scrCarte #btnRecentrer.pos,html.repere-nuit #scrCarte #btnSignaler.sig,html.repere-nuit #scrCarte #repereLayersToggle.repere-layers-trigger,html.repere-nuit #scrCarte .repere-country-button{background:#2A3642}
+/* Le rond des interrupteurs reste blanc. */
+html.repere-nuit #scrCarte .repere-setting-switch:after{background:#fff}
+html.repere-nuit #scrCarte .repere-setting-switch{background:#4A5866}
+html.repere-nuit .installBanniere button.fermer{color:var(--ink-70)}

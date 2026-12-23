@@ -1,0 +1,8 @@
+/* Retouches à la main pour la nuit (recopiées à la fin de repere-sombre.css). */
+/* Ce qui flotte sur la carte se détache du fond bleu nuit. */
+html.repere-nuit #scrCarte .chercher,html.repere-nuit #scrCarte .filtres .chip:not(.acc){background:#2A3642;border:1px solid #3F4C59}
+html.repere-nuit #scrCarte #btnRecentrer.pos,html.repere-nuit #scrCarte #btnSignaler.sig,html.repere-nuit #scrCarte #repereLayersToggle.repere-layers-trigger,html.repere-nuit #scrCarte .repere-country-button{background:#2A3642}
+/* Le rond des interrupteurs reste blanc. */
+html.repere-nuit #scrCarte .repere-setting-switch:after{background:#fff}
+html.repere-nuit #scrCarte .repere-setting-switch{background:#4A5866}
+html.repere-nuit .installBanniere button.fermer{color:var(--ink-70)}
