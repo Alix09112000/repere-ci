@@ -1352,3 +1352,15 @@ test('page de présentation : le récit va jusqu’au bout, la carte d’essai s
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('à proximité : 200 lieux reçus sont annoncés comme les plus proches, pas comme un total ; la recherche refuse le remplissage du navigateur',async()=>{
+  const lieux=Array.from({length:200},(_,i)=>({nom:'Lieu '+i,categorie:'boutique',libelle:'Boutique',lat:5.3262+(i%20)*.0003,lng:-4.0205+Math.floor(i/20)*.0003,geocode:'x'+i,distance_m:i*5}));
+  const b=await ouvrir({position:DEPART,route:TROIS,api:{'/lieux/proches':{lieux}}});
+  try{
+    const p=b.page;
+    await p.waitForFunction(()=>document.body.textContent.includes('les 200 plus proches'));
+    assert.equal(await p.evaluate(()=>/(^|\D)200 lieux(?! les)/.test(document.body.innerText)),false);
+    assert.deepEqual(await p.evaluate(()=>{const q=document.getElementById('qDest');return [q.type,q.autocomplete];}),['search','off']);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

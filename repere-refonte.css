@@ -270,7 +270,8 @@ html.repere-nuit .repere-maplibre .repere-attribution{background:rgba(15,26,40,.
 .repere-tr-champ input{width:100%;box-sizing:border-box;border:0;background:none;font:inherit;font-size:16px;
   padding:11px 12px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none}
 .repere-tr-champ input.repere-tr-position{color:#1a73e8;font-weight:600}
-.repere-tr-champ input::-webkit-search-cancel-button{display:none}
+.repere-tr-champ input::-webkit-search-cancel-button,#qDest::-webkit-search-cancel-button{display:none}
+#qDest{-webkit-appearance:none;appearance:none}
 .repere-tr-modes{display:flex;justify-content:space-around;padding:10px 0 8px}
 .repere-tr-mode{border:0;background:none;color:#4b5f58;width:66px;height:38px;border-radius:19px;
   display:grid;place-items:center;cursor:pointer}
