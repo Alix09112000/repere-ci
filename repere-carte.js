@@ -173,6 +173,15 @@
         rasters.concat(this._couchesGL.filter((c) => !(c instanceof TuileImage))).forEach((c) => c._monter());
         if (this._relief) this._monterRelief();
       });
+      /* Le téléphone peut reprendre la mémoire graphique (autre appli lourde, retour
+         d'arrière-plan). MapLibre repart, mais les tuiles déjà chargées sont
+         perdues : sans recharger le style, le fond reste vide. */
+      this._gl.on('webglcontextlost', () => this._surveillerPerte());
+      this._gl.on('webglcontextrestored', () => {
+        clearTimeout(this._perte); this._perte = null;
+        const b = document.getElementById('repereCarteFigee'); if (b) b.remove();
+        this._gl.setStyle(this._styleFond || STYLE_VIDE, { diff: false });
+      });
       RELAIS.forEach((t) => this._gl.on(t, (e) => {
         if (!this.listens(t)) return;
         const d = { originalEvent: e && e.originalEvent };
@@ -182,6 +191,30 @@
       }));
     }
     get estMapLibre() { return true; }
+
+    /* Mémoire graphique pas rendue après 4 s à l'écran : relancer la page si la
+       personne ne fait rien d'autre, sinon le lui proposer (trajet, formulaire). */
+    _surveillerPerte() {
+      clearTimeout(this._perte);
+      this._perte = setTimeout(() => {
+        if (document.hidden) { this._surveillerPerte(); return; }
+        const occupe = !document.querySelector('#scrCarte.on') || !!document.querySelector('dialog[open]')
+          || (typeof Nav !== 'undefined' && (Nav.actif || !!Nav.route));
+        let recent = true;
+        try {
+          recent = Date.now() - (Number(sessionStorage.getItem('repere-carte-figee')) || 0) < 120000;
+          if (!occupe && !recent) sessionStorage.setItem('repere-carte-figee', String(Date.now()));
+        } catch (e) { /* stockage indisponible : on propose seulement */ }
+        if (!occupe && !recent) { location.reload(); return; }
+        if (document.getElementById('repereCarteFigee')) return;
+        const b = document.createElement('div');
+        b.id = 'repereCarteFigee'; b.className = 'repere-maj'; b.setAttribute('role', 'alert');
+        const s = document.createElement('span'); s.textContent = 'La carte s’est figée';
+        const r = document.createElement('button'); r.type = 'button'; r.textContent = 'Relancer';
+        r.addEventListener('click', () => location.reload());
+        b.append(s, r); document.body.appendChild(b);
+      }, 4000);
+    }
     getMaplibreMap() { return this._gl; }
     getContainer() { return this._conteneur; }
 

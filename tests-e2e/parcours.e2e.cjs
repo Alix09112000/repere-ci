@@ -1257,3 +1257,30 @@ test('page partagée : signaler en deux touches, sans courriel ni compte',async(
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('carte figée : elle se redessine seule ; sinon la page se relance, ou le propose pendant un trajet',async()=>{
+  if(process.env.MOTEUR==='leaflet')return;
+  const lieu={nom:'Pharmacie',categorie:'pharmacie',libelle:'Pharmacie',lat:5.3262,lng:-4.0205,geocode:'CI-ABI-TEST22'};
+  const b=await ouvrir({position:DEPART,route:TROIS,api:{'/lieux/proches':{lieux:[lieu]}}});
+  try{
+    const p=b.page;
+    const pret=()=>p.waitForFunction(()=>typeof coucheLieux!=='undefined'&&coucheLieux.nombre()===1&&map._gl.getLayer('repere-lieux-icones'));
+    const perdre=()=>p.evaluate(()=>{const c=map._gl.getCanvas();const x=(c.getContext('webgl2')||c.getContext('webgl')).getExtension('WEBGL_lose_context');window.__gl=x;x.loseContext();});
+    await pret();
+    await p.evaluate(()=>{window.__styles=0;map._gl.on('style.load',()=>window.__styles++);});
+    await perdre();await p.waitForTimeout(300);
+    await p.evaluate(()=>__gl.restoreContext());
+    await p.waitForFunction(()=>window.__styles===1);
+    await pret();
+    // Mémoire jamais rendue, personne ne fait rien : la page se relance.
+    await perdre();
+    await p.waitForFunction(()=>typeof window.__styles==='undefined'&&typeof map!=='undefined',null,{timeout:15000});
+    await pret();
+    // Pendant un trajet : on ne perd rien, on propose.
+    await p.evaluate((l)=>tracerTrajet({lat:l.lat,lng:l.lng},l.nom),lieu);
+    await fichePrete(p);
+    await perdre();
+    await p.waitForSelector('#repereCarteFigee',{timeout:10000});
+    assert.ok(await p.evaluate(()=>!!Nav.route));
+  }finally{await b.fermer();}
+});
