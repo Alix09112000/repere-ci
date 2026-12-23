@@ -1165,11 +1165,12 @@ test('carte de nuit : noms clairs, et le lieu ouvert n’est pas dessiné sous l
     await p.waitForFunction(()=>typeof coucheLieux!=='undefined'&&coucheLieux.nombre()===1&&map._gl.getLayer('repere-lieux-icones'));
     assert.equal(await p.evaluate(()=>map._gl.getPaintProperty('repere-lieux-icones','text-color')),'#E3EAF2');
     await p.evaluate((l)=>ouvrirFicheLieu(l),lieu);
-    assert.ok(await p.evaluate(()=>map._gl.getFilter('repere-lieux-icones')));
+    const cache=()=>JSON.stringify(map._gl.getFilter('repere-lieux-icones')).includes('"cle"');
+    assert.equal(await p.evaluate(cache),true);
     // Les quatre actions tiennent à l'écran, sans être coupées.
     assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.repere-lieu-action')].every((x)=>x.getBoundingClientRect().right<=innerWidth&&x.scrollWidth<=x.clientWidth+1)));
     await p.click('#fFermer');
-    await p.waitForFunction(()=>!map._gl.getFilter('repere-lieux-icones'));
+    await p.waitForFunction(()=>!JSON.stringify(map._gl.getFilter('repere-lieux-icones')).includes('"cle"'));
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
@@ -1305,5 +1306,20 @@ test('police injoignable : la carte garde ses tuiles, seuls des noms manquent',a
     assert.ok(demandes>0,'la police a bien été demandée');
     // Rien de vide ne doit être gardé dans le téléphone.
     assert.equal(await p.evaluate(async()=>{const c=await caches.open('repere-carte-vues');return (await c.keys()).filter((r)=>/256-511/.test(r.url)).length;}),0);
+  }finally{await b.fermer();}
+});
+
+test('marché : les noms de métier répétés attendent un zoom proche',async()=>{
+  if(process.env.MOTEUR==='leaflet')return;
+  const l=(nom,categorie,lat)=>({nom,categorie,libelle:categorie,lat,lng:-4.0213,geocode:'x'});
+  const b=await ouvrir({position:DEPART,api:{'/lieux/proches':{lieux:[l('Grossiste Alimentaire','commerce',5.3257),l('Pharmacie Koro','pharmacie',5.3249)]}}});
+  try{
+    const p=b.page;
+    const vus=(z)=>p.evaluate((z)=>new Promise((ok)=>{const g=map._gl;g.jumpTo({center:[-4.0213,5.3253],zoom:z});
+      g.once('idle',()=>ok(g.queryRenderedFeatures({layers:['repere-lieux-points']}).map((f)=>f.properties.nom).filter((n,i,t)=>t.indexOf(n)===i).sort()));g.triggerRepaint();}),z);
+    await p.waitForFunction(()=>typeof coucheLieux!=='undefined'&&coucheLieux.nombre()===2&&map._gl.getLayer('repere-lieux-points'));
+    assert.deepEqual(await vus(16),['Pharmacie Koro']);
+    assert.deepEqual(await vus(18),['Grossiste Alimentaire','Pharmacie Koro']);
+    assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

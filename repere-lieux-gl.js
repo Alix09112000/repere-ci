@@ -26,6 +26,7 @@
   const RATIO = 2;          // images dessinées en double densité (écrans nets)
   const TAILLE = 30;        // diamètre du rond, en pixels CSS
   const PREFIXE = 'repere-poi-';
+  const DE_PRES = 17.5;     // zoom MapLibre à partir duquel tout se montre
 
   /* Image d'un type de lieu : rond coloré, bord blanc, pictogramme blanc.
      Dessinée une fois par type, gardée en mémoire et remise sur la carte
@@ -166,6 +167,7 @@
             properties: {
               i, cle: cleLieu(l.lat, l.lng), image: nomImage, couleur: p.couleur || '#087F68',
               nom: simple(l.nom).slice(0, 60),
+              discret: !!(typeof ReperePoi !== 'undefined' && ReperePoi.generique && ReperePoi.generique(l)),
               rang: o.priorite ? Number(o.priorite(l, i)) || i : i
             }
           };
@@ -193,7 +195,10 @@
     _filtrer() {
       const g = this._g;
       if (!g) return;
-      const f = this._cache ? ['!=', ['get', 'cle'], this._cache] : null;
+      /* Les noms de métier répétés (« Grossiste », « Kiosque ») n'apparaissent que
+         de près : dans un marché, ils couvraient la carte de points. */
+      const f = ['all', ['any', ['!', ['get', 'discret']], ['>=', ['zoom'], DE_PRES]]];
+      if (this._cache) f.push(['!=', ['get', 'cle'], this._cache]);
       try { COUCHES.forEach((id) => { if (g.getLayer(id)) g.setFilter(id, f); }); } catch (e) { /* style en cours */ }
     }
     _sansDoubles() {
@@ -227,8 +232,8 @@
             id: C_POINTS, type: 'circle', source: SOURCE_POINTS, minzoom: 13.5,
             paint: {
               'circle-color': ['get', 'couleur'],
-              'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 1.8, 16, 3.4, 18, 4.5],
-              'circle-stroke-width': 1.2, 'circle-stroke-color': '#ffffff', 'circle-opacity': 0.85
+              'circle-radius': ['interpolate', ['linear'], ['zoom'], 13.5, 1.5, 16, 2.8, 18, 4],
+              'circle-stroke-width': 1, 'circle-stroke-color': '#ffffff', 'circle-opacity': 0.75
             }
           });
         }
@@ -248,7 +253,7 @@
             // De nuit, texte clair et contour sombre, comme les rues.
             paint: document.documentElement.classList.contains('repere-nuit')
               ? { 'text-color': '#E3EAF2', 'text-halo-color': '#1B2735', 'text-halo-width': 1.4 }
-              : { 'text-color': '#16352e', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 }
+              : { 'text-color': '#26393F', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 }
           });
         }
         this._filtrer();

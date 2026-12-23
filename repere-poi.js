@@ -37,10 +37,16 @@ const ReperePoi = (() => {
   /* Ce qu'on montre en premier quand la place manque : là où les gens vont et
      ce qui sert de repère. Un nom long ou un simple arrêt attend. */
   const UTILITE = { marche: 0, sante: 1, pharmacie: 1, ecole: 2, station: 2, administration: 2, banque: 3, restaurant: 4, commerce: 5, autre: 6, transport: 7 };
+  /* Un nom qui ne dit que le métier (« Kiosque », « Grossiste alimentaire »,
+     « Coiffure dame ») ne permet pas de se repérer : il passe après les autres. */
+  const METIER = 'boutique|kiosque|maquis|restaurant|bistrot?|bar|buvette|cave|garba|garbadrome|magasin|entrepot|superette|alimentation|coiffure|couture|tailleur|mercerie|quincaill?erie|pressing|blanchisserie|boulangerie|poissonnerie|bijouterie|librairie|imprimerie|photocopie|garage|vulcanisateur|cafe|cosmetique|multiservices|boisson|infirmerie|papeterie|salon|ecole|eglise|mosquee|marche|pharmacie';
+  const SUITE = 'dame|femme|homme|mixte|auto|moto|general|generale|moderne|traditionnelle|africain|express|primaire|coranique|cafe|a|de|et|beaute|coiffure|restaurant|bar|papeterie|islamique|lonase';
+  const GENERIQUE = new RegExp('^(?:(?:demi[ -])?gross?istes?\\b.*|(?:vente|magasin|depot|location|articles?|accessoires?|produits?|atelier) .*|(?:' + METIER + ')(?: (?:' + SUITE + '))*)$');
+  function generique(lieu) { return GENERIQUE.test(sansAccent(lieu?.nom).replace(/\s+/g, ' ').trim()); }
   function utilite(lieu) {
     const t = sansAccent(String(lieu?.nom || '') + ' ' + String(lieu?.libelle || ''));
     const grand = /\b(hopital|chu|universite|grand marche|gare|mairie|stade|centre commercial|supermarche|aeroport|cathedrale|mosquee)\b/.test(t) ? -2 : 0;
-    return UTILITE[categorie(lieu)] + grand + (String(lieu?.nom || '').length > 32 ? 2 : 0);
+    return UTILITE[categorie(lieu)] + grand + (String(lieu?.nom || '').length > 32 ? 2 : 0) + (generique(lieu) ? 8 : 0);
   }
   function profil(lieu) { return TYPES[categorie(lieu)]; }
   function valide(lieu) {
@@ -74,5 +80,5 @@ const ReperePoi = (() => {
     }
     return choisis;
   }
-  return Object.freeze({ categorie, profil, utilite, valide, selectionner, etiquettes });
+  return Object.freeze({ categorie, profil, utilite, generique, valide, selectionner, etiquettes });
 })();
