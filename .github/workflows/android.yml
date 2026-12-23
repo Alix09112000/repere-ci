@@ -62,7 +62,7 @@ jobs:
             adb shell pm grant com.reperemaps.app android.permission.ACCESS_FINE_LOCATION
             adb emu geo fix -4.0213 5.3253
             adb logcat -c
-            adb shell am start -W -n com.reperemaps.app/com.google.androidbrowserhelper.trusted.LauncherActivity
+            adb shell am start -W -a android.intent.action.VIEW -d 'https://reperemaps.com/?simulation=1' -n com.reperemaps.app/com.google.androidbrowserhelper.trusted.LauncherActivity
             sleep 45
             adb exec-out screencap -p > ecran1.png
             sleep 20

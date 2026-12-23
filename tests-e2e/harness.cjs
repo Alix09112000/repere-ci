@@ -62,7 +62,8 @@ async function ouvrir(options={}){
   const contexte=await navigateur.newContext({
     serviceWorkers:'block', locale:'fr-FR',
     geolocation:options.position||{latitude:6.1319,longitude:1.2228,accuracy:8},
-    permissions:['geolocation'], viewport:{width:390,height:844}});
+    permissions:['geolocation'], viewport:options.viewport||{width:390,height:844},
+    deviceScaleFactor:options.echelle||1});
   const appels=[];
   const erreurs=[];
   const exterieurs=[];
