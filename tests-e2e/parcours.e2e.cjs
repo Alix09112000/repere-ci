@@ -1160,6 +1160,8 @@ test('carte de nuit : noms clairs, et le lieu ouvert n’est pas dessiné sous l
   const b=await ouvrir({position:DEPART,route:TROIS,api:{'/lieux/proches':{lieux:[lieu]}}});
   try{
     const p=b.page;
+    // La carte finit de démarrer avant le rechargement : Safari signale sinon son chargement interrompu.
+    await p.waitForFunction(()=>typeof coucheLieux!=='undefined'&&coucheLieux.nombre()===1&&map._gl.getLayer('repere-lieux-icones'));
     await p.evaluate(()=>localStorage.setItem('repere-nuit','1'));
     await p.reload();
     await p.waitForFunction(()=>typeof coucheLieux!=='undefined'&&coucheLieux.nombre()===1&&map._gl.getLayer('repere-lieux-icones'));
