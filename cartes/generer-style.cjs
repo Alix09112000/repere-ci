@@ -30,5 +30,6 @@ const style={
     attribution:'<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>'}},
   layers:b.layers('protomaps',f,{lang:'fr'})
 };
+require('./autoroutes.cjs')(style, require('./autoroutes.cjs').JOUR);
 require('fs').writeFileSync(process.argv[3]||'repere-style.json',JSON.stringify(style,null,1));
 console.log('couches:',style.layers.length);

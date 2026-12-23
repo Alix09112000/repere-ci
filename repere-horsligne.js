@@ -126,10 +126,25 @@ const CarteHorsLigne = (() => {
       throw e;
     }
   }
+  /* Une police qui manque fait échouer toute la tuile dans MapLibre : routes,
+     bâtiments, tout reste blanc. On réessaie une fois, puis on rend une police
+     vide : quelques noms manquent, la carte reste là. Rien de vide n'est gardé. */
+  const POLICE = /\/fonts\/.+\.pbf$/;
+  async function lirePolice(url, signal) {
+    for (let essai = 0; ; essai++) {
+      try { return await lire(url, signal); }
+      catch (e) {
+        if (signal && signal.aborted) throw e;
+        if (e.status === 404 || essai) return new ArrayBuffer(0);
+        await new Promise((ok) => setTimeout(ok, 1200));
+      }
+    }
+  }
   function installer(gl) {
     if (!gl || !gl.addProtocol) return;
     gl.addProtocol(PROTOCOLE, async (params, controle) => {
-      const tampon = await lire('https://' + params.url.slice(PROTOCOLE.length + 3), controle && controle.signal);
+      const url = 'https://' + params.url.slice(PROTOCOLE.length + 3), signal = controle && controle.signal;
+      const tampon = await (POLICE.test(url) ? lirePolice(url, signal) : lire(url, signal));
       return { data: params.type === 'json' ? JSON.parse(new TextDecoder().decode(tampon)) : tampon };
     });
   }

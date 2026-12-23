@@ -1119,9 +1119,12 @@ test('carte : plus de ronds numérotés, un toucher sur un lieu ouvre sa fiche',
     await p.waitForFunction(()=>coucheLieux.nombre()===40&&map._gl.queryRenderedFeatures({layers:['repere-lieux-points']}).length>5);
     assert.equal(await p.evaluate(()=>map._gl.getStyle().layers.some((l)=>/grappes|nombres/.test(l.id))),false);
     // Le point de ma position recouvre certains lieux : on en prend un dégagé.
-    const pos=await p.evaluate(()=>{const g=map._gl,r=g.getCanvas().getBoundingClientRect();
+    const degage=()=>{const g=map._gl,r=g.getCanvas().getBoundingClientRect();
       const f=g.queryRenderedFeatures({layers:['repere-lieux-points']}).map((x)=>g.project(x.geometry.coordinates)).find((q)=>q.y>200&&q.y<550&&q.x>30&&q.x<300&&
-        document.elementFromPoint(q.x+r.left,q.y+r.top)===g.getCanvas());return {x:f.x+r.left,y:f.y+r.top};});
+        document.elementFromPoint(q.x+r.left,q.y+r.top)===g.getCanvas());return f&&{x:f.x+r.left,y:f.y+r.top};};
+    // Les lieux se redessinent encore après leur rechargement : attendre qu'un point soit là.
+    await p.waitForFunction(degage);
+    const pos=await p.evaluate(degage);
     await p.mouse.click(pos.x,pos.y);
     await p.waitForSelector('#feuille.on.lieu');
     assert.match(await p.textContent('#fTitre'),/^Lieu \d+$/);
@@ -1282,5 +1285,25 @@ test('carte figée : elle se redessine seule ; sinon la page se relance, ou le p
     await perdre();
     await p.waitForSelector('#repereCarteFigee',{timeout:10000});
     assert.ok(await p.evaluate(()=>!!Nav.route));
+  }finally{await b.fermer();}
+});
+
+test('police injoignable : la carte garde ses tuiles, seuls des noms manquent',async()=>{
+  if(process.env.MOTEUR==='leaflet')return;
+  const b=await ouvrir({position:DEPART});
+  try{
+    const p=b.page;let demandes=0;
+    await p.route('**/basemaps-assets/fonts/**',(r)=>{demandes++;return /0-255/.test(r.request().url())?r.fulfill({status:404,headers:{'Access-Control-Allow-Origin':'*'},body:''}):r.abort();});
+    const lire=(plage)=>p.evaluate(async(plage)=>{
+      return new Promise((ok)=>{const g=map._gl;g.addSource('essai',{type:'geojson',data:{type:'Point',coordinates:[-4.0213,5.3253]}});
+        g.addLayer({id:'essai-rond',type:'circle',source:'essai',paint:{'circle-radius':20}});
+        g.addLayer({id:'essai-nom',type:'symbol',source:'essai',layout:{'text-field':plage,'text-font':['Noto Sans Regular']}});
+        const t0=Date.now();const v=setInterval(()=>{const vu=g.queryRenderedFeatures({layers:['essai-rond']}).length>0;
+          if(vu||Date.now()-t0>9000){clearInterval(v);g.removeLayer('essai-nom');g.removeLayer('essai-rond');g.removeSource('essai');ok(vu);}},200);});
+    },plage);
+    assert.equal(await lire('ĸĸ'),true,'police coupée');
+    assert.ok(demandes>0,'la police a bien été demandée');
+    // Rien de vide ne doit être gardé dans le téléphone.
+    assert.equal(await p.evaluate(async()=>{const c=await caches.open('repere-carte-vues');return (await c.keys()).filter((r)=>/256-511/.test(r.url)).length;}),0);
   }finally{await b.fermer();}
 });
