@@ -317,15 +317,23 @@ const Api = {
   reperesManoeuvres(points) { return Api.poster('/lieux/reperes-manoeuvres', { points: points }); },
 
   // Suivi de trajet en direct
-  suiviCreer(corps) { return Api.poster('/suivi', corps); },
+  // Le lien partagé permet de regarder. Déplacer ou arrêter le trajet demande la
+  // clé rendue ici, gardée par ce téléphone et jamais mise dans le lien.
+  _suiviCles: {},
+  async suiviCreer(corps) {
+    const d = await Api.poster('/suivi', Object.assign({ protege: true }, corps));
+    if (d && d.cle) Api._suiviCles[d.code] = d.cle;
+    return d;
+  },
+  _enteteSuivi(code, h) { const c = Api._suiviCles[code]; return c ? Object.assign({ 'X-Suivi-Cle': c }, h) : (h || {}); },
   suiviMettreAJour(code, lat, lng) {
     return Api.json('/suivi/' + encodeURIComponent(code), {
-      method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      method: 'PUT', headers: Api._enteteSuivi(code, { 'Content-Type': 'application/json' }),
       body: JSON.stringify({ lat: lat, lng: lng })
     });
   },
   suiviConsulter(code) { return Api.json('/suivi/' + encodeURIComponent(code)); },
-  suiviTerminer(code) { return Api.json('/suivi/' + encodeURIComponent(code), { method: 'DELETE' }); },
+  suiviTerminer(code) { return Api.json('/suivi/' + encodeURIComponent(code), { method: 'DELETE', headers: Api._enteteSuivi(code) }); },
   confirmer(id) { return Api.poster('/signalements/' + id + '/confirmer', {}); },
   infirmer(id) { return Api.poster('/signalements/' + id + '/infirmer', {}); },
   statsRoute() { return Api.json('/signalements/stats'); },
