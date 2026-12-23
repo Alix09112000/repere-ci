@@ -1325,3 +1325,30 @@ test('marché : les noms de métier répétés attendent un zoom proche',async()
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('page de présentation : le récit va jusqu’au bout, la carte d’essai se glisse, le partenaire est gardé',async()=>{
+  const b=await ouvrir({});
+  try{
+    const p=b.page;
+    await p.goto(new URL('decouvrir.html?de=essai',p.url()).href);
+    await p.waitForFunction(()=>typeof __aller==='function'&&document.querySelector('#plan img').naturalWidth>0);
+    const visible=(id)=>p.evaluate((i)=>{const e=document.getElementById(i),c=getComputedStyle(e);return c.visibility!=='hidden'&&+c.opacity>.5;},id);
+    for(const [x,id] of [[0,'t0'],[1.9,'b2'],[3.9,'pin'],[4.7,'carte'],[7.4,'tel'],[9,'route'],[11.2,'t6']]){
+      await p.evaluate((v)=>__aller(v),x);
+      await p.waitForFunction((i)=>{const c=getComputedStyle(document.getElementById(i));return c.visibility!=='hidden'&&+c.opacity>.5;},id);
+      assert.equal(await visible(id),true,id);
+    }
+    // La moto reste à l'écran pendant tout le trajet.
+    for(const x of [8.5,9,9.5,10]){
+      await p.evaluate((v)=>__aller(v),x);await p.waitForTimeout(150);
+      const r=await p.evaluate(()=>{const q=document.getElementById('moto').getBoundingClientRect();return [q.left,q.right,q.top,q.bottom,innerWidth,innerHeight];});
+      assert.ok(r[1]>0&&r[0]<r[4]&&r[3]>0&&r[2]<r[5],'moto hors écran à '+x+' : '+r);
+    }
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    await p.evaluate(()=>document.getElementById('cadre').scrollIntoView({block:'center'}));
+    await p.focus('#cadre');await p.keyboard.press('ArrowLeft');
+    assert.match(await p.textContent('#pos'),/^Cocody, 5\.35877, -3\.99778$/);
+    assert.equal(await p.evaluate(()=>document.querySelector('#essai .bouton').href),'https://reperemaps.com/?de=essai');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
