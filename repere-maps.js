@@ -85,6 +85,8 @@
   function refreshSheetHeight() {
     const height = root.classList.contains('repere-guiding') ? 0 : sheet.getBoundingClientRect().height;
     document.documentElement.style.setProperty('--repere-sheet-h', Math.ceil(height) + 'px');
+    // Panneau réduit : les boutons de la carte se posent juste au-dessus.
+    if (root.classList.contains('sheet-collapsed') && height) root.style.setProperty('--repere-sheet-h', Math.ceil(height) + 'px');
   }
   function setCollapsed(collapsed) {
     root.classList.toggle('sheet-collapsed', collapsed);

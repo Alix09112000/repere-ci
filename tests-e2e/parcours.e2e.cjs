@@ -1170,3 +1170,28 @@ test('carte de nuit : noms clairs, et le lieu ouvert n’est pas dessiné sous l
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('accueil : « Créer mon repère » visible d’emblée, puis « Envoyer mon repère », sans rien cacher',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS});
+  try{
+    const p=b.page;
+    const etat=()=>p.evaluate(()=>{
+      const r=(s)=>document.querySelector(s).getBoundingClientRect(),c=r('#btnCreerAccueil'),f=r('#feuilleBas'),o=r('#app .tabs');
+      const centre=document.elementFromPoint(c.left+c.width/2,c.top+c.height/2);
+      return {touchable:!!centre&&!!centre.closest('#btnCreerAccueil'),dansPanneau:c.bottom<=f.bottom+1&&c.bottom<=o.top+1,
+        commandes:r('#btnSignaler').bottom<=f.top+1,titre:document.getElementById('creerTitre').textContent,
+        banniere:document.getElementById('installBanniere').classList.contains('on')};});
+    await p.waitForFunction(()=>document.getElementById('btnSignaler').getBoundingClientRect().bottom<=document.getElementById('feuilleBas').getBoundingClientRect().top+1);
+    assert.deepEqual(await etat(),{touchable:true,dansPanneau:true,commandes:true,titre:'Créer mon repère',banniere:false});
+    // L'invitation à installer ne doit pas recouvrir le bouton.
+    await p.evaluate(()=>{document.getElementById('installTexte').textContent='Appuyez sur Partager, puis « Sur l’écran d’accueil ».';document.getElementById('installBanniere').classList.add('on');});
+    assert.equal((await etat()).touchable,true);
+    await p.evaluate(()=>document.getElementById('installBanniere').classList.remove('on'));
+    await p.click('#btnCreerAccueil');
+    await p.waitForSelector('#scrPartager.on');
+    await p.evaluate(()=>{S.code='CI-ABI-TEST22';Lieux.ajouter({nom:'Ma boutique',geocode:'CI-ABI-TEST22',phrase:'x',lat:5.32,lng:-4.02});allerA('scrCarte');});
+    assert.equal((await etat()).titre,'Envoyer mon repère');
+    assert.equal(await p.textContent('#creerSous'),'Ma boutique');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

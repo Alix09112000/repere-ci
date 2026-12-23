@@ -722,3 +722,14 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 #mesLieux .item{flex-wrap:wrap}
 #mesLieux .item .grow{flex:1 0 100%;min-width:0}
 #mesLieux .item .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+
+/* v86 — « Créer mon repère » dès l'accueil, même panneau réduit. */
+.repere-creer{display:flex;align-items:center;gap:13px;width:100%;min-height:64px;margin:6px 0 4px;padding:9px 14px 9px 10px;border:0;border-radius:18px;background:var(--rm-accent);color:#fff;font:inherit;text-align:left;cursor:pointer;flex:none}
+.repere-creer-rond{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.17);line-height:0}
+.repere-creer-texte{flex:1;min-width:0;display:block}
+.repere-creer b{display:block;font-size:17px;font-weight:750;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
+.repere-creer small{display:block;font-size:13.5px;line-height:1.35;color:#fff;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.repere-creer>.repere-icone{line-height:0;opacity:.85}
+#scrCarte.sheet-collapsed .feuille-bas{max-height:166px}
+/* L'invitation à installer se pose au-dessus du panneau, sans cacher le bouton. */
+@media (max-width:899px){body:has(#scrCarte.on.sheet-collapsed):not(:has(#trajet.on)) .installBanniere{bottom:calc(var(--repere-sheet-h) + 78px + env(safe-area-inset-bottom))}}
