@@ -1195,3 +1195,49 @@ test('accueil : « Créer mon repère » visible d’emblée, puis « Envoyer mo
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('réseau faible : un fichier manquant relance la page, puis propose de réessayer',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    let pannes=1,essais=0;
+    await p.route('**/repere-api.js*',(r)=>{essais++;return pannes-->0?r.abort():r.continue();});
+    await p.reload({waitUntil:'commit'});
+    // Une panne : la page se relance seule et l'appli démarre.
+    await p.waitForFunction(()=>{try{return !!MonRepere&&!!Api&&!window.REPERE_INCOMPLET;}catch(e){return false;}},null,{timeout:15000});
+    assert.equal(essais,2);
+    await p.waitForFunction(()=>sessionStorage.getItem('repere-recharges')===null); // remis à zéro une fois la page complète
+    // Panne durable : deux relances, pas davantage, puis un message clair.
+    pannes=99;essais=0;
+    await p.reload({waitUntil:'commit'});
+    await p.waitForSelector('#repereSecours',{timeout:15000});
+    assert.equal(essais,3);
+    assert.match(await p.textContent('#repereSecours'),/Connexion trop faible/);
+    pannes=0;
+    await p.click('#repereSecours button');
+    await p.waitForFunction(()=>{try{return !!MonRepere&&!document.getElementById('repereSecours');}catch(e){return false;}},null,{timeout:15000});
+  }finally{await b.fermer();}
+});
+
+test('page partagée : signaler en deux touches, sans courriel ni compte',async()=>{
+  const CODE='CI-ABI-B6Q637',recus=[];
+  const b=await ouvrir({chemin:'lieu.html?c='+CODE,pret:'!!document.getElementById("titre")',api:{
+    ['/geocode/decoder/'+CODE]:{succes:true,geocode:CODE,lat:5.3461,lng:-4.0203,quartier:'Adjamé',ville:'Abidjan'},
+    ['/geocode/'+CODE+'/details']:{succes:true,geocode:CODE,indication:null,photo:null},
+    '/propositions':(req)=>{recus.push(JSON.parse(req.postData()));return {succes:true};}}});
+  try{
+    const p=b.page;
+    await p.click('#signaler');
+    assert.equal(await p.isDisabled('#abusEnvoyer'),true);
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#abus label')].every((x)=>x.getBoundingClientRect().height<=52)),'un motif par ligne');
+    await p.click('#abus label:has-text("Photo ou texte choquant")');
+    await p.click('#abusEnvoyer');
+    await p.waitForFunction(()=>/Merci/.test(document.getElementById('abusEtat').textContent));
+    assert.equal(recus.length,1);
+    assert.equal(recus[0].genre,'abus');assert.equal(recus[0].lieu_ref,CODE);
+    assert.equal(recus[0].description,'Photo ou texte choquant');
+    await p.click('#abusFermer');
+    assert.equal(await p.evaluate(()=>document.getElementById('abus').open),false);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

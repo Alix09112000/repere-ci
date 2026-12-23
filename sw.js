@@ -2,7 +2,7 @@
    Objectif : afficher les mises à jour dès qu'une connexion est disponible,
    et conserver un secours hors ligne pour les seuls fichiers statiques.
    Ni les appels API ni les données personnelles ne sont stockés ici. */
-const CACHE = 'repere-ci-coque-v86';
+const CACHE = 'repere-ci-coque-v87';
 const PREFIXE_CACHE = 'repere-ci-coque-';
 const FICHIERS_COQUE = [
   './',
@@ -95,8 +95,10 @@ self.addEventListener('fetch', (evt) => {
       const reponse = await fetch(evt.request, { cache: 'no-cache' });
       if (reponse.ok) {
         await cache.put(cleCache, reponse.clone()).catch(() => {});
+        return reponse;
       }
-      return reponse;
+      // Serveur en panne passagère : la copie gardée vaut mieux qu'une page cassée.
+      return (await cache.match(cleCache)) || reponse;
     } catch (_) {
       // Mode hors ligne : la coque existante reste accessible.
       const ancienne = await cache.match(cleCache);

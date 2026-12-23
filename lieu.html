@@ -2,6 +2,36 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"/>
+<script>/* Garde-fou : si un fichier du site ne se charge pas (réseau faible), la page
+   se recharge seule, deux fois au plus, puis propose de réessayer. Même texte
+   dans index.html, lieu.html et suivi.html (vérifié par un test). */
+(function(){
+  var CLE='repere-recharges',manque='',fini=false;
+  addEventListener('error',function(e){
+    var t=e.target,u=t&&(t.tagName==='SCRIPT'?t.src:t.tagName==='LINK'&&t.rel==='stylesheet'?t.href:'');
+    if(!fini&&!manque&&u&&u.indexOf(location.origin+'/')===0)window.REPERE_INCOMPLET=manque=u;
+  },true);
+  function lire(){try{return +sessionStorage.getItem(CLE)||0;}catch(e){return 2;}}
+  function ecrire(n){try{n?sessionStorage.setItem(CLE,n):sessionStorage.removeItem(CLE);return true;}catch(e){return false;}}
+  function message(){
+    var d=document.createElement('div');d.id='repereSecours';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Chargement incomplet');
+    d.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#f5f8f9;font-family:system-ui,sans-serif;color:#12343b;text-align:center';
+    d.innerHTML='<div style="max-width:320px"><b style="font-size:20px">Connexion trop faible</b><p style="font-size:16px;line-height:1.5;margin:10px 0 20px">La page ne s’est pas chargée en entier.</p><button type="button" style="font:inherit;font-size:16px;font-weight:650;min-height:48px;padding:0 28px;border:0;border-radius:24px;background:#0b6e4f;color:#fff">Réessayer</button></div>';
+    d.querySelector('button').onclick=function(){ecrire(0);location.reload();};
+    document.body.appendChild(d);
+  }
+  addEventListener('DOMContentLoaded',function(){
+    fini=true;
+    // Mise en ligne en cours : version.js recharge déjà la page de son côté.
+    try{if(sessionStorage.getItem('repere-melange'))return;}catch(e){}
+    var n=lire();
+    if(manque){
+      if(n<2&&ecrire(n+1))setTimeout(function(){location.reload();},n?2000:300);
+      else message();
+    }else ecrire(0);
+  });
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="theme-color" content="#FFFFFF"/>
 <meta name="robots" content="noindex"/>
@@ -13,7 +43,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="icon" href="logo-icon.svg"/>
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css"/>
-<link rel="stylesheet" href="repere.css?v=86"/>
+<link rel="stylesheet" href="repere.css?v=87"/>
 <style>
 /* Page web ouverte depuis WhatsApp par quelqu'un qui ne connaît pas l'appli :
    la porte d'abord, puis les deux boutons, sans rien à installer. */
@@ -38,7 +68,18 @@ html,body{overflow:auto;height:auto;background:#fff}
 .invite h2{margin:0 0 6px;font-size:20px;line-height:1.25;letter-spacing:-.01em}
 .invite p{margin:0 0 16px;font-size:15px;line-height:1.45;color:var(--encre2)}
 .invite a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#D3ECE9;color:var(--vert2);font-weight:700;text-decoration:none}
-.signaler{display:block;margin:22px 20px 0;font-size:13px;color:#7A8B91}
+.signaler{display:inline-flex;align-items:center;min-height:44px;margin:14px 20px 0;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--encre2);text-decoration:underline;cursor:pointer}
+#abus{margin:auto;width:min(420px,calc(100% - 32px));padding:22px;border:0;border-radius:22px;color:var(--encre);box-sizing:border-box}
+#abus::backdrop{background:rgba(10,25,30,.5)}
+#abus h2{margin:0 0 10px;font-size:20px;line-height:1.25}
+#abus label{display:flex;align-items:center;gap:12px;min-height:48px;font-size:16px;cursor:pointer}
+#abus input{width:20px;height:20px;margin:0;accent-color:var(--vert);flex:none}
+#abusEtat{margin:10px 0 0;font-size:15px;line-height:1.4;color:var(--encre2)}
+#abus .fin{display:flex;gap:10px;margin-top:18px}
+#abus .fin button{flex:1;min-height:48px;border:0;border-radius:999px;font:inherit;font-size:16px;font-weight:700;background:var(--doux);color:var(--encre)}
+#abus .fin #abusEnvoyer{background:var(--vert);color:#fff}
+#abus .fin button:disabled{opacity:.5}
+#abus [hidden]{display:none !important}
 .actions{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;gap:10px;max-width:560px;margin:0 auto;padding:12px 20px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--ligne);box-sizing:border-box}
 .actions a{display:flex;align-items:center;justify-content:center;min-height:54px;border-radius:999px;font-size:17px;font-weight:700;text-decoration:none;white-space:nowrap}
 .actions .aller{flex:1;background:var(--vert);color:#fff}
@@ -61,16 +102,27 @@ html,body{overflow:auto;height:auto;background:#fff}
     <p>Créez votre lien en une minute. Plus besoin d’expliquer le chemin au téléphone.</p>
     <a id="btnApp" href="./?creer=repere">Créer mon repère</a>
   </section>
-  <a class="signaler" id="signaler" href="#" hidden>Signaler un problème avec cette page</a>
+  <button type="button" class="signaler" id="signaler" hidden>Signaler cette page</button>
 </main>
+<dialog id="abus" aria-labelledby="abusTitre">
+  <h2 id="abusTitre">Quel est le problème ?</h2>
+  <div id="abusChoix">
+    <label><input type="radio" name="motif" value="Photo ou texte choquant"/>Photo ou texte choquant</label>
+    <label><input type="radio" name="motif" value="Montre une personne ou une information privée"/>Atteinte à la vie privée</label>
+    <label><input type="radio" name="motif" value="Arnaque ou faux lieu"/>Arnaque ou faux lieu</label>
+    <label><input type="radio" name="motif" value="Le point est au mauvais endroit"/>Mauvais emplacement</label>
+  </div>
+  <p id="abusEtat" role="status" hidden></p>
+  <div class="fin"><button type="button" id="abusFermer">Annuler</button><button type="button" id="abusEnvoyer" disabled>Envoyer</button></div>
+</dialog>
 <div class="actions" id="actions" hidden>
   <a class="aller" id="btnItineraire" href="#">Y aller</a>
   <a class="google" id="btnGoogle" href="#" target="_blank" rel="noopener">Google Maps</a>
 </div>
 
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="repere-horsligne.js?v=86"></script>
-<script src="repere-api.js?v=86"></script>
+<script src="repere-horsligne.js?v=87"></script>
+<script src="repere-api.js?v=87"></script>
 <script>
 /* Le code voyage dans l'URL et se décode côté serveur sans clé : il porte déjà
    sa position. La page ne dit ni à qui il appartient, ni aucun numéro. Tout ce
@@ -93,6 +145,47 @@ function dessinerCarte(d) {
     p.innerHTML = '<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><path d="M12 1.8c-4.4 0-7.9 3.4-7.9 7.8 0 5.6 7.9 12.9 7.9 12.9s7.9-7.3 7.9-12.9c0-4.4-3.5-7.8-7.9-7.8z" fill="currentColor"/><circle cx="12" cy="9.5" r="3.2" fill="#fff"/></svg>';
     new maplibregl.Marker({ element: p, anchor: 'bottom' }).setLngLat([d.lng, d.lat]).addTo(carte);
   } catch (e) { $('lieuMap').hidden = true; $('credit').hidden = true; }
+}
+
+/* Signaler la page : un motif, un envoi. Rien n'est masqué automatiquement,
+   sinon une personne malveillante pourrait effacer la photo d'une autre. */
+function preparerSignalement(d) {
+  const boite = $('abus'), envoyer = $('abusEnvoyer'), etat = $('abusEtat');
+  const choix = () => boite.querySelector('input[name="motif"]:checked');
+  const dire = (t) => { etat.textContent = t; etat.hidden = !t; };
+  $('signaler').hidden = typeof boite.showModal !== 'function';
+  $('signaler').onclick = () => {
+    boite.querySelectorAll('input').forEach((i) => { i.checked = false; });
+    $('abusChoix').hidden = envoyer.hidden = false; envoyer.disabled = true;
+    $('abusFermer').textContent = 'Annuler'; dire('');
+    boite.showModal();
+  };
+  boite.onchange = () => { envoyer.disabled = !choix(); };
+  $('abusFermer').onclick = () => boite.close();
+  envoyer.onclick = async () => {
+    const m = choix(); if (!m) return;
+    envoyer.disabled = true; dire('Envoi…');
+    try {
+      await Api.poster('/propositions', { genre: 'abus', lat: d.lat, lng: d.lng, lieu_ref: code.toUpperCase(),
+        description: m.value, appareil: appareilSignalement(), consentement: true });
+      $('abusChoix').hidden = envoyer.hidden = true;
+      $('abusFermer').textContent = 'Fermer';
+      dire('Merci. Nous allons vérifier cette page.');
+    } catch (e) {
+      envoyer.disabled = false;
+      dire(navigator.onLine === false ? 'Pas de connexion Internet.' : e.message || 'L’envoi a échoué. Réessayez.');
+    }
+  };
+}
+// Identifiant au hasard, sans lien avec la personne : il limite seulement les envois en masse.
+function appareilSignalement() {
+  let a = null;
+  try { a = localStorage.getItem('repere-signalement'); } catch (e) { /* navigation privée */ }
+  if (!a || a.length < 16) {
+    a = 's-' + Array.from(crypto.getRandomValues(new Uint8Array(12)), (o) => o.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('repere-signalement', a); } catch (e) { /* navigation privée */ }
+  }
+  return a;
 }
 
 async function charger() {
@@ -119,8 +212,7 @@ async function charger() {
   $('btnItineraire').href = './?vers=' + encodeURIComponent(point + ',' + (nom || zone || 'Lieu partagé'));
   $('btnGoogle').href = 'https://www.google.com/maps/dir/?api=1&destination=' + point;
   $('actions').hidden = false;
-  $('signaler').href = 'mailto:contact@reperemaps.com?subject=' + encodeURIComponent('Problème avec le repère ' + code.toUpperCase());
-  $('signaler').hidden = false;
+  preparerSignalement(d);
   dessinerCarte(d);
 
   // Détail et photo laissés par la personne ; facultatifs.

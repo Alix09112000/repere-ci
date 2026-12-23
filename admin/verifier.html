@@ -186,7 +186,7 @@ function afficher(props) {
     const c = el('article', 'carte prop');
     c.id = 'p' + p.id;
     c.appendChild(el('span', 'genre', p.libelle));
-    c.appendChild(el('h2', '', p.nom || '(sans nom)'));
+    c.appendChild(el('h2', '', p.nom || (p.genre === 'abus' ? p.description : '(sans nom)')));
     const infos = [];
     if (p.categorie) infos.push('Catégorie : ' + (CATEGORIES[p.categorie] || p.categorie));
     if (p.lieu_ref) infos.push('Lieu concerné : ' + p.lieu_ref.replace(/^lieu:/, ''));
@@ -195,8 +195,14 @@ function afficher(props) {
     if (p.decide_le) infos.push('Décidée le ' + date(p.decide_le) + (p.motif ? ' — motif : ' + p.motif : ''));
     const meta = el('p', 'meta'); meta.textContent = infos.join('\n'); meta.style.whiteSpace = 'pre-line';
     c.appendChild(meta);
-    if (p.description) c.appendChild(el('p', 'desc', p.description));
+    if (p.description && p.genre !== 'abus') c.appendChild(el('p', 'desc', p.description));
     const actions = el('div', 'actions');
+    if (p.genre === 'abus' && p.lieu_ref) {
+      const lien = el('a', '', 'Voir la page signalée');
+      lien.href = '../lieu.html?c=' + encodeURIComponent(p.lieu_ref);
+      lien.target = '_blank'; lien.rel = 'noopener noreferrer'; lien.style.marginRight = '12px';
+      actions.append(lien);
+    }
     const voir = el('a', '', 'Voir sur la carte');
     voir.href = '#';
     voir.addEventListener('click', (e) => { e.preventDefault(); carte.setView([p.lat, p.lng], 18); m.openTooltip();
@@ -208,7 +214,7 @@ function afficher(props) {
     voir.style.marginRight = '12px';
     actions.append(voir, sat);
     if (p.statut === 'en_attente') {
-      const ok = el('button', 'bouton principal', p.genre === 'ajout' ? 'Accepter et publier' : 'Accepter');
+      const ok = el('button', 'bouton principal', p.genre === 'ajout' ? 'Accepter et publier' : p.genre === 'abus' ? 'Masquer photo et texte' : 'Accepter');
       ok.type = 'button';
       const non = el('button', 'bouton refuser', 'Refuser');
       non.type = 'button';
@@ -243,7 +249,7 @@ async function decider(p, choix, motif, boutons) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ statut: choix, motif })
     });
-    toast(choix === 'acceptee' ? (d.publie ? 'Acceptée et publiée sur la carte.' : 'Acceptée.') : 'Refusée.');
+    toast(choix === 'acceptee' ? (d.publie ? 'Acceptée et publiée sur la carte.' : d.masque ? 'Photo et texte masqués.' : 'Acceptée.') : 'Refusée.');
     const c = $('p' + p.id); if (c) c.remove();
     if (marqueurs[p.id]) couche.removeLayer(marqueurs[p.id]);
     const n = $('liste').querySelectorAll('.prop').length;

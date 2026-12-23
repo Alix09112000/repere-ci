@@ -2,13 +2,43 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"/>
+<script>/* Garde-fou : si un fichier du site ne se charge pas (réseau faible), la page
+   se recharge seule, deux fois au plus, puis propose de réessayer. Même texte
+   dans index.html, lieu.html et suivi.html (vérifié par un test). */
+(function(){
+  var CLE='repere-recharges',manque='',fini=false;
+  addEventListener('error',function(e){
+    var t=e.target,u=t&&(t.tagName==='SCRIPT'?t.src:t.tagName==='LINK'&&t.rel==='stylesheet'?t.href:'');
+    if(!fini&&!manque&&u&&u.indexOf(location.origin+'/')===0)window.REPERE_INCOMPLET=manque=u;
+  },true);
+  function lire(){try{return +sessionStorage.getItem(CLE)||0;}catch(e){return 2;}}
+  function ecrire(n){try{n?sessionStorage.setItem(CLE,n):sessionStorage.removeItem(CLE);return true;}catch(e){return false;}}
+  function message(){
+    var d=document.createElement('div');d.id='repereSecours';d.setAttribute('role','alertdialog');d.setAttribute('aria-label','Chargement incomplet');
+    d.style.cssText='position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:#f5f8f9;font-family:system-ui,sans-serif;color:#12343b;text-align:center';
+    d.innerHTML='<div style="max-width:320px"><b style="font-size:20px">Connexion trop faible</b><p style="font-size:16px;line-height:1.5;margin:10px 0 20px">La page ne s’est pas chargée en entier.</p><button type="button" style="font:inherit;font-size:16px;font-weight:650;min-height:48px;padding:0 28px;border:0;border-radius:24px;background:#0b6e4f;color:#fff">Réessayer</button></div>';
+    d.querySelector('button').onclick=function(){ecrire(0);location.reload();};
+    document.body.appendChild(d);
+  }
+  addEventListener('DOMContentLoaded',function(){
+    fini=true;
+    // Mise en ligne en cours : version.js recharge déjà la page de son côté.
+    try{if(sessionStorage.getItem('repere-melange'))return;}catch(e){}
+    var n=lire();
+    if(manque){
+      if(n<2&&ecrire(n+1))setTimeout(function(){location.reload();},n?2000:300);
+      else message();
+    }else ecrire(0);
+  });
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
 <meta name="theme-color" content="#F5F8F9"/>
 <meta name="description" content="Suivez un trajet en direct sur RepèreMaps."/>
 <title>Trajet en direct — RepèreMaps</title>
 <link rel="icon" href="logo-icon.svg"/>
 <link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=86"/>
+<link rel="stylesheet" href="repere.css?v=87"/>
 <style>
 /* Page web, pas écran de l'application : elle défile normalement, sans
    onglets ni inscription — exactement comme lieu.html. */
@@ -54,7 +84,7 @@ html,body{overflow:auto;height:auto}
 </div>
 
 <script src="vendor/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
-<script src="repere-api.js?v=86"></script>
+<script src="repere-api.js?v=87"></script>
 <script>
 const params = new URLSearchParams(location.search);
 const code = (params.get('c') || '').trim().toUpperCase();
