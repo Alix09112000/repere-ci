@@ -59,6 +59,7 @@ button{font:inherit;cursor:pointer}
 <header>
   <img src="../logo-icon.svg" alt="" width="28" height="28"/>
   <h1>Administration</h1>
+  <a class="bouton second" style="text-decoration:none" href="tableau.html">Tableau</a>
   <button type="button" class="bouton second" id="deconnexion" hidden>Fermer la session</button>
 </header>
 <main>
@@ -136,7 +137,7 @@ async function chargerErreurs() {
     const d = await appel('/erreurs?limite=200');
     const errs = d.erreurs || [];
     liste.replaceChildren();
-    if (!errs.length) { liste.appendChild(el('p', 'vide', 'Aucune erreur signalée. 🎉')); return; }
+    if (!errs.length) { liste.appendChild(el('p', 'vide', 'Aucune erreur signalée.')); return; }
     errs.forEach((e) => {
       const c = el('article', 'carte prop');
       c.appendChild(el('span', 'genre', e.nombre + ' fois · ' + (e.navigateur || 'navigateur inconnu') + ' · v' + (e.version || '?')));
