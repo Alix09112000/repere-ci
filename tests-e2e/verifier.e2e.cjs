@@ -66,3 +66,22 @@ test('vérification : onglet des erreurs de l’appli',async()=>{
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('administration : visites du jour par lien et repères par quartier, sans porte ni code',async()=>{
+  const g=(quartier,created_at)=>({geocode:null,telephone:null,quartier,created_at,lat:5.35,lng:-4.02});
+  const b=await ouvrir({chemin:'admin/verifier.html',pret:()=>typeof L!=='undefined'&&document.getElementById('cle'),api:{
+    '/propositions':{propositions:[]},
+    '/mesure':{jours:1,origines:{direct:{visite:66,nouveau:63,repere:2},whatsapp:{repere:1},linkedin:{visite:3,nouveau:3}}},
+    '/geocodes':{geocodes:[g('Adjamé','2026-12-23'),g('Adjamé','2026-12-23'),g('Zone 4','2026-12-23')]}}});
+  try{
+    const p=b.page;
+    await p.fill('#cle','x');await p.click('#entrer');
+    await p.click('.onglets button[data-statut="chiffres"]');
+    await p.waitForSelector('.nombres');
+    assert.deepEqual(await p.$$eval('.nombres b',(x)=>x.map((e)=>e.textContent)),['69','66','3']);
+    assert.match(await p.textContent('#liste'),/Lien normal662LinkedIn30WhatsApp01/);
+    assert.match(await p.textContent('#liste'),/Adjamé23 décembre2Zone 423 décembre1/);
+    await p.screenshot({path:'/tmp/adm.png'});
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
