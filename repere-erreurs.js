@@ -50,9 +50,16 @@
   window.addEventListener('error', (e) => {
     // Erreur de chargement d'une ressource (image, script) : pas un plantage.
     if (!(e instanceof ErrorEvent)) return;
+    // Fichier manquant : tout le reste échoue en cascade. Une seule ligne suffit (plus bas).
+    if (window.REPERE_INCOMPLET) return;
     const err = e.error;
     envoyer({ message: e.message || (err && err.message), source: e.filename, ligne: e.lineno,
       colonne: e.colno, pile: err && err.stack });
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const f = window.REPERE_INCOMPLET;
+    if (f) envoyer({ message: 'Fichier non chargé : ' + String(f).split('?')[0].split('/').pop(), source: f });
   });
 
   window.addEventListener('unhandledrejection', (e) => {

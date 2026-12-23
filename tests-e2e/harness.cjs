@@ -152,8 +152,11 @@ async function ouvrir(options={}){
   const moteur=options.moteur||process.env.MOTEUR;
   await page.goto(base+'/'+chemin+(moteur?(chemin.includes('?')?'&':'?')+'moteur='+moteur:''));
   // options.pret : autre page que l'appli (ex. admin), avec sa propre condition.
-  if(options.pret) await page.waitForFunction(options.pret);
-  else await page.waitForFunction(()=>typeof L!=='undefined'&&document.querySelector('#map .leaflet-pane, #map canvas.maplibregl-canvas'));
+  // En cas d'échec ici, le navigateur est fermé : sinon toute la suite resterait bloquée.
+  try{
+    if(options.pret) await page.waitForFunction(options.pret);
+    else await page.waitForFunction(()=>typeof L!=='undefined'&&document.querySelector('#map .leaflet-pane, #map canvas.maplibregl-canvas'));
+  }catch(e){await navigateur.close();srv.close();throw e;}
   return {page,appels,erreurs,exterieurs,async fermer(){await navigateur.close();srv.close();}};
 }
 
