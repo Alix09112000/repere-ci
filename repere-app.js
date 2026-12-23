@@ -646,9 +646,10 @@ function listeRepereAutour(lieux, message, horsZone) {
   const centre = map.getCenter();
   const proches = ReperePoi.selectionner(lieux,
     l => map.distance(centre, L.latLng(Number(l.lat), Number(l.lng))), 8);
-  nombre.textContent = lieux.length + ' lieu' + (lieux.length > 1 ? 'x' : '');
+  // Le serveur rend au plus 200 lieux, les plus proches : ce n'est pas le total du quartier.
+  nombre.textContent = lieux.length >= 200 ? 'les 200 plus proches' : lieux.length + ' lieu' + (lieux.length > 1 ? 'x' : '');
   const sous = $('repereSheetSousTitre');
-  if (sous) sous.textContent = lieux.length + (lieux.length > 1 ? ' lieux utiles' : ' lieu utile') + ' autour du centre de la carte';
+  if (sous) sous.textContent = lieux.length >= 200 ? 'Les 200 lieux les plus proches du centre de la carte' : lieux.length + (lieux.length > 1 ? ' lieux utiles' : ' lieu utile') + ' autour du centre de la carte';
   for (const entree of proches) {
     const l = entree.lieu, p = ReperePoi.profil(l);
     const bouton = document.createElement('button');
