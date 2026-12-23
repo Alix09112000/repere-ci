@@ -760,10 +760,11 @@ function coordonneesLieu(l) {
 let epingleLieu = null;
 new MutationObserver(() => {
   if (feuille.classList.contains('on') && feuille.classList.contains('lieu')) return;
-  if (epingleLieu) { map.removeLayer(epingleLieu); epingleLieu = null; }
+  if (epingleLieu) { map.removeLayer(epingleLieu); epingleLieu = null; if (lieuxGL) coucheLieux.cacher(null); }
 }).observe(feuille, { attributes: true, attributeFilter: ['class'] });
 function montrerLieu(coord, zoomMin, dejaVisible) {
   if (epingleLieu) map.removeLayer(epingleLieu);
+  if (lieuxGL) coucheLieux.cacher(coord);
   epingleLieu = L.marker([coord.lat, coord.lng], { interactive: false, keyboard: false, zIndexOffset: 900,
     icon: L.divIcon({ className: 'repere-epingle-lieu', iconSize: [40, 40], iconAnchor: [20, 38], html: Icones.svg('map-pin', 40) }) }).addTo(map);
   const z = Math.max(map.getZoom(), zoomMin);
@@ -3371,36 +3372,67 @@ $('btnEffacer').addEventListener('click', () => {
 (function () {
   const deja_installee = window.matchMedia('(display-mode: standalone)').matches ||
     window.navigator.standalone === true;
-  if (deja_installee || Store.lire('installIgnoree', false)) return;
+  if (deja_installee || window.Capacitor) return;
 
+  const ua = navigator.userAgent;
+  const iOS = /iphone|ipad|ipod/i.test(ua) && !window.MSStream;
+  const android = /android/i.test(ua);
+  /* WhatsApp, Facebook, Instagram, TikTok… ouvrent les liens dans leur propre
+     fenêtre, qui ne sait pas installer une application web. */
+  const dansUneAppli = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|musical_ly|TikTok|BytedanceWebview|Snapchat|Line\/|; wv\)/i.test(ua);
   const banniere = $('installBanniere');
+  const ignoree = () => Store.lire('installIgnoree', false);
   const fermer = () => { banniere.classList.remove('on'); Store.ecrire('installIgnoree', true); };
   $('btnFermerInstall').addEventListener('click', fermer);
 
   let invite = null;
+  const consigne = () => {
+    if (dansUneAppli) return iOS ? 'Ouvrez d’abord cette page dans Safari.' : 'Ouvrez d’abord cette page dans Chrome.';
+    if (iOS) return 'Appuyez sur Partager, puis « Sur l’écran d’accueil ».';
+    if (/Firefox/i.test(ua)) return 'Ouvrez le menu de Firefox, puis « Installer » ou « Ajouter à l’écran d’accueil ».';
+    if (/SamsungBrowser/i.test(ua)) return 'Ouvrez le menu, puis « Ajouter la page à », puis « Écran d’accueil ».';
+    return 'Ouvrez le menu du navigateur, puis « Installer » ou « Ajouter à l’écran d’accueil ».';
+  };
+  const installer = async () => {
+    if (invite) {
+      const i = invite;
+      invite = null;
+      i.prompt();
+      await i.userChoice;
+      banniere.classList.remove('on');
+      return;
+    }
+    if (dansUneAppli && android) {
+      // Rouvre la même page dans Chrome ; sans Chrome, dans le navigateur habituel.
+      const url = location.host + location.pathname;
+      location.href = 'intent://' + url + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+        encodeURIComponent('https://' + url) + ';end';
+      return;
+    }
+    montrerConsigne();
+  };
+  const montrerConsigne = () => {
+    $('installTexte').textContent = consigne();
+    $('btnInstaller').textContent = 'Ouvrir Chrome';
+    $('btnInstaller').style.display = dansUneAppli && android ? '' : 'none';
+    banniere.classList.add('on');
+  };
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     invite = e;
-    banniere.classList.add('on');
+    $('installTexte').textContent = 'Ouverture plus rapide, icône sur votre écran d’accueil.';
+    $('btnInstaller').textContent = 'Installer';
+    $('btnInstaller').style.display = '';
+    if (!ignoree()) banniere.classList.add('on');
   });
-  $('btnInstaller').addEventListener('click', async () => {
-    if (!invite) return fermer();
-    invite.prompt();
-    await invite.userChoice;
-    invite = null;
-    banniere.classList.remove('on');
-  });
-  window.addEventListener('appinstalled', fermer);
+  $('btnInstaller').addEventListener('click', installer);
+  // Toujours accessible dans Profil, même après avoir fermé le bandeau.
+  $('pInstaller').hidden = false;
+  $('pInstaller').addEventListener('click', installer);
+  window.addEventListener('appinstalled', () => { fermer(); $('pInstaller').hidden = true; });
 
-  /* Safari iOS ne propose jamais l'installation elle-même : la seule porte
-     d'entrée est Partager → Sur l'écran d'accueil, qu'il faut expliquer. */
-  const iOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
-  if (iOS) {
-    $('installTexte').textContent =
-      'Appuyez sur Partager, puis « Sur l’écran d’accueil ».';
-    $('btnInstaller').style.display = 'none';
-    setTimeout(() => banniere.classList.add('on'), 2000);
-  }
+  // Sans invitation automatique (iPhone, Firefox, appli de messagerie), on explique.
+  if ((iOS || android) && !ignoree()) setTimeout(() => { if (!invite && !ignoree()) montrerConsigne(); }, 4000);
 })();
 
 /* ═══ DÉMARRAGE ═══ */

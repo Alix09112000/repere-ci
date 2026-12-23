@@ -88,11 +88,17 @@
     // échec effaçait les pictogrammes de tout le quartier : on la simplifie.
     .replace(/[^\u0000-\u024F]/g, (c) => c.normalize('NFKD').replace(/[^\u0000-\u024F]/g, '')).trim();
 
+  const cleLieu = (lat, lng) => Number(lat).toFixed(5) + ',' + Number(lng).toFixed(5);
+  /* Types que nos lieux montrent déjà : le fond de carte ne les répète pas. */
+  const DOUBLES = ['university', 'school', 'post_office', 'townhall', 'restaurant', 'fast_food', 'cafe', 'bar',
+    'supermarket', 'convenience', 'books', 'beauty', 'electronics', 'clothes'];
+
   class CoucheLieuxGL {
     constructor(options) {
       this.options = Object.assign({ surClic: null }, options);
       this._lieux = [];
       this._donnees = { type: 'FeatureCollection', features: [] };
+      this._cache = null;
       this._carte = null;
       this._monter = this._monter.bind(this);
       this._clicLieu = this._clicLieu.bind(this);
@@ -158,7 +164,7 @@
             type: 'Feature',
             geometry: { type: 'Point', coordinates: [Number(l.lng), Number(l.lat)] },
             properties: {
-              i, image: nomImage, couleur: p.couleur || '#087F68',
+              i, cle: cleLieu(l.lat, l.lng), image: nomImage, couleur: p.couleur || '#087F68',
               nom: simple(l.nom).slice(0, 60),
               rang: o.priorite ? Number(o.priorite(l, i)) || i : i
             }
@@ -175,7 +181,28 @@
       if (pts) pts.setData(this._donnees);
       if (s) s.setData(this._donnees);
       else if (this._g) this._monter();
+      this._sansDoubles();
       return this;
+    }
+
+    /* Le lieu ouvert porte l'épingle rouge : son pictogramme s'efface dessous. */
+    cacher(coord) {
+      this._cache = coord ? cleLieu(coord.lat, coord.lng) : null;
+      this._filtrer();
+    }
+    _filtrer() {
+      const g = this._g;
+      if (!g) return;
+      const f = this._cache ? ['!=', ['get', 'cle'], this._cache] : null;
+      try { COUCHES.forEach((id) => { if (g.getLayer(id)) g.setFilter(id, f); }); } catch (e) { /* style en cours */ }
+    }
+    _sansDoubles() {
+      const g = this._g;
+      try {
+        if (!g || !g.getLayer('pois')) return;
+        const v = this._lieux.length ? ['case', ['in', ['get', 'kind'], ['literal', DOUBLES]], 0, 1] : 1;
+        ['icon-opacity', 'text-opacity'].forEach((k) => g.setPaintProperty('pois', k, v));
+      } catch (e) { /* style en cours */ }
     }
 
     _imageManquante(e) {
@@ -218,9 +245,14 @@
               'text-justify': 'auto', 'text-optional': false,
               'symbol-sort-key': ['get', 'rang']
             },
-            paint: { 'text-color': '#16352e', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 }
+            // De nuit, texte clair et contour sombre, comme les rues.
+            paint: document.documentElement.classList.contains('repere-nuit')
+              ? { 'text-color': '#E3EAF2', 'text-halo-color': '#1B2735', 'text-halo-width': 1.4 }
+              : { 'text-color': '#16352e', 'text-halo-color': '#ffffff', 'text-halo-width': 1.6 }
           });
         }
+        this._filtrer();
+        this._sansDoubles();
       } catch (e) { /* style pas encore prêt : style.load rappellera */ }
     }
 

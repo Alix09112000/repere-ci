@@ -2,7 +2,7 @@
    Objectif : afficher les mises à jour dès qu'une connexion est disponible,
    et conserver un secours hors ligne pour les seuls fichiers statiques.
    Ni les appels API ni les données personnelles ne sont stockés ici. */
-const CACHE = 'repere-ci-coque-v83';
+const CACHE = 'repere-ci-coque-v84';
 const PREFIXE_CACHE = 'repere-ci-coque-';
 const FICHIERS_COQUE = [
   './',
@@ -54,6 +54,9 @@ const FICHIERS_COQUE = [
   './manifest.json',
   './logo-icon.svg',
   './logo-icon-maskable.svg',
+  './icone-180.png',
+  './icone-192.png',
+  './icone-512.png',
 ];
 const CHEMINS_COQUE = new Set(
   FICHIERS_COQUE.map((fichier) => new URL(fichier, self.registration.scope).pathname)
