@@ -75,6 +75,7 @@ function allerA(id) {
   });
   if (id === 'scrCarte') setTimeout(() => map.invalidateSize(), 60);
   if (id === 'scrPartager' && typeof MonRepere !== 'undefined') MonRepere.ouvrir();
+  if (id === 'scrCarte' && typeof MonRepere !== 'undefined') MonRepere.majAccueil();
   if (id === 'scrLieux') majLieux();
   if (id === 'scrRoute') { majAlertes(); chargerStatsRoute(); }
   if (id === 'scrProfil') majProfil();

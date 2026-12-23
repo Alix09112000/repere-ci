@@ -720,6 +720,9 @@ html.repere-nuit .repere-lieu-action[aria-pressed="true"]{background:#12403D}
 html.repere-nuit .repere-lieu-action[aria-pressed="true"] svg{fill:currentColor}
 html.repere-nuit .repere-lieu-code{border:0;border-top:1px solid var(--rm-line-l);background:none;color:var(--rm-ink-2-t)}
 html.repere-nuit .repere-lieu-code b{color:var(--rm-ink-t)}
+html.repere-nuit .repere-creer{border:0;background:var(--rm-accent-f);color:#fff}
+html.repere-nuit .repere-creer-rond{background:rgba(255,255,255,.17)}
+html.repere-nuit .repere-creer small{color:#fff}
 /* Retouches à la main pour la nuit (recopiées à la fin de repere-sombre.css). */
 /* Ce qui flotte sur la carte se détache du fond bleu nuit. */
 html.repere-nuit #scrCarte .chercher,html.repere-nuit #scrCarte .filtres .chip:not(.acc){background:#2A3642;border:1px solid #3F4C59}

@@ -192,6 +192,14 @@ const MonRepere = (() => {
       allerA('scrPartager');
     }
   }
+  /* Sur l'accueil : créer, ou renvoyer le repère déjà créé sur ce téléphone. */
+  function majAccueil() {
+    const l = S.code && lieu(S.code);
+    $('creerTitre').textContent = l ? 'Envoyer mon repère' : 'Créer mon repère';
+    $('creerSous').textContent = l ? (l.nom || 'Chez moi') : 'Un lien qui mène à votre porte';
+  }
+  $('btnCreerAccueil').addEventListener('click', () => allerA('scrPartager'));
   brancher();
-  return Object.freeze({ ouvrir, voir(l) { courant = l; afficherPret(); allerA('scrPartager'); } });
+  majAccueil();
+  return Object.freeze({ majAccueil, ouvrir, voir(l) { courant = l; afficherPret(); allerA('scrPartager'); } });
 })();
