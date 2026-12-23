@@ -1219,6 +1219,22 @@ test('réseau faible : un fichier manquant relance la page, puis propose de rée
   }finally{await b.fermer();}
 });
 
+test('chargement normal : aucune relance ; feuille de style absente : une relance',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;let pages=0,pannes=0;
+    await p.route('**/index.html*',(r)=>{pages++;return r.continue();});
+    await p.route('**/repere.css*',(r)=>pannes-->0?r.abort():r.continue());
+    await p.reload();await p.waitForTimeout(1500);
+    assert.equal(pages,1);
+    assert.equal(await p.evaluate(()=>window.REPERE_INCOMPLET||null),null);
+    pages=0;pannes=1;
+    await p.reload({waitUntil:'commit'});
+    await p.waitForFunction(()=>{try{return !!MonRepere&&!window.REPERE_INCOMPLET&&document.readyState==='complete'&&sessionStorage.getItem('repere-recharges')===null;}catch(e){return false;}},null,{timeout:15000});
+    assert.equal(pages,2);
+  }finally{await b.fermer();}
+});
+
 test('page partagée : signaler en deux touches, sans courriel ni compte',async()=>{
   const CODE='CI-ABI-B6Q637',recus=[];
   const b=await ouvrir({chemin:'lieu.html?c='+CODE,pret:'!!document.getElementById("titre")',api:{

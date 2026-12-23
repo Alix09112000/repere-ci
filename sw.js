@@ -33,6 +33,8 @@ const FICHIERS_COQUE = [
   './vendor/leaflet@1.9.4/dist/leaflet.js',
   './vendor/leaflet.markercluster@1.5.3/dist/MarkerCluster.css',
   './vendor/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js',
+  './vendor/polices/plus-jakarta-sans-latin-wght-normal.woff2',
+  './vendor/polices/jetbrains-mono-latin-wght-normal.woff2',
   './vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css',
   './vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js',
   './vendor/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js',

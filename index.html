@@ -7,10 +7,12 @@
    se recharge seule, deux fois au plus, puis propose de réessayer. Même texte
    dans index.html, lieu.html et suivi.html (vérifié par un test). */
 (function(){
-  var CLE='repere-recharges',manque='',fini=false;
+  var CLE='repere-recharges',manque='',styles=[],fini=false;
   addEventListener('error',function(e){
-    var t=e.target,u=t&&(t.tagName==='SCRIPT'?t.src:t.tagName==='LINK'&&t.rel==='stylesheet'?t.href:'');
-    if(!fini&&!manque&&u&&u.indexOf(location.origin+'/')===0)window.REPERE_INCOMPLET=manque=u;
+    var t=e.target,css=t&&t.tagName==='LINK'&&t.rel==='stylesheet',u=t&&(css?t.href:t.tagName==='SCRIPT'?t.src:'');
+    if(fini||!u||u.indexOf(location.origin+'/')!==0)return;
+    if(css)styles.push(t);else manque=manque||u;
+    if(manque)window.REPERE_INCOMPLET=manque;
   },true);
   function lire(){try{return +sessionStorage.getItem(CLE)||0;}catch(e){return 2;}}
   function ecrire(n){try{n?sessionStorage.setItem(CLE,n):sessionStorage.removeItem(CLE);return true;}catch(e){return false;}}
@@ -23,6 +25,11 @@
   }
   addEventListener('DOMContentLoaded',function(){
     fini=true;
+    // Safari signale aussi une feuille bien chargée dont une police extérieure échoue : on vérifie.
+    styles.forEach(function(l){
+      var ok=false;try{ok=l.sheet.cssRules.length>0;}catch(e){}
+      if(!ok)window.REPERE_INCOMPLET=manque=manque||l.href;
+    });
     // Mise en ligne en cours : version.js recharge déjà la page de son côté.
     try{if(sessionStorage.getItem('repere-melange'))return;}catch(e){}
     var n=lire();
