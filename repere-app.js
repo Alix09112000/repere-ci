@@ -3184,8 +3184,18 @@ function note(parent, texte) {
 function feuilleInscription() {
   const c = ouvrirFeuille('Créer mon compte');
   const nom = champ(c, 'Nom', 'Ton nom');
-  const tel = champ(c, 'Téléphone', '+225 07 00 00 00 00');
-  tel.type = 'tel';
+  const tel = champ(c, 'Téléphone', 'Votre numéro');
+  tel.type = 'tel'; tel.autocomplete = 'tel'; tel.setAttribute('aria-label', 'Numéro de téléphone');
+  const pays = document.createElement('select');
+  pays.className = 'fld repere-indicatif'; pays.setAttribute('aria-label', 'Pays du numéro');
+  Telephone.PAYS.forEach(([nomPays, ind]) => pays.add(new Option('+' + ind + ' ' + nomPays, ind)));
+  pays.add(new Option('Autre pays', ''));
+  pays.value = Telephone.indicatifProbable();
+  const indice = () => { tel.placeholder = pays.value ? 'Votre numéro' : '+ indicatif et numéro'; };
+  pays.addEventListener('change', indice); indice();
+  const ligneTel = document.createElement('div');
+  ligneTel.className = 'repere-tel';
+  tel.before(ligneTel); ligneTel.append(pays, tel);
   const email = champ(c, 'Email', 'vous@exemple.com');
   email.type = 'email'; email.autocomplete = 'email';
   const mdp = champ(c, 'Mot de passe', '10 caractères minimum');
@@ -3215,10 +3225,12 @@ function feuilleInscription() {
   const env = bouton(c, 'Recevoir mon code');
   env.addEventListener('click', async () => {
     if (!nom.value.trim() || !tel.value.trim() || !email.value.trim()) return toast('Nom, téléphone et email sont requis.');
+    const numero = Telephone.normaliser(pays.value, tel.value);
+    if (!numero) { tel.focus(); return toast('Vérifiez le pays et le nombre de chiffres du numéro.'); }
     if (!MotDePasse.valide(mdp.value)) return toast('Le mot de passe ne remplit pas toutes les règles.');
     env.disabled = true;
     try {
-      const d = await Api.inscription({ nom: nom.value.trim(), telephone: tel.value.trim(),
+      const d = await Api.inscription({ nom: nom.value.trim(), telephone: numero,
                                         email: email.value.trim(), mot_de_passe: mdp.value });
       feuilleCode(d.email, d.envoye === false ? d.message : '');
     } catch (e) { toast(String(e.message || e)); }

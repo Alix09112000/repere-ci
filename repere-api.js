@@ -445,6 +445,46 @@ const Compte = {
 };
 
 /* Robustesse d'un mot de passe : mêmes règles que citoyens.py. */
+/* Numéro de téléphone international. [pays, indicatif, chiffres possibles, 0 local à retirer].
+   Le serveur refait la même vérification (citoyens.py). */
+const Telephone = {
+  PAYS: [
+    ['Côte d’Ivoire', '225', [10]], ['Bénin', '229', [8, 10]], ['Burkina Faso', '226', [8]], ['Cap-Vert', '238', [7]],
+    ['Gambie', '220', [7]], ['Ghana', '233', [9], 1], ['Guinée', '224', [9]], ['Guinée-Bissau', '245', [9]],
+    ['Liberia', '231', [7, 8, 9], 1], ['Mali', '223', [8]], ['Mauritanie', '222', [8]], ['Niger', '227', [8]],
+    ['Nigeria', '234', [8, 10], 1], ['Sénégal', '221', [9]], ['Sierra Leone', '232', [8], 1], ['Togo', '228', [8]],
+    ['Allemagne', '49', [10, 11], 1], ['Belgique', '32', [8, 9], 1], ['Cameroun', '237', [9]], ['Canada, États-Unis', '1', [10]],
+    ['Espagne', '34', [9]], ['France', '33', [9], 1], ['Italie', '39', [9, 10]], ['Maroc', '212', [9], 1],
+    ['Royaume-Uni', '44', [10], 1], ['Suisse', '41', [9], 1], ['Tunisie', '216', [8]],
+  ],
+  // Pays proposé au départ : celui du fuseau horaire du téléphone, sinon la Côte d'Ivoire.
+  FUSEAUX: { 'Africa/Porto-Novo': '229', 'Africa/Ouagadougou': '226', 'Atlantic/Cape_Verde': '238', 'Africa/Banjul': '220', 'Africa/Accra': '233',
+    'Africa/Conakry': '224', 'Africa/Bissau': '245', 'Africa/Monrovia': '231', 'Africa/Bamako': '223', 'Africa/Nouakchott': '222', 'Africa/Niamey': '227',
+    'Africa/Lagos': '234', 'Africa/Dakar': '221', 'Africa/Freetown': '232', 'Africa/Lome': '228', 'Africa/Douala': '237', 'Africa/Casablanca': '212',
+    'Africa/Tunis': '216', 'Europe/Paris': '33', 'Europe/Brussels': '32', 'Europe/Berlin': '49', 'Europe/Madrid': '34', 'Europe/Rome': '39',
+    'Europe/London': '44', 'Europe/Zurich': '41', 'America/Toronto': '1', 'America/Montreal': '1', 'America/New_York': '1' },
+  indicatifProbable(fuseau) {
+    try { return Telephone.FUSEAUX[fuseau || Intl.DateTimeFormat().resolvedOptions().timeZone] || '225'; } catch (e) { return '225'; }
+  },
+  // « +228… » ou « 00228… » tapé en entier l'emporte sur le pays choisi. null si le compte n'y est pas.
+  normaliser(indicatif, saisie) {
+    let t = String(saisie || '').replace(/[^\d+]/g, '').replace(/^00/, '+');
+    let p;
+    if (t.startsWith('+')) {
+      t = t.slice(1);
+      p = Telephone.PAYS.find((x) => t.startsWith(x[1]));
+      if (!p) return /^[1-9]\d{7,14}$/.test(t) ? '+' + t : null;
+      t = t.slice(p[1].length);
+    } else p = Telephone.PAYS.find((x) => x[1] === indicatif);
+    if (!p) return null;
+    if (p[3]) t = t.replace(/^0/, '');
+    if (!/^\d+$/.test(t)) return null;
+    // Indicatif tapé sans « + » alors que le pays est déjà choisi.
+    if (!p[2].includes(t.length) && t.startsWith(p[1])) t = t.slice(p[1].length);
+    return p[2].includes(t.length) ? '+' + p[1] + t : null;
+  },
+};
+
 const MotDePasse = {
   regles(m) {
     return [

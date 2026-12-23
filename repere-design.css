@@ -733,3 +733,8 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 #scrCarte.sheet-collapsed .feuille-bas{max-height:166px}
 /* L'invitation à installer se pose au-dessus du panneau, sans cacher le bouton. */
 @media (max-width:899px){body:has(#scrCarte.on.sheet-collapsed):not(:has(#trajet.on)) .installBanniere{bottom:calc(var(--repere-sheet-h) + 78px + env(safe-area-inset-bottom))}}
+
+/* Inscription : pays et numéro sur une ligne. */
+.repere-tel{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:8px}
+.repere-tel .fld{width:100%;min-width:0}
+.repere-indicatif{appearance:none;-webkit-appearance:none;text-overflow:ellipsis;cursor:pointer;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-repeat:no-repeat}
