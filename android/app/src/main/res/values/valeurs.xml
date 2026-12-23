@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nom_appli" translatable="false">RepèreMaps</string>
+    <color name="fond">#F5F8F9</color>
+    <color name="fond_nuit">#121B24</color>
+    <color name="blanc">#FFFFFF</color>
+    <style name="Lancement" parent="@android:style/Theme.Translucent.NoTitleBar" />
+</resources>

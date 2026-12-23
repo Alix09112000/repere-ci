@@ -37,6 +37,10 @@ jobs:
             -configuration Debug -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Le fichier de confidentialité est dans l'appli
+        run: |
+          plutil -lint ios/App/App/PrivacyInfo.xcprivacy
+          test -f build/Build/Products/Debug-iphonesimulator/App.app/PrivacyInfo.xcprivacy
       - name: Garder l'appli compilée
         uses: actions/upload-artifact@v4
         with:

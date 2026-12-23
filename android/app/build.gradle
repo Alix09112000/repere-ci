@@ -1,0 +1,53 @@
+plugins { id 'com.android.application' }
+
+// Le numéro suit celui du site (version.json) : v91 donne « 1.91 ».
+def site = new groovy.json.JsonSlurper().parse(rootProject.file('../version.json')).version as int
+def adresse = 'reperemaps.com'
+
+// Signature d'envoi à Google Play : fichier android/signature.properties, gardé hors du dépôt.
+def signature = new Properties()
+def fichierSignature = rootProject.file('signature.properties')
+if (fichierSignature.exists()) fichierSignature.withInputStream { signature.load(it) }
+
+android {
+    namespace 'com.reperemaps.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.reperemaps.app'
+        minSdk 23
+        targetSdk 36
+        versionCode site
+        versionName "1.${site}"
+        manifestPlaceholders = [adresse: adresse]
+        resValue 'string', 'adresse_depart', "https://${adresse}/?de=android"
+        resValue 'string', 'liens_du_site', '[{\\"relation\\":[\\"delegate_permission/common.handle_all_urls\\"],\\"target\\":{\\"namespace\\":\\"web\\",\\"site\\":\\"https://' + adresse + '\\"}}]'
+    }
+    signingConfigs {
+        if (!signature.isEmpty()) {
+            envoi {
+                storeFile rootProject.file(signature['fichier'])
+                storePassword signature['motDePasse']
+                keyAlias signature['alias']
+                keyPassword signature['motDePasseCle']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (!signature.isEmpty()) signingConfig signingConfigs.envoi
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { abortOnError true }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.6.2'
+    implementation 'com.google.androidbrowserhelper:locationdelegation:1.1.2'
+}

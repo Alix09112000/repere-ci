@@ -1,0 +1,7 @@
+.gradle/
+build/
+local.properties
+# Clé de signature : jamais dans le dépôt.
+*.jks
+*.keystore
+signature.properties

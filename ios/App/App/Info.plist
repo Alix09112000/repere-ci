@@ -6,6 +6,12 @@
 	<string>fr</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>RepèreMaps utilise votre position pour vous montrer sur la carte, trouver les lieux proches et vous guider jusqu'à votre destination.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Pour prendre la photo de votre portail et aider votre visiteur ou votre livreur à le reconnaître.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pour choisir une photo de votre portail déjà présente sur votre téléphone.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>CFBundleDisplayName</key>
         <string>RepèreMaps</string>
 	<key>CFBundleExecutable</key>

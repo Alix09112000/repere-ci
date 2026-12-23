@@ -29,8 +29,7 @@ function serveur(){
   });
 }
 
-/* Vraie carte (facultatif) : REPERE_PMTILES=chemin/vers/ci.pmtiles et
-   REPERE_ASSETS=dossier des polices et icônes Protomaps. Les tuiles sont lues
+/* Vraie carte (facultatif) : REPERE_PMTILES=chemin/vers/ci.pmtiles. Les tuiles sont lues
    dans le fichier local, comme le ferait notre serveur : on voit exactement
    ce que voit l'utilisateur, sans dépendre d'Internet. */
 let carteLocale=null;
@@ -120,13 +119,6 @@ async function ouvrir(options={}){
       const t=m&&await vraieCarte().getZxy(+m[1],+m[2],+m[3]);
       return route.fulfill({status:200,headers:{'Content-Type':'application/x-protobuf','Access-Control-Allow-Origin':'*'},
         body:t?Buffer.from(t.data):Buffer.alloc(0)});
-    }
-    if(u.hostname==='protomaps.github.io'&&process.env.REPERE_ASSETS){
-      const f=path.join(process.env.REPERE_ASSETS,decodeURIComponent(u.pathname.replace(/^\/basemaps-assets\//,'')));
-      const ext=path.extname(f);
-      if(fs.existsSync(f)) return route.fulfill({status:200,body:fs.readFileSync(f),
-        headers:{'Content-Type':ext==='.png'?'image/png':ext==='.json'?'application/json':'application/x-protobuf','Access-Control-Allow-Origin':'*'}});
-      return route.fulfill({status:404,headers:{'Access-Control-Allow-Origin':'*'},body:''});
     }
     exterieurs.push(u.hostname+u.pathname);
     if(u.hostname==='tuiles-production.up.railway.app'&&options.tuiles!==false&&u.pathname.endsWith('.mvt')){
