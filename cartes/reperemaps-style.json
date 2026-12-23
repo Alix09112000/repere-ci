@@ -17,8 +17,8 @@
    "attribution": "<a href=\"https://protomaps.com\">Protomaps</a> © <a href=\"https://openstreetmap.org/copyright\">les contributeurs OpenStreetMap</a>"
   }
  },
- "sprite": "https://protomaps.github.io/basemaps-assets/sprites/v4/light",
- "glyphs": "https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf",
+ "sprite": "https://reperemaps.com/vendor/carte/sprites/v4/light",
+ "glyphs": "https://reperemaps.com/vendor/carte/fonts/{fontstack}/{range}.pbf",
  "layers": [
   {
    "id": "background",

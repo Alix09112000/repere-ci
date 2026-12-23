@@ -23,8 +23,8 @@ const pmtiles=process.argv[2]||'https://build.protomaps.com/20261213.pmtiles';
 const style={
   version:8, name:'RepèreMaps',
   metadata:{'repere:version':'0.1','repere:source':'Protomaps basemap light, couleurs RepèreMaps'},
-  glyphs:'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
-  sprite:'https://protomaps.github.io/basemaps-assets/sprites/v4/light',
+  glyphs:'https://reperemaps.com/vendor/carte/fonts/{fontstack}/{range}.pbf',
+  sprite:'https://reperemaps.com/vendor/carte/sprites/v4/light',
   center:[-4.02,5.34], zoom:12,
   sources:{protomaps:{type:'vector',url:'pmtiles://'+pmtiles,
     attribution:'<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>'}},

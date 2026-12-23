@@ -1294,7 +1294,7 @@ test('police injoignable : la carte garde ses tuiles, seuls des noms manquent',a
   const b=await ouvrir({position:DEPART});
   try{
     const p=b.page;let demandes=0;
-    await p.route('**/basemaps-assets/fonts/**',(r)=>{demandes++;return /0-255/.test(r.request().url())?r.fulfill({status:404,headers:{'Access-Control-Allow-Origin':'*'},body:''}):r.abort();});
+    await p.route('**/vendor/carte/fonts/**',(r)=>{demandes++;return /0-255/.test(r.request().url())?r.fulfill({status:404,headers:{'Access-Control-Allow-Origin':'*'},body:''}):r.abort();});
     const lire=(plage)=>p.evaluate(async(plage)=>{
       return new Promise((ok)=>{const g=map._gl;g.addSource('essai',{type:'geojson',data:{type:'Point',coordinates:[-4.0213,5.3253]}});
         g.addLayer({id:'essai-rond',type:'circle',source:'essai',paint:{'circle-radius':20}});

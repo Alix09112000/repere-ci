@@ -17,7 +17,11 @@ const CarteHorsLigne = (() => {
   const VUES = 'repere-carte-vues';
   const pack = (v) => 'repere-carte-' + v, cleEtat = (v) => 'repere-pack-' + v;
   const TUILES = 'https://tuiles-production.up.railway.app/';
-  const DECOR = 'https://protomaps.github.io/basemaps-assets/';
+  // Polices et icônes : copiées dans vendor/carte/, servies par le site ou par l'appli installée.
+  const DECOR = 'https://reperemaps.com/vendor/carte/';
+  const DECOR_ICI = typeof location === 'undefined' ? DECOR : new URL('vendor/carte/', location.href.split(/[?#]/)[0]).href;
+  // Avant la v91 elles venaient d'ailleurs : une ville déjà téléchargée reste complète.
+  const DECOR_AVANT = 'https://protomaps.github.io/basemaps-assets/';
   const MAX_VUES = 1500, AGE_MAX = 30 * 86400000;
   // Abidjan, Bingerville, Anyama, Songon, Port-Bouët (ouest, sud, est, nord).
   const ZONE = Object.freeze([-4.20, 5.22, -3.82, 5.52]);
@@ -83,7 +87,8 @@ const CarteHorsLigne = (() => {
   async function trouver(url) {
     for (const nom of telechargees().map((v) => pack(v.cle)).concat(VUES)) {
       const c = await reserve(nom);
-      const r = c && await c.match(cle(url)).catch(() => null);
+      const r = c && (await c.match(cle(url)).catch(() => null)
+        || (url.startsWith(DECOR) && await c.match(cle(DECOR_AVANT + url.slice(DECOR.length))).catch(() => null)));
       if (r) return { reponse: r, vieux: nom === VUES && Date.now() - Number(r.headers.get('x-repere-date')) > AGE_MAX };
     }
     return null;
@@ -97,7 +102,7 @@ const CarteHorsLigne = (() => {
   }
 
   async function reseau(url, signal) {
-    const r = await fetch(url, { signal });
+    const r = await fetch(url.startsWith(DECOR) ? DECOR_ICI + url.slice(DECOR.length) : url, { signal });
     if (!r.ok) { const e = new Error('Carte : HTTP ' + r.status); e.status = r.status; throw e; }
     return { tampon: await r.arrayBuffer(), type: r.headers.get('Content-Type') };
   }

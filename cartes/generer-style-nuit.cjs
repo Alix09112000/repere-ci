@@ -25,8 +25,8 @@ const tilejson=process.argv[2]||'https://tuiles-production.up.railway.app/afriqu
 const style={
   version:8, name:'RepèreMaps nuit',
   metadata:{'repere:version':'0.1','repere:source':'Protomaps basemap dark, couleurs RepèreMaps nuit'},
-  glyphs:'https://protomaps.github.io/basemaps-assets/fonts/{fontstack}/{range}.pbf',
-  sprite:'https://protomaps.github.io/basemaps-assets/sprites/v4/dark',
+  glyphs:'https://reperemaps.com/vendor/carte/fonts/{fontstack}/{range}.pbf',
+  sprite:'https://reperemaps.com/vendor/carte/sprites/v4/dark',
   center:[-4.02,5.34], zoom:12,
   sources:{protomaps:{type:'vector',url:tilejson,
     attribution:'<a href="https://protomaps.com">Protomaps</a> © <a href="https://openstreetmap.org/copyright">les contributeurs OpenStreetMap</a>'}},
