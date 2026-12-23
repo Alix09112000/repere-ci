@@ -1,0 +1,16 @@
+name: diag
+on: {push: {branches: [diag-safari]}}
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22', cache: npm}
+      - run: npm ci
+      - run: |
+          for i in 1 2 3; do timeout 200 npx playwright install webkit && break; done
+          sudo env "PATH=$PATH" npx playwright install-deps webkit
+      - run: timeout 120 node --test tests-e2e/diag.e2e.cjs
+        env: {NAVIGATEUR: webkit}
