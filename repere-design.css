@@ -694,6 +694,11 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 .repere-mr-carte .mn{font-size:14px;font-weight:700;color:var(--rm-accent-2)}
 .repere-mr-deux{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 14px}
 .repere-mr-deux button{min-height:48px;border:0;border-radius:999px;background:var(--rm-accent-soft);color:var(--rm-accent-2);font:700 15px/1 var(--font,system-ui);cursor:pointer}
+.repere-mr-attente{margin:0 0 16px;padding:16px 18px;border-radius:18px;background:var(--rm-soft)}
+.repere-mr-attente[hidden]{display:none}
+.repere-mr-attente p{margin:0 0 12px;font-size:15px;line-height:1.45;color:var(--rm-ink)}
+.repere-mr-attente button{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--rm-accent-soft);color:var(--rm-accent-2);font:700 15px/1 var(--font,system-ui);cursor:pointer}
+.repere-mr-attente button:disabled{opacity:.55}
 .repere-mr-suite .nm{white-space:nowrap}
 .repere-pointage-satellite{position:absolute;right:12px;top:calc(82px + env(safe-area-inset-top));pointer-events:auto;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:#fff;color:var(--rm-ink);font:700 14px/1 var(--font,system-ui);box-shadow:0 3px 12px rgba(10,40,50,.25);cursor:pointer}
 .repere-pointage-satellite[hidden]{display:none}

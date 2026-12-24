@@ -93,6 +93,7 @@ async function ouvrir(options={}){
       let rep=table[u.pathname];
       if(typeof rep==='function') rep=rep(req,u);
       if(rep===undefined) rep={};
+      if(rep&&rep.__coupe) return route.abort('internetdisconnected');
       const statut=rep&&rep.__statut||200;
       return route.fulfill({status:statut,headers:entete,body:JSON.stringify(rep)});
     }
