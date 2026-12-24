@@ -83,7 +83,6 @@ const MonRepere = (() => {
 
   async function creer(p, gps) {
     const mesure = gps && gps.precision <= PRECISION_MAX && Nav.distanceM(gps, p) <= 5;
-    const compte = Compte.connecte() && S.user && S.user.tel;
     if (!dansZoneCouverte(p.lat, p.lng)) {
       allerA('scrPartager');
       return toast('Cette porte est hors des 16 pays couverts.');
@@ -91,11 +90,12 @@ const MonRepere = (() => {
     toast('Création de votre repère…');
     try {
       const [a, d] = await Promise.all([
-        borner(Api.geocoder(Object.assign({ telephone: compte || Store.telephoneAnonyme(), lat: p.lat, lng: p.lng },
+        borner(Api.geocoder(Object.assign({ telephone: Store.telephoneAnonyme(), lat: p.lat, lng: p.lng },
           mesure ? { precision_m: gps.precision } : {}))),
         borner(Description.pour(p)).catch(() => ({ phrase: '' }))
       ]);
-      const avant = lieu(a.geocode);
+      // Connecté, c'est le serveur qui range le repère dans le compte, et le dit.
+      const avant = lieu(a.geocode), compte = a.compte === true;
       courant = Object.assign({ nom: NOMS[0], note: '' }, avant, { geocode: a.geocode, phrase: d.phrase, lat: p.lat, lng: p.lng, anonyme: !compte });
       S.code = a.geocode; S.phrase = d.phrase;
       Store.ecrire('code', S.code); Store.ecrire('phrase', S.phrase);
@@ -139,9 +139,9 @@ const MonRepere = (() => {
         if (!x || (x.erreur && !force)) continue;
         try {
           if (!x.geocode) {
-            const compte = Compte.connecte() && S.user && S.user.tel;
-            const a = await borner(Api.geocoder(Object.assign({ telephone: compte || Store.telephoneAnonyme(), lat: x.lat, lng: x.lng },
+            const a = await borner(Api.geocoder(Object.assign({ telephone: Store.telephoneAnonyme(), lat: x.lat, lng: x.lng },
               x.precision_m ? { precision_m: x.precision_m } : {})));
+            const compte = a.compte === true;
             const d = await borner(Description.pour(x)).catch(() => ({ phrase: '' }));
             if (!compte) Store.ecrire('mesCodes', [...new Set([a.geocode, ...Store.lire('mesCodes', [])])]);
             x = enAttente(id);

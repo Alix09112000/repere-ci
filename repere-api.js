@@ -385,6 +385,7 @@ const Api = {
   verifier(email, code) { return Api.poster('/citoyens/verifier', { email: email, code: code }); },
   renvoyer(email) { return Api.poster('/citoyens/renvoyer', { email: email }); },
   connexion(email, mdp) { return Api.poster('/citoyens/connexion', { email: email, mot_de_passe: mdp }); },
+  connexionGoogle(jeton) { return Api.poster('/citoyens/google', { jeton: jeton }); },
   moi() { return Api.json('/citoyens/moi'); },
   apport(genre) { return Api.poster('/citoyens/moi/apport', { genre: genre }); },
   fusion(points) { return Api.poster('/citoyens/moi/fusion?points_locaux=' + (points | 0), {}); },

@@ -693,6 +693,8 @@ html.repere-nuit .repere-meteo{border:0;background:#1E2730;color:var(--rm-ink-t)
 html.repere-nuit .repere-meteo svg{color:var(--rm-accent-2-t)}
 html.repere-nuit .repere-meteo.forte{background:#1D4E89;color:#fff}
 html.repere-nuit .repere-meteo.forte svg{color:#fff}
+html.repere-nuit .repere-google-ou{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-google-ou::before,html.repere-nuit .repere-google-ou::after{background:currentColor}
 html.repere-nuit .repere-meteo-haut{color:var(--rm-accent-2-t)}
 html.repere-nuit .repere-meteo-haut strong{color:var(--rm-ink-t)}
 html.repere-nuit .repere-meteo-haut span{color:var(--rm-ink-2-t)}
