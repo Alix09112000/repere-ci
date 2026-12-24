@@ -1,0 +1,85 @@
+name: RepèreMaps - Envoi TestFlight
+# Lancé à la main (Actions > Envoi TestFlight > Run workflow), depuis main.
+# Secrets du dépôt nécessaires : APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID et
+# ASC_KEY_P8 (contenu entier du fichier .p8, clé d'équipe avec accès Admin).
+# Sur une pull request, seule l'archive non signée est construite : aucun
+# secret n'est lu et rien n'est envoyé à Apple.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['.github/workflows/testflight.yml']
+permissions:
+  contents: read
+concurrency:
+  group: testflight-${{ github.ref }}
+jobs:
+  testflight:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Vérifier la branche et les secrets
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Lancer depuis main."; exit 1; }
+          manque=0
+          [ -n "$TEAM" ]   || { echo "::error::Secret APPLE_TEAM_ID absent"; manque=1; }
+          [ -n "$KEY_ID" ] || { echo "::error::Secret ASC_KEY_ID absent"; manque=1; }
+          [ -n "$ISSUER" ] || { echo "::error::Secret ASC_ISSUER_ID absent"; manque=1; }
+          [ -n "$P8" ]     || { echo "::error::Secret ASC_KEY_P8 absent"; manque=1; }
+          exit $manque
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Xcode stable le plus récent (Apple refuse les versions bêta)
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | grep -vi -e beta -e _rc -e candidate | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - name: Construire www/ et le copier dans le projet iOS
+        run: |
+          node scripts/construire-www.cjs
+          npx cap sync ios
+      - name: Archiver (sans signature, elle vient à l'export)
+        run: |
+          xcodebuild archive -project ios/App/App.xcodeproj -scheme App \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" CODE_SIGNING_ALLOWED=NO
+      - name: Contrôler l'archive
+        run: |
+          APP="$RUNNER_TEMP/App.xcarchive/Products/Applications/App.app"
+          test -f "$APP/PrivacyInfo.xcprivacy"
+          test -f "$APP/public/index.html"
+          [ "$(plutil -extract CFBundleIdentifier raw "$APP/Info.plist")" = "com.reperemaps.app" ]
+          [ "$(plutil -extract CFBundleVersion raw "$APP/Info.plist")" = "$GITHUB_RUN_NUMBER" ]
+          plutil -extract CFBundleShortVersionString raw "$APP/Info.plist"
+      - name: Signer et envoyer à TestFlight
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          CLE="$RUNNER_TEMP/AuthKey.p8"
+          OPT="$RUNNER_TEMP/export.plist"
+          trap 'rm -f "$CLE"' EXIT
+          (umask 077; printf '%s\n' "$P8" > "$CLE")
+          plutil -create xml1 "$OPT"
+          plutil -insert method -string app-store-connect "$OPT"
+          plutil -insert destination -string upload "$OPT"
+          plutil -insert signingStyle -string automatic "$OPT"
+          plutil -insert teamID -string "$TEAM" "$OPT"
+          plutil -insert manageAppVersionAndBuildNumber -bool NO "$OPT"
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportPath "$RUNNER_TEMP/export" -exportOptionsPlist "$OPT" \
+            -allowProvisioningUpdates -authenticationKeyPath "$CLE" \
+            -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER"
