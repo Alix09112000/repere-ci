@@ -1067,8 +1067,8 @@ test('créer un repère, GPS lent : carte ouverte tout de suite, validation bloq
     await p.evaluate(()=>window.__gps.forEach((f)=>f()));
     await p.waitForTimeout(900);
     const apres=await p.evaluate(()=>map.getCenter().lat);
-    // L'élan du doigt peut finir (quelques dizaines de mètres) ; le GPS, lui, est à près de 4 km.
-    assert.ok(Math.abs(apres-avant)<3e-3,'la position tardive ne déplace pas la porte visée : '+avant+' puis '+apres);
+    // L'élan du geste (instantané ici) peut porter loin au nord ; le GPS simulé est au sud, à 5.3253.
+    assert.ok(apres>=avant-1e-3&&apres-5.3253>.02,'la position tardive ne déplace pas la porte visée : '+avant+' puis '+apres);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
