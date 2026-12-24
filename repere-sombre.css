@@ -687,6 +687,27 @@ html.repere-nuit .repere-hl .jauge{background:#2F3943}
 html.repere-nuit .repere-hl .jauge i{background:var(--rm-accent-f)}
 html.repere-nuit .repere-hl-supprimer{border:0;background:none;color:#FF998A}
 html.repere-nuit .repere-pastille-hl{background:#394755;color:#fff}
+html.repere-nuit .repere-alerte-carte{background:none;border:0}
+html.repere-nuit .repere-alerte-carte span{background:#C2570C;color:#fff;border:2px solid #3B454F}
+html.repere-nuit .repere-meteo{border:0;background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-meteo svg{color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-meteo.forte{background:#1D4E89;color:#fff}
+html.repere-nuit .repere-meteo.forte svg{color:#fff}
+html.repere-nuit .repere-meteo-haut{color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-meteo-haut strong{color:var(--rm-ink-t)}
+html.repere-nuit .repere-meteo-haut span{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-meteo-heures div{color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-meteo-heures small{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-meteo-heures b{color:var(--rm-ink-t)}
+html.repere-nuit .repere-nav-alerte{background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-nav-alerte>span{background:#C2570C;color:#fff}
+html.repere-nuit .repere-nav-alerte small{color:var(--rm-ink-2-t)}
+html.repere-nuit .repere-nav-alerte-boutons button{border:0;background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-nav-alerte-boutons button:last-child:not(:first-child){background:var(--rm-accent-f);color:#fff}
+html.repere-nuit .repere-nav-signaler{background:#1E2730;color:var(--rm-ink-t)}
+html.repere-nuit .repere-nav-signaler .tete button{border:0;background:none;color:inherit}
+html.repere-nuit .repere-nav-signaler .grille button{border:0;background:var(--rm-soft-f);color:#FE9F6F}
+html.repere-nuit .repere-nav-signaler .grille span{color:var(--rm-ink-t)}
 html.repere-nuit .repere-mr-haut button{border:0;background:none;color:var(--rm-ink-t)}
 html.repere-nuit .repere-mr-haut h1{color:var(--rm-ink-t)}
 html.repere-nuit .repere-mr-haut span:not(.repere-icone){color:var(--rm-ink-2-t)}
