@@ -26,6 +26,7 @@ main{max-width:1112px;margin:auto;padding:6px 16px calc(60px + env(safe-area-ins
 .petits{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}.petits .c{padding:15px 16px}.petits b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.petits span{font-size:14px;font-weight:600}.petits small{display:block;color:var(--doux);font-size:13px}
 table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}th{text-align:left;color:var(--doux);font-size:13px;font-weight:600;padding:4px 8px 6px 0}td{border-top:1px solid var(--ligne);padding:11px 8px 11px 0;vertical-align:top}td:last-child,th:last-child{padding-right:0;text-align:right}.n td:not(:first-child),.n th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--doux)}
+#liens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 32px;margin-top:6px}#liens div{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ligne)}#liens a{flex:1;padding:12px 0;color:inherit;text-decoration:none;font-weight:600}#liens small{display:block;color:var(--doux);font-weight:500;font-size:13.5px}#liens button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--barre);font:600 14px Jakarta,sans-serif;cursor:pointer}
 .note{color:var(--doux);font-size:13.5px;margin:12px 0 0}.attente{opacity:.55}
 #entree{max-width:420px;margin:9vh auto 0}#entree label{display:block;font-weight:600;margin:14px 0 7px}#entree input[type=password]{width:100%;min-height:52px;padding:0 15px;font:16px Jakarta,sans-serif;border:1px solid var(--ligne);border-radius:14px;background:var(--fond);color:var(--encre)}#entree button{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;background:var(--barre);color:#fff;font:700 16px Jakarta,sans-serif;cursor:pointer}#refus{color:var(--alerte);font-weight:600;margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -36,6 +37,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 <input type="text" name="username" value="RepereMaps" autocomplete="username" hidden/><label for="cle">Clé d’administration</label><input type="password" id="cle" name="password" autocomplete="current-password" required/><button>Ouvrir le tableau</button><p id="refus" role="alert" hidden></p></form>
 <div id="bord" hidden>
   <section class="c" id="aujourdhui"></section>
+  <section class="c" style="margin-top:12px"><h2>Tout RepèreMaps</h2><div class="liens" id="liens"></div></section>
   <div class="choix" role="group" aria-label="Période"><button type="button" data-j="7" aria-pressed="true">7 jours</button><button type="button" data-j="30">30 jours</button><button type="button" data-j="90">90 jours</button></div>
   <div id="corps">
   <div class="g deux"><section class="c" id="gVisites"></section><section class="c" id="gReperes"></section></div>
@@ -44,7 +46,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;d
   <div class="g petits" id="petits"></div>
   <section class="c" style="margin-top:12px"><div class="tete"><h2>Derniers repères</h2><span class="sous" id="nbRep"></span></div><div id="derniers"></div><p class="note">Une photo, une indication ou un compte : presque sûrement une vraie porte. « Position seule » : on ne peut pas savoir. La porte exacte n’est jamais montrée ici.</p></section>
   <details class="c"><summary>Voir les chiffres jour par jour</summary><div id="table"></div></details>
-  <p style="display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0"><a class="lien" href="verifier.html">Propositions, abus et erreurs</a><button type="button" class="lien" id="sortir">Fermer la session</button></p>
+  <p style="margin:16px 0 0"><button type="button" class="lien" id="sortir">Fermer la session</button></p>
   <p class="note" id="depuis"></p>
 </div></main>
 <script>
@@ -90,6 +92,10 @@ function dessiner(d,r){
   $('table').replaceChildren(tableau(['Jour','Visites','Nouveaux','Repères','Liens'],[...s].reverse().map((x)=>[jourCourt(x.jour),N(x.visites),N(x.nouveaux),N(x.reperes),N(x.partages)]),'n'));
   $('depuis').textContent='Les visites sont comptées depuis le '+(d.mesure_depuis?jourLong(d.mesure_depuis):'début')+', les repères depuis le premier. Une journée commence à minuit, heure d’Abidjan.';
 }
+// Le point de départ : chaque page publique (à copier et partager) et chaque outil.
+[['La carte','L’application','https://reperemaps.com',1],['La carte en 3D','Bâtiments en relief','https://reperemaps.com/?vue=3d',1],['Découvrir','La page animée, pour le marketing','https://reperemaps.com/decouvrir',1],['Entreprises','API, tarifs, documentation','https://developers.reperemaps.com',1],
+['À vérifier','Lieux proposés, abus et pannes','verifier.html'],['Comptes entreprises','Clés et utilisation de l’API','https://developers.reperemaps.com/compte.html'],['Courriels','contact@reperemaps.com','https://mail.hostinger.com'],['Serveur','Railway','https://railway.com/project/2162bc92-cc78-4086-a458-ce0e85e630ff']].forEach(([n,t,u,c])=>{const d=el('div'),a=el('a','',n);a.href=u;if(u.startsWith('http')){a.target='_blank';a.rel='noopener';}a.append(el('small','',t));d.append(a);
+if(c){const b=el('button','','Copier');b.type='button';b.setAttribute('aria-label','Copier le lien : '+n);b.addEventListener('click',()=>navigator.clipboard.writeText(u).then(()=>{b.textContent='Copié';setTimeout(()=>{b.textContent='Copier';},1500);}).catch(()=>{b.textContent=u;}));d.append(b);}$('liens').append(d);});
 function fraicheur(){const a=vu?Math.round((Date.now()-vu)/1000):0;$('direct').lastElementChild.textContent=$('direct').classList.contains('panne')?'Connexion perdue':a<5?'En direct':'Il y a '+(a<60?a+' s':Math.round(a/60)+' min');}
 async function charger(){
   if(enCours||!lire())return;enCours=true;const j=jours;

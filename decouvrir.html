@@ -26,7 +26,7 @@ a{color:inherit}a:focus-visible{outline:3px solid var(--rouge);outline-offset:3p
 .tete{position:absolute;z-index:6;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:18px max(5vw,20px);color:#fff;font-weight:800;letter-spacing:-.02em;font-size:19px;transition:color .4s}
 .tete span{display:flex;align-items:center;gap:9px}.tete svg{width:26px;height:26px}.trou{fill:var(--nuit)}.jour .tete svg{color:var(--vert)}.jour .trou{fill:#fff}
 .tete a{font-size:15px;font-weight:700;letter-spacing:0;text-decoration:none;padding:12px 0}
-.jour .tete{color:var(--encre)}
+.tete nav{display:flex;gap:clamp(12px,4vw,24px)}.jour .tete{color:var(--encre)}
 .vue{position:absolute;inset:0;perspective:1100px}
 #plan{position:absolute;left:50%;top:var(--cy,56%);width:0;height:0;transform-style:flat;will-change:transform}
 #plan img{position:absolute;width:1500px;height:1500px;left:-750px;top:-750px;max-width:none;will-change:transform,opacity;visibility:hidden}
@@ -66,7 +66,7 @@ a{color:inherit}a:focus-visible{outline:3px solid var(--rouge);outline-offset:3p
 <section id="recit" aria-label="Comment marche RepèreMaps"><div id="scene">
   <div class="vue"><div id="plan"></div></div>
   <div class="voile"></div><div class="voile clair"></div>
-  <header class="tete"><span><svg viewBox="30 5 140 185" aria-hidden="true"><path d="M100 10C65 10 37 38 37 73c0 45 63 112 63 112s63-67 63-112c0-35-28-63-63-63Z" fill="currentColor"/><circle class="trou" cx="100" cy="73" r="28"/></svg>RepèreMaps</span><a href="https://reperemaps.com/?de=decouvrir">Ouvrir la carte</a></header>
+  <header class="tete"><span><svg viewBox="30 5 140 185" aria-hidden="true"><path d="M100 10C65 10 37 38 37 73c0 45 63 112 63 112s63-67 63-112c0-35-28-63-63-63Z" fill="currentColor"/><circle class="trou" cx="100" cy="73" r="28"/></svg>RepèreMaps</span><nav><a href="https://developers.reperemaps.com/?de=decouvrir">Entreprises</a><a href="https://reperemaps.com/?de=decouvrir">La carte</a></nav></header>
   <div class="texte" id="t0"><h1>Voici ma porte.</h1><p>Et si on l’envoyait dans un message ?</p></div>
   <div class="texte" id="t1"><h2>D’habitude, on explique.</h2><p>Et on rappelle. Et on sort attendre dehors.</p></div>
   <div class="bulle" id="b1">C’est où chez toi ?</div><div class="bulle" id="b2">Après la pharmacie, tu tournes. C’est le portail bleu.</div><div class="bulle" id="b3">Quelle pharmacie ?</div>
@@ -123,7 +123,7 @@ footer{background:var(--encre);color:#fff;padding:36px max(5vw,20px);display:fle
 <div class="rang"><div><h3>La tournée dans le bon ordre</h3><p>Jusqu’à 25 livraisons, classées pour rouler moins.</p></div><div class="tour" id="tour"></div></div>
 <p style="margin-top:28px"><a class="bouton" style="background:var(--vert);color:#fff" href="https://developers.reperemaps.com/?de=decouvrir">Voir l’API</a></p></div></section>
 </main>
-<footer><b>RepèreMaps</b><a href="mailto:contact@reperemaps.com">contact@reperemaps.com</a><a href="https://reperemaps.com/confidentialite.html">Confidentialité</a><span style="padding:8px 0">Carte : © les contributeurs OpenStreetMap</span></footer>
+<footer><b>RepèreMaps</b><a href="https://reperemaps.com/?de=decouvrir">La carte</a><a href="https://developers.reperemaps.com/?de=decouvrir">Entreprises</a><a href="mailto:contact@reperemaps.com">contact@reperemaps.com</a><a href="https://reperemaps.com/confidentialite.html">Confidentialité</a><span style="padding:8px 0">Carte : © les contributeurs OpenStreetMap</span></footer>
 <script>
 {
 const $=i=>document.getElementById(i),scene=$('scene'),plan=$('plan'),recit=$('recit');
