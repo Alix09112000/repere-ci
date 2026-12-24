@@ -59,6 +59,7 @@ button{font:inherit;cursor:pointer}
 <header>
   <img src="../logo-icon.svg" alt="" width="28" height="28"/>
   <h1>Administration</h1>
+  <a class="bouton second" style="text-decoration:none" href="tableau.html">Tableau</a>
   <button type="button" class="bouton second" id="deconnexion" hidden>Fermer la session</button>
 </header>
 <main>
@@ -136,7 +137,7 @@ async function chargerErreurs() {
     const d = await appel('/erreurs?limite=200');
     const errs = d.erreurs || [];
     liste.replaceChildren();
-    if (!errs.length) { liste.appendChild(el('p', 'vide', 'Aucune erreur signalée. 🎉')); return; }
+    if (!errs.length) { liste.appendChild(el('p', 'vide', 'Aucune erreur signalée.')); return; }
     errs.forEach((e) => {
       const c = el('article', 'carte prop');
       c.appendChild(el('span', 'genre', e.nombre + ' fois · ' + (e.navigateur || 'navigateur inconnu') + ' · v' + (e.version || '?')));
@@ -184,7 +185,7 @@ async function chargerChiffres() {
   const liste = $('liste');
   liste.replaceChildren(el('p', 'vide', 'Chargement…'));
   try {
-    const [m, g] = await Promise.all([appel('/mesure?jours=1'), appel('/geocodes?limite=100')]);
+    const [m, g, d] = await Promise.all([appel('/mesure?jours=1'), appel('/geocodes?limite=100'), appel('/mesure/reperes')]);
     if (statut !== 'chiffres') return;
     const o = m.origines || {}, reperes = g.geocodes || [];
     const somme = (k) => Object.values(o).reduce((s, x) => s + (x[k] || 0), 0);
@@ -192,12 +193,9 @@ async function chargerChiffres() {
     [['visite', 'visites'], ['nouveau', 'nouveaux'], ['repere', 'repères']].forEach(([k, nom]) => {
       const c = el('div', 'carte'); c.append(el('b', '', String(somme(k))), el('span', '', nom)); nombres.appendChild(c);
     });
-    const parQuartier = new Map();
     couche.clearLayers();
     const points = [];
     reperes.forEach((x) => {
-      const cle = (x.quartier || 'Quartier inconnu') + '|' + x.created_at;
-      parQuartier.set(cle, (parQuartier.get(cle) || 0) + 1);
       if (Number.isFinite(x.lat) && Number.isFinite(x.lng)) {
         L.circle([x.lat, x.lng], { radius: 700, color: '#0B7A70', weight: 1, fillOpacity: .25 }).addTo(couche).bindTooltip(x.quartier || '');
         points.push([x.lat, x.lng]);
@@ -208,9 +206,12 @@ async function chargerChiffres() {
       tableau('Visites aujourd’hui', ['Lien', 'Visites', 'Repères'],
         Object.entries(o).sort((a, b) => (b[1].visite || 0) - (a[1].visite || 0))
           .map(([k, v]) => [ORIGINES[k] || k, v.visite || 0, v.repere || 0]), 'Aucune visite pour le moment.'),
-      tableau('Derniers repères créés', ['Quartier', 'Date', 'Nombre'],
-        [...parQuartier].map(([k, n]) => { const [q, d] = k.split('|'); return [q, new Date(d + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }), n]; }),
+      tableau('Derniers repères créés (' + (d.total || 0) + ' au total)', ['Quartier', 'Créé', 'Indices'],
+        (d.reperes || []).map((x) => [x.quartier || 'Quartier inconnu',
+          x.cree_le ? new Date(x.cree_le).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '',
+          [x.photo && 'photo', x.indication && 'indication', x.compte && 'compte', x.meme_appareil > 1 && x.meme_appareil + ' du même téléphone'].filter(Boolean).join(', ') || 'position seule']),
         'Aucun repère pour le moment.'),
+      el('p', 'note', 'Une photo, une indication ou un compte : presque sûrement une vraie porte. « Position seule » : on ne peut pas savoir. Plusieurs repères du même téléphone : souvent des essais. Heures de votre appareil.'),
       el('p', 'note', 'Une journée commence à minuit, heure d’Abidjan. Les repères sont placés à environ 1 km près, pour ne pas montrer la porte des gens.'));
   } catch (e) {
     if (e.statut === 403 || e.statut === 503) { deconnecter(e.statut === 403 ? 'Clé refusée.' : e.message); return; }

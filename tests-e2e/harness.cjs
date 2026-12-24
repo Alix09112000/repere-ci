@@ -137,7 +137,8 @@ async function ouvrir(options={}){
     page[nom]=async(...x)=>{navigations++;try{return await origine(...x);}finally{setTimeout(()=>navigations--,300);}};
   }
   page.on('pageerror',(e)=>{
-    if(navigations&&/^(\w*Error: )?Fetch API cannot load .* due to access control checks\.$/.test(String(e))) return;
+    // Rechargement pendant qu'un fichier ou un ouvrier de la carte (blob) arrive : Safari l'annonce ainsi.
+    if(navigations&&/^(\w*Error: )?(Fetch API cannot load .*|Cannot load blob: ?\S+) due to access control checks\.$/.test(String(e))) return;
     erreurs.push(String(e));
   });
   // MOTEUR=maplibre : toute la suite rejoue avec le moteur MapLibre.
