@@ -292,6 +292,16 @@ function avecAeroport(d, q, pos) {
   return Object.assign({}, d, { lieux: [Object.assign({}, AEROPORT, m !== null && m <= 80000 ? { distance_m: m } : {})].concat((d && d.lieux) || []) });
 }
 
+/* « Abidjan » est aussi un hameau près de Niamey : la grande ville passe devant,
+   où que l'on regarde sur la carte. */
+function avecVille(d, q) {
+  const n = normaliserRecherche(q), v = ((window.RepereWestAfrica || {}).cities || []).find((x) => normaliserRecherche(x.name) === n);
+  if (!v) return d;
+  const loin = (l) => Math.hypot((l.lat - v.lat) * 110574, (l.lng - v.lng) * 110850) > 40000;
+  return Object.assign({}, d, { lieux: [{ nom: v.name, libelle: 'Ville', categorie: 'localite', lat: v.lat, lng: v.lng, centreIndicatif: true }]
+    .concat(((d && d.lieux) || []).filter((l) => normaliserRecherche(l.nom) !== n || loin(l))) });
+}
+
 /* ═══ API ═══ */
 const Api = {
   entetes(extra) {
@@ -324,7 +334,7 @@ const Api = {
   lieux(q, limite, pos) {
     let u = '/lieux?q=' + encodeURIComponent(q) + '&limite=' + (limite || 12);
     if (pos) u += '&lat=' + pos.lat.toFixed(5) + '&lng=' + pos.lng.toFixed(5);
-    return Api.json(u).catch((e) => RechercheLocale.lieux(e, q, limite, pos)).then((d) => avecAeroport(d, q, pos));
+    return Api.json(u).catch((e) => RechercheLocale.lieux(e, q, limite, pos)).then((d) => avecVille(avecAeroport(d, q, pos), q));
   },
   lieuxProches(lat, lng, rayon, categorie) {
     return Api.json('/lieux/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) +

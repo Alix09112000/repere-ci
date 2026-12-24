@@ -23,6 +23,15 @@ test('aller, départ, options, et ce qu’on ne sait pas faire est dit', () => {
   assert.deepEqual(lu('Je suis à Angré derrière la Sodeci, comment aller au Plateau ?', 'but', 'depart', 'lieu'),
     { but: 'aller', depart: 'angre derriere la sodeci', lieu: 'plateau' });
 });
+test('tournures ivoiriennes', () => {
+  assert.deepEqual(lu('y a garba où par ici', 'but', 'categorie', 'proche'), { but: 'proche', categorie: 'restaurant', proche: true });
+  assert.deepEqual(lu("on dit quoi, y'a maquis où dans le secteur", 'categorie', 'proche'), { categorie: 'restaurant', proche: true });
+  assert.deepEqual(lu('ya pharmacie où à Angré', 'categorie', 'zone'), { categorie: 'pharmacie', zone: 'angre' });
+  assert.deepEqual(lu('je quitte Angré pour aller à Adjamé en gbaka', 'but', 'depart', 'lieu', 'options'),
+    { but: 'aller', depart: 'angre', lieu: 'adjame', options: { mode: 'transport' } });
+  assert.deepEqual(lu('faut descendre à Selmer, après la pharmacie tu tournes à gauche', 'lieu', 'zone', 'categorie'),
+    { lieu: 'pharmacie', zone: 'selmer', categorie: 'pharmacie' });
+});
 test('une adresse décrite, avec abréviations et fautes', () => {
   assert.deepEqual(lu('yop selmer aprè legliz katolik portail ver', 'lieu', 'zone', 'details'),
     { lieu: 'eglise catholique', zone: 'yopougon selmer', details: ['portail ver'] });

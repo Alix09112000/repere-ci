@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Apprenez à RepèreMaps comment on parle chez nous</title>
+<meta name="description" content="Écrivez trois phrases comme vous les diriez vraiment. RepèreMaps apprend à comprendre.">
+<link rel="canonical" href="https://reperemaps.com/parler">
+<link rel="icon" href="logo-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png">
+<meta name="theme-color" content="#0f6e63">
+<meta property="og:type" content="website"><meta property="og:url" content="https://reperemaps.com/parler">
+<meta property="og:title" content="Comment tu expliques où venir ?"><meta property="og:description" content="Trois phrases, comme tu les dis vraiment. RepèreMaps apprend à comprendre.">
+<meta property="og:image" content="https://reperemaps.com/partage-decouvrir.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+@font-face{font-family:Jakarta;src:url(vendor/polices/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+:root{color-scheme:light dark;--fond:light-dark(#f3f6f4,#0d1722);--carte:light-dark(#fff,#16232b);--encre:light-dark(#10282c,#eaf2f1);--doux:light-dark(#52686c,#a3b6b8);--ligne:light-dark(#c9d6d1,#33464f);--vert:#0f6e63;--creux:light-dark(#e3f0ed,#1f3037);--fort:light-dark(#0b544c,#7fd1c4)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;background:var(--fond);color:var(--encre);font:17px/1.5 Jakarta,system-ui,sans-serif;display:flex;flex-direction:column}
+header{padding:calc(16px + env(safe-area-inset-top)) max(20px,calc(50vw - 290px)) 0;display:flex;justify-content:space-between;align-items:center;font-weight:800;letter-spacing:-.02em}
+header a{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;min-height:44px}header img{width:26px;height:26px}#pas{color:var(--doux);font-size:15px;font-weight:600;letter-spacing:0}
+main{width:100%;max-width:620px;margin:0 auto;padding:clamp(20px,6vh,60px) 20px 32px;flex:1}
+h1{font-size:clamp(28px,7.6vw,40px);font-weight:800;letter-spacing:-.035em;line-height:1.12;margin:0 0 10px;text-wrap:balance}
+p{margin:0}.aide{color:var(--doux);margin-bottom:20px}
+label{display:block}textarea{display:block;width:100%;min-height:112px;padding:16px 18px;border:1.5px solid var(--ligne);border-radius:20px;background:var(--carte);color:inherit;font:500 18px/1.45 Jakarta,sans-serif;resize:vertical}
+textarea::placeholder{color:var(--doux);opacity:.85}:is(button,a,textarea):focus-visible{outline:3px solid var(--fort);outline-offset:2px}
+button,.b{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:12px;padding:0 20px;border:0;border-radius:18px;background:var(--vert);color:#fff;font:700 17px Jakarta,sans-serif;cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5}.second{background:var(--creux);color:var(--fort)}.lien{background:none;color:var(--doux);font-size:15px;min-height:44px;margin-top:6px}
+#lu{margin-top:16px;padding:18px;border-radius:20px;background:var(--carte)}#lu h2{margin:0;font-size:18px;letter-spacing:-.02em}
+dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 16px}dt{color:var(--doux)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{font-size:14px;color:var(--doux);margin-top:18px}
+footer{padding:0 20px calc(24px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:var(--doux)}footer a{color:inherit;display:inline-block;padding:10px}
+</style></head><body>
+<header><a href="https://reperemaps.com/?de=parler"><img src="logo-icon.svg" alt="">RepèreMaps</a><span id="pas" role="status">1 sur 3</span></header>
+<main>
+  <form id="question">
+    <label for="texte"><h1 id="titre"></h1></label>
+    <p class="aide" id="aide"></p>
+    <textarea id="texte" maxlength="200" autocomplete="off" enterkeyhint="done"></textarea>
+    <button id="voir" disabled>RepèreMaps comprend ?</button>
+    <div id="lu" role="status" hidden><h2 id="luTitre"></h2><dl id="luDetail"></dl>
+      <div class="deux" id="avis"><button type="button" class="second" id="non">Pas vraiment</button><button type="button" id="oui">C’est ça</button></div>
+      <button type="button" id="envoyer" hidden>Envoyer pour l’apprendre</button></div>
+    <button type="button" class="lien" id="passer">Passer cette question</button>
+    <p class="note">Pas de nom, pas de numéro, et pas besoin que ce soit chez vous. Nous gardons la phrase, le jour et votre réponse, rien d’autre.</p>
+  </form>
+  <section id="fin" hidden>
+    <h1 id="finTitre" tabindex="-1"></h1>
+    <p class="aide" id="finAide"></p>
+    <a class="b" id="partager" target="_blank" rel="noopener">Envoyer à un ami sur WhatsApp</a>
+    <button type="button" class="second" id="encore">Écrire trois autres phrases</button>
+    <a class="b second" href="https://reperemaps.com/?creer=repere&amp;de=parler">Créer mon repère</a>
+  </section>
+</main>
+<footer><a href="https://reperemaps.com/decouvrir?de=parler">Découvrir RepèreMaps</a><a href="confidentialite.html">Confidentialité</a></footer>
+<script src="repere-demander.js?v=107"></script>
+<script>
+'use strict';{
+const $=(i)=>document.getElementById(i),API='https://api-production-0a0674ae.up.railway.app';
+const QUESTIONS=[
+ {id:'expliquer',t:'Un livreur t’appelle. Tu lui dis quoi pour qu’il trouve ?',a:'Écris-le comme tu le dirais au téléphone, avec les raccourcis et le nouchi.',p:'ex. Yop Selmer, après l’église, portail vert'},
+ {id:'chercher',t:'Tu cherches quelque chose dans le quartier. Tu demandes comment ?',a:'Une pharmacie, à manger, du crédit, une couturière… ce que tu veux.',p:'ex. y a garba où par ici'},
+ {id:'aller',t:'Tu veux aller quelque part. Tu le dis comment ?',a:'Avec le départ, le gbaka, le woro-woro, si tu veux.',p:'ex. je quitte Angré pour aller à Adjamé en gbaka'}];
+const NOMS={pharmacie:'une pharmacie',marche:'un marché',ecole:'une école',sante:'un hôpital ou une clinique',commerce:'une boutique',restaurant:'un endroit où manger',station:'une station-service',banque:'une banque',culte:'une église ou une mosquée',administration:'une administration'};
+const MODES={pied:'à pied',moto:'à moto',velo:'à vélo',transport:'gbaka, bus ou woro-woro',voiture:'en voiture'};
+let n=0,envoyees=0,compris=null,envoi=false;
+function poser(){
+  const q=QUESTIONS[n];$('titre').textContent=q.t;$('aide').textContent=q.a;$('texte').placeholder=q.p;$('texte').value='';
+  $('pas').textContent=(n+1)+' sur 3';$('voir').hidden=false;$('voir').disabled=true;$('lu').hidden=true;$('question').hidden=false;$('fin').hidden=true;
+}
+function suivante(){n++;if(n<QUESTIONS.length){poser();scrollTo(0,0);$('texte').focus({preventScroll:true});}else finir();}
+function finir(){
+  $('question').hidden=true;$('fin').hidden=false;$('pas').textContent='';
+  $('finTitre').textContent=envoyees?'Merci, c’est bien arrivé.':'Pas de souci.';
+  $('finAide').textContent=envoyees?(envoyees>1?envoyees+' phrases envoyées. ':'Une phrase envoyée. ')+'Plus on est nombreux, mieux RepèreMaps comprend.':'Tu peux revenir quand tu veux.';
+  scrollTo(0,0);$('finTitre').focus({preventScroll:true});
+}
+// Les règles travaillent sans accents : on réaffiche les mots tels qu'ils ont été écrits.
+const CORRIGES={eglise:'église',hopital:'hôpital',yopougon:'Yopougon',treichville:'Treichville',yamoussoukro:'Yamoussoukro',abidjan:'Abidjan',grand:'Grand',bassam:'Bassam'};
+function relire(v){
+  const ecrits={};$('texte').value.split(/[\s,;.!?'’]+/).forEach((m)=>{ecrits[m.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()]=m;});
+  return v.split(' ').map((m)=>ecrits[m]||CORRIGES[m]||m).join(' ');
+}
+function lignes(c){
+  const l=[];
+  if(c.but==='aller')l.push(['Destination',relire(c.lieu)]);
+  else l.push(['Tu cherches',c.categorie?NOMS[c.categorie]:relire(c.lieu)]);
+  if(c.zone)l.push(['Vers',relire(c.zone)]);else if(c.proche)l.push(['Où','près de toi']);
+  if(c.depart)l.push(['Départ',relire(c.depart)]);
+  if(c.options.mode)l.push(['Comment',MODES[c.options.mode]]);
+  if(c.options.sansPeage)l.push(['Sans','péage']);if(c.options.autoroutes)l.push(['Sans','autoroute']);
+  if(c.details.length)l.push(['Détail',c.details.map(relire).join(', ')]);
+  return l;
+}
+function lire(){
+  const t=$('texte').value.trim();if(t.length<3)return;
+  compris=Demander.lire(t);
+  $('luTitre').textContent=compris?'Voici ce que j’ai compris':'Celle-là, je ne la comprends pas encore.';
+  $('luDetail').replaceChildren(...(compris?lignes(compris):[]).flatMap(([a,b])=>{const x=document.createElement('dt'),y=document.createElement('dd');x.textContent=a;y.textContent=b;return [x,y];}));
+  $('luDetail').hidden=$('avis').hidden=!compris;$('envoyer').hidden=!!compris;$('voir').hidden=true;$('lu').hidden=false;
+  $('texte').blur();$('lu').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+async function envoyer(juste){
+  if(envoi)return;envoi=true;
+  const boutons=[$('oui'),$('non'),$('envoyer'),$('passer')];boutons.forEach((b)=>{b.disabled=true;});
+  const corps={texte:Demander.nettoyer($('texte').value),but:compris?compris.but:'aucun',source:'page',situation:QUESTIONS[n].id};
+  if(juste!==null)corps.juste=juste;
+  try{
+    if(corps.texte.length>2){
+      const r=await fetch(API+'/phrases',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps)});
+      if(!r.ok)throw new Error();
+      envoyees++;
+    }
+    suivante();
+  }catch(e){$('luTitre').textContent='Pas de réseau. Ta phrase est toujours là, réessaie.';}
+  envoi=false;boutons.forEach((b)=>{b.disabled=false;});
+}
+$('texte').addEventListener('input',()=>{$('voir').hidden=false;$('voir').disabled=$('texte').value.trim().length<3;$('lu').hidden=true;});
+$('texte').addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();if(!$('voir').hidden)lire();}});
+$('question').addEventListener('submit',(e)=>{e.preventDefault();lire();});
+$('oui').addEventListener('click',()=>envoyer(true));$('non').addEventListener('click',()=>envoyer(false));$('envoyer').addEventListener('click',()=>envoyer(null));
+$('passer').addEventListener('click',suivante);
+$('encore').addEventListener('click',()=>{n=0;envoyees=0;poser();scrollTo(0,0);});
+$('partager').href='https://wa.me/?text='+encodeURIComponent('Comment tu expliques à un livreur où venir ? Écris 3 phrases comme tu les dis vraiment, ça apprend à RepèreMaps à comprendre comme on parle chez nous. Ça prend une minute : https://reperemaps.com/parler');
+poser();
+}
+</script>
+</body></html>

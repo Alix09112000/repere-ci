@@ -563,6 +563,13 @@ const bandeFiltres = document.createElement('div');
 bandeFiltres.className = 'filtres';
 const ICONES_FILTRES = { pharmacie: 'cross', marche: 'store', ecole: 'graduation-cap', sante: 'stethoscope',
   commerce: 'shopping-bag', restaurant: 'utensils', station: 'fuel', banque: 'landmark' };
+// En premier, à côté de la recherche : on peut demander comme on parle.
+const puceAssistant = document.createElement('button');
+puceAssistant.type = 'button';
+puceAssistant.id = 'btnAssistant';
+puceAssistant.className = 'chip repere-chip-assistant';
+puceAssistant.innerHTML = Icones.svg('message', 16) + '<span>Assistant</span>';
+bandeFiltres.appendChild(puceAssistant);
 CATEGORIES.forEach((c) => {
   const b = document.createElement('button');
   b.className = 'chip' + (c.id === S.filtre ? ' acc' : '');
@@ -2618,7 +2625,7 @@ function vueResultat(l) {
       l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune]
       .filter(Boolean).join(' · '),
     categorie: l.categorie, commune: l.commune, quartier: l.quartier, ville: l.ville,
-    geocode: l.geocode, distance_m: l.distance_m, lat: l.lat, lng: l.lng
+    geocode: l.geocode, distance_m: l.distance_m, lat: l.lat, lng: l.lng, centreIndicatif: l.centreIndicatif === true
   };
 }
 
@@ -2691,13 +2698,19 @@ function montrerExemples() {
   if ($('qDest').value.trim()) return;
   const s = $('suggest'), t = document.createElement('div');
   t.className = 'repere-results-heading';
-  t.textContent = 'Demandez comme vous parlez';
+  t.textContent = 'Assistant · demandez comme vous parlez';
   s.replaceChildren(t);
   [['Une pharmacie près de moi', 'cross'], ['Aller au Plateau sans péage', 'route'], ['Un maquis à Marcory', 'utensils']].forEach(([x, i]) =>
     s.appendChild(ligneDemande(x, 'Exemple', i, () => { $('qDest').value = x; $('qDest').blur(); chercherDestination(true); })));
   afficherSuggestions();
 }
 $('qDest').addEventListener('focus', montrerExemples);
+$('btnAssistant').addEventListener('click', () => {
+  $('qDest').value = '';
+  $('qDest').dispatchEvent(new Event('input', { bubbles: true }));
+  $('qDest').focus();
+  montrerExemples();
+});
 function majPhrases() { $('pPhrases').value = Demander.accord() === true ? 'oui' : 'non'; }
 $('pPhrases').addEventListener('change', () => { Demander.choisir($('pPhrases').value === 'oui'); toast('Enregistré.'); });
 majPhrases();

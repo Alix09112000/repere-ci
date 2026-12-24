@@ -43,11 +43,14 @@ const Demander = (() => {
   const developper = (s) => s.split(' ').map((m, i, t) => (m === 'bassam' && t[i - 1] === 'grand' ? m : COURTS[m] || m)).join(' ');
   function categorie(s) { const n = nu(s); return Object.prototype.hasOwnProperty.call(MOT_CAT, n) ? MOT_CAT[n] : null; }
 
-  const PROCHE = /\b(?:(?:tout )?(?:pres|proche|a cote|autour) (?:de|d) (?:moi|nous|ici|chez moi)|dans (?:le coin|les environs)|aux alentours|a proximite|proches?$|(?:l[ae] |les )?plus proches?|par ici|vers ici)\b/;
+  const PROCHE = /\b(?:(?:tout )?(?:pres|proche|a cote|autour) (?:de|d) (?:moi|nous|ici|chez moi)|dans (?:le coin|les environs|le secteur|le quartier)|aux alentours|a proximite|proches?$|(?:l[ae] |les )?plus proches?|par ici|vers ici)\b/;
   const RELATION = /\b(?:derriere|apres?|devant|en face (?:de|du|d|des)|a cote (?:de|du|d|des)|(?:tout )?pres (?:de|du|d|des)|non loin (?:de|du|d|des)|au niveau (?:de|du|d|des)|avant|vers)\b/;
-  const POLI = /\b(?:s il (?:te|vous) plait|stp|svp|bonjour|bonsoir|salut|merci|est ce que|(?:tu peux|peux tu|vous pouvez|pouvez vous)|frere|mon vieux)\b/g;
+  const POLI = /\b(?:s il (?:te|vous) plait|stp|svp|bonjour|bonsoir|salut|merci|est ce que|(?:tu peux|peux tu|vous pouvez|pouvez vous)|on dit quoi|frere|mon vieux|vieux pere|gars)\b/g;
+  // « tu descends à Selmer… tu tournes à gauche » : le lieu compte, pas la manœuvre.
+  const MANOEUVRE = /(?: ,)? (?:(?:et |puis |apres )?tu (?:vas )?(?:tourne[sr]?|prends?|prendre|continue[sr]?|avance[sr]?|vois|voir|entre[sr]?)|c est (?:juste |la |le |au )).*$/;
+  const DESCENDRE = /^(?:(?:il )?faut|tu(?: vas)?|vous) (?:descend(?:s|re|ez)|viens|venir|arrives?|arriver) (?:a |au |aux |vers )?/;
   const ALLER = /\b(?:(?:je (?:veux|voudrais|dois|vais|cherche a)|on (?:va|veut)|comment(?: faire)?|pour|faut|il faut)(?: y)? ?(?:aller|partir|me rendre|rentrer|arriver)?|aller|(?:emmene|amene|conduis|guide|depose)(?:s)? (?:moi|nous)|(?:le |un |l )?(?:trajet|itineraire|route|chemin)(?: pour| vers| jusqu)?) (?=(?:a|au|aux|chez|vers|de|du|d|depuis|la|le|l|jusqu a)\b)/;
-  const CHERCHE = /\b(?:je (?:cherche|veux|voudrais)|(?:trouve|montre|donne|cherche)(?: (?:moi|nous))?|(?:c est )?ou (?:est|se trouve|se situe|sont|ya|y a|il y a)|(?:c est|ya|y a|il y a) ou|il me faut|(?:j ai )?besoin (?:de|d))\b/;
+  const CHERCHE = /\b(?:je (?:cherche|veux|voudrais)|(?:trouve|montre|donne|cherche)(?: (?:moi|nous))?|(?:c est )?ou (?:je peux (?:trouver|avoir|acheter)|on (?:peut trouver|trouve)|est|se trouve|se situe|sont|ya|y a|il y a)|(?:c est|ya|y a|il y a) ou|il me faut|(?:j ai )?besoin (?:de|d))\b/;
 
   const COULEUR = '(?:noir|bleu|vert?|rouge|blanc|gris|marron|jaune|orange|rose)e?';
   const DETAIL = new RegExp('\\b(?:au |a |avec )?(?:portail|portes?|immeuble|maison|cloture|barriere) (?:en fer |de couleur )?' + COULEUR + '\\b|\\b(?:au )?\\d+(?:er|e|eme|ieme) etage\\b|\\brez de chaussee\\b|\\bimmeuble a etages?\\b', 'g');
@@ -75,16 +78,23 @@ const Demander = (() => {
     const opt = options(s);
     s = opt.s;
     const details = [];
+    let parole = false, ici = false;
     s = rogner(s.replace(DETAIL, (m) => { details.push(rogner(m).replace(/^(?:au|a|avec) /, '')); return ' '; }));
 
+    if (DESCENDRE.test(s)) { s = rogner(s.replace(DESCENDRE, '')); s = rogner(s.replace(MANOEUVRE, '')); parole = true; }
+    // « y a garba où », « ya pharmacie où ici ».
+    let m = s.match(/^(?:il )?y ?a (.+?) ou\b(?: (ici|la))?/);
+    if (m) { s = rogner(m[1] + ' ' + s.slice(m[0].length)); parole = true; ici = !/ (?:a|au|vers) /.test(s); }
     // D'où l'on part, quand c'est dit.
-    let depart = null, signal = Object.keys(opt.o).length > 0 || opt.inconnu.length > 0 || details.length > 0, but = 'cherche';
-    let m = s.match(/^(?:je suis|on est|nous sommes) (?:a |au |aux |vers |chez |dans )?(.+?)(?: ,| et| mais)?(?= (?:comment|je (?:veux|voudrais|dois|vais|cherche)|on (?:va|veut)|pour|emmene|amene|ou )\b)/);
-    if (m) { depart = m[1]; s = rogner(s.slice(m[0].length)); signal = true; }
+    let depart = null, signal = Object.keys(opt.o).length > 0 || opt.inconnu.length > 0 || details.length > 0 || parole, but = 'cherche';
+    m = s.match(/^(?:je |on )?quitt(?:e|er|ons) (.+?) (?:pour|je vais|on va|et je vais)(?: aller)? (?:a |au |aux |vers )?(.+)$/);
+    if (m) { depart = m[1]; s = m[2]; but = 'aller'; signal = true; }
+    else m = s.match(/^(?:je suis|on est|nous sommes) (?:a |au |aux |vers |chez |dans )?(.+?)(?: ,| et| mais)?(?= (?:comment|je (?:veux|voudrais|dois|vais|cherche)|on (?:va|veut)|pour|emmene|amene|ou )\b)/);
+    if (m && !depart) { depart = m[1]; s = rogner(s.slice(m[0].length)); signal = true; }
     if ((m = s.match(/\b(?:j ai faim|je veux manger|ou manger|manger)\b/))) { s = rogner(s.replace(m[0], 'restaurant')); signal = true; }
     if ((m = s.match(/\b(?:retirer|prendre) (?:de l |mon )?argent\b/))) { s = rogner(s.replace(m[0], ' banque')); signal = true; but = 'cherche'; }
 
-    const proche = PROCHE.test(s);
+    const proche = PROCHE.test(s) || ici;
     if (proche) { s = rogner(s.replace(PROCHE, ' ')); signal = true; }
 
     if ((m = s.match(ALLER))) {
