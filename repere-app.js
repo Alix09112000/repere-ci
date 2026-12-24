@@ -2603,7 +2603,8 @@ function villesRegionales(query) {
       sous: (pays ? pays.name : ville.country) + ' · Centre-ville indicatif' }));
 }
 
-async function chercherDestination() {
+/* ouvrir : la touche Rechercher ou la loupe mènent droit au repère quand on a tapé son code. */
+async function chercherDestination(ouvrir) {
   clearTimeout(minuteur);
   const q = $('qDest').value.trim();
   const demande = ++numeroRecherche;
@@ -2622,15 +2623,18 @@ async function chercherDestination() {
     }]);
   }
 
-  if (RE_GEOCODE.test(q)) {
+  const code = completerGeocode(q);
+  if (RE_GEOCODE.test(code)) {
     try {
-      const d = await Api.decoder(q);
+      const d = await Api.decoder(code);
       if (demande !== numeroRecherche || $('qDest').value.trim() !== q) return;
-      return proposer([{
-        nom: d.geocode || q, geocode: d.geocode || q, etiquette: 'Repère',
+      proposer([{
+        nom: d.geocode || code, geocode: d.geocode || code, etiquette: 'Repère',
         sous: [d.quartier, d.ville].filter(Boolean).join(', '),
         quartier: d.quartier, ville: d.ville, lat: d.lat, lng: d.lng
       }]);
+      if (ouvrir === true) $('suggest').querySelector('.repere-result-item')?.click();
+      return;
     } catch (e) {
       if (demande !== numeroRecherche) return;
       // Un nom de lieu d'une douzaine de lettres (« Yamoussoukro ») a la forme
@@ -2669,11 +2673,11 @@ $('qDest').addEventListener('input', () => {
   clearTimeout(minuteur);
   const q = $('qDest').value.trim();
   if (q.length < 2) { fermerSuggestions(); return; }
-  minuteur = setTimeout(chercherDestination, 320);
+  minuteur = setTimeout(() => chercherDestination(), 320);
 });
-$('btnChercher').addEventListener('click', chercherDestination);
+$('btnChercher').addEventListener('click', () => chercherDestination(true));
 $('qDest').addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') { e.preventDefault(); $('qDest').blur(); chercherDestination(); }
+  if (e.key === 'Enter') { e.preventDefault(); $('qDest').blur(); chercherDestination(true); }
   if (e.key === 'ArrowDown') {
     const premier = $('suggest').querySelector('button.repere-result-item');
     if (premier) { e.preventDefault(); premier.focus(); }

@@ -41,7 +41,7 @@ test('un nom de lieu ayant la forme d’un code retombe sur la recherche de lieu
   // « Yamoussoukro » (12 lettres) a la forme d'un ancien code sans tirets.
   const {RE_GEOCODE}=charger();
   assert.ok(RE_GEOCODE.test('Yamoussoukro'));
-  const bloc=app.slice(app.indexOf('if (RE_GEOCODE.test(q))'),app.indexOf('const d = await Api.lieux(q'));
+  const bloc=app.slice(app.indexOf('if (RE_GEOCODE.test(code))'),app.indexOf('const d = await Api.lieux(q'));
   assert.match(bloc,/if \(\/\[-\\s\\d\]\/\.test\(q\)\)/,'le message d’erreur est réservé aux saisies avec tiret, espace ou chiffre');
 });
 
@@ -49,4 +49,12 @@ test('plus aucun contrôle de position limité à la Côte d’Ivoire pour la na
   assert.ok(!/Tu sembles hors de Côte/.test(api));
   assert.ok(!/GPS hors Côte/.test(app));
   assert.ok(!/const RE_GEOCODE/.test(app),'RE_GEOCODE est défini une seule fois, dans repere-api.js');
+});
+
+test('code sans le pays ou lien collé : le code complet est retrouvé ; les noms de lieux restent intacts',()=>{
+  const d=api.indexOf('const PAYS_DE_VILLE'),f=api.indexOf('const ABIDJAN =',d);
+  const c=new Function(api.slice(d,f)+';return completerGeocode;')();
+  for(const [x,r] of [['ABI-93923P','CI-ABI-93923P'],['abi 93923p','CI-ABI-93923P'],['LOM-BXKX83','TG-LOM-BXKX83'],['ABI93923P','CI-ABI-93923P'],['ABI-9ZSVFK-B','CI-ABI-9ZSVFK-B'],
+    ['https://reperemaps.com/lieu.html?c=CI-ABI-93923P&n=Chez%20moi','CI-ABI-93923P'],['https://reperemaps.com/lieu.html?n=x&c=TG-LOM-BXKX83','TG-LOM-BXKX83']]) assert.equal(c(x),r,x);
+  for(const x of ['CI-ABI-93923P','Bamako Coura','pharmacie','Lomegadji','Boulangerie','ABI-PLAT-02HD66','Monrovians','FOO-93923P']) assert.equal(c(x),x);
 });

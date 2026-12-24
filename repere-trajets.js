@@ -168,10 +168,11 @@ const RaccourcisTrajet = (() => {
   async function resultats(q) {
     const coords = typeof lireCoordonnees === 'function' ? lireCoordonnees(q) : null;
     if (coords) return [{ nom: coords.lat.toFixed(5) + ', ' + coords.lng.toFixed(5), sous: 'Coordonnées', lat: coords.lat, lng: coords.lng }];
-    if (typeof RE_GEOCODE !== 'undefined' && RE_GEOCODE.test(q)) {
+    const code = typeof completerGeocode === 'function' ? completerGeocode(q) : q;
+    if (typeof RE_GEOCODE !== 'undefined' && RE_GEOCODE.test(code)) {
       try {
-        const d = await Api.decoder(q);
-        return [{ nom: d.geocode || q, sous: [d.quartier, d.ville].filter(Boolean).join(', '), lat: d.lat, lng: d.lng }];
+        const d = await Api.decoder(code);
+        return [{ nom: d.geocode || code, sous: [d.quartier, d.ville].filter(Boolean).join(', '), lat: d.lat, lng: d.lng }];
       } catch (e) { if (/[-\s\d]/.test(q)) return []; }
     }
     let api = [];
