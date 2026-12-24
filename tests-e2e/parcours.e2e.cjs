@@ -1571,3 +1571,46 @@ test('repère en attente : refus du serveur affiché, jamais renvoyé en boucle,
     assert.equal(await p.evaluate(()=>Store.lire('attente',[]).length),0);
   }finally{await b.fermer();}
 });
+
+test('page parler : comprise puis jugée, non comprise envoyée quand même, rien ne se perd sans réseau',async()=>{
+  const envois=[];let coupe=true;
+  const b=await ouvrir({api:{'/phrases':(req)=>{if(coupe)return {__coupe:true};envois.push(JSON.parse(req.postData()));return {};}}});
+  try{
+    const p=b.page;
+    await p.goto(new URL('parler.html',p.url()).href);
+    await p.fill('#texte','yop selmer après l’église, portail vert 07 84 22 51 00');await p.press('#texte','Enter');
+    await p.waitForSelector('#avis:visible');
+    assert.match(await p.textContent('#luDetail'),/église.*Yopougon selmer.*portail vert/);
+    await p.click('#oui');
+    await p.waitForSelector('#luTitre:has-text("Pas de réseau")');
+    assert.match(await p.inputValue('#texte'),/yop selmer/);
+    coupe=false;await p.click('#oui');
+    await p.waitForSelector('#pas:has-text("2 sur 3")');
+    assert.deepEqual(envois,[{texte:'yop selmer après l’église, portail vert',but:'cherche',source:'page',situation:'expliquer',juste:true}]);
+    await p.fill('#texte','djassa le gbêlê là');await p.click('#voir');
+    await p.click('#envoyer');
+    await p.waitForSelector('#pas:has-text("3 sur 3")');
+    assert.deepEqual(envois[1],{texte:'djassa le gbêlê là',but:'aucun',source:'page',situation:'chercher'});
+    await p.click('#passer');
+    await p.waitForSelector('#fin:not([hidden])');
+    assert.match(await p.textContent('#finAide'),/2 phrases envoyées/);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  }finally{await b.fermer();}
+});
+
+test('assistant visible dès l’accueil ; « Abidjan » mène à Abidjan, pas au hameau près de Niamey',async()=>{
+  const l=(lat,lng,d)=>({nom:'Abidjan',categorie:'localite',libelle:'Quartier / localité',lat,lng,distance_m:d});
+  const b=await ouvrir({position:DEPART,api:{'/lieux':{lieux:[l(13.5215,2.1233,237500),l(5.3203,-4.0161,900000)]}}});
+  try{
+    const p=b.page;
+    await p.click('#btnAssistant');
+    await p.waitForSelector('.repere-demande:has-text("Une pharmacie près de moi")');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'qDest');
+    await p.fill('#qDest','abidjan');
+    await p.waitForSelector('#suggest .repere-result-item:not(.repere-demande)');
+    assert.equal(await p.$$eval('#suggest .repere-result-item',(x)=>x.length),2,'la ville une seule fois, puis le hameau');
+    await p.click('#suggest .repere-result-item');
+    await p.waitForFunction(()=>Math.abs(map.getCenter().lat-5.36)<.2&&Math.abs(map.getCenter().lng+4.0083)<.2);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
