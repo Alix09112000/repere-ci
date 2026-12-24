@@ -778,3 +778,4 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 html.repere-trajets-ouvert .toast{z-index:3100;bottom:auto;top:calc(env(safe-area-inset-top) + 184px)}
 #scrCarte .filtres .chip[hidden]{display:none}
 #gardeOfficielle{text-decoration:none}
+.repere-precision{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(15,118,110,.12);border:1px solid rgba(15,118,110,.35);pointer-events:none}

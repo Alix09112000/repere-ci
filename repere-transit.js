@@ -216,6 +216,7 @@ const TrajetTC = (() => {
     calculerBornes();
     E.minuteur = setInterval(majTete, 20000);
     if (!('geolocation' in navigator)) return;
+    Position.pause();
     E.veille = navigator.geolocation.watchPosition(
       (p) => suivre({ lat: p.coords.latitude, lng: p.coords.longitude, precision: p.coords.accuracy }),
       (err) => { if (err.code === 1) toast('Sans GPS, la liste reste utilisable, mais sans alerte de descente.'); },
@@ -232,7 +233,7 @@ const TrajetTC = (() => {
     cadrer(E.route.geometry.coordinates);
   }
   function arreterSuivi() {
-    if (E.veille !== null) { navigator.geolocation.clearWatch(E.veille); E.veille = null; }
+    if (E.veille !== null) { navigator.geolocation.clearWatch(E.veille); E.veille = null; Position.reprendre(); }
     clearInterval(E.minuteur);
     E.minuteur = null;
   }

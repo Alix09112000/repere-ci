@@ -260,15 +260,21 @@ const Geo = {
      conserve l'incertitude, que les écrans doivent pouvoir montrer. */
   obtenir(onOk, onErr) {
     if (!('geolocation' in navigator)) return onErr && onErr('Ce téléphone ne donne pas la position.');
+    /* Un suivi déjà en cours, téléphone immobile, laisse cette demande sans
+       réponse : on le suspend le temps de l'obtenir. */
+    const suivi = typeof Position !== 'undefined' && Position.active ? Position : null;
+    if (suivi) suivi.pause();
+    const fin = () => { if (suivi) suivi.suivre(); };
     navigator.geolocation.getCurrentPosition(
       (p) => {
+        fin();
         const { latitude: lat, longitude: lng, accuracy: precision } = p.coords;
         if (!dansZoneCouverte(lat, lng))
           return onErr && onErr('Vous êtes hors des 16 pays couverts.');
         Geo.derniere = { lat, lng, precision };
         onOk(Geo.derniere);
       },
-      () => onErr && onErr('Position refusée. Autorisez la localisation pour continuer.'),
+      () => { fin(); if (onErr) onErr('Position refusée. Autorisez la localisation pour continuer.'); },
       { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
     );
   }
