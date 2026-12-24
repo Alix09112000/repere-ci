@@ -1063,11 +1063,14 @@ test('créer un repère, GPS lent : carte ouverte tout de suite, validation bloq
     assert.equal(await p.isDisabled('#ctPointageValider'),true);
     await p.mouse.move(180,300);await p.mouse.down();await p.mouse.move(180,380,{steps:6});await p.mouse.up();
     await p.waitForFunction(()=>!document.getElementById('ctPointageValider').disabled);
-    await p.waitForTimeout(600);
+    // L'élan du doigt continue un moment : on mesure une fois la carte arrêtée.
+    await p.waitForTimeout(300);
+    await p.waitForFunction(()=>!map.getMaplibreMap().isMoving());
     const avant=await p.evaluate(()=>map.getCenter().lat);
     await p.evaluate(()=>window.__gps.forEach((f)=>f()));
     await p.waitForTimeout(500);
-    assert.ok(Math.abs(await p.evaluate(()=>map.getCenter().lat)-avant)<1e-4,'la position tardive ne déplace pas la porte visée');
+    const apres=await p.evaluate(()=>map.getCenter().lat);
+    assert.ok(Math.abs(apres-avant)<1e-4,'la position tardive ne déplace pas la porte visée : '+avant+' puis '+apres);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
