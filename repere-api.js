@@ -264,7 +264,7 @@ const Geo = {
       (p) => {
         const { latitude: lat, longitude: lng, accuracy: precision } = p.coords;
         if (!dansZoneCouverte(lat, lng))
-          return onErr && onErr('Vous semblez hors des 16 pays couverts par Repère.');
+          return onErr && onErr('Vous êtes hors des 16 pays couverts.');
         Geo.derniere = { lat, lng, precision };
         onOk(Geo.derniere);
       },

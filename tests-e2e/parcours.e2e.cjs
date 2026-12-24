@@ -120,6 +120,25 @@ test('mon repère hors des 16 pays : la porte se place à la main, sans fausse p
   }finally{await b.fermer();}
 });
 
+test('itinéraire depuis l’étranger : l’appli demande d’où partir au lieu de s’arrêter',async()=>{
+  const b=await ouvrir({position:{latitude:46.81,longitude:-71.22,accuracy:8}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>ouvrirFicheLieu({nom:'Aéroport Félix-Houphouët-Boigny',lat:5.25453,lng:-3.93286,distance_m:208}));
+    assert.doesNotMatch(await p.textContent('.repere-lieu-info'),/208/,'distance au centre de la carte, pas à la personne');
+    await p.click('.repere-lieu-action.primaire');
+    await p.waitForSelector('#ecranTrajets:not([hidden])');
+    assert.match(await p.textContent('#toast'),/hors des 16 pays/);
+    assert.equal(await p.inputValue('#trArrivee'),'Aéroport Félix-Houphouët-Boigny');
+    assert.equal(await p.getAttribute('#trDepart','placeholder'),'D’où partez-vous ?');
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'trDepart');
+    if(process.env.CAPTURE) await p.screenshot({path:process.env.CAPTURE});
+    await p.evaluate(()=>RepereTrajets.ouvrir({depart:{nom:'Plateau',lat:5.3236,lng:-4.0197},arrivee:{nom:'Aéroport',lat:5.25453,lng:-3.93286}}));
+    assert.equal(await p.inputValue('#trDepart'),'Plateau');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('signalement envoyé avec la position',async()=>{
   const b=await ouvrir({position:{latitude:14.672,longitude:-17.433,accuracy:10},
     api:{'/signalements':{succes:true,id:1}}});
