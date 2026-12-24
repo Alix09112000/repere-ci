@@ -1660,6 +1660,8 @@ test('en roulant : police annoncée devant, « toujours là ? » une fois, signa
     const p=b.page;
     await p.evaluate(()=>{window.__dit=[];const d=Nav.dire;Nav.dire=(t)=>{window.__dit.push(t);d(t);};return tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody');});
     await fichePrete(p);
+    // Seules nos positions comptent : le GPS du navigateur ferait des sauts de vitesse.
+    await p.evaluate(()=>{navigator.geolocation.watchPosition=()=>1;});
     await p.click('#btnDemarrer');
     const aller=(m)=>p.evaluate((m)=>{let i=0;while(i<Nav.cum.length-2&&Nav.cum[i+1]<m)i++;const a=Nav.route.ligne[i],c=Nav.route.ligne[i+1],t=(m-Nav.cum[i])/(Nav.cum[i+1]-Nav.cum[i]);
       Nav.avancer({lat:a[0]+t*(c[0]-a[0]),lng:a[1]+t*(c[1]-a[1]),precision:6,vitesse:9});},m);
@@ -1718,5 +1720,43 @@ test('météo : pastille, pluie annoncée, détail des heures ; rien si le servi
     await p.evaluate(()=>map.setView([6.82,-5.28],13,{animate:false}));
     await p.waitForSelector('#meteoPastille',{state:'hidden'});
     assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('continuer avec Google : chargé à l’ouverture seulement, compte ouvert, repère rangé dans le compte ; sans Google, l’email reste',async()=>{
+  let refus=true;const C='CI-ABI-TEST33';
+  const b=await ouvrir({position:DEPART,api:{
+    '/citoyens/google':()=>refus?{__statut:409,detail:'Un compte existe déjà avec cet email. Connecte-toi avec ton mot de passe.'}:{succes:true,nouveau:true,token:'jeton-test',profil:{nom:'Awa Test',telephone:'',email:'awa@gmail.com',lieux:[],points:0,apports:0}},
+    '/citoyens/moi':{succes:true,profil:{nom:'Awa Test',telephone:'',email:'awa@gmail.com',lieux:[],points:0,apports:0}},
+    '/geocode':{geocode:C,nouveau:true,compte:true}}});
+  try{
+    const p=b.page;const demandes=[];let bloque=false;
+    await p.route('https://accounts.google.com/**',(r)=>{demandes.push(r.request().url());return bloque?r.abort():r.fulfill({contentType:'text/javascript',
+      body:"window.google={accounts:{id:{initialize:(o)=>{window.__g=o;},renderButton:(d,o)=>{window.__o=o;const b=document.createElement('button');b.id='faux';b.textContent='Continuer avec Google';b.onclick=()=>window.__g.callback({credential:'x'.repeat(80)});d.replaceChildren(b);}}}};"});});
+    await p.waitForTimeout(400);
+    assert.equal(demandes.length,0,'une visite ne parle pas à Google');
+    await p.evaluate(()=>{majProfil();allerA('scrProfil');});
+    await p.click('#btnCompte');
+    await p.waitForSelector('#faux:visible');
+    assert.match(await p.evaluate(()=>window.__g.client_id),/^684213669879-.*\.apps\.googleusercontent\.com$/);
+    await p.click('#faux');
+    await p.waitForSelector('#toast.on:has-text("mot de passe")');
+    refus=false;await p.click('#faux');
+    await p.waitForFunction(()=>document.getElementById('pNom').textContent==='Awa Test');
+    assert.equal(await p.textContent('#pTel'),'awa@gmail.com');
+    assert.equal(await p.evaluate(()=>feuille.classList.contains('on')),false);
+    // Un repère créé connecté : numéro secret du téléphone envoyé, jamais une forme masquée.
+    await p.evaluate(()=>allerA('scrCarte'));
+    await p.click('#btnCreerAccueil');
+    await p.waitForFunction(()=>!document.getElementById('ctPointage').hidden&&!document.getElementById('ctPointageValider').disabled);
+    await p.click('#ctPointageValider');
+    await p.waitForSelector('#mr-habiller:not([hidden])');
+    assert.match(JSON.parse(b.appels.find((a)=>a.chemin==='/geocode').corps).telephone,/^000\d{12}$/);
+    assert.deepEqual(await p.evaluate(()=>[Store.lire('mesCodes',[]),Lieux.liste()[0].anonyme]),[[],false]);
+    // Google injoignable : le formulaire par email reste entier.
+    await p.evaluate(()=>Compte.fermer());bloque=true;await p.reload();
+    await p.evaluate(()=>feuilleInscription());
+    await p.waitForFunction(()=>!document.querySelector('.repere-google'));
+    assert.equal(await p.isVisible('#fCorps input[type="email"]'),true);
   }finally{await b.fermer();}
 });

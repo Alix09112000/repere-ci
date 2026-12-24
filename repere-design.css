@@ -651,6 +651,8 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 .repere-meteo.forte{background:#1D4E89;color:#fff}.repere-meteo.forte svg{color:#fff}
 .repere-meteo[hidden],#scrCarte.repere-guiding .repere-meteo,#scrCarte.repere-route-preview .repere-meteo,html.repere-pointage .repere-meteo{display:none}
 @media (min-width:900px){.repere-meteo{left:424px;top:80px}}
+.repere-google{display:grid;gap:16px;justify-items:center}.repere-google[hidden]{display:block;visibility:hidden;height:0;overflow:hidden}.repere-google-bouton{min-height:44px;color-scheme:light}
+.repere-google-ou{display:flex;align-items:center;gap:12px;width:100%;font-size:14px;color:var(--rm-ink-2)}.repere-google-ou::before,.repere-google-ou::after{content:"";flex:1;height:1px;background:currentColor;opacity:.25}
 .repere-meteo-haut{display:flex;align-items:center;gap:16px;color:var(--rm-accent-2)}.repere-meteo-haut strong{display:block;font-size:38px;font-weight:800;line-height:1.05;letter-spacing:-.03em;color:var(--rm-ink)}.repere-meteo-haut span{font-size:16px;color:var(--rm-ink-2)}
 .repere-meteo-heures{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:18px 0 14px;text-align:center}.repere-meteo-heures div{display:grid;justify-items:center;gap:6px;color:var(--rm-accent-2)}.repere-meteo-heures small{font-size:13px;color:var(--rm-ink-2)}.repere-meteo-heures b{font-size:16px;color:var(--rm-ink)}.repere-meteo-heures em{min-height:16px;font-style:normal;font-size:12px;font-weight:700}
 .repere-nav-alerte{position:absolute;z-index:830;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom) + 104px);display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;border-radius:20px;background:#fff;color:var(--rm-ink);box-shadow:0 8px 28px rgba(10,30,40,.32)}

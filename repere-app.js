@@ -3179,7 +3179,7 @@ function majProfil() {
   const bc = $('btnCompte');
   if (S.user && Compte.connecte()) {
     $('pNom').textContent = S.user.nom;
-    $('pTel').textContent = (S.user.tel || '') + (S.user.email ? ' · ' + S.user.email : '');
+    $('pTel').textContent = [S.user.tel, S.user.email].filter(Boolean).join(' · ');
     $('pInitiales').textContent = S.user.nom.trim().split(/\s+/).map((m) => m[0]).join('').slice(0, 2).toUpperCase();
     bc.querySelector('.nm').textContent = 'Se déconnecter';
     $('pCompteAide').textContent = 'Vos points et vos lieux restent sur votre compte';
@@ -3316,8 +3316,23 @@ function note(parent, texte) {
   return s;
 }
 
+async function entrerDansLeCompte(d, message) {
+  const locaux = Points.total();
+  Compte.ouvrir(d.token, d.profil);
+  // Les points gagnés avant le compte sont repris une seule fois.
+  if (d.nouveau !== false && locaux > 0) {
+    try { const f = await Api.fusion(locaux); Compte.appliquer(f.profil); } catch (e) {}
+  }
+  Compte.syncLieux();
+  feuille.classList.remove('on');
+  majProfil(); majLieux();
+  toast(message + d.profil.nom.split(' ')[0] + '.');
+}
+const parGoogle = (d) => entrerDansLeCompte(d, d.nouveau ? 'Bienvenue ' : 'Content de vous revoir, ');
+
 function feuilleInscription() {
   const c = ouvrirFeuille('Créer mon compte');
+  ConnexionGoogle.placer(c, parGoogle);
   const nom = champ(c, 'Nom', 'Ton nom');
   const tel = champ(c, 'Téléphone', 'Votre numéro');
   tel.type = 'tel'; tel.autocomplete = 'tel'; tel.setAttribute('aria-label', 'Numéro de téléphone');
@@ -3395,16 +3410,7 @@ function feuilleCode(email, probleme) {
     ok.disabled = true;
     try {
       const d = await Api.verifier(email, v);
-      const locaux = Points.total();
-      Compte.ouvrir(d.token, d.profil);
-      // Les points gagnés avant le compte sont repris une seule fois.
-      if (locaux > 0) {
-        try { const f = await Api.fusion(locaux); Compte.appliquer(f.profil); } catch (e) {}
-      }
-      Compte.syncLieux();
-      feuille.classList.remove('on');
-      majProfil(); majLieux();
-      toast('Compte confirmé. Bienvenue ' + d.profil.nom.split(' ')[0] + '.');
+      await entrerDansLeCompte(d, 'Compte confirmé. Bienvenue ');
     } catch (e) { toast(String(e.message || e)); }
     ok.disabled = false;
   };
@@ -3423,6 +3429,7 @@ function feuilleCode(email, probleme) {
 
 function feuilleConnexion() {
   const c = ouvrirFeuille('Se connecter');
+  ConnexionGoogle.placer(c, parGoogle);
   const email = champ(c, 'Email', 'vous@exemple.com');
   email.type = 'email'; email.autocomplete = 'email';
   const mdp = champ(c, 'Mot de passe', '');
@@ -3468,7 +3475,7 @@ $('btnEffacer').addEventListener('click', () => {
   const t = document.createElement('p');
   t.style.cssText = 'font-size:15px;line-height:1.5';
   t.textContent = connecte
-    ? 'Le serveur garde votre nom, votre numéro, votre email, vos points, vos lieux enregistrés et les GeoCodes créés avec votre numéro. Les signalements de la route ne sont pas liés à votre compte.'
+    ? 'Le serveur garde votre nom, votre email, votre numéro si vous l’avez donné, vos points, vos lieux enregistrés et vos repères. Les signalements de la route ne sont pas liés à votre compte.'
     : 'Cet appareil garde votre repère, vos lieux enregistrés, vos trajets récents, votre historique de partages, vos réglages, la carte téléchargée et votre compteur de contributions. Le serveur garde les repères créés sur ce téléphone, avec leur photo.';
   c.appendChild(t);
 
@@ -3477,13 +3484,12 @@ $('btnEffacer').addEventListener('click', () => {
     if (connecte) {
       if (!confirm('Effacer définitivement votre compte, vos points et vos adresses ? Ce n\u2019est pas réversible.')) return;
       b.disabled = true;
-      try { const d = await Api.effacerCompte(); toast(d.message); }
-      catch (e) { b.disabled = false; return toast(String(e.message || e)); }
-    }
-    if (!connecte) {
+    } else {
       if (!confirm('Tout effacer, y compris vos repères et leurs photos ? Ce n’est pas réversible.')) return;
-      // Les repères créés sans compte sont aussi sur le serveur, avec leur photo.
       b.disabled = true;
+    }
+    {
+      // Les repères créés sans compte, ou avant de l'ouvrir, sont aussi sur le serveur.
       const codes = new Set([...Store.lire('mesCodes', []), ...Lieux.liste().map((x) => x.geocode).filter(Boolean)]);
       const r = await Promise.allSettled([...codes].map((x) => Api.supprimerRepere(x)));
       // 403 et 404 : repère reçu d'un autre, ou déjà effacé.
@@ -3491,6 +3497,10 @@ $('btnEffacer').addEventListener('click', () => {
         b.disabled = false;
         return toast('Repères non effacés du serveur. Réessayez avec du réseau.');
       }
+    }
+    if (connecte) {
+      try { const d = await Api.effacerCompte(); toast(d.message); }
+      catch (e) { b.disabled = false; return toast(String(e.message || e)); }
     }
     /* Toutes nos clés : « rc_ » (lieux, compte, points) et « repere »
        (domicile, travail, trajets récents, réglages, carte téléchargée). */
