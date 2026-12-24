@@ -207,7 +207,7 @@ const Demander = (() => {
     };
     if (c.categorie) {
       if (!await parGenre(c.categorie, c.zone)) return null;
-      if (c.garde) notes.unshift('Je ne connais pas les pharmacies de garde. Appelez avant de vous déplacer.');
+      if (c.garde) notes.unshift('Je ne sais pas lesquelles sont de garde. Appelez avant de vous déplacer.');
     } else {
       const zone = c.zone ? await situer(c.zone, pos) : null;
       const cherche = async (q, p) => {

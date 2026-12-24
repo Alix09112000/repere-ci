@@ -158,6 +158,31 @@ test('règles d’Apple : ni police sur iPhone, ni texte libre sur la route',asy
   }
 });
 
+test('pharmacies de garde : la liste officielle s’ouvre, en Côte d’Ivoire seulement',async()=>{
+  const lieu={nom:'Pharmacie du Test',categorie:'pharmacie',libelle:'Pharmacie',lat:5.3262,lng:-4.0205,distance_m:120};
+  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8},api:{'/lieux/proches':{lieux:[lieu]}}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>map.setView([5.3253,-4.0213],16,{animate:false}));
+    assert.equal(await p.isVisible('#btnGarde'),false);
+    await p.click('.filtres [data-cat="pharmacie"]');
+    await p.waitForSelector('#btnGarde:visible');
+    await p.waitForFunction(()=>document.getElementById('btnGarde').getBoundingClientRect().right<=innerWidth);
+    if(process.env.CAPTURE_GARDE) await p.screenshot({path:process.env.CAPTURE_GARDE});
+    await p.click('#btnGarde');
+    await p.waitForSelector('#gardeOfficielle:visible');
+    assert.equal(await p.getAttribute('#gardeOfficielle','href'),'https://www.unppci.org');
+    await p.click('#fFermer');
+    await p.evaluate(()=>map.setView([6.13,1.22],15,{animate:false}));   // Lomé
+    await p.waitForSelector('#btnGarde',{state:'hidden'});
+    await p.evaluate(()=>map.setView([5.3253,-4.0213],16,{animate:false}));
+    await p.fill('#qDest','pharmacie de garde près de moi');await p.press('#qDest','Enter');
+    await p.click('#demandeGarde');
+    await p.waitForSelector('#gardeOfficielle:visible');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('signalement envoyé avec la position',async()=>{
   const b=await ouvrir({position:{latitude:14.672,longitude:-17.433,accuracy:10},
     api:{'/signalements':{succes:true,id:1}}});

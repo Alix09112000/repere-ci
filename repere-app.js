@@ -577,11 +577,45 @@ CATEGORIES.forEach((c) => {
   b.addEventListener('click', () => {
     S.filtre = c.id;
     bandeFiltres.querySelectorAll('.chip').forEach((x) => x.classList.toggle('acc', x.dataset.cat === S.filtre));
+    majPuceGarde();
+    // « De garde » apparaît au bord de l'écran : on fait glisser la bande jusqu'à elle.
+    if (!puceGarde.hidden) bandeFiltres.scrollTo({ left: b.offsetLeft - 12, behavior: 'smooth' });
     chargerLieux();
   });
   bandeFiltres.appendChild(b);
 });
 document.querySelector('#scrCarte .mapwrap').appendChild(bandeFiltres);
+
+/* ═══ PHARMACIES DE GARDE ═══
+   Le tour de garde appartient à l'UNPPCI : sans son accord écrit, on ouvre sa
+   page, on ne recopie rien. Il ne concerne que la Côte d'Ivoire. */
+const Garde = {
+  ici(p) { return p.lat >= CI.latMin && p.lat <= CI.latMax && p.lng >= CI.lngMin && p.lng <= CI.lngMax; },
+  ouvrir() {
+    const c = ouvrirFeuille('Pharmacies de garde');
+    const t = document.createElement('p');
+    t.className = 'repere-place-description';
+    t.textContent = 'L’union des pharmaciens (UNPPCI) publie la liste officielle chaque mois. Elle s’ouvre sur son site. Appelez la pharmacie avant de vous déplacer.';
+    const a = document.createElement('a');
+    a.className = 'cta';
+    a.id = 'gardeOfficielle';
+    a.href = 'https://www.unppci.org';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    a.textContent = 'Voir la liste officielle';
+    c.append(t, a);
+  }
+};
+const puceGarde = document.createElement('button');
+puceGarde.type = 'button';
+puceGarde.id = 'btnGarde';
+puceGarde.className = 'chip';
+puceGarde.hidden = true;
+puceGarde.innerHTML = Icones.svg('clock', 16) + '<span>De garde</span>';
+puceGarde.addEventListener('click', Garde.ouvrir);
+bandeFiltres.querySelector('[data-cat="pharmacie"]').after(puceGarde);
+function majPuceGarde() { puceGarde.hidden = S.filtre !== 'pharmacie' || !Garde.ici(map.getCenter()); }
+map.on('moveend', majPuceGarde);
 
 /* ═══ REPÈRES SUR LA CARTE ═══ */
 /* ═══ CONNEXION LENTE ═══
@@ -2690,6 +2724,12 @@ async function repondreDemande(c, q, demande) {
   } else etatRecherche(notes.join(' '));
   const mots = ligneDemande('Chercher ces mots exacts', q, 'search', () => chercherDestination(true, true));
   $('suggest').appendChild(mots);
+  if (c.garde && Garde.ici(r.lieux[0] || map.getCenter())) {
+    const g = ligneDemande('Pharmacies de garde', 'Liste officielle de l’UNPPCI', 'clock', Garde.ouvrir);
+    g.id = 'demandeGarde';
+    const avant = $('suggest').querySelector('.repere-result-item');
+    $('suggest').insertBefore(g, avant);
+  }
   demanderAccordPhrases(q, c.but, r.lieux.length);
   return true;
 }
