@@ -29,23 +29,33 @@ const MonRepere = (() => {
   }
 
   /* ─── 1. La porte ─── */
-  function placer() {
-    const b = $('btnCapturer');
-    b.disabled = true;
-    b.firstElementChild.textContent = 'Recherche de votre position…';
-    const fini = () => { b.disabled = false; b.firstElementChild.textContent = 'Placer ma porte'; };
-    const surLaCarte = (gps, consigne) => {
-      fini();
-      Contribuer.placerPoint(gps || { lat: map.getCenter().lat, lng: map.getCenter().lng }, consigne,
-        (p) => creer(p, gps), { annuler: () => allerA('scrPartager'), valider: 'C’est ma porte', satellite: true });
-    };
-    Geo.obtenir((p) => surLaCarte(p, p.precision > PRECISION_MAX
-      ? 'GPS à ' + Math.round(p.precision) + ' m près. Glissez jusqu’à la porte.'
-      : 'Glissez la carte jusqu’à votre porte.'),
-    (m) => {
+  /* La carte s'ouvre tout de suite ; la position arrive ensuite. On ne peut pas
+     valider avant elle, sauf si la personne a déjà déplacé la carte elle-même. */
+  function placer(retour) {
+    let gps = null, bouge = false, ouvert = true;
+    const valider = $('ctPointageValider');
+    const deplace = () => { bouge = true; valider.disabled = false; };
+    const fermer = () => { ouvert = false; valider.disabled = false; map.off('dragstart', deplace); };
+    const consigne = (t) => { $('ctPointageConsigne').textContent = t; };
+    Contribuer.placerPoint(null, 'Recherche de votre position…',
+      (p) => { fermer(); creer(p, gps); },
+      { annuler: () => { fermer(); allerA(retour); }, valider: 'C’est ma porte', satellite: true, zoomMin: 16 });
+    valider.disabled = true;
+    map.on('dragstart', deplace);
+    Mesure.compterDuJour('debut');
+    Geo.obtenir((p) => {
+      if (!ouvert) return;
+      valider.disabled = false;
+      if (!bouge) { gps = p; map.setView([p.lat, p.lng], Math.max(map.getZoom(), 18), { animate: false }); }
+      consigne(p.precision > PRECISION_MAX
+        ? 'GPS à ' + Math.round(p.precision) + ' m près. Glissez jusqu’à la porte.'
+        : 'Glissez la carte jusqu’à votre porte.');
+    }, (m) => {
       // GPS refusé, ou personne à l'étranger qui prépare l'adresse d'un proche.
+      if (!ouvert) return;
+      valider.disabled = false;
       toast(m);
-      surLaCarte(null, 'Glissez la carte jusqu’à votre porte.');
+      consigne('Glissez la carte jusqu’à votre porte.');
     });
   }
 
@@ -98,6 +108,7 @@ const MonRepere = (() => {
     $('mrPhotoVue').hidden = !src;
     $('mrPhotoVide').hidden = !!src;
     $('mrPhotoRetirer').hidden = !src;
+    $('mrContinuer').textContent = src ? 'Continuer' : 'Continuer sans photo';
     if (src) $('mrPhotoVue').src = src; else $('mrPhotoVue').removeAttribute('src');
   }
   function habiller() {
@@ -126,7 +137,7 @@ const MonRepere = (() => {
       } catch (e) {
         toast(navigator.onLine === false ? 'Pas de connexion. Réessayez avec du réseau.' : (e.message || 'Enregistrement impossible.'));
         return;
-      } finally { b.disabled = false; b.textContent = 'Continuer'; }
+      } finally { b.disabled = false; b.textContent = $('mrPhotoVue').hidden ? 'Continuer sans photo' : 'Continuer'; }
     }
     Lieux.ajouter(courant);
     afficherPret();
@@ -147,7 +158,7 @@ const MonRepere = (() => {
   const noter = (canal) => Mesure.compter('partage') && Lieux.noterPartage({ geocode: courant.geocode, phrase: courant.note || courant.phrase, nom: courant.nom, canal });
 
   function brancher() {
-    $('btnCapturer').addEventListener('click', placer);
+    $('btnCapturer').addEventListener('click', () => placer('scrPartager'));
     $('mrRetour').addEventListener('click', () => {
       if (etape === 'habiller') { afficherPret(); return; }
       etape = 'intro';
@@ -198,7 +209,12 @@ const MonRepere = (() => {
     $('creerTitre').textContent = l ? 'Envoyer mon repère' : 'Créer mon repère';
     $('creerSous').textContent = l ? (l.nom || 'Chez moi') : 'Un lien qui mène à votre porte';
   }
-  $('btnCreerAccueil').addEventListener('click', () => allerA('scrPartager'));
+  // Premier repère : droit à la carte, sans page d'explication.
+  $('btnCreerAccueil').addEventListener('click', () => {
+    if (S.code && lieu(S.code)) { allerA('scrPartager'); return; }
+    courant = null; etape = 'intro';
+    placer('scrCarte');
+  });
   brancher();
   majAccueil();
   return Object.freeze({ majAccueil, ouvrir, voir(l) { courant = l; afficherPret(); allerA('scrPartager'); } });
