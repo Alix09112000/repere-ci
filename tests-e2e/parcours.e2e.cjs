@@ -1660,6 +1660,8 @@ test('en roulant : police annoncée devant, « toujours là ? » une fois, signa
     const p=b.page;
     await p.evaluate(()=>{window.__dit=[];const d=Nav.dire;Nav.dire=(t)=>{window.__dit.push(t);d(t);};return tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody');});
     await fichePrete(p);
+    // Seules nos positions comptent : le GPS du navigateur ferait des sauts de vitesse.
+    await p.evaluate(()=>{navigator.geolocation.watchPosition=()=>1;});
     await p.click('#btnDemarrer');
     const aller=(m)=>p.evaluate((m)=>{let i=0;while(i<Nav.cum.length-2&&Nav.cum[i+1]<m)i++;const a=Nav.route.ligne[i],c=Nav.route.ligne[i+1],t=(m-Nav.cum[i])/(Nav.cum[i+1]-Nav.cum[i]);
       Nav.avancer({lat:a[0]+t*(c[0]-a[0]),lng:a[1]+t*(c[1]-a[1]),precision:6,vitesse:9});},m);
