@@ -139,6 +139,25 @@ test('itinéraire depuis l’étranger : l’appli demande d’où partir au lie
   }finally{await b.fermer();}
 });
 
+test('règles d’Apple : ni police sur iPhone, ni texte libre sur la route',async()=>{
+  const al=(id,type)=>({id,type,libelle:type,lat:5.3262,lng:-4.0205,confirmations:0,dementis:0,distance_m:300,age_min:5,fiabilite:60,commentaire:'texte interdit'});
+  for(const iphone of [true,false]){
+    const b=await ouvrir({iphone,position:{latitude:5.3253,longitude:-4.0213,accuracy:8},
+      api:{'/signalements/proches':{signalements:[al(1,'controle'),al(2,'accident')]}}});
+    try{
+      const p=b.page;
+      await p.waitForFunction(()=>S.alertes.some((a)=>a.type==='accident'));
+      assert.equal(await p.evaluate(()=>S.alertes.some((a)=>a.type==='controle')),!iphone);
+      assert.equal(await p.locator('#grilleTypes [data-type="controle"]').count(),iphone?0:1);
+      assert.ok(await p.locator('#grilleTypes [data-type="accident"]').count());
+      assert.equal(await p.evaluate(()=>{Vigilance.panneau();return document.querySelectorAll('#navSignalerGrille [data-type="controle"]').length;}),iphone?0:1);
+      assert.equal(await p.locator('#signalNote').count(),0);
+      assert.equal(await p.evaluate(()=>{majAlertes();return document.body.textContent.includes('texte interdit');}),false);
+      assert.deepEqual(b.erreurs,[]);
+    }finally{await b.fermer();}
+  }
+});
+
 test('signalement envoyé avec la position',async()=>{
   const b=await ouvrir({position:{latitude:14.672,longitude:-17.433,accuracy:10},
     api:{'/signalements':{succes:true,id:1}}});

@@ -348,7 +348,8 @@ const Api = {
       .then((d) => ({ lieux: (d.lieux || []).slice(0, limite) }));
   },
   alertes(lat, lng, rayon) {
-    return Api.json('/signalements/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) + '&rayon=' + rayon);
+    return Api.json('/signalements/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) + '&rayon=' + rayon)
+      .then((d) => Object.assign({}, d, { signalements: ((d && d.signalements) || []).filter((a) => signalVisible(a.type)) }));
   },
   meteo(lat, lng) { return Api.json('/meteo?lat=' + lat.toFixed(1) + '&lng=' + lng.toFixed(1)); },
   signaler(corps) { return Api.poster('/signalements', corps); },
@@ -684,6 +685,10 @@ const Partage = {
 /* ═══ TYPES DE SIGNALEMENT ═══
    Durées reprises de signalements.py : elles sont affichées à l'utilisateur,
    les deux listes doivent rester d'accord. icone : nom pour Icones.svg. */
+/* Appli iPhone : Apple refuse les contrôles routiers signalés par le public
+   (règle 1.4.4). Ils n'y sont ni proposés, ni affichés, ni annoncés. */
+const SANS_POLICE = !!(window.Capacitor && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios');
+const signalVisible = (type) => !SANS_POLICE || type !== 'controle';
 const SIGNAUX = [
   { id: 'embouteillage', nom: 'Embouteillage', duree: '45 min',
     icone: 'car-front' },
@@ -707,7 +712,7 @@ const SIGNAUX = [
     icone: 'traffic-light' },
   { id: 'danger', nom: 'Autre danger', duree: '3 h',
     icone: 'triangle-alert' }
-];
+].filter((s) => signalVisible(s.id));
 /* Signalements que l'itinéraire contourne (signalements.A_EVITER côté serveur). */
 const SIGNAUX_A_EVITER = ['route_coupee', 'inondation', 'route_impraticable'];
 
