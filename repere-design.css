@@ -634,7 +634,7 @@ body:has(#trajet.on) .toast{bottom:calc(env(safe-area-inset-bottom) + 20px);z-in
 #app .repere-ct-actions b{flex:1;font-weight:600;white-space:nowrap}
 #app .repere-ct-actions button > .repere-icone{color:#A9B7BC;line-height:0}
 /* Le bandeau de simulation ne sert que sur la carte. */
-body:has(.scr.on:not(#scrCarte)) .repere-simu{display:none}
+body:has(.scr.on:not(#scrCarte)) .repere-simu,body:has(.chercher:focus-within) .repere-simu,body:has(#suggest .repere-result-item) .repere-simu{display:none}
 /* Hors ligne */
 .repere-hl .repere-pf-ligne{border-bottom:0;cursor:default}
 #app .repere-hl .chip.acc{flex:none;background:var(--rm-accent-soft);color:var(--rm-accent-2);border:0;box-shadow:none;font-weight:700;min-height:40px;white-space:nowrap}

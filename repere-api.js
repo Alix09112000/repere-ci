@@ -77,6 +77,19 @@ function dansZoneCouverte(lat, lng) {
 const RE_GEOCODE = new RegExp(
   '^(?:(?:' + Object.keys(PAYS_COUVERTS).join('|') + ')[- ]?(?:[A-Z]{3}[- ]?[0-9A-Z]{6}|[0-9A-Z]{8})' +
   '|[A-Z]{3}[- ]?[A-Z]{4}[- ]?[0-9A-Z]{4,6})(?:[- ][A-Z])?$', 'i');
+/* Ville du code → pays (chaque ville n'existe que dans un pays ; geocode.CADRES_VILLES). */
+const PAYS_DE_VILLE = { ABI: 'CI', BOU: 'CI', YAM: 'CI', ABU: 'NG', KAN: 'NG', LAG: 'NG', ACC: 'GH', KUM: 'GH', BAM: 'ML', BAN: 'GM', BIS: 'GW',
+  BOB: 'BF', OUA: 'BF', CON: 'GN', COT: 'BJ', PNO: 'BJ', DAK: 'SN', SLO: 'SN', FRE: 'SL', LOM: 'TG', MON: 'LR', NIA: 'NE', NOU: 'MR', PRA: 'CV' };
+/* Code tapé sans le pays (« ABI-93923P ») ou lien collé en entier : rend le code complet.
+   Un mot de neuf lettres sans chiffre ni tiret reste un nom de lieu. */
+function completerGeocode(q) {
+  const t = String(q || '').trim();
+  const lien = t.match(/lieu\.html\?(?:[^#\s]*&)?c=([A-Za-z0-9-]{6,24})/);
+  if (lien) return lien[1].toUpperCase();
+  const m = t.toUpperCase().match(/^([A-Z]{3})([- ]?)([0-9A-Z]{6})([- ][A-Z])?$/);
+  if (!m || !PAYS_DE_VILLE[m[1]] || !(m[2] === '-' || /\d/.test(m[3]))) return t;
+  return PAYS_DE_VILLE[m[1]] + '-' + m[1] + '-' + m[3] + (m[4] ? '-' + m[4].slice(1) : '');
+}
 const ABIDJAN = { lat: 5.348, lng: -4.020 };
 
 /* Fond de carte principal : style RepèreMaps (cartes/reperemaps-style.json),

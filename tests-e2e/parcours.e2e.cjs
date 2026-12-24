@@ -27,14 +27,16 @@ test('la carte se charge sans erreur JavaScript',async()=>{
   }finally{await b.fermer();}
 });
 
-test('recherche d’un GeoCode v3 : le code est décodé et proposé',async()=>{
+test('recherche d’un GeoCode v3 : proposé pendant la saisie, ouvert avec la loupe',async()=>{
   const b=await ouvrir({api:{'/geocode/decoder/TG-LOM-BXKX83':
     {geocode:'TG-LOM-BXKX83',lat:6.13188,lng:1.22283,pays:'TG',ville:'Lomé',quartier:'Lomé',version:3}}});
   try{
-    await chercher(b.page,'TG-LOM-BXKX83');
+    await b.page.fill('#qDest','TG-LOM-BXKX83');
     await b.page.waitForSelector('#suggest .repere-result-item');
     const texte=await b.page.textContent('#suggest');
     assert.match(texte,/TG-LOM-BXKX83/);
+    await b.page.click('#btnChercher');
+    await b.page.waitForFunction(()=>Math.abs(map.getCenter().lat-6.13188)<.02&&/TG-LOM-BXKX83/.test(document.querySelector('.feuille.on,.on.lieu')?.textContent||''));
     assert.ok(b.appels.some(a=>a.chemin==='/geocode/decoder/TG-LOM-BXKX83'));
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
@@ -1349,6 +1351,12 @@ test('page de présentation : le récit va jusqu’au bout, la carte d’essai s
     await p.focus('#cadre');await p.keyboard.press('ArrowLeft');
     assert.match(await p.textContent('#pos'),/^Cocody, 5\.35877, -3\.99778$/);
     assert.equal(await p.evaluate(()=>document.querySelector('#essai .bouton').href),'https://reperemaps.com/?de=essai');
+    // Vue comptée une fois par jour, avec le nom du lien ; jamais depuis un banc d'essai.
+    const vues=()=>b.appels.filter((a)=>a.chemin==='/mesure'&&/page/.test(a.corps||''));
+    assert.equal(vues().length,0);
+    await p.addInitScript(()=>{window.REPERE_MESURE_TEST=true;});
+    await p.reload();await p.waitForTimeout(400);await p.reload();await p.waitForTimeout(400);
+    assert.deepEqual(vues().map((a)=>JSON.parse(a.corps)),[{genre:'page',origine:'essai'}]);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
@@ -1381,6 +1389,21 @@ test('inscription : une personne de Lomé choisit le Togo, son numéro part au f
     await p.fill('input[type=tel]','90 12 34 56');await envoyer();
     await p.waitForFunction(()=>document.body.textContent.includes('Confirmez votre email'));
     assert.equal(JSON.parse(b.appels.find((a)=>a.chemin==='/citoyens/inscription').corps).telephone,'+22890123456');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('recherche : un code tapé sans le pays ouvre le repère avec la touche Rechercher ; le bandeau de simulation ne cache pas la saisie',async()=>{
+  const C='CI-ABI-93923P';
+  const b=await ouvrir({chemin:'index.html?simulation=1',api:{['/geocode/decoder/'+C]:{succes:true,geocode:C,ville:'Abidjan',quartier:'Zone 4',lat:5.31,lng:-3.98}}});
+  try{
+    const p=b.page;
+    await p.waitForSelector('.repere-simu');
+    await p.click('#qDest');await p.fill('#qDest','abi-93923p');
+    assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.repere-simu')).display),'none');
+    await p.waitForFunction((c)=>document.getElementById('suggest').textContent.includes(c),C);
+    await p.press('#qDest','Enter');
+    await p.waitForFunction(()=>Math.abs(map.getCenter().lng+3.98)<.02&&Math.abs(map.getCenter().lat-5.31)<.02);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

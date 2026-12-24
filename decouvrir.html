@@ -195,6 +195,9 @@ let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lw||innerWidth>
 s=cible();dessine(s);requestAnimationFrame(boucle);
 self.__aller=x=>{s=x;vu=-1;scrollTo(0,recit.offsetTop+x/11.25*(recit.offsetHeight-H))};
 
+// Vue comptée une fois par jour et par appareil : un nombre et le nom du lien, rien d'autre.
+{const h=location.hostname,j=new Date().toISOString().slice(0,10);let vu;try{vu=localStorage.getItem('rc_page')===j||(!self.REPERE_MESURE_TEST&&(/^(localhost|127\.0\.0\.1)$/.test(h)||localStorage.getItem('repere-simulation')==='1'))}catch(e){vu=true}
+if(!vu)fetch('https://api-production-0a0674ae.up.railway.app/mesure',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({genre:'page',origine:(new URLSearchParams(location.search).get('de')||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30)||null})}).then(r=>{if(r.ok)localStorage.setItem('rc_page',j)}).catch(()=>{})}
 // Un lien de partenaire (?de=nom) garde son nom jusqu'à l'application.
 {const de=new URLSearchParams(location.search).get('de');if(de&&/^[\w-]{1,60}$/.test(de))document.querySelectorAll('a[href*="de=decouvrir"]').forEach(a=>a.href=a.href.replace('de=decouvrir','de='+de))}
 // Essai : on glisse la carte sous le repère. Image de 1500 px au zoom 16,5, centrée sur la porte.

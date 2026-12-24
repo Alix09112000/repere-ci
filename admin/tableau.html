@@ -52,7 +52,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;d
 const API='https://api-production-0a0674ae.up.railway.app',PUB='rc_pub_SY5jcNHPayDaZhaPEIsVUpJJBfG098Qd',CADENCE=20000;
 const $=(i)=>document.getElementById(i),N=(n)=>n==null?'?':Number(n).toLocaleString('fr-FR');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-const ORIGINES={direct:'Lien normal',whatsapp:'WhatsApp',linkedin:'LinkedIn',facebook:'Facebook',android:'Appli Android',decouvrir:'Page animée',ghotica:'Ghotica',jumia:'Jumia',kal:'KAL',autre:'Autres'};
+const ORIGINES={direct:'Lien normal',whatsapp:'WhatsApp',instagram:'Instagram',tiktok:'TikTok',x:'X',linkedin:'LinkedIn',facebook:'Facebook',android:'Appli Android',decouvrir:'Page animée',ghotica:'Ghotica',jumia:'Jumia',kal:'KAL',autre:'Autres'};
 let jours=7,vu=0,enCours=false;
 const lire=()=>{try{return sessionStorage.getItem('repere_admin')||'';}catch(e){return lire.m||'';}};
 const garder=(v)=>{lire.m=v;try{v?sessionStorage.setItem('repere_admin',v):sessionStorage.removeItem('repere_admin');}catch(e){}};
@@ -82,9 +82,9 @@ function dessiner(d,r){
   // Le parcours ne compare que les jours où tout était compté.
   const m=s.filter((x)=>!d.mesure_depuis||x.jour>=d.mesure_depuis),v=somme(m,'visites'),rp=somme(m,'reperes'),pa=somme(m,'partages'),pc=(n)=>v?'('+(n/v*100).toLocaleString('fr-FR',{maximumFractionDigits:1})+' %)':'';
   $('parcours').replaceChildren(el('h2','','De la visite au lien envoyé'),el('p','sous','Sur 100 visites, combien créent un repère'),rang('Visites',v,v),rang('Repères créés',rp,Math.max(v,rp),pc(rp)),rang('Liens envoyés',pa,Math.max(v,pa),pc(pa)));
-  const O=Object.entries(d.origines).map(([k,x])=>[ORIGINES[k]||k,x.visite||0,x.repere||0]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]),mo=Math.max(1,...O.map((x)=>x[1]));
-  $('origines').replaceChildren(el('h2','','D’où viennent les gens'),el('p','sous','Visites, et repères créés'),...(O.length?O.slice(0,8).map((x)=>rang(x[0],x[1],mo,x[2]?'· '+plur(x[2],'repère'):'')):[el('p','note','Aucune visite sur la période.')]));
-  $('petits').replaceChildren(...[[T.comptes,'comptes confirmés',N(T.comptes_attente)+' en attente'],[T.entreprises,'comptes API',plur(T.appels_api||0,'appel')+' ce mois'],[T.propositions,'lieux proposés','à vérifier'],[T.signalements,'signalements','sur 7 jours'],[T.erreurs,'pannes ouvertes','à regarder']].map(([n,a,b])=>{const c=el('div','c');c.append(el('b','',N(n)),el('span','',a),el('small','',b));return c;}));
+  const O=Object.entries(d.origines).map(([k,x])=>[ORIGINES[k]||k,x.visite||0,x.repere||0,x.page||0]).sort((a,b)=>b[1]-a[1]||b[3]-a[3]||b[2]-a[2]),mo=Math.max(1,...O.map((x)=>x[1]));
+  $('origines').replaceChildren(el('h2','','D’où viennent les gens'),el('p','sous','Visites de l’appli, page animée et repères'),...(O.length?O.slice(0,8).map((x)=>rang(x[0],x[1],mo,[x[3]&&'· page vue '+N(x[3])+' fois',x[2]&&'· '+plur(x[2],'repère')].filter(Boolean).join(' '))):[el('p','note','Aucune visite sur la période.')]));
+  $('petits').replaceChildren(...[[T.pages,'vues de la page animée','reperemaps.com/decouvrir'],[T.comptes,'comptes confirmés',N(T.comptes_attente)+' en attente'],[T.entreprises,'comptes API',plur(T.appels_api||0,'appel')+' ce mois'],[T.propositions,'lieux proposés','à vérifier'],[T.signalements,'signalements','sur 7 jours'],[T.erreurs,'pannes ouvertes','à regarder']].map(([n,a,b])=>{const c=el('div','c');c.append(el('b','',N(n)),el('span','',a),el('small','',b));return c;}));
   $('nbRep').textContent=N(r.total)+' au total';
   $('derniers').replaceChildren(tableau(['Quartier','Créé','Indices'],r.reperes.slice(0,12).map((x)=>[x.quartier||'Quartier inconnu',x.cree_le?new Date(x.cree_le).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'',[x.photo&&'photo',x.indication&&'indication',x.compte&&'compte',x.meme_appareil>1&&x.meme_appareil+' du même téléphone'].filter(Boolean).join(', ')||'position seule'])));
   $('table').replaceChildren(tableau(['Jour','Visites','Nouveaux','Repères','Liens'],[...s].reverse().map((x)=>[jourCourt(x.jour),N(x.visites),N(x.nouveaux),N(x.reperes),N(x.partages)]),'n'));
