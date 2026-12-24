@@ -25,6 +25,7 @@ button,.b{display:flex;align-items:center;justify-content:center;width:100%;min-
 button:disabled{opacity:.5}.second{background:var(--creux);color:var(--fort)}.lien{background:none;color:var(--doux);font-size:15px;min-height:44px;margin-top:6px}
 #lu{margin-top:16px;padding:18px;border-radius:20px;background:var(--carte)}#lu h2{margin:0;font-size:18px;letter-spacing:-.02em}
 dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:7px 16px}dt{color:var(--doux)}dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.saisie{position:relative}#dicter{position:absolute;right:10px;bottom:10px;width:auto;min-height:44px;margin:0;padding:0 16px 0 12px;gap:7px;border-radius:99px;background:var(--creux);color:var(--fort);font-size:15px}#dicter[aria-pressed="true"]{background:#d3342b;color:#fff}.saisie:has(#dicter:not([hidden])) textarea{min-height:140px;padding-bottom:62px}
 .deux{display:grid;grid-template-columns:1fr 1fr;gap:10px}.note{font-size:14px;color:var(--doux);margin-top:18px}
 footer{padding:0 20px calc(24px + env(safe-area-inset-bottom));text-align:center;font-size:14px;color:var(--doux)}footer a{color:inherit;display:inline-block;padding:10px}
 </style></head><body>
@@ -33,7 +34,8 @@ footer{padding:0 20px calc(24px + env(safe-area-inset-bottom));text-align:center
   <form id="question">
     <label for="texte"><h1 id="titre"></h1></label>
     <p class="aide" id="aide"></p>
-    <textarea id="texte" maxlength="200" autocomplete="off" enterkeyhint="done"></textarea>
+    <div class="saisie"><textarea id="texte" maxlength="200" autocomplete="off" enterkeyhint="done"></textarea>
+    <button type="button" id="dicter" hidden><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span>Parler</span></button></div>
     <button id="voir" disabled>RepèreMaps comprend ?</button>
     <div id="lu" role="status" hidden><h2 id="luTitre"></h2><dl id="luDetail"></dl>
       <div class="deux" id="avis"><button type="button" class="second" id="non">Pas vraiment</button><button type="button" id="oui">C’est ça</button></div>
@@ -50,7 +52,8 @@ footer{padding:0 20px calc(24px + env(safe-area-inset-bottom));text-align:center
   </section>
 </main>
 <footer><a href="https://reperemaps.com/decouvrir?de=parler">Découvrir RepèreMaps</a><a href="confidentialite.html">Confidentialité</a></footer>
-<script src="repere-demander.js?v=107"></script>
+<script src="repere-demander.js?v=108"></script>
+<script src="repere-dicter.js?v=108"></script>
 <script>
 'use strict';{
 const $=(i)=>document.getElementById(i),API='https://api-production-0a0674ae.up.railway.app';
@@ -113,6 +116,8 @@ async function envoyer(juste){
   envoi=false;boutons.forEach((b)=>{b.disabled=false;});
 }
 $('texte').addEventListener('input',()=>{$('voir').hidden=false;$('voir').disabled=$('texte').value.trim().length<3;$('lu').hidden=true;});
+Dicter.brancher($('dicter'),{texte(t,fini){$('texte').value=t;$('texte').dispatchEvent(new Event('input'));if(fini)lire();},
+  message(m){$('aide').textContent=m;},etat(a){$('dicter').querySelector('span').textContent=a?'Arrêter':'Parler';}});
 $('texte').addEventListener('keydown',(e)=>{if(e.key==='Enter'){e.preventDefault();if(!$('voir').hidden)lire();}});
 $('question').addEventListener('submit',(e)=>{e.preventDefault();lire();});
 $('oui').addEventListener('click',()=>envoyer(true));$('non').addEventListener('click',()=>envoyer(false));$('envoyer').addEventListener('click',()=>envoyer(null));

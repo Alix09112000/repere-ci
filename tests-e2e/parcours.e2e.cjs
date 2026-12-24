@@ -1614,3 +1614,34 @@ test('assistant visible dès l’accueil ; « Abidjan » mène à Abidjan, pas a
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('micro : les mots s’écrivent puis la recherche part ; refus et iPhone sans service expliqués',async()=>{
+  const b=await ouvrir({position:DEPART,api:{'/lieux/proches':{lieux:[{nom:'Pharmacie du Test',categorie:'pharmacie',libelle:'Pharmacie',lat:5.3262,lng:-4.0205,distance_m:120}]}}});
+  try{
+    const p=b.page;
+    await p.addInitScript(()=>{window.webkitSpeechRecognition=window.SpeechRecognition=class{constructor(){window.__r=this;}start(){window.__lang=this.lang;}stop(){this.onend();}abort(){this.onerror({error:'aborted'});this.onend();}};});
+    await p.reload();
+    await p.click('#btnDicter');
+    assert.equal(await p.getAttribute('#btnDicter','aria-pressed'),'true');
+    assert.equal(await p.evaluate(()=>window.__lang),'fr-FR');
+    await p.evaluate(()=>window.__r.onresult({results:[[{transcript:'une pharmacie'}]]}));
+    assert.equal(await p.inputValue('#qDest'),'une pharmacie');
+    await p.evaluate(()=>{window.__r.onresult({results:[[{transcript:'une pharmacie'}],[{transcript:'près de moi'}]]});window.__r.onend();});
+    await p.waitForSelector('#suggest .repere-results-heading:has-text("Pharmacies près de vous")');
+    assert.equal(await p.getAttribute('#btnDicter','aria-pressed'),'false');
+    await p.click('#btnClearSearch');
+    await p.click('#btnDicter');
+    await p.evaluate(()=>{window.__r.onerror({error:'not-allowed'});window.__r.onend();});
+    assert.match(await p.textContent('#toast'),/Micro refusé/);
+    await p.click('#btnDicter');
+    await p.evaluate(()=>{window.__r.onerror({error:'service-not-allowed'});window.__r.onend();});
+    assert.match(await p.textContent('#toast'),/celui du clavier/);
+    assert.equal(await p.isVisible('#btnDicter'),false);
+    // Page /parler : même micro.
+    await p.goto(new URL('parler.html',p.url()).href);
+    await p.click('#dicter');
+    await p.evaluate(()=>{window.__r.onresult({results:[[{transcript:'y a garba où par ici'}]]});window.__r.onend();});
+    await p.waitForSelector('#avis:visible');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

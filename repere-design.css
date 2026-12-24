@@ -735,6 +735,14 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 .repere-creer b{display:block;font-size:17px;font-weight:750;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
 .repere-creer small{display:block;font-size:13.5px;line-height:1.35;color:#fff;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .repere-creer>.repere-icone{line-height:0;opacity:.85}
+#scrCarte .chercher .repere-dicter{flex:none;display:grid;place-items:center;width:42px;height:42px;min-width:42px;padding:0;border:0;border-radius:50%;background:none;color:var(--rm-accent);box-shadow:none;line-height:0;cursor:pointer}
+#scrCarte .chercher .repere-dicter[hidden]{display:none}
+/* Le micro laisse la place à la croix dès qu'on écrit. */
+#scrCarte .chercher:has(.repere-search-clear:not([hidden])) .repere-dicter:not([aria-pressed="true"]){display:none}
+#scrCarte .chercher .repere-dicter[aria-pressed="true"]{background:#d3342b;color:#fff;animation:repere-ecoute 1.3s ease-in-out infinite}
+#scrCarte .chercher:has(.repere-dicter[aria-pressed="true"]) .repere-search-clear{display:none!important}
+@keyframes repere-ecoute{50%{box-shadow:0 0 0 7px rgba(211,52,43,.22)}}
+@media (prefers-reduced-motion:reduce){#scrCarte .chercher .repere-dicter[aria-pressed="true"]{animation:none}}
 #scrCarte.sheet-collapsed .feuille-bas{max-height:166px}
 /* L'invitation à installer se pose au-dessus du panneau, sans cacher le bouton. */
 @media (max-width:899px){body:has(#scrCarte.on.sheet-collapsed):not(:has(#trajet.on)) .installBanniere{bottom:calc(var(--repere-sheet-h) + 78px + env(safe-area-inset-bottom))}}
