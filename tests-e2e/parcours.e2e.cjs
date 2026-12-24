@@ -183,6 +183,41 @@ test('pharmacies de garde : la liste officielle s’ouvre, en Côte d’Ivoire s
   }finally{await b.fermer();}
 });
 
+test('ma position suit la personne, montre sa précision et se tait quand l’appli est cachée',async()=>{
+  const b=await ouvrir({position:{latitude:5.3253,longitude:-4.0213,accuracy:8}});
+  try{
+    const p=b.page;
+    await p.waitForFunction(()=>marqueurMoi&&Position.veille!==null&&Position.recu>0);
+    const contexte=p.context(),aller=(latitude,longitude,accuracy)=>contexte.setGeolocation({latitude,longitude,accuracy});
+    const ou=()=>p.evaluate(()=>{const l=marqueurMoi.getLatLng();return [l.lat,l.lng];});
+    const centre=()=>p.evaluate(()=>{const c=map.getCenter();return [c.lat,c.lng];});
+    const depart=await centre();
+    await aller(5.3258,-4.0210,8);
+    await p.waitForFunction(()=>Math.abs(marqueurMoi.getLatLng().lat-5.3258)<1e-6);
+    const c=await centre();assert.ok(Math.abs(c[0]-depart[0])<1e-5,'petit pas : la carte ne bouge pas');
+    assert.equal(await p.locator('.repere-precision').count(),0);
+    // Point douteux juste après un bon : ignoré.
+    await aller(5.3290,-4.0150,400);await p.waitForTimeout(500);
+    assert.ok(Math.abs((await ou())[0]-5.3258)<1e-6);
+    // GPS moyen : le cercle le dit.
+    await p.evaluate(()=>{Position.recu=0;});
+    await aller(5.3259,-4.0209,70);
+    await p.waitForSelector('.repere-precision',{state:'attached'});
+    // Sorti de l'écran : la carte suit, sauf si la personne l'a déplacée.
+    await aller(5.3400,-4.0209,9);
+    await p.waitForFunction(()=>Math.abs(map.getCenter().lat-5.34)<.001);
+    await p.evaluate(()=>{map.fire('dragstart');});
+    await aller(5.3600,-4.0209,9);
+    await p.waitForFunction(()=>Math.abs(marqueurMoi.getLatLng().lat-5.36)<1e-6);
+    await p.waitForTimeout(300);assert.ok(Math.abs((await centre())[0]-5.34)<.001);
+    // Appli cachée : plus de GPS ; elle revient : il reprend.
+    const cacher=(h)=>p.evaluate((x)=>{Object.defineProperty(document,'hidden',{value:x,configurable:true});document.dispatchEvent(new Event('visibilitychange'));return Position.veille;},h);
+    assert.equal(await cacher(true),null);
+    assert.notEqual(await cacher(false),null);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('signalement envoyé avec la position',async()=>{
   const b=await ouvrir({position:{latitude:14.672,longitude:-17.433,accuracy:10},
     api:{'/signalements':{succes:true,id:1}}});

@@ -1048,15 +1048,80 @@ map.on('moveend', () => {
 /* ═══ MA POSITION ═══ */
 function localiser(onOk, onErr) {
   Geo.obtenir((p) => {
-    if (marqueurMoi) map.removeLayer(marqueurMoi);
-    marqueurMoi = L.marker([p.lat, p.lng], { icon: carre(15, '#0F766E', true) }).addTo(map);
-    if (typeof Repere3D !== 'undefined') Repere3D.updatePosition(p,false);
+    if (marqueurMoi) { map.removeLayer(marqueurMoi); marqueurMoi = null; }
+    Position.montrer(p);
+    Position.suivre();
     onOk(p);
   }, onErr);
 }
 
+/* Le point suit la personne sans qu'elle touche à rien. Pas de suivi avant une
+   première position acceptée, ni appli cachée (batterie), ni pendant un trajet :
+   le guidage a le sien. */
+const Position = {
+  veille: null, active: false, colle: false, recu: 0, halo: 0,
+  /* Rayon à l'écran de la précision annoncée par le GPS, en pixels. */
+  rayon(p) {
+    if (!(p.precision > 12)) return 0;
+    const a = map.latLngToContainerPoint([p.lat, p.lng]), b = map.latLngToContainerPoint([p.lat + p.precision / 111320, p.lng]);
+    const r = Math.round(Math.hypot(a.x - b.x, a.y - b.y));
+    return r > 20 ? Math.min(r, 400) : 0;
+  },
+  icone(r) {
+    const i = carre(15, '#0F766E', true);
+    if (r) i.options.html = '<i class="repere-precision" style="width:' + 2 * r + 'px;height:' + 2 * r + 'px"></i>' + i.options.html;
+    return i;
+  },
+  montrer(p) {
+    const r = this.rayon(p);
+    if (!marqueurMoi) marqueurMoi = L.marker([p.lat, p.lng], { icon: this.icone(r), interactive: false }).addTo(map);
+    else {
+      marqueurMoi.setLatLng([p.lat, p.lng]);
+      if (r !== this.halo) marqueurMoi.setIcon(this.icone(r));
+    }
+    this.halo = r;
+    if (typeof Repere3D !== 'undefined') Repere3D.updatePosition(p, false);
+  },
+  suivre() {
+    this.active = true;
+    if (this.veille !== null || document.hidden || Nav.actif) return;
+    this.veille = navigator.geolocation.watchPosition((q) => this.recevoir({ lat: q.coords.latitude, lng: q.coords.longitude, precision: q.coords.accuracy }),
+      (e) => { if (e.code === 1) { this.pause(); this.active = false; } }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 20000 });
+  },
+  pause() {
+    if (this.veille !== null) navigator.geolocation.clearWatch(this.veille);
+    this.veille = null;
+  },
+  /* Après un trajet : la flèche redevient un point, le suivi reprend. */
+  reprendre() {
+    if (marqueurMoi && Geo.derniere) { this.halo = -1; this.montrer(Geo.derniere); }
+    if (this.active) this.suivre();
+  },
+  recevoir(p) {
+    if (this.veille === null || Nav.actif || !dansZoneCouverte(p.lat, p.lng)) return;
+    // Un point très imprécis juste après un bon ferait sauter la personne de rue en rue.
+    const avant = Geo.derniere;
+    if (avant && p.precision > 60 && p.precision > 3 * avant.precision && Date.now() - this.recu < 20000) return;
+    this.recu = Date.now();
+    Geo.derniere = p;
+    this.montrer(p);
+    if (this.colle) this.garderVisible(p);
+  },
+  /* On ne bouge la carte que si le point va sortir, et jamais contre la personne. */
+  garderVisible(p) {
+    if (!$('scrCarte').classList.contains('on') || $('trajet').classList.contains('on') || document.documentElement.classList.contains('repere-pointage')) return;
+    const e = map.getContainer(), t = { x: e.clientWidth, y: e.clientHeight }, c = map.latLngToContainerPoint([p.lat, p.lng]);
+    if (c.x < t.x * .15 || c.x > t.x * .85 || c.y < t.y * .22 || c.y > t.y * .65) map.panTo([p.lat, p.lng]);
+  }
+};
+map.on('dragstart', () => { Position.colle = false; });
+map.on('zoomend', () => { if (marqueurMoi && Geo.derniere && !Nav.actif) Position.montrer(Geo.derniere); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) Position.pause(); else if (Position.active) Position.suivre();
+});
+
 $('btnRecentrer').addEventListener('click', () => {
-  localiser((p) => { map.setView([p.lat, p.lng], 17); }, (m) => toast(m));
+  localiser((p) => { Position.colle = true; map.setView([p.lat, p.lng], 17); }, (m) => toast(m));
 });
 
 /* Heure de départ ou d'arrivée en transports en commun (heure d'Abidjan,
@@ -2285,6 +2350,7 @@ const Nav = {
 
     /* watchPosition plutôt qu'une boucle de getCurrentPosition : le téléphone
        ne rend un point que lorsqu'il a bougé, ce qui ménage la batterie. */
+    Position.pause();
     Nav.veille = navigator.geolocation.watchPosition(
       (p) => Nav.avancer({ lat: p.coords.latitude, lng: p.coords.longitude, precision: p.coords.accuracy,
         vitesse: Number.isFinite(p.coords.speed) && p.coords.speed >= 0 ? p.coords.speed : undefined,
@@ -2310,6 +2376,7 @@ const Nav = {
     if (Nav.veille !== null) { navigator.geolocation.clearWatch(Nav.veille); Nav.veille = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     Nav.actif = false;
+    Position.reprendre();
     if (typeof Vigilance !== 'undefined') Vigilance.arreter();
     if (map.estMapLibre) map.vueNormale();
     effacerFlecheManoeuvre();
@@ -3645,6 +3712,7 @@ localiser((p) => {
   const c = map.getCenter();
   const bougee = Math.abs(c.lat - centreInitial.lat) > 1e-4 || Math.abs(c.lng - centreInitial.lng) > 1e-4;
   if (bougee || Nav.route || Nav.actif || document.documentElement.classList.contains('repere-pointage')) return;
+  Position.colle = true;
   // Sans animation : un zoom en cours écraserait le cadrage d'un trajet ouvert aussitôt.
   map.setView([p.lat, p.lng], 16, { animate: false });
 }, () => {});
