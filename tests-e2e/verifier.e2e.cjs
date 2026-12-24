@@ -101,6 +101,7 @@ test('tableau de bord : chiffres du jour, courbes, mise à jour seule, clé refu
     assert.equal(await p.$$eval('#gVisites .jour',(x)=>x.length),7);
     await p.click('.choix [data-j="30"]');await p.waitForFunction(()=>document.querySelectorAll('#gVisites .jour').length===30);
     assert.match(await p.textContent('#parcours'),/Visites84Repères créés3 \(3,6 %\)Liens envoyés1/);
+    assert.deepEqual(await p.$$eval('#liens a',(x)=>x.slice(0,4).map((e)=>e.getAttribute('href'))),['https://reperemaps.com','https://reperemaps.com/?vue=3d','https://reperemaps.com/decouvrir','https://developers.reperemaps.com']);
     assert.equal(await p.$$eval('#origines img',(x)=>x.length),0);
     await p.click('.choix [data-j="7"]');await p.waitForFunction(()=>document.querySelectorAll('#gVisites .jour').length===7);
     visites=82;await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));

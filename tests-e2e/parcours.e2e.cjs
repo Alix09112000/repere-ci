@@ -1407,3 +1407,14 @@ test('recherche : un code tapé sans le pays ouvre le repère avec la touche Rec
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('tout est relié : lien direct vers la 3D ; Profil mène à la page animée et au site des entreprises',async()=>{
+  const b=await ouvrir({chemin:'index.html?vue=3d',position:DEPART});
+  try{
+    const p=b.page;
+    if(process.env.MOTEUR!=='leaflet') await p.waitForFunction(()=>Repere3D.isActive()&&map.getMaplibreMap().getPitch()>40,null,{timeout:12000});
+    assert.equal(await p.getAttribute('#pDecouvrir','href'),'https://reperemaps.com/decouvrir?de=appli');
+    assert.equal(await p.getAttribute('#pPro','href'),'https://developers.reperemaps.com/?de=appli');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

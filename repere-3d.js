@@ -25,6 +25,15 @@ const Repere3D = (() => {
       const g = map.getMaplibreMap();
       g.easeTo({ pitch: g.getPitch() > 15 ? 0 : 55, duration: 450 });
     });
+    // Lien direct : reperemaps.com/?vue=3d. Le premier centrage GPS peut couper
+    // l'inclinaison en route : on la reprend une fois.
+    if (new URLSearchParams(location.search).get('vue') === '3d') {
+      const g = map.getMaplibreMap();
+      let fait = false;
+      const ouvrir = () => { if (fait) return; fait = true; if (!actif) entrer();
+        setTimeout(() => { if (actif && g.getPitch() < 40) map.vue3D(true); }, 2500); };
+      g.once('idle', ouvrir); setTimeout(ouvrir, 4000);
+    }
     const rien = () => {};
     return Object.freeze({ toggle, leave, isActive: () => actif, updatePlaces: rien, updateRoute: rien,
       updatePosition: rien, syncLeaflet: rien, setPlacesVisible: rien });
