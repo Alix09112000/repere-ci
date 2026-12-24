@@ -1502,3 +1502,72 @@ test('demander comme on parle : près de moi, trajet avec départ et sans péage
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('créer un repère sans réseau : gardé avec sa photo, survit à la fermeture, part une seule fois au retour',async()=>{
+  const C='CI-ABI-TEST22';let coupe=true;const envois=[],coupure={__coupe:true};
+  const b=await ouvrir({position:DEPART,api:{
+    '/geocode':()=>coupe?coupure:{geocode:C,nouveau:true},
+    ['/geocode/'+C+'/details']:(req)=>{if(coupe)return coupure;envois.push(JSON.parse(req.postData()));return {succes:true,indication:envois.at(-1).indication,photo:!!envois.at(-1).photo};}}});
+  try{
+    const p=b.page;
+    await p.click('#btnCreerAccueil');
+    await p.waitForFunction(()=>!document.getElementById('ctPointage').hidden&&!document.getElementById('ctPointageValider').disabled);
+    await p.click('#ctPointageValider');
+    await p.waitForSelector('#mr-habiller:not([hidden])');
+    await p.fill('#mrDetail','Portail bleu');
+    await p.setInputFiles('#mrPhoto',{name:'portail.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')});
+    await p.waitForSelector('#mrPhotoVue:not([hidden])');
+    await p.click('#mrContinuer');
+    await p.waitForSelector('#mrAttente:not([hidden])');
+    // Pas encore de code : aucun lien à envoyer n'est proposé.
+    assert.equal(await p.isVisible('#btnWhatsApp'),false);
+    assert.equal(await p.isVisible('#btnCopier'),false);
+    assert.equal(await p.isVisible('#mrVoir'),false);
+    // L'application est fermée puis rouverte, toujours sans réseau.
+    await p.reload();
+    await p.waitForFunction(()=>typeof MonRepere!=='undefined');
+    assert.equal(await p.textContent('#creerTitre'),'Repère en attente');
+    await p.click('#btnCreerAccueil');
+    await p.waitForSelector('#mrAttente:not([hidden])');
+    assert.match(await p.getAttribute('#mrCartePhoto','src'),/^data:image/);
+    await p.click('#mrReessayer');
+    await p.waitForFunction(()=>!document.getElementById('mrReessayer').disabled);
+    assert.equal(await p.evaluate(()=>Store.lire('attente',[]).length),1,'un essai raté ne perd rien');
+    coupe=false;
+    await p.evaluate(()=>{window.dispatchEvent(new Event('online'));window.dispatchEvent(new Event('online'));});
+    await p.waitForSelector('#btnWhatsApp:visible');
+    assert.equal(await p.textContent('#monCode'),C);
+    assert.equal(envois.length,1);
+    assert.equal(envois[0].indication,'Portail bleu');
+    assert.match(envois[0].photo,/^data:image/);
+    assert.equal(await p.evaluate(()=>Store.lire('attente',[]).length),0);
+    assert.deepEqual(await p.evaluate(()=>Store.lire('mesCodes',[])),[C],'effaçable depuis Mes données');
+    // Modifier le détail pendant une coupure : gardé aussi, le lien reste disponible.
+    coupe=true;
+    await p.click('#mrModifier');await p.fill('#mrDetail','Portail vert');await p.click('#mrContinuer');
+    await p.waitForSelector('#mrAttente:not([hidden])');
+    assert.equal(await p.isVisible('#btnWhatsApp'),true);
+    coupe=false;await p.click('#mrReessayer');
+    await p.waitForSelector('#mrAttente',{state:'hidden'});
+    assert.deepEqual([envois.length,envois[1].indication,'photo' in envois[1]],[2,'Portail vert',false]);
+  }finally{await b.fermer();}
+});
+
+test('repère en attente : refus du serveur affiché, jamais renvoyé en boucle, supprimable',async()=>{
+  const b=await ouvrir({api:{'/geocode':{__statut:409,detail:'Position déjà prise'}}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>Store.ecrire('attente',[{id:'x1',lat:5.32,lng:-4.02,nom:'Chez moi',note:''}]));
+    await p.reload();
+    await p.waitForFunction(()=>Store.lire('attente',[])[0]?.erreur);
+    const n=b.appels.filter((a)=>a.chemin==='/geocode').length;
+    await p.evaluate(()=>window.dispatchEvent(new Event('online')));await p.waitForTimeout(400);
+    assert.equal(b.appels.filter((a)=>a.chemin==='/geocode').length,n);
+    await p.evaluate(()=>allerA('scrPartager'));
+    assert.match(await p.textContent('#mrAttenteTexte'),/Position déjà prise/);
+    p.on('dialog',(d)=>d.accept());
+    await p.click('#mrSupprimer');
+    await p.waitForSelector('#mr-intro:not([hidden])');
+    assert.equal(await p.evaluate(()=>Store.lire('attente',[]).length),0);
+  }finally{await b.fermer();}
+});

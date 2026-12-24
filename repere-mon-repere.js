@@ -4,12 +4,33 @@
 
    La position envoyée est celle que la personne a validée sur la carte. La
    précision GPS n'est jointe que si elle n'a pas déplacé le point : on ne
-   prétend pas à une mesure qui n'a pas eu lieu. */
+   prétend pas à une mesure qui n'a pas eu lieu.
+
+   Sans réseau, tout est gardé sur le téléphone (Store « attente ») et part au
+   retour de la connexion. Renvoyer deux fois ne crée pas de doublon : le
+   serveur rend le même code au même téléphone, à la même porte. */
 const MonRepere = (() => {
   'use strict';
   const NOMS = ['Chez moi', 'Ma boutique', 'Mon bureau'];
   const DETAILS = ['Portail noir', 'Portail bleu', 'Immeuble à étage', 'Au fond de la cour', 'Appelez en arrivant'];
   let courant = null, etape = 'intro', photo;           // photo : undefined inchangée, '' retirée, data-URL nouvelle
+  const MAX_ATTENTE = 5, DELAI = 20000;
+  const attente = () => Store.lire('attente', []);
+  const enAttente = (id) => attente().find((x) => x.id === id) || null;
+  /* Rend faux si le téléphone n'a plus de place : on ne promet pas à tort. */
+  function garder(item) {
+    const l = attente().filter((x) => x.id !== item.id);
+    if (l.length >= MAX_ATTENTE) return false;
+    const avant = attente();
+    Store.ecrire('attente', l.concat(item));
+    if (JSON.stringify(enAttente(item.id)) === JSON.stringify(item)) return true;
+    Store.ecrire('attente', avant);
+    return false;
+  }
+  const oublier = (id) => Store.ecrire('attente', attente().filter((x) => x.id !== id));
+  // Une réponse du serveur porte un statut ; une coupure ou un délai dépassé, non.
+  const sansReseau = (e) => !e || !e.statut;
+  const borner = (promesse) => Promise.race([promesse, new Promise((_, non) => setTimeout(() => non(new Error('Connexion trop lente.')), DELAI))]);
   const lieu = (code) => Lieux.liste().find((x) => x.geocode === code) || null;
 
   function montrer(e) {
@@ -21,6 +42,7 @@ const MonRepere = (() => {
   /* Appelé à l'ouverture de l'écran. */
   function ouvrir() {
     if (etape !== 'intro') return;
+    if (!courant && attente().length) { voirAttente(attente()[0]); return; }
     if (!courant && S.code) {
       const l = lieu(S.code);
       if (l) { courant = l; afficherPret(); return; }
@@ -39,7 +61,7 @@ const MonRepere = (() => {
     const consigne = (t) => { $('ctPointageConsigne').textContent = t; };
     Contribuer.placerPoint(null, 'Recherche de votre position…',
       (p) => { fermer(); creer(p, gps); },
-      { annuler: () => { fermer(); allerA(retour); }, valider: 'C’est ma porte', satellite: true, zoomMin: 16 });
+      { annuler: () => { fermer(); allerA(retour); }, valider: 'C’est ma porte', satellite: navigator.onLine !== false, zoomMin: 16 });
     valider.disabled = true;
     map.on('dragstart', deplace);
     Mesure.compterDuJour('debut');
@@ -69,9 +91,9 @@ const MonRepere = (() => {
     toast('Création de votre repère…');
     try {
       const [a, d] = await Promise.all([
-        Api.geocoder(Object.assign({ telephone: compte || Store.telephoneAnonyme(), lat: p.lat, lng: p.lng },
-          mesure ? { precision_m: gps.precision } : {})),
-        Description.pour(p)
+        borner(Api.geocoder(Object.assign({ telephone: compte || Store.telephoneAnonyme(), lat: p.lat, lng: p.lng },
+          mesure ? { precision_m: gps.precision } : {}))),
+        borner(Description.pour(p)).catch(() => ({ phrase: '' }))
       ]);
       const avant = lieu(a.geocode);
       courant = Object.assign({ nom: NOMS[0], note: '' }, avant, { geocode: a.geocode, phrase: d.phrase, lat: p.lat, lng: p.lng, anonyme: !compte });
@@ -86,9 +108,83 @@ const MonRepere = (() => {
       habiller();
     } catch (e) {
       allerA('scrPartager');
+      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), lat: p.lat, lng: p.lng, nom: NOMS[0], note: '' };
+      if (mesure) item.precision_m = gps.precision;
+      if (sansReseau(e) && garder(item)) {
+        courant = deAttente(item);
+        toast('Pas de réseau. Position gardée sur ce téléphone.');
+        habiller();
+        return;
+      }
       montrer('intro');
-      toast(navigator.onLine === false ? 'Pas de connexion. Réessayez avec du réseau.' : (e.message || 'Création impossible.'));
+      toast(sansReseau(e) ? (attente().length >= MAX_ATTENTE ? 'Cinq repères attendent déjà le réseau.' : 'Pas de réseau, et plus de place sur ce téléphone.') : (e.message || 'Création impossible.'));
     }
+  }
+
+  /* ─── Sans réseau ─── */
+  const deAttente = (x) => Object.assign({}, x.geocode ? lieu(x.geocode) : null, { attente: x.id, geocode: x.geocode, nom: x.nom, note: x.note, lat: x.lat, lng: x.lng, erreur: x.erreur });
+  function voirAttente(x) { courant = deAttente(x); afficherPret(); }
+
+  let envoi = false;
+  /* Envoie ce qui attend. Appelé au démarrage, au retour du réseau, quand
+     l'application revient à l'écran, puis chaque minute. */
+  async function envoyerAttente(force) {
+    if (envoi || navigator.onLine === false) return;
+    envoi = true;
+    try {
+      for (const { id } of attente()) {
+        // On ne l'envoie pas pendant que la personne écrit encore son détail.
+        if (etape === 'habiller' && courant && courant.attente === id) continue;
+        let x = enAttente(id);
+        if (!x || (x.erreur && !force)) continue;
+        try {
+          if (!x.geocode) {
+            const compte = Compte.connecte() && S.user && S.user.tel;
+            const a = await borner(Api.geocoder(Object.assign({ telephone: compte || Store.telephoneAnonyme(), lat: x.lat, lng: x.lng },
+              x.precision_m ? { precision_m: x.precision_m } : {})));
+            const d = await borner(Description.pour(x)).catch(() => ({ phrase: '' }));
+            if (!compte) Store.ecrire('mesCodes', [...new Set([a.geocode, ...Store.lire('mesCodes', [])])]);
+            x = enAttente(id);
+            // Supprimé pendant l'envoi : on efface aussi ce qui vient d'être créé.
+            if (!x) { Api.supprimerRepere(a.geocode).catch(() => {}); continue; }
+            const neuf = a.nouveau !== false && !lieu(a.geocode);
+            const l = Object.assign({}, lieu(a.geocode), { geocode: a.geocode, phrase: d.phrase, nom: x.nom, note: '', lat: x.lat, lng: x.lng, anonyme: !compte });
+            Lieux.ajouter(l);
+            S.code = a.geocode; S.phrase = d.phrase;
+            Store.ecrire('code', S.code); Store.ecrire('phrase', S.phrase);
+            x = Object.assign(x, { geocode: a.geocode });
+            garder(x);
+            if (neuf) { Points.crediter('repere'); Mesure.compter('repere'); }
+          }
+          const l = lieu(x.geocode) || { geocode: x.geocode, lat: x.lat, lng: x.lng, anonyme: !Compte.connecte() };
+          const corps = {};
+          if ((x.note || '') !== (l.note || '')) corps.indication = x.note || '';
+          if (x.photo !== undefined) corps.photo = x.photo;
+          let refus = '';
+          if (Object.keys(corps).length) {
+            try {
+              const r = await borner(Api.ecrireDetails(x.geocode, corps));
+              if (x.photo && !l.photo) Points.crediter('photo');
+              if (x.photo !== undefined) l.photo = !!(r && r.photo);
+              l.note = x.note || '';
+            } catch (e) {
+              if (sansReseau(e) || e.statut >= 500 || e.statut === 429) throw e;
+              refus = e.message;       // le repère existe : on le garde, sans ce détail
+            }
+          }
+          l.nom = x.nom;
+          Lieux.ajouter(l);
+          oublier(id);
+          if (courant && courant.attente === id) { courant = l; if (etape === 'pret') afficherPret(); }
+          majAccueil();
+          toast(refus ? 'Repère créé, mais sans la photo ni le détail : ' + refus : 'Réseau revenu : votre repère est prêt à envoyer.');
+        } catch (e) {
+          if (sansReseau(e) || e.statut >= 500 || e.statut === 429) break;      // plus tard
+          x = enAttente(id);
+          if (x) { x.erreur = e.message || 'Création impossible.'; garder(x); if (courant && courant.attente === id && etape === 'pret') voirAttente(x); }
+        }
+      }
+    } finally { envoi = false; }
   }
 
   /* ─── 2. La montrer ─── */
@@ -115,7 +211,8 @@ const MonRepere = (() => {
     photo = undefined;
     $('mrNom').value = courant.nom || '';
     $('mrDetail').value = courant.note || '';
-    apercuPhoto(courant.photo ? Api.photoGeocode(courant.geocode) + '?t=' + Date.now() : '');
+    const x = courant.attente && enAttente(courant.attente);
+    apercuPhoto(x && x.photo !== undefined ? x.photo : courant.photo ? Api.photoGeocode(courant.geocode) + '?t=' + Date.now() : '');
     majNom();
     montrer('habiller');
   }
@@ -123,6 +220,15 @@ const MonRepere = (() => {
     const b = $('mrContinuer');
     courant.nom = $('mrNom').value.trim().slice(0, 60) || NOMS[0];
     const note = $('mrDetail').value.trim();
+    if (courant.attente && !enAttente(courant.attente)) courant = lieu(courant.geocode || S.code) || courant;
+    if (courant.attente) {
+      const x = Object.assign(enAttente(courant.attente), { nom: courant.nom, note });
+      if (photo !== undefined) x.photo = photo;
+      if (!garder(x)) { toast('Plus de place sur ce téléphone pour la photo.'); return; }
+      voirAttente(x);
+      envoyerAttente();
+      return;
+    }
     const corps = {};
     if (note !== (courant.note || '')) corps.indication = note;
     if (photo !== undefined) corps.photo = photo;
@@ -130,12 +236,15 @@ const MonRepere = (() => {
       b.disabled = true;
       b.textContent = 'Enregistrement…';
       try {
-        const r = await Api.ecrireDetails(courant.geocode, corps);
+        const r = await borner(Api.ecrireDetails(courant.geocode, corps));
         if (photo && !courant.photo) Points.crediter('photo');
         if (photo !== undefined) courant.photo = !!(r && r.photo);
         courant.note = note;
       } catch (e) {
-        toast(navigator.onLine === false ? 'Pas de connexion. Réessayez avec du réseau.' : (e.message || 'Enregistrement impossible.'));
+        const x = { id: 'd' + Date.now().toString(36), geocode: courant.geocode, lat: courant.lat, lng: courant.lng, nom: courant.nom, note };
+        if (photo !== undefined) x.photo = photo;
+        if (sansReseau(e) && garder(x)) { toast('Pas de réseau. Gardé sur ce téléphone.'); voirAttente(x); return; }
+        toast(sansReseau(e) ? 'Pas de réseau, et plus de place sur ce téléphone.' : (e.message || 'Enregistrement impossible.'));
         return;
       } finally { b.disabled = false; b.textContent = $('mrPhotoVue').hidden ? 'Continuer sans photo' : 'Continuer'; }
     }
@@ -147,11 +256,18 @@ const MonRepere = (() => {
   function afficherPret() {
     $('mrCarteNom').textContent = courant.nom || NOMS[0];
     $('mrCarteDetail').textContent = courant.note || courant.phrase || '';
-    $('monCode').textContent = courant.geocode;
-    $('mrCartePhoto').hidden = !courant.photo;
-    if (courant.photo) $('mrCartePhoto').src = Api.photoGeocode(courant.geocode) + '?t=' + Date.now();
-    $('mrVoir').href = Partage.lien(courant.geocode, courant.nom);
-    $('mrSupprimer').hidden = !courant.anonyme;
+    const x = courant.attente && enAttente(courant.attente), code = courant.geocode;
+    const photoVue = x && x.photo !== undefined ? x.photo : courant.photo ? Api.photoGeocode(code) + '?t=' + Date.now() : '';
+    $('monCode').textContent = code || 'En attente du réseau';
+    $('mrCartePhoto').hidden = !photoVue;
+    if (photoVue) $('mrCartePhoto').src = photoVue;
+    // Pas de code, pas de lien : on n'en montre pas un qui ne marcherait pas.
+    $('mrEnvoyer').hidden = $('mrVoir').hidden = !code;
+    $('mrAttente').hidden = !x;
+    if (x) $('mrAttenteTexte').textContent = x.erreur ? 'Non envoyé : ' + x.erreur
+      : code ? 'Le détail ou la photo partira avec le réseau.' : 'Gardé sur ce téléphone. Rouvrez l’appli avec du réseau : le lien sera prêt.';
+    if (code) $('mrVoir').href = Partage.lien(code, courant.nom);
+    $('mrSupprimer').hidden = !courant.anonyme && !(x && !code);
     montrer('pret');
   }
   const texte = () => Partage.texte(courant.geocode, courant.phrase, courant.note, S.user && S.user.nom, courant.nom);
@@ -186,11 +302,27 @@ const MonRepere = (() => {
     });
     $('mrModifier').addEventListener('click', habiller);
     $('btnRecommencer').addEventListener('click', () => { courant = null; montrer('intro'); });
+    $('mrReessayer').addEventListener('click', async () => {
+      if (navigator.onLine === false) return toast('Toujours pas de réseau.');
+      const id = courant.attente;
+      $('mrReessayer').disabled = true;
+      await envoyerAttente(true);
+      $('mrReessayer').disabled = false;
+      if (enAttente(id) && !enAttente(id).erreur) toast('Le réseau est trop faible. Nouvel essai bientôt.');
+    });
     $('mrSupprimer').addEventListener('click', async () => {
+      if (courant.attente && !courant.geocode) {
+        if (!confirm('Supprimer ce repère gardé sur votre téléphone ?')) return;
+        oublier(courant.attente);
+        courant = null;
+        montrer('intro');
+        return;
+      }
       if (!confirm('Supprimer ce repère et sa photo ? Le lien déjà envoyé ne montrera plus que la position.')) return;
       try { await Api.supprimerRepere(courant.geocode); }
       catch (e) { toast(navigator.onLine === false ? 'Pas de connexion. Réessayez avec du réseau.' : (e.message || 'Suppression impossible.')); return; }
       Lieux.retirer(courant.geocode);
+      if (courant.attente) oublier(courant.attente);
       Store.ecrire('mesCodes', Store.lire('mesCodes', []).filter((x) => x !== courant.geocode));
       if (S.code === courant.geocode) { S.code = null; Store.ecrire('code', null); }
       courant = null;
@@ -205,17 +337,28 @@ const MonRepere = (() => {
   }
   /* Sur l'accueil : créer, ou renvoyer le repère déjà créé sur ce téléphone. */
   function majAccueil() {
+    const x = attente()[0];
+    if (x) {
+      $('creerTitre').textContent = 'Repère en attente';
+      $('creerSous').textContent = x.erreur ? 'À vérifier' : 'Part avec le réseau';
+      return;
+    }
     const l = S.code && lieu(S.code);
     $('creerTitre').textContent = l ? 'Envoyer mon repère' : 'Créer mon repère';
     $('creerSous').textContent = l ? (l.nom || 'Chez moi') : 'Un lien qui mène à votre porte';
   }
   // Premier repère : droit à la carte, sans page d'explication.
   $('btnCreerAccueil').addEventListener('click', () => {
+    if (attente().length) { voirAttente(attente()[0]); allerA('scrPartager'); return; }
     if (S.code && lieu(S.code)) { allerA('scrPartager'); return; }
     courant = null; etape = 'intro';
     placer('scrCarte');
   });
   brancher();
   majAccueil();
+  window.addEventListener('online', () => envoyerAttente());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) envoyerAttente(); });
+  setInterval(() => { if (!document.hidden && attente().length) envoyerAttente(); }, 60000);
+  setTimeout(envoyerAttente, 2500);
   return Object.freeze({ majAccueil, ouvrir, voir(l) { courant = l; afficherPret(); allerA('scrPartager'); } });
 })();

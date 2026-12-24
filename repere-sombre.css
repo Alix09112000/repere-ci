@@ -713,6 +713,9 @@ html.repere-nuit .repere-mr-carte strong{color:var(--rm-ink-t)}
 html.repere-nuit .repere-mr-carte p{color:var(--rm-ink-2-t)}
 html.repere-nuit .repere-mr-carte .mn{color:var(--rm-accent-2-t)}
 html.repere-nuit .repere-mr-deux button{border:0;background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
+html.repere-nuit .repere-mr-attente{background:var(--rm-soft-f)}
+html.repere-nuit .repere-mr-attente p{color:var(--rm-ink-t)}
+html.repere-nuit .repere-mr-attente button{border:0;background:var(--rm-accent-soft-f);color:var(--rm-accent-2-t)}
 html.repere-nuit .repere-pointage-satellite{border:0;background:#1E2730;color:var(--rm-ink-t)}
 html.repere-nuit .repere-pf-ligne .repere-hl-ville{color:var(--rm-ink-t)}
 html.repere-nuit .feuille.lieu{background:none}
