@@ -2536,7 +2536,9 @@ function etatRecherche(message) {
   s.replaceChildren(note);
   afficherSuggestions();
 }
-function proposer(items) {
+/* o : titre, remarques et action propres à une demande écrite comme on parle. */
+function proposer(items, o) {
+  o = o || {};
   const s = $('suggest');
   s.replaceChildren();
   if (!items.length) {
@@ -2545,8 +2547,14 @@ function proposer(items) {
   }
   const entete = document.createElement('div');
   entete.className = 'repere-results-heading';
-  entete.textContent = items.length + ' résultat' + (items.length > 1 ? 's' : '');
+  entete.textContent = o.titre || items.length + ' résultat' + (items.length > 1 ? 's' : '');
   s.appendChild(entete);
+  (o.notes || []).forEach((t) => {
+    const p = document.createElement('p');
+    p.className = 'repere-demande-note';
+    p.textContent = t;
+    s.appendChild(p);
+  });
   items.forEach((it) => {
     const b = document.createElement('button');
     b.type = 'button';
@@ -2575,7 +2583,7 @@ function proposer(items) {
       $('qDest').value = String(it.nom || '');
       annulerRecherche();
       $('qDest').blur();
-      ouvrirFicheLieu(it);
+      if (o.choisir) o.choisir(it); else ouvrirFicheLieu(it);
     });
     s.appendChild(b);
   });
@@ -2603,12 +2611,110 @@ function villesRegionales(query) {
       sous: (pays ? pays.name : ville.country) + ' · Centre-ville indicatif' }));
 }
 
+function vueResultat(l) {
+  return {
+    nom: l.nom, etiquette: l.libelle, libelle: l.libelle,
+    sous: [l.approche ? 'Nom proche' : null, l.libelle,
+      l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune]
+      .filter(Boolean).join(' · '),
+    categorie: l.categorie, commune: l.commune, quartier: l.quartier, ville: l.ville,
+    geocode: l.geocode, distance_m: l.distance_m, lat: l.lat, lng: l.lng
+  };
+}
+
+/* ═══ DEMANDER COMME ON PARLE ═══ */
+function appliquerOptionsDemande(o) {
+  const mode = o.mode && document.querySelector('input[name="routeMode"][value="' + o.mode + '"]');
+  if (mode) mode.checked = true;
+  if (o.autoroutes) $('routeAutoroutes').value = o.autoroutes;
+  if (o.sansPeage) $('routeSansPeage').checked = true;
+  ajusterOptionsTrajet();
+}
+function ligneDemande(titre, sous, icone, fait) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'repere-result-item repere-demande';
+  b.innerHTML = '<span class="repere-result-icon" aria-hidden="true">' + Icones.svg(icone, 18) + '</span><span class="grow"><span class="nm"></span><span class="sub"></span></span>';
+  b.querySelector('.nm').textContent = titre;
+  b.querySelector('.sub').textContent = sous;
+  b.addEventListener('click', fait);
+  return b;
+}
+/* Demandé une seule fois, après une vraie phrase, jamais avant le résultat. */
+function demanderAccordPhrases(q, but, nombre) {
+  if (Demander.accord() !== null) { Demander.envoyer(q, but, nombre); return; }
+  const d = document.createElement('div');
+  d.className = 'repere-demande-accord';
+  const p = document.createElement('p');
+  p.textContent = 'Partager vos phrases de recherche pour que RepèreMaps comprenne mieux ? Sans votre nom, votre numéro ni votre position.';
+  const oui = document.createElement('button'), non = document.createElement('button');
+  oui.type = non.type = 'button';
+  oui.textContent = 'Oui, partager';
+  non.textContent = 'Non';
+  const repondre = (v) => { Demander.choisir(v); d.remove(); majPhrases(); if (v) { Demander.envoyer(q, but, nombre); toast('Merci. Modifiable dans Profil.'); } };
+  oui.addEventListener('click', () => repondre(true));
+  non.addEventListener('click', () => repondre(false));
+  d.append(p, non, oui);
+  $('suggest').appendChild(d);
+}
+/* Rend vrai si la demande a été comprise et a reçu une réponse. */
+async function repondreDemande(c, q, demande) {
+  const perimee = () => demande !== numeroRecherche || $('qDest').value.trim() !== q;
+  let r;
+  try {
+    r = await Demander.repondre(c, () => (Geo.derniere ? Promise.resolve(Geo.derniere)
+      : new Promise((ok, non) => localiser(ok, (m) => non(Object.assign(new Error(m), { gps: true }))))));
+  } catch (e) {
+    if (perimee()) return true;
+    if (!e.gps) return false;
+    etatRecherche(e.message);
+    return true;
+  }
+  if (perimee()) return true;
+  if (!r) return false;
+  const notes = r.notes.slice();
+  if (r.depart) notes.push('Départ : ' + r.depart.nom + '.');
+  if (r.lieux.length) {
+    proposer(r.lieux.map(vueResultat), { titre: r.titre, notes, choisir: r.but === 'aller' ? (l) => {
+      appliquerOptionsDemande(r.options);
+      allerA('scrCarte');
+      tracerTrajet({ lat: Number(l.lat), lng: Number(l.lng) }, l.nom, r.depart ? { depart: r.depart } : undefined);
+    } : null });
+  } else etatRecherche(notes.join(' '));
+  const mots = ligneDemande('Chercher ces mots exacts', q, 'search', () => chercherDestination(true, true));
+  $('suggest').appendChild(mots);
+  demanderAccordPhrases(q, c.but, r.lieux.length);
+  return true;
+}
+/* Barre vide : montrer qu'on peut écrire comme on parle. */
+function montrerExemples() {
+  if ($('qDest').value.trim()) return;
+  const s = $('suggest'), t = document.createElement('div');
+  t.className = 'repere-results-heading';
+  t.textContent = 'Demandez comme vous parlez';
+  s.replaceChildren(t);
+  [['Une pharmacie près de moi', 'cross'], ['Aller au Plateau sans péage', 'route'], ['Un maquis à Marcory', 'utensils']].forEach(([x, i]) =>
+    s.appendChild(ligneDemande(x, 'Exemple', i, () => { $('qDest').value = x; $('qDest').blur(); chercherDestination(true); })));
+  afficherSuggestions();
+}
+$('qDest').addEventListener('focus', montrerExemples);
+function majPhrases() { $('pPhrases').value = Demander.accord() === true ? 'oui' : 'non'; }
+$('pPhrases').addEventListener('change', () => { Demander.choisir($('pPhrases').value === 'oui'); toast('Enregistré.'); });
+majPhrases();
+
 /* ouvrir : la touche Rechercher ou la loupe mènent droit au repère quand on a tapé son code. */
-async function chercherDestination(ouvrir) {
+async function chercherDestination(ouvrir, exact) {
   clearTimeout(minuteur);
   const q = $('qDest').value.trim();
   const demande = ++numeroRecherche;
   if (q.length < 2) { fermerSuggestions(); return; }
+  const phrase = exact === true ? null : Demander.lire(q);
+  if (phrase && ouvrir !== true) {
+    // Tant qu'on écrit, rien n'est lancé : la phrase n'est pas finie.
+    $('suggest').replaceChildren(ligneDemande(q, 'Touchez pour chercher', 'search', () => { $('qDest').blur(); chercherDestination(true); }));
+    afficherSuggestions();
+    return;
+  }
   etatRecherche('Recherche des lieux…');
 
   /* Coordonnées saisies (ADR-04) : « 5.36, -4.01 », « 5°21'N 4°0'W »… */
@@ -2646,19 +2752,15 @@ async function chercherDestination(ouvrir) {
       }
     }
   }
+  if (phrase && await repondreDemande(phrase, q, demande)) return;
   try {
     const d = await Api.lieux(q, 12, positionRecherche());
     if (demande !== numeroRecherche || $('qDest').value.trim() !== q) return;
-    const resultatsApi = (d.lieux || []).map((l) => ({
-      nom: l.nom, etiquette: l.libelle, libelle: l.libelle,
-      sous: [l.approche ? 'Nom proche' : null, l.libelle,
-        l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune]
-        .filter(Boolean).join(' · '),
-      categorie: l.categorie, commune: l.commune, quartier: l.quartier, ville: l.ville,
-      geocode: l.geocode, distance_m: l.distance_m, lat: l.lat, lng: l.lng
-    }));
+    const resultatsApi = (d.lieux || []).map(vueResultat);
     proposer(resultatsApi.concat(villesRegionales(q).filter((ville) =>
       !resultatsApi.some((lieu) => lieu.lat === ville.lat && lieu.lng === ville.lng))));
+    // Une phrase non comprise, sans résultat : c'est celle qui nous apprend le plus.
+    if (ouvrir === true && exact !== true && !resultatsApi.length && q.split(/\s+/).length > 2) demanderAccordPhrases(q, 'aucun', 0);
   } catch (e) {
     if (demande !== numeroRecherche) return;
     const villes = villesRegionales(q);
@@ -2672,6 +2774,7 @@ $('qDest').addEventListener('input', () => {
   ++numeroRecherche;
   clearTimeout(minuteur);
   const q = $('qDest').value.trim();
+  if (!q) { montrerExemples(); return; }
   if (q.length < 2) { fermerSuggestions(); return; }
   minuteur = setTimeout(() => chercherDestination(), 320);
 });

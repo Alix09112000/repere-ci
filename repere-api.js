@@ -282,6 +282,16 @@ function positionRecherche() {
   return { lat: c.lat, lng: c.lng };
 }
 
+/* L'aéroport d'Abidjan manque à la base des lieux. Position de l'aérogare
+   internationale dans OpenStreetMap (ODbL), pas le centre des pistes. */
+const AEROPORT = { nom: 'Aéroport Félix-Houphouët-Boigny', libelle: 'Aéroport', categorie: 'autre', commune: 'Port-Bouët', lat: 5.25453, lng: -3.93286 };
+function avecAeroport(d, q, pos) {
+  if (!/^(?:l )?aeroport(?: (?:d )?abidjan| fhb| international| felix.*)?$/.test(normaliserRecherche(q))) return d;
+  const m = pos ? Math.round(Math.hypot((pos.lat - AEROPORT.lat) * 110574, (pos.lng - AEROPORT.lng) * 110850)) : null;
+  if (m !== null && m > 80000 && dansZoneCouverte(pos.lat, pos.lng)) return d;   // Lomé, Dakar… ont le leur
+  return Object.assign({}, d, { lieux: [Object.assign({}, AEROPORT, m !== null && m <= 80000 ? { distance_m: m } : {})].concat((d && d.lieux) || []) });
+}
+
 /* ═══ API ═══ */
 const Api = {
   entetes(extra) {
@@ -314,12 +324,18 @@ const Api = {
   lieux(q, limite, pos) {
     let u = '/lieux?q=' + encodeURIComponent(q) + '&limite=' + (limite || 12);
     if (pos) u += '&lat=' + pos.lat.toFixed(5) + '&lng=' + pos.lng.toFixed(5);
-    return Api.json(u).catch((e) => RechercheLocale.lieux(e, q, limite, pos));
+    return Api.json(u).catch((e) => RechercheLocale.lieux(e, q, limite, pos)).then((d) => avecAeroport(d, q, pos));
   },
   lieuxProches(lat, lng, rayon, categorie) {
     return Api.json('/lieux/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) +
       '&rayon=' + rayon + '&limite=200' + (rayon > 600 ? '&repartis=true' : '') + (categorie ? '&categorie=' + categorie : ''))
       .catch((e) => RechercheLocale.proches(e, lat, lng, rayon, categorie));
+  },
+  /* Les plus proches d'abord, sans les étaler sur la carte : « près de moi ». */
+  lieuxPlusProches(lat, lng, rayon, categorie, limite) {
+    return Api.json('/lieux/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) + '&rayon=' + rayon + '&limite=' + limite + '&categorie=' + categorie)
+      .catch((e) => RechercheLocale.proches(e, lat, lng, rayon, categorie))
+      .then((d) => ({ lieux: (d.lieux || []).slice(0, limite) }));
   },
   alertes(lat, lng, rayon) {
     return Api.json('/signalements/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) + '&rayon=' + rayon);

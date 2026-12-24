@@ -46,5 +46,5 @@ const Mesure = (() => {
     if (nouveau) compter('nouveau');
   }
   ouvrir();
-  return Object.freeze({ compter, compterDuJour });
+  return Object.freeze({ compter, compterDuJour, permis });
 })();

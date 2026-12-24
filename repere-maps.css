@@ -238,6 +238,11 @@ body,#app,.scr{background:var(--bg)}
 #scrCarte .suggest .repere-result-item .sub{
   display:block;white-space:normal;line-height:1.4;font-size:12px;
 }
+.repere-demande-note{margin:0;padding:0 13px 9px;font-size:13px;line-height:1.45;color:var(--ink-70)}
+.repere-demande-accord{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px 13px;border-top:1px solid #EFF3F1}
+.repere-demande-accord p{grid-column:1/-1;margin:0;font-size:13.5px;line-height:1.45;color:var(--ink)}
+.repere-demande-accord button{min-height:46px;border-radius:23px;border:1px solid #c9d6d1;background:#fff;color:var(--ink);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.repere-demande-accord button:last-child{background:var(--accent);border-color:var(--accent);color:#fff}
 .repere-search-state{padding:20px 16px;text-align:center;font-size:13px;
   color:var(--ink-70);line-height:1.5}
 .repere-map-popup{min-width:155px;display:flex;flex-direction:column;gap:7px}
