@@ -102,13 +102,11 @@ const carre = (taille, couleur, plein) => L.divIcon({
         'box-shadow:0 2px 8px rgba(10,40,50,.25)' + (plein && taille >= 15 ? ',0 0 0 10px rgba(15,118,110,.16)' : '') + '"></div>'
 });
 
-/* Losange rouge pour les signalements : distinct au premier coup d'œil des
-   carrés noirs qui portent les repères. L'opacité dit la fiabilité. */
-const losange = (fiabilite) => L.divIcon({
-  className: '', iconSize: [20, 20], iconAnchor: [10, 10],
-  html: '<div style="width:14px;height:14px;margin:3px;transform:rotate(45deg);' +
-        'background:#D97706;border:2px solid #fff;border-radius:4px;box-shadow:0 2px 6px rgba(146,64,14,.35);opacity:' +
-        Math.max(0.35, (fiabilite || 60) / 100).toFixed(2) + '"></div>'
+/* Pastille orange avec le pictogramme du signalement. L'opacité dit la fiabilité. */
+const iconeAlerte = (a) => L.divIcon({
+  className: 'repere-alerte-carte', iconSize: [34, 34], iconAnchor: [17, 17],
+  html: '<span style="opacity:' + Math.max(0.45, (a.fiabilite || 60) / 100).toFixed(2) + '">' +
+    Icones.svg((SIGNAUX.find((x) => x.id === a.type) || { icone: 'triangle-alert' }).icone, 18) + '</span>'
 });
 
 // maxZoom explicite : le regroupement des marqueurs l'exige, et le fond
@@ -926,7 +924,7 @@ async function chargerAlertes() {
     S.alertes = d.signalements || [];
     coucheAlertes.clearLayers();
     S.alertes.forEach((a) => {
-      L.marker([a.lat, a.lng], { icon: losange(a.fiabilite) })
+      L.marker([a.lat, a.lng], { icon: iconeAlerte(a) })
         .bindPopup(popupAlerte(a))
         .addTo(coucheAlertes);
     });
@@ -1265,7 +1263,8 @@ function geometrieEcran() {
   const hauteur = r.height || window.innerHeight || 700;
   const largeur = r.width || window.innerWidth || 390;
   const visible = (el) => el && el.offsetParent !== null;
-  const ban = $('consigne'), bas = $('navBas');
+  // Une question à l'écran ne doit pas cacher la flèche du conducteur.
+  const ban = $('consigne'), bas = !$('navAlerte').hidden && $('navAlerte').offsetParent ? $('navAlerte') : $('navBas');
   const haut = visible(ban) ? Math.max(0, ban.getBoundingClientRect().bottom - r.top) : hauteur * 0.18;
   const basBarre = visible(bas) ? Math.min(hauteur, bas.getBoundingClientRect().top - r.top) : hauteur * 0.9;
   const ancre = Math.max(haut + 140, basBarre - 70);
@@ -1427,8 +1426,9 @@ function afficherRoute(route, dest, nom, enGuidage) {
     : fmt.heure(new Date(Date.now() + route.duration * 1000));
   const res = $('tResume');
   // Une seule ligne, et seulement quand il y a quelque chose à savoir.
-  res.textContent = surLaRoute.length ? surLaRoute.length + (surLaRoute.length > 1 ? ' signalements' : ' signalement') + ' sur le trajet' : '';
-  res.hidden = !surLaRoute.length;
+  res.textContent = [surLaRoute.length ? surLaRoute.length + (surLaRoute.length > 1 ? ' signalements' : ' signalement') + ' sur le trajet' : '',
+    typeof Meteo !== 'undefined' ? Meteo.avertir() : ''].filter(Boolean).join(' · ');
+  res.hidden = !res.textContent;
 
   const e = $('tEtapes');
   e.replaceChildren();
@@ -2206,6 +2206,7 @@ const Nav = {
     if (!('geolocation' in navigator)) return toast('Ce téléphone ne donne pas la position.');
 
     Nav.actif = true;
+    if (typeof Vigilance !== 'undefined') Vigilance.demarrer();
     // Le guidage a sa propre vue (à plat, tournée) : on quitte la 3D.
     if (typeof Repere3D !== 'undefined' && Repere3D.isActive()) Repere3D.leave();
     etatSignalGPS('Recherche du signal GPS…', 'waiting');
@@ -2278,6 +2279,7 @@ const Nav = {
     if (Nav.veille !== null) { navigator.geolocation.clearWatch(Nav.veille); Nav.veille = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     Nav.actif = false;
+    if (typeof Vigilance !== 'undefined') Vigilance.arreter();
     if (map.estMapLibre) map.vueNormale();
     effacerFlecheManoeuvre();
     Nav.rueActuelle = '';
@@ -2447,6 +2449,7 @@ const Nav = {
       dites.maintenant = 1; Nav.dire('Maintenant, ' + minusculeInitiale(texte));
     }
     Nav.annonces[cle] = dites;
+    if (typeof Vigilance !== 'undefined') Vigilance.suivre(pos, pr.avance);
 
     // Ce qui reste jusqu'au bout : la longueur du tracé moins l'avancement.
     const total = Math.max(0, Nav.longueur - pr.avance);
@@ -2850,7 +2853,7 @@ SIGNAUX.forEach((s) => {
   $('grilleTypes').appendChild(b);
 });
 
-$('btnSignaler').addEventListener('click', () => allerA('scrSignaler'));
+$('btnSignaler').addEventListener('click', () => { if (Nav.actif) Vigilance.panneau(); else allerA('scrSignaler'); });
 
 $('segSignal').querySelectorAll('button').forEach((b) => {
   b.addEventListener('click', () => {

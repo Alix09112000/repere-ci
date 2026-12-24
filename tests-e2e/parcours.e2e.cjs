@@ -1645,3 +1645,78 @@ test('micro : les mots s’écrivent puis la recherche part ; refus et iPhone sa
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('en roulant : police annoncée devant, « toujours là ? » une fois, signalement d’un appui, bouchon demandé',async()=>{
+  const envois=[];let prochainId=50;
+  // Un signalement sur le tracé, un autre dans une rue voisine : lui ne doit rien dire.
+  const milieu={lat:(P0[1]+P1[1])/2,lng:(P0[0]+P1[0])/2};
+  const al=(id,type,lat,lng)=>({id,type,libelle:type,lat,lng,confirmations:0,dementis:0,distance_m:300,age_min:5,fiabilite:60});
+  const b=await ouvrir({position:DEPART,route:TROIS,api:{
+    '/signalements/proches':{signalements:[al(7,'controle',milieu.lat,milieu.lng),al(8,'accident',milieu.lat+.004,milieu.lng-.004)]},
+    '/signalements':(req)=>{const c=JSON.parse(req.postData());envois.push(['signaler',c.type]);return {succes:true,fusionne:false,id:prochainId++};},
+    '/signalements/7/confirmer':(req)=>{envois.push(['oui',JSON.parse(req.postData()).appareil.length>5]);return {succes:true,confirmations:1};},
+    '/signalements/50/infirmer':()=>{envois.push(['annuler']);return {succes:true,retire:true};}}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{window.__dit=[];const d=Nav.dire;Nav.dire=(t)=>{window.__dit.push(t);d(t);};return tracerTrajet({lat:5.3560,lng:-3.9890},'Cocody');});
+    await fichePrete(p);
+    await p.click('#btnDemarrer');
+    const aller=(m)=>p.evaluate((m)=>{let i=0;while(i<Nav.cum.length-2&&Nav.cum[i+1]<m)i++;const a=Nav.route.ligne[i],c=Nav.route.ligne[i+1],t=(m-Nav.cum[i])/(Nav.cum[i+1]-Nav.cum[i]);
+      Nav.avancer({lat:a[0]+t*(c[0]-a[0]),lng:a[1]+t*(c[1]-a[1]),precision:6,vitesse:9});},m);
+    const cible=await p.evaluate((q)=>Nav.progres(q).avance,milieu);
+    await aller(cible-900);await p.waitForTimeout(500);
+    assert.equal(await p.isVisible('#navAlerte'),false);
+    await aller(cible-240);
+    await p.waitForSelector('#navAlerteTitre:has-text("Contrôle de police signalé")');
+    await p.waitForFunction(()=>window.__dit.some((t)=>/^Contrôle de police signalé dans 2\d\d m/.test(t)),null,{timeout:8000});
+    await aller(cible-10);
+    await p.waitForSelector('#navAlerteTitre:has-text("Police : toujours là ?")');
+    const r=await p.$eval('#navAlerteBoutons button:last-child',(e)=>{const q=e.getBoundingClientRect();return [q.width,q.height,q.bottom<=innerHeight];});
+    assert.ok(r[0]>=120&&r[1]>=56&&r[2],'gros bouton, à l’écran');
+    await p.click('#navAlerteBoutons >> text=Oui');
+    await p.waitForTimeout(300);
+    await aller(cible+20);await p.waitForTimeout(200);
+    assert.equal(await p.isVisible('#navAlerte'),false,'une seule question');
+    assert.deepEqual(envois,[['oui',true]]);
+    assert.equal(await p.evaluate(()=>window.__dit.some((t)=>/Accident/.test(t))),false,'rue voisine : silence');
+    // Signaler d'un appui, sans quitter le guidage, puis annuler.
+    await p.click('#btnSignaler');
+    await p.click('#navSignalerGrille [data-type="accident"]');
+    await p.waitForSelector('#navAlerteTitre:has-text("Accident signalé")');
+    assert.equal(await p.evaluate(()=>Nav.actif),true);
+    await p.click('#navAlerteBoutons >> text=Annuler');
+    await p.waitForTimeout(300);
+    assert.deepEqual(envois.slice(1),[['signaler','accident'],['annuler']]);
+    // À l'arrêt depuis longtemps, loin du départ et de l'arrivée.
+    await p.evaluate(()=>{const d=Date.now.bind(Date);window.__plus=0;Date.now=()=>d()+window.__plus;Nav.vitesse=0.4;});
+    await p.waitForTimeout(5600);
+    await p.evaluate(()=>{window.__plus=95000;});
+    await p.waitForSelector('#navAlerteTitre:has-text("Ça bouchonne ?")',{timeout:12000});
+    await p.click('#navAlerteBoutons >> text=Oui');
+    await p.waitForSelector('#navAlerteTitre:has-text("accident ?")');
+    await p.click('#navAlerteBoutons >> text=Non');
+    assert.deepEqual(envois.slice(3),[['signaler','embouteillage']]);
+    await p.click('#navQuitter');
+    assert.equal(await p.isVisible('#navAlerte'),false);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('météo : pastille, pluie annoncée, détail des heures ; rien si le service manque',async()=>{
+  const h=(t,s,mm,nuit)=>({heure:'x',temperature:t,symbole:s,nuit:!!nuit,pluie_mm:mm});let panne=false;
+  const b=await ouvrir({position:DEPART,api:{'/meteo':()=>panne?{__statut:503,detail:'x'}:{maintenant:h(30,'partlycloudy',0),heures:[h(29,'cloudy',0),h(27,'heavyrainshowers',9.1),h(26,'rain',2),h(26,'cloudy',0),h(26,'cloudy',0,true),h(25,'clearsky',0,true)],pluie:{dans_min:78,forte:true},attribution:'Météo : MET Norway, CC BY 4.0'}}});
+  try{
+    const p=b.page;
+    await p.waitForSelector('#meteoPastille:visible');
+    assert.equal((await p.textContent('#meteoPastille')).trim(),'30° · Forte pluie dans 1 h');
+    assert.match(b.appels.find((a)=>a.chemin==='/meteo').requete,/^\?lat=5\.3&lng=-4\.0$/,'case de dix kilomètres, pas la position');
+    await p.click('#meteoPastille');
+    await p.waitForSelector('#feuille.on .repere-meteo-heures');
+    assert.match(await p.textContent('#feuille'),/\+2 h27°9,1 mm.*MET Norway/);
+    assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+    panne=true;
+    await p.evaluate(()=>map.setView([6.82,-5.28],13,{animate:false}));
+    await p.waitForSelector('#meteoPastille',{state:'hidden'});
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

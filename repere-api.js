@@ -350,6 +350,7 @@ const Api = {
   alertes(lat, lng, rayon) {
     return Api.json('/signalements/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) + '&rayon=' + rayon);
   },
+  meteo(lat, lng) { return Api.json('/meteo?lat=' + lat.toFixed(1) + '&lng=' + lng.toFixed(1)); },
   signaler(corps) { return Api.poster('/signalements', corps); },
   // Feux, stops et cédez-le-passage cartographiés dans OSM le long d'un tracé.
   signauxTrajet(points) { return Api.poster('/lieux/sur-trajet', { points: points }); },
@@ -373,8 +374,8 @@ const Api = {
   },
   suiviConsulter(code) { return Api.json('/suivi/' + encodeURIComponent(code)); },
   suiviTerminer(code) { return Api.json('/suivi/' + encodeURIComponent(code), { method: 'DELETE', headers: Api._enteteSuivi(code) }); },
-  confirmer(id) { return Api.poster('/signalements/' + id + '/confirmer', {}); },
-  infirmer(id) { return Api.poster('/signalements/' + id + '/infirmer', {}); },
+  confirmer(id) { return Api.poster('/signalements/' + id + '/confirmer', { appareil: Store.appareil() }); },
+  infirmer(id) { return Api.poster('/signalements/' + id + '/infirmer', { appareil: Store.appareil() }); },
   statsRoute() { return Api.json('/signalements/stats'); },
   geocoder(corps) { return Api.poster('/geocode', corps); },
   apprendre(corps) { return Api.poster('/apprendre', corps); },
@@ -693,6 +694,8 @@ const SIGNAUX = [
     icone: 'ban' },
   { id: 'barrage', nom: 'Barrage', duree: '1 h 30',
     icone: 'shield-alert' },
+  { id: 'controle', nom: 'Police', duree: '1 h',
+    icone: 'shield-police' },
   { id: 'travaux', nom: 'Travaux', duree: '7 jours',
     icone: 'construction' },
   { id: 'nid_de_poule', nom: 'Nid-de-poule', duree: '30 jours',
