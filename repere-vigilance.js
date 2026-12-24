@@ -48,7 +48,18 @@ const Vigilance = (() => {
     if (Nav.suiviAuto !== false) Nav.recentrer();
     minuteur = setTimeout(fermer, o.duree || REPONSE);
   }
-  const parle = () => 'speechSynthesis' in window && speechSynthesis.speaking;
+  /* La voix attend la fin de la consigne en cours, trois secondes au plus :
+     sur certains iPhone, « speaking » reste vrai pour toujours. */
+  let voix = null;
+  function annoncer(texte) {
+    clearTimeout(voix);
+    const limite = Date.now() + 3000;
+    (function essayer() {
+      if (!Nav.actif) return;
+      if ('speechSynthesis' in window && speechSynthesis.speaking && Date.now() < limite) { voix = setTimeout(essayer, 400); return; }
+      Nav.dire(texte);
+    })();
+  }
 
   /* ─── Ce qui est sur la route, devant ─── */
   async function relire(pos) {
@@ -98,12 +109,12 @@ const Vigilance = (() => {
       }
       if (x.dit || miens.has(x.a.id) || reste <= 40 || reste > Math.max(300, Math.min(700, vitesse * 28))) continue;
       // La consigne de virage passe avant ; l'alerte attend, sauf si elle est tout près.
-      if ((parle() || virage < 180) && reste > 150) return;
+      if (virage < 180 && reste > 150) return;
       if (carte && carte.boutons) return;
       x.dit = true;
       const t = DEVANT[x.a.type] || 'Danger signalé';
       montrer({ icone: type(x.a.type).icone, titre: t, sous: 'Dans ' + fmt.distance(reste), duree: 8000 });
-      Nav.dire(t + ' dans ' + fmt.distance(reste) + '.');
+      annoncer(t + ' dans ' + fmt.distance(reste) + '.');
       return;
     }
   }
@@ -111,7 +122,7 @@ const Vigilance = (() => {
     const t = type(a.type);
     montrer({ icone: t.icone, titre: t.nom + ' : toujours là ?',
       boutons: [['Non', () => repondre(a.id, false)], ['Oui', () => repondre(a.id, true)]] });
-    Nav.dire('Toujours là ?');
+    annoncer('Toujours là ?');
   }
   async function repondre(id, oui) {
     try {
@@ -176,7 +187,7 @@ const Vigilance = (() => {
       if (!await envoyer('embouteillage', ici)) return;
       montrer({ icone: 'siren', titre: 'À cause d’un accident ?', boutons: [['Non', () => toast('Merci, bouchon signalé.')], ['Oui', () => signaler('accident', Nav.dernierPoint || ici)]] });
     }]] });
-    Nav.dire('Ça bouchonne ?');
+    annoncer('Ça bouchonne ?');
   }
 
   function demarrer() {
@@ -185,7 +196,7 @@ const Vigilance = (() => {
     battement = setInterval(battre, 5000);
     fermer(); fermerPanneau();
   }
-  function arreter() { clearInterval(battement); battement = null; fermer(); fermerPanneau(); }
+  function arreter() { clearTimeout(voix); clearInterval(battement); battement = null; fermer(); fermerPanneau(); }
 
   $('navSignalerGrille').replaceChildren(...RAPIDES.map((id) => {
     const b = document.createElement('button');

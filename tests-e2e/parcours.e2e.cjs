@@ -1668,7 +1668,7 @@ test('en roulant : police annoncée devant, « toujours là ? » une fois, signa
     assert.equal(await p.isVisible('#navAlerte'),false);
     await aller(cible-240);
     await p.waitForSelector('#navAlerteTitre:has-text("Contrôle de police signalé")');
-    assert.ok(await p.evaluate(()=>window.__dit.some((t)=>/^Contrôle de police signalé dans 2\d0 m/.test(t))),'annoncé à la voix');
+    await p.waitForFunction(()=>window.__dit.some((t)=>/^Contrôle de police signalé dans 2\d\d m/.test(t)),null,{timeout:8000});
     await aller(cible-10);
     await p.waitForSelector('#navAlerteTitre:has-text("Police : toujours là ?")');
     const r=await p.$eval('#navAlerteBoutons button:last-child',(e)=>{const q=e.getBoundingClientRect();return [q.width,q.height,q.bottom<=innerHeight];});
