@@ -64,6 +64,8 @@ async function ouvrir(options={}){
     geolocation:options.position||{latitude:6.1319,longitude:1.2228,accuracy:8},
     permissions:['geolocation'], viewport:options.viewport||{width:390,height:844},
     deviceScaleFactor:options.echelle||1});
+  // iphone:true fait croire à l'appli installée depuis l'App Store.
+  if(options.iphone) await contexte.addInitScript(()=>{window.Capacitor={getPlatform:()=>'ios',isNativePlatform:()=>true};});
   const appels=[];
   const erreurs=[];
   const exterieurs=[];

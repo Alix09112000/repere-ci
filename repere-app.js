@@ -947,7 +947,6 @@ async function chargerAlertes() {
 
 function popupAlerte(a) {
   return '<strong>' + echapper(a.libelle) + '</strong><br/>' +
-    (a.commentaire ? echapper(a.commentaire) + '<br/>' : '') +
     'Il y a ' + echapper(a.age_min) + ' min · ' + echapper(a.confirmations) + ' confirmation(s)' +
     '<br/><button class="chip acc" style="margin-top:8px" onclick="confirmerAlerte(' + Number(a.id) + ')">Toujours là</button>' +
     ' <button class="chip dim" style="margin-top:8px" onclick="infirmerAlerte(' + Number(a.id) + ')">C\u2019est fini</button>';
@@ -1001,8 +1000,7 @@ function majAlerteProche() {
   b.style.paddingBottom = '0';
   b.innerHTML = '<span class="pip"></span>' +
     '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">' +
-    '<span style="font-size:14px;font-weight:700;line-height:1.3">' + echapper(a.libelle) +
-    (a.commentaire ? ' · ' + echapper(a.commentaire) : '') + '</span></span>' +
+    '<span style="font-size:14px;font-weight:700;line-height:1.3">' + echapper(a.libelle) + '</span></span>' +
     '<span class="sub" style="flex:none;font-weight:700">' + fmt.distance(a.distance_m) + '</span>';
   b.addEventListener('click', () => allerA('scrRoute'));
   el.appendChild(b);
@@ -1442,11 +1440,6 @@ function afficherRoute(route, dest, nom, enGuidage) {
     const titre = document.createElement('strong');
     titre.textContent = String(a.libelle || 'Signalement');
     corps.appendChild(titre);
-    if (a.commentaire) {
-      const commentaire = document.createElement('span');
-      commentaire.textContent = String(a.commentaire);
-      corps.appendChild(commentaire);
-    }
     item.append(picto, corps);
     e.appendChild(item);
   });
@@ -2877,12 +2870,10 @@ $('btnEnvoyerSignal').addEventListener('click', () => {
     try {
       const d = await Api.signaler({
         type: S.signalChoisi, lat: p.lat, lng: p.lng,
-        commentaire: $('signalNote').value.trim() || null,
         appareil: Store.appareil()
       });
       const pts = Points.crediter('signal');
       toast(d.fusionne ? 'Déjà signalé — confirmé. +' + pts + ' points.' : 'Signalé. Merci. +' + pts + ' points.');
-      $('signalNote').value = '';
       S.signalChoisi = null;
       $('grilleTypes').querySelectorAll('.typ').forEach((x) => x.classList.remove('on'));
       chargerAlertes();
@@ -2962,8 +2953,7 @@ function majAlertes() {
     b.innerHTML = '<span class="pip' + (a.fiabilite < 45 ? ' vieux' : '') + '"></span>' +
       '<span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">' +
       '<span class="nm">' + echapper(a.libelle) + '</span>' +
-      '<span class="sub">' + (a.commentaire ? echapper(a.commentaire) + ' · ' : '') +
-      'à ' + fmt.distance(a.distance_m) + ' · il y a ' + echapper(a.age_min) + ' min</span></span>' +
+      '<span class="sub">à ' + fmt.distance(a.distance_m) + ' · il y a ' + echapper(a.age_min) + ' min</span></span>' +
       '<span class="chip dim">' + echapper(a.confirmations) + '</span>';
     b.addEventListener('click', () => {
       allerA('scrCarte');

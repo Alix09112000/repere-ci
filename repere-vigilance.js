@@ -10,7 +10,7 @@
 const Vigilance = (() => {
   'use strict';
   const LARGEUR = 45, RELECTURE = 60000, REPONSE = 14000, LENT = 2.2, LENT_MS = 90000, PAUSE_BOUCHON = 600000;
-  const RAPIDES = ['embouteillage', 'accident', 'controle', 'inondation', 'route_coupee', 'danger'];
+  const RAPIDES = ['embouteillage', 'accident', 'controle', 'inondation', 'route_coupee', 'danger'].filter(signalVisible);
   const DEVANT = { embouteillage: 'Embouteillage signalé', accident: 'Accident signalé', controle: 'Contrôle de police signalé', inondation: 'Route inondée signalée',
     route_coupee: 'Route coupée signalée', barrage: 'Barrage signalé', travaux: 'Travaux signalés', nid_de_poule: 'Nid-de-poule signalé',
     route_impraticable: 'Route impraticable signalée', feu_en_panne: 'Feu en panne signalé', danger: 'Danger signalé' };
@@ -141,7 +141,7 @@ const Vigilance = (() => {
   async function envoyer(genre, pos) {
     if (!pos) { toast('Position inconnue pour le moment.'); return false; }
     try {
-      const d = await Api.signaler({ type: genre, lat: pos.lat, lng: pos.lng, commentaire: null, appareil: Store.appareil() });
+      const d = await Api.signaler({ type: genre, lat: pos.lat, lng: pos.lng, appareil: Store.appareil() });
       miens.add(d.id);
       if (!d.fusionne) Points.crediter('signal');
       chargerAlertes();
