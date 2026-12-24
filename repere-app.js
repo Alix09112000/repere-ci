@@ -799,9 +799,8 @@ function ouvrirFicheLieu(l, depuisCarte) {
   }
   const details = [l.libelle || l.etiquette || 'Repère local', l.commune, l.quartier, l.ville]
     .filter(Boolean).map(String).filter((v, i, all) => all.indexOf(v) === i);
-  if (l.distance_m != null && Number.isFinite(Number(l.distance_m)) && Number(l.distance_m) >= 0) {
-    details.push('à ' + fmt.distance(Number(l.distance_m)));
-  }
+  // « à 200 m » se lit « de moi » : jamais une distance au centre de la carte.
+  if (Geo.derniere && coord) details.push('à ' + fmt.distance(Nav.distanceM(Geo.derniere, coord)));
   const info = document.createElement('p');
   info.className = 'repere-lieu-info';
   const picto = document.createElement('span');
@@ -1823,7 +1822,12 @@ async function tracerTrajet(dest, nom, options) {
   if (controleTrajet) controleTrajet.abort();
   const departChoisi = options && options.depart && !Nav.actif ? options.depart : null;
   if (!Geo.derniere && !departChoisi) {
-    return localiser(() => tracerTrajet(dest, nom, options), (m) => toast(m));
+    return localiser(() => tracerTrajet(dest, nom, options), (m) => {
+      toast(m);
+      // Sans position (étranger, GPS refusé), on garde la destination et on demande d'où partir.
+      RepereTrajets.ouvrir({ champ: 'depart', arrivee: { nom, lat: dest.lat, lng: dest.lng },
+        etapes: (options && options.etapes) || [] });
+    });
   }
   /* Pendant le guidage, un recalcul ne doit pas rouvrir le panneau ni
      recadrer la carte sur tout le trajet : on reste derrière le conducteur.
@@ -2625,7 +2629,7 @@ function vueResultat(l) {
   return {
     nom: l.nom, etiquette: l.libelle, libelle: l.libelle,
     sous: [l.approche ? 'Nom proche' : null, l.libelle,
-      l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune]
+      Geo.derniere && l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune]
       .filter(Boolean).join(' · '),
     categorie: l.categorie, commune: l.commune, quartier: l.quartier, ville: l.ville,
     geocode: l.geocode, distance_m: l.distance_m, lat: l.lat, lng: l.lng, centreIndicatif: l.centreIndicatif === true

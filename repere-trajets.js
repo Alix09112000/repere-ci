@@ -179,7 +179,7 @@ const RaccourcisTrajet = (() => {
     try {
       const d = await Api.lieux(q, 10, positionRecherche());
       api = (d.lieux || []).map((l) => ({ nom: l.nom,
-        sous: [l.libelle, l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune].filter(Boolean).join(' · '),
+        sous: [l.libelle, Geo.derniere && l.distance_m != null ? fmt.distance(l.distance_m) : null, l.commune].filter(Boolean).join(' · '),
         lat: l.lat, lng: l.lng }));
     } catch (e) {
       if (typeof villesRegionales !== 'function') throw e;
@@ -284,6 +284,7 @@ const RaccourcisTrajet = (() => {
     etat.etapes = Array.isArray(o.etapes) ? o.etapes : [];
     ecran.classList.toggle('repere-tr-choisir', !!etat.choisir);
     $('trArrivee').placeholder = etat.choisir ? 'Ajouter un arrêt' : 'Choisissez une destination';
+    $('trDepart').placeholder = Geo.derniere ? 'Votre position' : 'D’où partez-vous ?';
     $('trCategories').hidden = !etat.choisir;
     ecran.hidden = false;
     document.documentElement.classList.add('repere-trajets-ouvert');
