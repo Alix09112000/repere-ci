@@ -2711,6 +2711,18 @@ $('btnAssistant').addEventListener('click', () => {
   $('qDest').focus();
   montrerExemples();
 });
+Dicter.brancher($('btnDicter'), {
+  texte(t, fini) {
+    $('qDest').value = t;
+    $('qDest').dispatchEvent(new Event('input', { bubbles: true }));
+    if (fini) { $('qDest').blur(); chercherDestination(true); }
+  },
+  message: toast,
+  etat(actif) {
+    $('qDest').placeholder = actif ? 'Parlez…' : 'Où voulez-vous aller ?';
+    if (actif) { $('qDest').value = ''; $('qDest').blur(); annulerRecherche(); if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+  }
+});
 function majPhrases() { $('pPhrases').value = Demander.accord() === true ? 'oui' : 'non'; }
 $('pPhrases').addEventListener('change', () => { Demander.choisir($('pPhrases').value === 'oui'); toast('Enregistré.'); });
 majPhrases();
