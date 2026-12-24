@@ -1043,6 +1043,33 @@ test('lien d’un partenaire : une visite par jour, sans identifiant, adresse ne
     assert.equal(lire().length,2,'une seule visite comptée par jour');
     await p.evaluate(()=>Mesure.compter('repere'));
     assert.deepEqual(lire()[2],{genre:'repere',origine:'ghotica'});
+    await p.evaluate(()=>{Mesure.compterDuJour('debut');Mesure.compterDuJour('debut');});
+    await p.waitForTimeout(400);
+    assert.deepEqual(lire().slice(3),[{genre:'debut',origine:'ghotica'}],'une création commencée par jour et par téléphone');
+  }finally{await b.fermer();}
+});
+
+test('créer un repère, GPS lent : carte ouverte tout de suite, validation bloquée, puis la main garde la priorité',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.addInitScript(()=>{window.__gps=[];
+      navigator.geolocation.getCurrentPosition=(ok)=>{window.__gps.push(()=>ok({coords:{latitude:5.3253,longitude:-4.0213,accuracy:8},timestamp:Date.now()}));};});
+    await p.reload();
+    await p.waitForFunction(()=>typeof MonRepere!=='undefined');
+    await p.evaluate(()=>map.setView([5.36,-4.0],17,{animate:false}));
+    await p.click('#btnCreerAccueil');
+    await p.waitForSelector('#ctPointage:not([hidden])');
+    assert.equal(await p.isDisabled('#ctPointageValider'),true);
+    await p.mouse.move(180,300);await p.mouse.down();await p.mouse.move(180,380,{steps:6});await p.mouse.up();
+    await p.waitForFunction(()=>!document.getElementById('ctPointageValider').disabled);
+    const avant=await p.evaluate(()=>map.getCenter().lat);
+    await p.evaluate(()=>window.__gps.forEach((f)=>f()));
+    await p.waitForTimeout(900);
+    const apres=await p.evaluate(()=>map.getCenter().lat);
+    // L'élan du doigt peut finir (quelques dizaines de mètres) ; le GPS, lui, est à près de 4 km.
+    assert.ok(Math.abs(apres-avant)<3e-3,'la position tardive ne déplace pas la porte visée : '+avant+' puis '+apres);
+    assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
 
@@ -1195,8 +1222,16 @@ test('accueil : « Créer mon repère » visible d’emblée, puis « Envoyer mo
     await p.evaluate(()=>{document.getElementById('installTexte').textContent='Appuyez sur Partager, puis « Sur l’écran d’accueil ».';document.getElementById('installBanniere').classList.add('on');});
     assert.equal((await etat()).touchable,true);
     await p.evaluate(()=>document.getElementById('installBanniere').classList.remove('on'));
+    // Un seul appui : la carte s'ouvre sur la porte ; annuler ramène à l'accueil.
     await p.click('#btnCreerAccueil');
-    await p.waitForSelector('#scrPartager.on');
+    await p.waitForSelector('#ctPointage:not([hidden])');
+    await p.waitForFunction((d)=>!document.getElementById('ctPointageValider').disabled&&Math.abs(map.getCenter().lat-d.latitude)<1e-3&&map.getZoom()>=18,DEPART);
+    await p.evaluate(()=>map.setZoom(12,{animate:false}));
+    await p.click('#ctPointageValider');
+    await p.waitForFunction(()=>map.getZoom()>=17.9);
+    assert.ok(!b.appels.some(a=>a.chemin==='/geocode'),'de trop loin : la carte s’approche, rien n’est créé');
+    await p.click('#ctPointageAnnuler');
+    await p.waitForSelector('#scrCarte.on');
     await p.evaluate(()=>{S.code='CI-ABI-TEST22';Lieux.ajouter({nom:'Ma boutique',geocode:'CI-ABI-TEST22',phrase:'x',lat:5.32,lng:-4.02});allerA('scrCarte');});
     assert.equal((await etat()).titre,'Envoyer mon repère');
     assert.equal(await p.textContent('#creerSous'),'Ma boutique');
@@ -1350,7 +1385,7 @@ test('page de présentation : le récit va jusqu’au bout, la carte d’essai s
     await p.evaluate(()=>document.getElementById('cadre').scrollIntoView({block:'center'}));
     await p.focus('#cadre');await p.keyboard.press('ArrowLeft');
     assert.match(await p.textContent('#pos'),/^Cocody, 5\.35877, -3\.99778$/);
-    assert.equal(await p.evaluate(()=>document.querySelector('#essai .bouton').href),'https://reperemaps.com/?de=essai');
+    assert.equal(await p.evaluate(()=>document.querySelector('#essai .bouton').href),'https://reperemaps.com/?creer=repere&de=essai');
     // Vue comptée une fois par jour, avec le nom du lien ; jamais depuis un banc d'essai.
     const vues=()=>b.appels.filter((a)=>a.chemin==='/mesure'&&/page/.test(a.corps||''));
     assert.equal(vues().length,0);

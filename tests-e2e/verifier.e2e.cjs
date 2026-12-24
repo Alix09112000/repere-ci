@@ -91,7 +91,7 @@ test('tableau de bord : chiffres du jour, courbes, mise à jour seule, clé refu
   const jour=(i)=>new Date(Date.UTC(2026,11,23)-i*864e5).toISOString().slice(0,10);let visites=81,cle=true;
   const b=await ouvrir({viewport:{width:390,height:900},chemin:'admin/tableau.html',pret:()=>!!document.getElementById('cle'),api:{
     '/mesure/tableau':(req,u)=>{if(!cle)return {__statut:403};const n=+u.searchParams.get('jours');return {mesure_depuis:'2026-12-22',jours:Array.from({length:n},(_,k)=>{const i=n-1-k;return {jour:jour(i),visites:i===0?visites:i===1?3:0,nouveaux:i===0?79:0,partages:i===0?1:0,reperes:i===0?3:i===10?1:0};}),
-      origines:{direct:{visite:83,repere:2},linkedin:{visite:3},'<img src=x onerror=alert(1)>':{visite:1},whatsapp:{repere:1}},quartiers:[],totaux:{reperes:8,reperes_photo:0,visites:91,comptes:1,comptes_attente:1,entreprises:1,appels_api:12,propositions:0,erreurs:0,signalements:null}};},
+      origines:{direct:{visite:83,repere:2,debut:5},linkedin:{visite:3},'<img src=x onerror=alert(1)>':{visite:1},whatsapp:{repere:1}},quartiers:[],totaux:{reperes:8,reperes_photo:0,visites:91,comptes:1,comptes_attente:1,entreprises:1,appels_api:12,propositions:0,erreurs:0,signalements:null}};},
     '/mesure/reperes':{total:8,reperes:[{quartier:'Adjamé',cree_le:'2026-12-23T17:46:00Z',photo:false,indication:false,compte:false,meme_appareil:1}]}}});
   try{
     const p=b.page;
@@ -100,7 +100,7 @@ test('tableau de bord : chiffres du jour, courbes, mise à jour seule, clé refu
     assert.deepEqual(await p.$$eval('#aujourdhui b',(x)=>x.map((e)=>e.textContent)),['81','79','3']);
     assert.equal(await p.$$eval('#gVisites .jour',(x)=>x.length),7);
     await p.click('.choix [data-j="30"]');await p.waitForFunction(()=>document.querySelectorAll('#gVisites .jour').length===30);
-    assert.match(await p.textContent('#parcours'),/Visites84Repères créés3 \(3,6 %\)Liens envoyés1/);
+    assert.match(await p.textContent('#parcours'),/Visites84Créations commencées5 \(dès le 24 déc\.\)Repères créés3 \(3,6 %\)Liens envoyés1/);
     assert.deepEqual(await p.$$eval('#liens a',(x)=>x.slice(0,4).map((e)=>e.getAttribute('href'))),['https://reperemaps.com','https://reperemaps.com/?vue=3d','https://reperemaps.com/decouvrir','https://developers.reperemaps.com']);
     assert.equal(await p.$$eval('#origines img',(x)=>x.length),0);
     await p.click('.choix [data-j="7"]');await p.waitForFunction(()=>document.querySelectorAll('#gVisites .jour').length===7);

@@ -2,7 +2,7 @@
 
    Un partenaire reçoit un lien « reperemaps.com/?de=son-nom ». L'appli compte
    alors : une visite par jour et par téléphone, les nouveaux, les repères
-   créés et les liens envoyés. Seuls le genre et le nom du partenaire partent :
+   commencés, créés et les liens envoyés. Seuls le genre et le nom du partenaire partent :
    ni identifiant, ni position. Le nom est gardé 30 jours sur le téléphone. */
 const Mesure = (() => {
   'use strict';
@@ -22,6 +22,12 @@ const Mesure = (() => {
     return fetch(API + '/mesure', { method: 'POST', keepalive: true, headers: Api.entetes({ 'Content-Type': 'application/json' }),
       body: JSON.stringify({ genre, origine }) }).then((r) => r.ok).catch(() => false);
   }
+  /* Une seule fois par jour et par téléphone : des personnes, pas des appuis. */
+  function compterDuJour(genre) {
+    const jour = new Date().toISOString().slice(0, 10), m = lire();
+    if (m[genre] === jour || !permis() || !ecrire(Object.assign(m, { [genre]: jour }))) return;
+    compter(genre);
+  }
   async function ouvrir() {
     const q = new URLSearchParams(location.search), de = propre(q.get('de'));
     const m = lire();
@@ -40,5 +46,5 @@ const Mesure = (() => {
     if (nouveau) compter('nouveau');
   }
   ouvrir();
-  return Object.freeze({ compter });
+  return Object.freeze({ compter, compterDuJour });
 })();

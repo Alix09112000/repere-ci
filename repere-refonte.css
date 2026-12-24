@@ -363,8 +363,8 @@ html.repere-trajets-ouvert #tabs{display:none}
   background:none;padding:11px 2px;font:inherit;text-align:left;cursor:pointer;color:var(--ink)}
 .repere-ct-resultat span{font-size:13px;color:#667F75}
 /* Placement sur la carte : repère fixe au centre, consigne en haut. */
-.repere-pointage{position:fixed;inset:0;z-index:2500;pointer-events:none}
-.repere-pointage[hidden]{display:none}
+div.repere-pointage{position:fixed;inset:0;z-index:2500;pointer-events:none}
+div.repere-pointage[hidden]{display:none}
 .repere-pointage-consigne{position:absolute;top:calc(14px + env(safe-area-inset-top));left:12px;right:12px;margin:0;
   background:#fff;border-radius:14px;padding:12px 14px;font-size:15px;font-weight:600;text-align:center;
   box-shadow:0 4px 16px rgba(10,40,50,.18);color:var(--ink)}
@@ -376,6 +376,7 @@ html.repere-trajets-ouvert #tabs{display:none}
 .repere-pointage-actions button{flex:1;min-height:52px;border-radius:26px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .repere-pointage-annuler{background:#fff;color:var(--ink);border:1px solid #c9d6d1}
 .repere-pointage-valider{background:var(--accent);color:#fff;border:0}
+.repere-pointage-valider:disabled{opacity:.55}
 html.repere-pointage #tabs,html.repere-pointage .repere-bottom-sheet,html.repere-pointage #feuilleBas,
 html.repere-pointage .repere-topbar,html.repere-pointage .chercher,html.repere-pointage .filtres,html.repere-pointage .cmds,html.repere-pointage #feuille,html.repere-pointage #repereCountryButton,html.repere-pointage #repereCountryPanel,html.repere-pointage #repereMapContext,html.repere-pointage #carteEtat,html.repere-pointage .repere-layers-panel{display:none !important}
 .repere-ct-envoyer{justify-content:center;margin-top:4px}

@@ -138,6 +138,12 @@ const Contribuer = (() => {
     pointage = suite;
   }
   function finirPointage(valider) {
+    // De trop loin, on ne vise pas une porte : la carte s'approche d'abord.
+    if (valider && options.zoomMin && map.getZoom() < options.zoomMin) {
+      map.setView(map.getCenter(), 18);
+      $('ctPointageConsigne').textContent = 'Encore un peu : glissez jusqu’à la porte.';
+      return;
+    }
     const suite = pointage;
     pointage = null;
     $('ctPointage').hidden = true;
