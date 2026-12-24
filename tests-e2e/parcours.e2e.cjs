@@ -32,7 +32,7 @@ test('recherche d’un GeoCode v3 : proposé pendant la saisie, ouvert avec la l
     {geocode:'TG-LOM-BXKX83',lat:6.13188,lng:1.22283,pays:'TG',ville:'Lomé',quartier:'Lomé',version:3}}});
   try{
     await b.page.fill('#qDest','TG-LOM-BXKX83');
-    await b.page.waitForSelector('#suggest .repere-result-item');
+    await b.page.waitForSelector('#suggest .repere-result-item:not(.repere-demande)');
     const texte=await b.page.textContent('#suggest');
     assert.match(texte,/TG-LOM-BXKX83/);
     await b.page.click('#btnChercher');
@@ -1061,14 +1061,18 @@ test('créer un repère, GPS lent : carte ouverte tout de suite, validation bloq
     await p.click('#btnCreerAccueil');
     await p.waitForSelector('#ctPointage:not([hidden])');
     assert.equal(await p.isDisabled('#ctPointageValider'),true);
-    await p.mouse.move(180,300);await p.mouse.down();await p.mouse.move(180,380,{steps:6});await p.mouse.up();
+    // À la vitesse d'un doigt : un geste instantané n'en est pas un pour Safari.
+    await p.waitForTimeout(400);
+    await p.mouse.move(180,300);await p.mouse.down();
+    for(let y=306;y<=380;y+=8){await p.mouse.move(180,y);await p.waitForTimeout(35);}
+    await p.waitForTimeout(120);await p.mouse.up();
     await p.waitForFunction(()=>!document.getElementById('ctPointageValider').disabled);
     const avant=await p.evaluate(()=>map.getCenter().lat);
     await p.evaluate(()=>window.__gps.forEach((f)=>f()));
     await p.waitForTimeout(900);
     const apres=await p.evaluate(()=>map.getCenter().lat);
-    // L'élan du doigt peut finir (quelques dizaines de mètres) ; le GPS, lui, est à près de 4 km.
-    assert.ok(Math.abs(apres-avant)<3e-3,'la position tardive ne déplace pas la porte visée : '+avant+' puis '+apres);
+    // L'élan du geste (instantané ici) peut porter loin au nord ; le GPS simulé est au sud, à 5.3253.
+    assert.ok(apres>=avant-1e-3&&apres-5.3253>.02,'la position tardive ne déplace pas la porte visée : '+avant+' puis '+apres);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
@@ -1450,6 +1454,51 @@ test('tout est relié : lien direct vers la 3D ; Profil mène à la page animée
     if(process.env.MOTEUR!=='leaflet') await p.waitForFunction(()=>Repere3D.isActive()&&map.getMaplibreMap().getPitch()>40,null,{timeout:12000});
     assert.equal(await p.getAttribute('#pDecouvrir','href'),'https://reperemaps.com/decouvrir?de=appli');
     assert.equal(await p.getAttribute('#pPro','href'),'https://developers.reperemaps.com/?de=appli');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('demander comme on parle : près de moi, trajet avec départ et sans péage, accord avant tout envoi',async()=>{
+  const lieu=(nom,categorie,libelle,lat,lng,d)=>({nom,categorie,libelle,lat,lng,distance_m:d,commune:'Cocody'});
+  const envois=[];
+  const b=await ouvrir({position:DEPART,route:TROIS,api:{
+    '/phrases':(req)=>{envois.push(JSON.parse(req.postData()));return {};},
+    '/lieux/proches':(req,u)=>({lieux:u.searchParams.get('categorie')==='pharmacie'?[lieu('Pharmacie du Test','pharmacie','Pharmacie',5.3262,-4.0205,120),lieu('Pharmacie Deux','pharmacie','Pharmacie',5.3282,-4.0205,420),lieu('Pharmacie Trois','pharmacie','Pharmacie',5.3292,-4.0205,520)]:[]}),
+    '/lieux':(req,u)=>{const q=u.searchParams.get('q');return {lieux:q==='plateau'?[lieu('Plateau','localite','Quartier',5.3253,-4.0213,900)]:q==='yopougon'?[lieu('Yopougon','localite','Quartier',5.3400,-4.0800,7000)]:[]};}}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{window.REPERE_MESURE_TEST=true;});
+    await p.click('#qDest');
+    await p.waitForSelector('.repere-demande:has-text("Une pharmacie près de moi")');
+    // Pendant la frappe d'une phrase, rien ne part.
+    await p.fill('#qDest','une pharmacie près de moi');
+    await p.waitForSelector('.repere-demande:has-text("Touchez pour chercher")');
+    assert.ok(!b.appels.some((a)=>a.chemin==='/lieux'));
+    await p.press('#qDest','Enter');
+    await p.waitForSelector('#suggest .repere-results-heading:has-text("Pharmacies près de vous")');
+    assert.equal(await p.textContent('#suggest .repere-result-item .nm'),'Pharmacie du Test');
+    await p.waitForTimeout(300);
+    assert.equal(envois.length,0,'rien n’est envoyé avant un oui');
+    await p.click('.repere-demande-accord button:has-text("Oui")');
+    await p.waitForTimeout(300);
+    assert.deepEqual(envois,[{texte:'une pharmacie près de moi',but:'proche',resultats:3}]);
+    assert.equal(await p.inputValue('#pPhrases'),'oui');
+    // Trajet : départ nommé, sans péage, et ce qu'on ne sait pas faire est dit.
+    await p.fill('#qDest','de yop au Plateau sans péage, sans passer par le pont');await p.press('#qDest','Enter');
+    await p.waitForSelector('.repere-demande-note:has-text("Départ : Yopougon")');
+    assert.match(await p.textContent('#suggest'),/Je ne sais pas encore éviter « le pont »/);
+    await p.click('#suggest .repere-result-item:not(.repere-demande)');
+    await p.waitForSelector('#trajet.on');
+    assert.equal(await p.isChecked('#routeSansPeage'),true);
+    assert.equal(await p.textContent('#tDest'),'Plateau');
+    await p.evaluate(()=>{document.getElementById('qDest').value="aller à l'aéroport";return chercherDestination(true);});
+    assert.equal(await p.textContent('#suggest .repere-result-item .nm'),'Aéroport Félix-Houphouët-Boigny');
+    // Introuvable : la recherche ordinaire répond, sans rien inventer.
+    await p.evaluate(()=>{Demander.choisir(false);});
+    const avant=envois.length;
+    await p.evaluate(()=>{document.getElementById('qDest').value='où est le palais des glaces';return chercherDestination(true);});
+    assert.match(await p.textContent('#suggest'),/Aucun lieu trouvé/);
+    assert.equal(envois.length,avant,'refus respecté');
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

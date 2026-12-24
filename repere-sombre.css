@@ -169,6 +169,11 @@ html.repere-nuit #scrCarte .suggest .repere-result-item + .repere-result-item{bo
 html.repere-nuit #scrCarte .suggest .repere-result-item:hover,html.repere-nuit #scrCarte .suggest .repere-result-item:focus-visible{background:#161F28}
 html.repere-nuit .repere-result-icon{background:#161F28;color:#6FD0B5}
 html.repere-nuit .repere-result-arrow{color:#9FA5AC}
+html.repere-nuit .repere-demande-note{color:var(--ink-70-t)}
+html.repere-nuit .repere-demande-accord{border-top:1px solid #3B454F}
+html.repere-nuit .repere-demande-accord p{color:var(--ink-t)}
+html.repere-nuit .repere-demande-accord button{border:1px solid #3B454F;background:#1E2730;color:var(--ink-t)}
+html.repere-nuit .repere-demande-accord button:last-child{background:var(--accent-f);border-color:var(--accent-l);color:#fff}
 html.repere-nuit .repere-search-state{color:var(--ink-70-t)}
 html.repere-nuit .repere-map-popup span{color:var(--ink-70-t)}
 html.repere-nuit .repere-place-card{border:1px solid #3B454F;background:#151C23}

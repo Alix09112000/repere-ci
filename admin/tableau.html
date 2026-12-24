@@ -45,6 +45,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;d
   </div>
   <div class="g petits" id="petits"></div>
   <section class="c" style="margin-top:12px"><div class="tete"><h2>Derniers repères</h2><span class="sous" id="nbRep"></span></div><div id="derniers"></div><p class="note">Une photo, une indication ou un compte : presque sûrement une vraie porte. « Position seule » : on ne peut pas savoir. La porte exacte n’est jamais montrée ici.</p></section>
+  <section class="c"><div class="tete"><h2>Phrases partagées</h2><span class="sous" id="nbPhrases"></span></div><div id="phrases"></div><p class="note">Seulement les personnes qui ont accepté. « Non compris » : à apprendre en premier.</p></section>
   <details class="c"><summary>Voir les chiffres jour par jour</summary><div id="table"></div></details>
   <p style="margin:16px 0 0"><button type="button" class="lien" id="sortir">Fermer la session</button></p>
   <p class="note" id="depuis"></p>
@@ -97,10 +98,16 @@ function dessiner(d,r){
 ['À vérifier','Lieux proposés, abus et pannes','verifier.html'],['Comptes entreprises','Clés et utilisation de l’API','https://developers.reperemaps.com/compte.html'],['Courriels','contact@reperemaps.com','https://mail.hostinger.com'],['Serveur','Railway','https://railway.com/project/2162bc92-cc78-4086-a458-ce0e85e630ff']].forEach(([n,t,u,c])=>{const d=el('div'),a=el('a','',n);a.href=u;if(u.startsWith('http')){a.target='_blank';a.rel='noopener';}a.append(el('small','',t));d.append(a);
 if(c){const b=el('button','','Copier');b.type='button';b.setAttribute('aria-label','Copier le lien : '+n);b.addEventListener('click',()=>navigator.clipboard.writeText(u).then(()=>{b.textContent='Copié';setTimeout(()=>{b.textContent='Copier';},1500);}).catch(()=>{b.textContent=u;}));d.append(b);}$('liens').append(d);});
 function fraicheur(){const a=vu?Math.round((Date.now()-vu)/1000):0;$('direct').lastElementChild.textContent=$('direct').classList.contains('panne')?'Connexion perdue':a<5?'En direct':'Il y a '+(a<60?a+' s':Math.round(a/60)+' min');}
+const BUTS={proche:'près de moi',aller:'trajet',cherche:'lieu',aucun:'non compris'};
+function phrases(ph){
+  $('nbPhrases').textContent=ph?ph.total+' au total':'';
+  if(!ph||!ph.phrases.length){$('phrases').replaceChildren(el('p','note',ph?'Aucune pour l’instant.':'Indisponible.'));return;}
+  $('phrases').replaceChildren(tableau(['Phrase','Compris','Résultats'],ph.phrases.map((x)=>[x.texte,BUTS[x.but]||x.but,String(x.resultats)])));
+}
 async function charger(){
   if(enCours||!lire())return;enCours=true;const j=jours;
-  try{const [d,r]=await Promise.all([appel('/mesure/tableau?jours='+j),appel('/mesure/reperes?limite=12')]);
-    if(j===jours){$('entree').hidden=true;$('bord').hidden=$('direct').hidden=false;const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.graphe');if(!f)dessiner(d,r);vu=Date.now();$('direct').classList.remove('panne');$('corps').classList.remove('attente');}
+  try{const [d,r,ph]=await Promise.all([appel('/mesure/tableau?jours='+j),appel('/mesure/reperes?limite=12'),appel('/phrases?limite=20').catch(()=>null)]);
+    if(j===jours){$('entree').hidden=true;$('bord').hidden=$('direct').hidden=false;const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.graphe');if(!f){dessiner(d,r);phrases(ph);}vu=Date.now();$('direct').classList.remove('panne');$('corps').classList.remove('attente');}
   }catch(e){if(e.statut===403){sortir('Clé refusée. Vérifie ADMIN_KEY dans Railway.');}else if($('bord').hidden){$('refus').textContent='Le serveur ne répond pas. Réessaie.';$('refus').hidden=false;}else $('direct').classList.add('panne');}
   enCours=false;fraicheur();if(j!==jours)charger();
 }
