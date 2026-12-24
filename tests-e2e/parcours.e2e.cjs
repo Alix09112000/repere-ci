@@ -1061,7 +1061,11 @@ test('créer un repère, GPS lent : carte ouverte tout de suite, validation bloq
     await p.click('#btnCreerAccueil');
     await p.waitForSelector('#ctPointage:not([hidden])');
     assert.equal(await p.isDisabled('#ctPointageValider'),true);
-    await p.mouse.move(180,300);await p.mouse.down();await p.mouse.move(180,380,{steps:6});await p.mouse.up();
+    // À la vitesse d'un doigt : un geste instantané n'en est pas un pour Safari.
+    await p.waitForTimeout(400);
+    await p.mouse.move(180,300);await p.mouse.down();
+    for(let y=306;y<=380;y+=8){await p.mouse.move(180,y);await p.waitForTimeout(35);}
+    await p.waitForTimeout(120);await p.mouse.up();
     await p.waitForFunction(()=>!document.getElementById('ctPointageValider').disabled);
     const avant=await p.evaluate(()=>map.getCenter().lat);
     await p.evaluate(()=>window.__gps.forEach((f)=>f()));
