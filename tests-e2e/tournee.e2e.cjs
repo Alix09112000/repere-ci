@@ -63,3 +63,34 @@ test('tournée : serveur en panne, message clair ; texte de l’adresse jamais i
     assert.equal(await p.$('#arrets li b b'),null);
   }finally{await b.fermer();}
 });
+
+test('tournée : trajet absent ou détour absurde du calcul groupé, refait un par un',async()=>{
+  const notes=[],v=valhalla(notes);
+  // Le calcul groupé ne trouve pas « Près » depuis le dépôt, et fait un détour de 300 km vers « Nord ».
+  const faux=(s,c)=>{const r=v(s,c);
+    if(s==='/sources_to_targets'){r.sources_to_targets[0][2]={distance:null,time:null};r.sources_to_targets[2][1]={distance:300,time:36000};}
+    else r.trip.summary={length:c.locations.slice(1).reduce((t,b,i)=>t+(Math.abs(b.lat-c.locations[i].lat)+Math.abs(b.lon-c.locations[i].lon))*110.6,0)};
+    if(r.trip) r.trip.summary.time=r.trip.summary.length*120;
+    return r;};
+  const b=await ouvrir({chemin:lien(D),valhalla:faux,pret,viewport:{width:1280,height:760}});
+  try{
+    const p=b.page;
+    await p.click('#calculer');
+    await p.waitForSelector('#resultat:not([hidden])');
+    assert.match(await p.textContent('#vMieux'),/^27 km/);
+    assert.match(await p.textContent('#vListe'),/^38 km/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('tournée : vraiment aucune route, l’arrêt est nommé',async()=>{
+  const v=valhalla([]);
+  const b=await ouvrir({chemin:lien(D),pret,valhalla:(s,c)=>{
+    if(s==='/route') return {__statut:400};
+    const r=v(s,c);r.sources_to_targets.forEach((l,a)=>{if(a!==2)l[2]={distance:null,time:null};else l.forEach((x,k)=>{if(k!==2)l[k]={distance:null,time:null};});});return r;}});
+  try{
+    await b.page.click('#calculer');
+    await b.page.waitForSelector('#erreur:not([hidden])');
+    assert.match(await b.page.textContent('#erreur'),/vers Près/);
+  }finally{await b.fermer();}
+});

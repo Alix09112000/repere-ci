@@ -138,15 +138,20 @@ async function ouvrir(options={}){
   });
   const page=await contexte.newPage();
   /* Safari signale comme erreur chaque requête coupée par un changement de page.
-     On n'écarte ce message précis que pendant un reload ou un goto. */
+     On n'écarte ces messages précis que pendant un changement de page (reload, goto, lien touché). */
   let navigations=0;
   for(const nom of ['reload','goto']){
     const origine=page[nom].bind(page);
     page[nom]=async(...x)=>{navigations++;try{return await origine(...x);}finally{setTimeout(()=>navigations--,300);}};
   }
+  page.on('request',(r)=>{
+    if(!r.isNavigationRequest()||r.frame()!==page.mainFrame()) return;
+    navigations++;setTimeout(()=>navigations--,1500);
+  });
   page.on('pageerror',(e)=>{
     // Rechargement pendant qu'un fichier ou un ouvrier de la carte (blob) arrive : Safari l'annonce ainsi.
     if(navigations&&/^(\w*Error: )?(Fetch API cannot load .*|Cannot load blob: ?\S+) due to access control checks\.$/.test(String(e))) return;
+    if(navigations&&/^(\w*Error: )?Cache API operation failed: Context is stopped$/.test(String(e))) return;
     erreurs.push(String(e));
   });
   // MOTEUR=maplibre : toute la suite rejoue avec le moteur MapLibre.
