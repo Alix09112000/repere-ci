@@ -1752,6 +1752,39 @@ test('page partagée : « Créer mon repère » ouvre un écran dont les boutons
   }finally{await b.fermer();}
 });
 
+test('appli iPhone : écran allumé pendant le guidage seulement, vibration, raccourcis de l’icône',async()=>{
+  const b=await ouvrir({position:DEPART,route:TROIS});
+  try{
+    const p=b.page;
+    await p.addInitScript(()=>{window.__a=[];window.__racc='repere';window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',PluginHeaders:[{name:'Telephone'},{name:'Dicter'}],
+      nativeCallback(){},addListener:(m,e,f)=>{window.__ev=f;},
+      nativePromise:async(m,f,o)=>{window.__a.push([f,o]);if(f==='raccourci'){const nom=window.__racc;window.__racc=null;return nom?{nom}:{};}return {};}};});
+    await p.reload();
+    // Appli ouverte par « Envoyer mon repère ».
+    await p.waitForSelector('#btnCapturer:visible');
+    await p.evaluate(()=>{window.__racc='signaler';window.__ev();});
+    await p.waitForSelector('#grilleTypes .typ',{state:'visible'});
+    const veilles=()=>p.evaluate(()=>window.__a.filter((x)=>x[0]==='veille').map((x)=>x[1].actif));
+    await p.evaluate(()=>{Nav.route={ligne:[{lat:5.32,lng:-4.02},{lat:5.33,lng:-4.02}],etapes:[{},{}],dest:{lat:5.33,lng:-4.02},nom:'x'};});
+    assert.deepEqual(await veilles(),[]);
+    await p.evaluate(()=>{Appareil.veille(true);Appareil.vibrer('virage');Nav.arreter();});
+    assert.deepEqual(await veilles(),[true,false]);
+    assert.ok(await p.evaluate(()=>window.__a.some((x)=>x[0]==='vibrer'&&x[1].genre==='virage')));
+    assert.match(await p.evaluate(()=>Nav.demarrer.toString()),/Appareil\.veille\(true\)/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('message envoyé : un seul lieu cité, bien accordé',async()=>{
+  const b=await ouvrir();
+  try{
+    const t=await b.page.evaluate(()=>[deLieu('Orange Money'),deLieu('Le Wafou'),deLieu('Les Rosiers'),deLieu('Tina'),deLieu('École Sainte-Marie'),deLieu('Yopougon'),
+      Description.phrase({quartier:'Saint-Michel',ville:'Abidjan',reperes:[{nom:'Orange Money',distance_m:84},{nom:'A',distance_m:90},{nom:'B',distance_m:95}]})]);
+    assert.deepEqual(t.slice(0,6),['d’Orange Money','du Wafou','des Rosiers','de Tina','d’École Sainte-Marie','de Yopougon']);
+    assert.match(t[6],/^Saint-Michel, Abidjan, à 84.m d’Orange Money\.$/);
+  }finally{await b.fermer();}
+});
+
 test('micro de l’appli iPhone : le module natif donne les mots, le refus renvoie aux Réglages',async()=>{
   const b=await ouvrir({position:DEPART,api:{'/lieux/proches':{lieux:[{nom:'Pharmacie du Test',categorie:'pharmacie',libelle:'Pharmacie',lat:5.3262,lng:-4.0205,distance_m:120}]}}});
   try{

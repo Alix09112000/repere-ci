@@ -308,6 +308,14 @@ function avecVille(d, q) {
     .concat(((d && d.lieux) || []).filter((l) => normaliserRecherche(l.nom) !== n || loin(l))) });
 }
 
+/* « d'Orange Money », « du Plateau », « de Tina Goodluck ». */
+function deLieu(nom) {
+  const n = String(nom || '').trim();
+  if (/^le /i.test(n)) return 'du ' + n.slice(3);
+  if (/^les /i.test(n)) return 'des ' + n.slice(4);
+  return (/^[aeiouyhàâäéèêëîïôöùûü]/i.test(n) && !/^y[aeiou]/i.test(n) ? 'd’' : 'de ') + n;
+}
+
 /* ═══ API ═══ */
 const Api = {
   entetes(extra) {
@@ -608,13 +616,10 @@ const Description = {
 
     if (d.reperes.length) {
       const p = d.reperes[0];
-      bouts.push('à ' + fmt.distance(p.distance_m) + ' de ' + p.nom);
-    }
-    if (d.reperes.length >= 3) {
-      bouts.push('entre ' + d.reperes[1].nom + ' et ' + d.reperes[2].nom);
+      bouts.push('à ' + fmt.distance(p.distance_m) + ' ' + deLieu(p.nom));
     }
     if (!bouts.length) return 'Position enregistrée, sans repère connu autour.';
-    return bouts.join(' — ') + '.';
+    return bouts.join(', ') + '.';
   }
 };
 
