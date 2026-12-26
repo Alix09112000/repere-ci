@@ -13,6 +13,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     ) -> UISceneConfiguration {
         let configuration = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
         configuration.delegateClass = SceneDelegate.self
+        // Appli ouverte par un appui long sur son icône.
+        if let raccourci = options.shortcutItem { TelephonePlugin.recevoir(raccourci) }
         return configuration
     }
 

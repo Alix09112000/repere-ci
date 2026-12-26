@@ -2303,6 +2303,7 @@ const Nav = {
     if (!('geolocation' in navigator)) return toast('Ce téléphone ne donne pas la position.');
 
     Nav.actif = true;
+    Appareil.veille(true);
     if (typeof Vigilance !== 'undefined') Vigilance.demarrer();
     // Le guidage a sa propre vue (à plat, tournée) : on quitte la 3D.
     if (typeof Repere3D !== 'undefined' && Repere3D.isActive()) Repere3D.leave();
@@ -2377,6 +2378,7 @@ const Nav = {
     if (Nav.veille !== null) { navigator.geolocation.clearWatch(Nav.veille); Nav.veille = null; }
     if ('speechSynthesis' in window) speechSynthesis.cancel();
     Nav.actif = false;
+    Appareil.veille(false);
     Position.reprendre();
     if (typeof Vigilance !== 'undefined') Vigilance.arreter();
     if (map.estMapLibre) map.vueNormale();
@@ -2545,7 +2547,7 @@ const Nav = {
     } else if (restant < 150 && restant > 60 && !dites.proche) {
       dites.proche = 1; Nav.dire(texte);
     } else if (restant < 45 && !dites.maintenant) {
-      dites.maintenant = 1; Nav.dire('Maintenant, ' + minusculeInitiale(texte));
+      dites.maintenant = 1; Appareil.vibrer('virage'); Nav.dire('Maintenant, ' + minusculeInitiale(texte));
     }
     Nav.annonces[cle] = dites;
     if (typeof Vigilance !== 'undefined') Vigilance.suivre(pos, pr.avance);
@@ -2557,6 +2559,7 @@ const Nav = {
     // Retour au point de départ : ne pas « arriver » avant d'avoir fait les arrêts.
     if (total < 30 || (!Nav.etapesRestantes().length && Nav.metres(pos, Nav.route.dest) < 35)) {
       const aLArret = typeof TrajetTC !== 'undefined' && TrajetTC.enNavigation();
+      Appareil.vibrer('arrivee');
       Nav.dire(aLArret ? Nav.route.nom + ' : vous y êtes.' : 'Vous êtes arrivé.');
       toast(aLArret ? 'Vous êtes à : ' + Nav.route.nom : 'Arrivé à destination.');
       finirTrajet();
@@ -3710,6 +3713,16 @@ $('btnEffacer').addEventListener('click', () => {
   // Sans invitation automatique (iPhone, Firefox, appli de messagerie), on explique.
   if ((iOS || android) && !ignoree()) setTimeout(() => { if (!invite && !ignoree()) montrerConsigne(); }, 4000);
 })();
+
+/* ═══ RACCOURCIS DE L'ICÔNE (appli iPhone, appui long) ═══ */
+// Une fois tous les fichiers chargés : ces écrans en dépendent.
+window.addEventListener('load', () => Appareil.raccourcis((nom) => {
+  // Pendant un trajet guidé, seul le signalement a un sens : le reste couperait le guidage.
+  if (Nav.actif) { if (nom === 'signaler') Vigilance.panneau(); return; }
+  if (nom === 'repere') allerA('scrPartager');
+  else if (nom === 'signaler') allerA('scrSignaler');
+  else if (nom === 'rechercher') { allerA('scrCarte'); $('qDest').focus(); }
+}));
 
 /* ═══ DÉMARRAGE ═══ */
 majLieux();

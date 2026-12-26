@@ -164,9 +164,10 @@ public class DicterPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
-// L'écran de l'appli, avec la dictée en plus.
+// L'écran de l'appli, avec nos deux modules en plus.
 class RepereViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(DicterPlugin())
+        bridge?.registerPluginInstance(TelephonePlugin())
     }
 }

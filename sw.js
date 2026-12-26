@@ -2,7 +2,7 @@
    Objectif : afficher les mises à jour dès qu'une connexion est disponible,
    et conserver un secours hors ligne pour les seuls fichiers statiques.
    Ni les appels API ni les données personnelles ne sont stockés ici. */
-const CACHE = 'repere-ci-coque-v120';
+const CACHE = 'repere-ci-coque-v121';
 const PREFIXE_CACHE = 'repere-ci-coque-';
 const FICHIERS_COQUE = [
   './',
@@ -23,6 +23,7 @@ const FICHIERS_COQUE = [
   './repere-recherche-locale.js',
   './repere-demander.js',
   './repere-dicter.js',
+  './repere-telephone.js',
   './repere-vigilance.js',
   './repere-google.js',
   './repere-meteo.js',

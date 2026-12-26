@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## v121 — Une vraie appli de téléphone
+
+- L'écran reste allumé pendant le guidage, dans l'appli iPhone et dans le navigateur quand il le permet.
+- Vibration à chaque virage, à l'arrivée et quand un repère est créé.
+- Appli iPhone : appui long sur l'icône pour rechercher un lieu, envoyer son repère ou signaler.
+- Message envoyé avec un repère : plus court, un seul lieu connu cité.
+
 ## v120 — Signaler au bon endroit
 
 - Écran « Que se passe-t-il ? » : la marque se place là où l'on a ouvert l'écran, et non là où l'on a fini de choisir. « Envoyer » reste visible dès qu'un type est choisi.

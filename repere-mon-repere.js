@@ -103,6 +103,7 @@ const MonRepere = (() => {
       // Gardé à part : l'effacement doit le retrouver même retiré d'Enregistrés.
       if (!compte) Store.ecrire('mesCodes', [...new Set([a.geocode, ...Store.lire('mesCodes', [])])]);
       $('toast').classList.remove('on');
+      Appareil.vibrer('succes');
       if (a.nouveau !== false && !avant) { Points.crediter('repere'); Mesure.compter('repere'); }
       allerA('scrPartager');
       habiller();
