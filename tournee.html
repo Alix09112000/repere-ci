@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="robots" content="noindex"/>
+<meta name="theme-color" content="#04211D"/>
+<meta name="description" content="Préparez une tournée de livraison et voyez l’ordre de passage se calculer sur la carte."/>
+<title>Tournée de livraison — RepèreMaps</title>
+<link rel="icon" href="logo-icon.svg"/>
+<link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css"/>
+<link rel="stylesheet" href="repere-tournee.css?v=118"/>
+</head>
+<body>
+<div id="carte" role="region" aria-label="Carte de la tournée"></div>
+
+<div id="consigne" role="status" hidden></div>
+<div id="passage" aria-live="polite" hidden></div>
+
+<main id="panneau">
+  <button id="poignee" type="button" aria-expanded="true" aria-controls="contenu"><span class="sr">Réduire ou agrandir le panneau</span></button>
+  <div id="contenu">
+    <header>
+      <img src="logo-icon.svg" alt="" width="26" height="26"/><b>Repère<i>Maps</i></b>
+    </header>
+    <h1 id="titre">Votre tournée</h1>
+    <p id="resume"></p>
+
+    <div id="modes" role="group" aria-label="Véhicule">
+      <button type="button" data-mode="motorcycle" aria-pressed="true">Moto</button>
+      <button type="button" data-mode="auto" aria-pressed="false">Voiture</button>
+    </div>
+
+    <button id="calculer" class="grand" type="button">Calculer la tournée</button>
+    <p id="erreur" role="alert" hidden></p>
+
+    <section id="resultat" hidden aria-label="Résultat">
+      <p id="gain"><strong id="gainKm">0</strong><span id="gainTexte"></span></p>
+      <dl id="barres">
+        <div><dt id="nomListe">Dans l’ordre de la liste</dt><dd id="vListe"></dd><i id="bListe" class="liste"></i></div>
+        <div><dt>Avec RepèreMaps</dt><dd id="vMieux"></dd><i id="bMieux" class="mieux"></i></div>
+      </dl>
+      <div class="actions">
+        <button id="suivre" class="grand" type="button">Suivre la tournée</button>
+        <a id="envoyer" class="second" target="_blank" rel="noopener">Envoyer au livreur</a>
+      </div>
+    </section>
+
+    <section id="manquants" hidden>
+      <h2>À placer ensemble</h2>
+      <div id="listeManquants"></div>
+    </section>
+
+    <section aria-label="Arrêts">
+      <h2 id="titreArrets">Arrêts</h2>
+      <ol id="arrets"></ol>
+    </section>
+    <p id="note"></p>
+  </div>
+</main>
+
+<script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<script src="repere-tournee.js?v=118"></script>
+</body>
+</html>

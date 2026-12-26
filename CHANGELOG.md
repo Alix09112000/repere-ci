@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## v118 — Page de tournée
+
+- `tournee.html` : une tournée de livraison (25 arrêts au plus) se calcule en direct sur la carte, à moto ou en voiture : ordre de passage, kilomètres et temps comparés à l'ordre de la liste, heure d'arrivée à chaque arrêt, suivi animé, envoi au livreur par WhatsApp. On glisse un arrêt pour le corriger, la tournée se recalcule.
+- Les arrêts sont dans l'adresse, après le « # » : rien n'est enregistré ni envoyé à notre serveur en dehors des points à relier.
+
 ## v60 — Plantages et fluidité
 
 - Corrigé : après « Satellite », revenir à « Par défaut » ne faisait rien, et « Détaillé » s'empilait sous le satellite. Un seul aiguillage pour les trois types de carte.

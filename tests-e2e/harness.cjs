@@ -99,6 +99,11 @@ async function ouvrir(options={}){
       const statut=rep&&rep.__statut||200;
       return route.fulfill({status:statut,headers:entete,body:JSON.stringify(rep)});
     }
+    // options.valhalla(service, corps) : réponse calculée (matrice, trajets successifs) ; {__statut} pour une erreur.
+    if(u.hostname==='valhalla-2-production.up.railway.app'&&options.valhalla){
+      const rep=options.valhalla(u.pathname,JSON.parse(u.searchParams.get('json')));
+      return route.fulfill({status:rep.__statut||200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},body:JSON.stringify(rep)});
+    }
     if((u.hostname==='valhalla1.openstreetmap.de'||u.hostname==='valhalla-2-production.up.railway.app')&&options.route){
       return route.fulfill({status:200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},
         body:JSON.stringify(options.route)});
