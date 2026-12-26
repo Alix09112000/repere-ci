@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## v124 — Tournée : plus d'arrêt « sans route » par erreur
+
+- Page de tournée : un trajet absent ou absurde dans le calcul groupé est redemandé avec le calcul d'itinéraire habituel.
+
 ## v123 — Prêt pour Google Play
 
 - Page « Effacer mon compte » (`effacer.html`) : effacer son compte et ses données depuis le site, sans l'appli.

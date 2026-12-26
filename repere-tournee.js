@@ -44,12 +44,27 @@
     const j = await demander('/sources_to_targets', { sources: l, targets: l, costing: mode, units: 'kilometers' });
     const m = j.sources_to_targets;
     if (!Array.isArray(m) || m.length !== pts.length) throw Error('Matrice illisible');
-    const lire = (cle) => m.map((ligne, a) => ligne.map((c, b) => {
-      if (a === b) return 0;
-      if (!c || c.time == null) throw Object.assign(Error('Aucune route'), { arret: Math.max(a, b) });
-      return Number(c[cle]);
-    }));
-    return { s: lire('time'), km: lire('distance') };
+    const lire = (cle) => m.map((ligne, a) => ligne.map((c, b) => (a === b ? 0 : c && c.time != null ? Number(c[cle]) : null)));
+    const s = lire('time'), km = lire('distance');
+    // Le calcul groupé se trompe parfois près d'une rue mal reliée : trajet absent, ou détour de
+    // 150 km. On redemande ces trajets un par un, avec le calcul d'itinéraire habituel.
+    const vol = (a, b) => Math.hypot((pts[a].lng - pts[b].lng) * Math.cos(pts[a].lat * Math.PI / 180), pts[a].lat - pts[b].lat) * 111.2;
+    const douteux = [];
+    for (let a = 0; a < pts.length; a++) for (let b = 0; b < pts.length; b++) {
+      if (a !== b && (km[a][b] === null || km[a][b] > 3 * vol(a, b) + 6 || (km[b][a] !== null && km[a][b] > 1.6 * km[b][a] + 5))) douteux.push([a, b]);
+    }
+    const refaire = async () => {
+      for (let c = douteux.shift(); c; c = douteux.shift()) {
+        const [a, b] = c;
+        let r = null;
+        try { r = (await demander('/route', { locations: [l[a], l[b]], costing: mode, units: 'kilometers', directions_type: 'none' })).trip.summary; }
+        catch (e) { if (km[a][b] === null && !/^HTTP 4/.test(e.message)) throw e; }
+        if (r && (km[a][b] === null || r.time < s[a][b])) { s[a][b] = r.time; km[a][b] = r.length; }
+        if (km[a][b] === null) throw Object.assign(Error('Aucune route'), { arret: a && km[0][a] === null ? a : b || a });
+      }
+    };
+    await Promise.all(Array.from({ length: 6 }, refaire));
+    return { s, km };
   }
   // Aller-retour : départ 0, tous les arrêts, retour 0.
   const cout = (m, o) => { let t = 0, p = 0; for (const k of o) { t += m[p][k]; p = k; } return t + (o.length ? m[p][0] : 0); };
