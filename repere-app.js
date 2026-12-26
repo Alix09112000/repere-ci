@@ -76,6 +76,7 @@ function allerA(id) {
   if (id === 'scrCarte') setTimeout(() => map.invalidateSize(), 60);
   if (id === 'scrPartager' && typeof MonRepere !== 'undefined') MonRepere.ouvrir();
   if (id === 'scrCarte' && typeof MonRepere !== 'undefined') MonRepere.majAccueil();
+  if (id === 'scrSignaler') noterPointSignal();
   if (id === 'scrLieux') majLieux();
   if (id === 'scrRoute') { majAlertes(); chargerStatsRoute(); }
   if (id === 'scrProfil') majProfil();
@@ -2944,6 +2945,20 @@ map.on('mousedown touchstart', (e) => {
 ['mouseup', 'touchend', 'dragstart', 'movestart', 'move', 'zoomstart', 'rotate'].forEach((ev) => map.on(ev, () => clearTimeout(presse)));
 
 /* ═══ SIGNALER ═══ */
+/* Le lieu est celui où l'on a ouvert l'écran, pas celui où l'on a fini de
+   choisir : en roulant, la marque glissait de cent mètres ou plus. Passé trois
+   minutes, ce point ne veut plus rien dire : on reprend la position. */
+const POINT_SIGNAL_MS = 180000;
+let pointSignal = null;
+function noterPointSignal() {
+  const debut = Date.now();
+  pointSignal = { debut, attente: new Promise((ok) => Geo.obtenir((p) => ok({ lat: p.lat, lng: p.lng }), () => ok(null))) };
+}
+async function lieuDuSignal(onOk, onErr) {
+  const x = pointSignal;
+  const p = x && Date.now() - x.debut < POINT_SIGNAL_MS ? await x.attente : null;
+  if (p) onOk(p); else Geo.obtenir(onOk, onErr);
+}
 SIGNAUX.forEach((s) => {
   const b = document.createElement('button');
   b.className = 'typ';
@@ -2973,7 +2988,7 @@ $('btnEnvoyerSignal').addEventListener('click', () => {
   if (!S.signalChoisi) return;
   const b = $('btnEnvoyerSignal');
   b.disabled = true;
-  Geo.obtenir(async (p) => {
+  lieuDuSignal(async (p) => {
     try {
       const d = await Api.signaler({
         type: S.signalChoisi, lat: p.lat, lng: p.lng,
@@ -2987,7 +3002,7 @@ $('btnEnvoyerSignal').addEventListener('click', () => {
       allerA('scrCarte');
     } catch (e) { toast(e.message || 'Envoi impossible.'); }
     b.disabled = true;
-  }, (m) => { toast(m); b.disabled = false; });
+  }, (m) => { toast(/16 pays/.test(m) ? 'On signale sur place, dans l’un des 16 pays couverts.' : m); b.disabled = false; });
 });
 
 /* ═══ APPORTS D'ADRESSE ═══ */

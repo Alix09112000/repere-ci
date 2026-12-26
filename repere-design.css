@@ -779,3 +779,12 @@ html.repere-trajets-ouvert .toast{z-index:3100;bottom:auto;top:calc(env(safe-are
 #scrCarte .filtres .chip[hidden]{display:none}
 #gardeOfficielle{text-decoration:none}
 .repere-precision{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:rgba(15,118,110,.12);border:1px solid rgba(15,118,110,.35);pointer-events:none}
+
+/* Un élément marqué « hidden » ne se voit jamais, même sur une ligne en flex. */
+.repere-pf-ligne[hidden]{display:none}
+/* Sur téléphone, un lien touché ne garde pas la couleur du survol. */
+@media (hover:none){.repere-pf-ligne,.repere-pf-ligne:hover,.repere-pf-ligne:hover .nm{color:var(--rm-ink)}}
+/* Le contenu qui défile passe derrière l'heure et la batterie, pas dessous en clair. */
+.scr.on:not(#scrCarte)::before{content:"";position:fixed;z-index:6;top:0;left:0;right:0;height:env(safe-area-inset-top);background:inherit;pointer-events:none}
+/* Dès qu'un type est choisi, « Envoyer » reste sous les yeux. */
+#scrSignaler #btnEnvoyerSignal:not(:disabled){position:sticky;bottom:-20px;z-index:5}

@@ -235,6 +235,26 @@ test('signalement envoyé avec la position',async()=>{
   }finally{await b.fermer();}
 });
 
+test('signalement en roulant : la marque reste là où l’écran a été ouvert, sauf après trois minutes',async()=>{
+  const b=await ouvrir({position:{latitude:5.3400,longitude:-4.0200,accuracy:10},api:{'/signalements':{succes:true,id:1}}});
+  try{
+    const p=b.page,posts=()=>b.appels.filter((a)=>a.chemin==='/signalements'&&a.methode==='POST').map((a)=>JSON.parse(a.corps).lat);
+    const attendre=async(n)=>{for(let i=0;i<50&&posts().length<n;i++)await p.waitForTimeout(100);};
+    await p.click('#btnSignaler');
+    await p.waitForSelector('#grilleTypes .typ',{state:'visible'});
+    await p.evaluate(()=>pointSignal.attente);
+    await p.context().setGeolocation({latitude:5.3500,longitude:-4.0200,accuracy:10});
+    await p.click('#grilleTypes .typ');await p.click('#btnEnvoyerSignal');await attendre(1);
+    assert.equal(posts()[0],5.34);
+    // Écran laissé ouvert : on reprend la position du moment.
+    await p.click('#btnSignaler');await p.evaluate(()=>pointSignal.attente.then(()=>{pointSignal.debut-=200000;}));
+    await p.context().setGeolocation({latitude:5.3600,longitude:-4.0200,accuracy:10});
+    await p.click('#grilleTypes .typ');await p.click('#btnEnvoyerSignal');await attendre(2);
+    assert.equal(posts()[1],5.36);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('coordonnées saisies : la carte se centre dessus',async()=>{
   const b=await ouvrir();
   try{
@@ -1752,6 +1772,15 @@ test('micro de l’appli iPhone : le module natif donne les mots, le refus renvo
     await p.click('#btnDicter');
     await p.evaluate(()=>window.__cb({fin:true,erreur:'not-allowed'}));
     assert.match(await p.textContent('#toast'),/Réglages/);
+    await p.click('#btnDicter');
+    await p.evaluate(()=>window.__cb({fin:true,erreur:'audio-capture'}));
+    assert.match(await p.textContent('#toast'),/Micro occupé/);
+    // Dans l'appli iPhone, rien ne propose de l'installer.
+    await p.click('#tabs button[data-scr="scrProfil"]');
+    assert.equal(await p.isVisible('#pInstaller'),false);
+    // « Envoyer » se voit sans défiler dès qu'un type est choisi.
+    await p.evaluate(()=>allerA('scrSignaler'));await p.click('#grilleTypes .typ');
+    assert.ok(await p.evaluate(()=>document.getElementById('btnEnvoyerSignal').getBoundingClientRect().bottom<=document.getElementById('tabs').getBoundingClientRect().top+2));
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

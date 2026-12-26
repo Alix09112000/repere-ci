@@ -52,6 +52,7 @@ const Dicter = (() => {
         if (dernier && erreur !== 'aborted') { o.texte(dernier, true); return; }
         if (erreur === 'aborted') return;
         if (erreur === 'not-allowed') o.message(natif ? 'Micro refusé. Ouvrez Réglages, puis RepèreMaps.' : 'Micro refusé. Autorisez-le dans les réglages du navigateur.');
+        else if (erreur === 'audio-capture') o.message('Micro occupé, par un appel peut-être. Réessayez après.');
         else if (erreur === 'service-not-allowed' || erreur === 'language-not-supported') {
           // Fréquent sur iPhone quand l'appli est sur l'écran d'accueil.
           bouton.hidden = true;
