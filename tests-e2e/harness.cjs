@@ -152,7 +152,9 @@ async function ouvrir(options={}){
   // MOTEUR=maplibre : toute la suite rejoue avec le moteur MapLibre.
   const chemin=options.chemin||'index.html';
   const moteur=options.moteur||process.env.MOTEUR;
-  await page.goto(base+'/'+chemin+(moteur?(chemin.includes('?')?'&':'?')+'moteur='+moteur:''));
+  // Le réglage se place avant le « # » : après, il ferait partie des données de la page.
+  const [avantDiese,...apresDiese]=chemin.split('#');
+  await page.goto(base+'/'+avantDiese+(moteur?(avantDiese.includes('?')?'&':'?')+'moteur='+moteur:'')+(apresDiese.length?'#'+apresDiese.join('#'):''));
   // options.pret : autre page que l'appli (ex. admin), avec sa propre condition.
   // En cas d'échec ici, le navigateur est fermé : sinon toute la suite resterait bloquée.
   try{
