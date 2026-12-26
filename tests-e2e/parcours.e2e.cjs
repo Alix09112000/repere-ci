@@ -1541,7 +1541,7 @@ test('inscription : une personne de Lomé choisit le Togo, son numéro part au f
   try{
     const p=b.page;
     await p.evaluate(()=>feuilleInscription());
-    await p.fill('input[placeholder="Ton nom"]','Afi');
+    await p.fill('input[placeholder="Votre nom"]','Afi');
     await p.selectOption('.repere-indicatif','228');
     await p.fill('input[type=tel]','90 12 34');
     await p.fill('input[type=email]','afi@example.com');
@@ -1771,6 +1771,21 @@ test('appli iPhone : écran allumé pendant le guidage seulement, vibration, rac
     assert.deepEqual(await veilles(),[true,false]);
     assert.ok(await p.evaluate(()=>window.__a.some((x)=>x[0]==='vibrer'&&x[1].genre==='virage')));
     assert.match(await p.evaluate(()=>Nav.demarrer.toString()),/Appareil\.veille\(true\)/);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('règles et confidentialité : nuit respectée, Retour ramène à l’écran quitté',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{localStorage.setItem('repere-nuit','1');allerA('scrProfil');});
+    for(const page of ['#pRegles','#pConfid']){
+      await p.evaluate(()=>allerA('scrProfil'));
+      await p.click(page);await p.waitForSelector('#retour');
+      assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(30, 39, 48)');
+      await p.click('#retour');await p.waitForFunction(()=>document.readyState==='complete'&&typeof MonRepere!=='undefined');
+    }
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

@@ -6,3 +6,7 @@ html.repere-nuit #scrCarte #btnRecentrer.pos,html.repere-nuit #scrCarte #btnSign
 html.repere-nuit #scrCarte .repere-setting-switch:after{background:#fff}
 html.repere-nuit #scrCarte .repere-setting-switch{background:#4A5866}
 html.repere-nuit .installBanniere button.fermer{color:var(--ink-70)}
+/* Guidage : boutons bien détachés de la carte, « Signaler » en orange comme le jour. */
+html.repere-nuit #scrCarte.repere-guiding .repere-nav-cote button,html.repere-nuit #scrCarte.repere-guiding .repere-vitesse{background:#2A3642;border:1px solid #3F4C59}
+html.repere-nuit #scrCarte.repere-guiding #btnSignaler.sig{background:#D97706;color:#fff;border:0}
+html.repere-nuit #scrCarte.repere-guiding #btnSignaler.sig svg{color:#fff;stroke:#fff}

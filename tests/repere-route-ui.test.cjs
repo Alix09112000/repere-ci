@@ -112,9 +112,9 @@ test('détection automatique plus rapide, plus court et plus long proposé', () 
   assert.equal(panel.children.length, 3);
   assert.equal(panel.children[0].attributes['aria-pressed'],'true');
   const noms = panel.children.map(c => c.children[0].textContent);
-  assert.match(noms[0], /le plus rapide proposé/);
-  assert.match(noms[1], /le plus court proposé/);
-  assert.match(noms[2], /le plus long proposé/);
+  assert.match(noms[0], /· le plus rapide$/);
+  assert.match(noms[1], /· le plus court$/);
+  assert.match(noms[2], /· le plus long$/);
   assert.equal(overlays.length,2);
   assert.equal(overlays[0].options.color,styles.voiture.couleur);
 });

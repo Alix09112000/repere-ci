@@ -1795,13 +1795,13 @@ function afficherAlternatives(routes, dest, nom) {
     const nomOption = document.createElement('span');
     nomOption.className = 'repere-route-option-name';
     const pointsForts = [];
-    if (route.duration === minimum) pointsForts.push('le plus rapide proposé');
-    if (route.distance === lePlusCourt) pointsForts.push('le plus court proposé');
+    if (route.duration === minimum) pointsForts.push('le plus rapide');
+    if (route.distance === lePlusCourt) pointsForts.push('le plus court');
     if (routes.length > 1 && route.distance === lePlusLong && lePlusLong > lePlusCourt) {
-      pointsForts.push('le plus long proposé');
+      pointsForts.push('le plus long');
     }
     nomOption.textContent = (i === 0 ? 'Recommandé' : 'Alternative ' + i) +
-      (pointsForts.length ? ' · ' + pointsForts.join(' · ') : '');
+      (pointsForts.length ? ' · ' + pointsForts.join(' et ') : '');
     const duree = document.createElement('strong');
     duree.textContent = fmt.duree(route.duration);
     const distance = document.createElement('span');
@@ -2399,7 +2399,7 @@ const Nav = {
   },
 
   consigneTexte(etape) {
-    return etape ? direManoeuvre(etape) : 'Continue';
+    return etape ? direManoeuvre(etape) : 'Continuez';
   },
 
   afficher(etape, distance) {
@@ -2518,7 +2518,7 @@ const Nav = {
       Nav.horsRoute += 1;
       if (Nav.horsRoute >= 3) {
         Nav.horsRoute = 0;
-        Nav.dire('Tu t\u2019es écarté. Je recalcule.');
+        Nav.dire('Vous vous êtes écarté. Je recalcule.');
         const d = Nav.route.dest, nom = Nav.route.nom;
         tracerTrajet(d, nom, { etapes: Nav.etapesRestantes() }).then(() => { if (Nav.actif) { Nav.etape = 0; Nav.annonces = {}; } });
         return;
@@ -3452,7 +3452,7 @@ const parGoogle = (d) => entrerDansLeCompte(d, d.nouveau ? 'Bienvenue ' : 'Conte
 function feuilleInscription() {
   const c = ouvrirFeuille('Créer mon compte');
   ConnexionGoogle.placer(c, parGoogle);
-  const nom = champ(c, 'Nom', 'Ton nom');
+  const nom = champ(c, 'Nom', 'Votre nom');
   const tel = champ(c, 'Téléphone', 'Votre numéro');
   tel.type = 'tel'; tel.autocomplete = 'tel'; tel.setAttribute('aria-label', 'Numéro de téléphone');
   const pays = document.createElement('select');
@@ -3481,7 +3481,7 @@ function feuilleInscription() {
     mdp.type = 'text'; voir.firstChild.textContent = 'Masquer';
     maj();
     if (navigator.clipboard) navigator.clipboard.writeText(mdp.value).catch(() => {});
-    toast('Mot de passe généré et copié. Garde-le précieusement.');
+    toast('Mot de passe généré et copié. Gardez-le précieusement.');
   });
   voir.addEventListener('click', () => {
     const cache = mdp.type === 'password';
