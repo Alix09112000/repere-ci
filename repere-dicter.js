@@ -3,13 +3,27 @@
    La reconnaissance est celle du téléphone (Safari : Apple, Chrome : Google) :
    nous ne recevons jamais le son, seulement le texte affiché à l'écran. Le
    bouton reste caché là où elle n'existe pas ; le micro du clavier marche
-   partout. Dans l'application iPhone native, elle demanderait des
-   autorisations que nous n'avons pas déclarées : bouton caché aussi. */
+   partout. Dans l'appli iPhone, la page n'y a pas droit : c'est le module
+   natif « Dicter » (ios/App/App/Dicter.swift) qui écoute, avec le même
+   service d'Apple. RecoNative lui donne la forme de SpeechRecognition. */
 const Dicter = (() => {
   'use strict';
-  const Reco = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const natif = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-  const possible = !!Reco && !natif;
+  const cap = window.Capacitor;
+  const natif = !!(cap && cap.isNativePlatform && cap.isNativePlatform());
+  const module = natif && (cap.PluginHeaders || []).some((h) => h.name === 'Dicter');
+  class RecoNative {
+    start() {
+      cap.nativeCallback('Dicter', 'demarrer', { langue: this.lang }, (d, err) => {
+        if (err) { this.onerror({ error: 'audio-capture' }); this.onend(); return; }
+        if (d && d.texte) this.onresult({ results: [[{ transcript: d.texte }]] });
+        if (d && d.fin) { if (d.erreur) this.onerror({ error: d.erreur }); this.onend(); }
+      });
+    }
+    stop() { cap.nativePromise('Dicter', 'arreter', {}).catch(() => {}); }
+    abort() { cap.nativePromise('Dicter', 'annuler', {}).catch(() => {}); }
+  }
+  const Reco = natif ? (module ? RecoNative : null) : window.SpeechRecognition || window.webkitSpeechRecognition;
+  const possible = !!Reco;
 
   /* o.texte(t, fini) reçoit les mots ; o.message(m) dit ce qui ne va pas ;
      o.etat(actif) change l'aspect. */
@@ -37,7 +51,7 @@ const Dicter = (() => {
         etat(false);
         if (dernier && erreur !== 'aborted') { o.texte(dernier, true); return; }
         if (erreur === 'aborted') return;
-        if (erreur === 'not-allowed') o.message('Micro refusé. Autorisez-le dans les réglages du navigateur.');
+        if (erreur === 'not-allowed') o.message(natif ? 'Micro refusé. Ouvrez Réglages, puis RepèreMaps.' : 'Micro refusé. Autorisez-le dans les réglages du navigateur.');
         else if (erreur === 'service-not-allowed' || erreur === 'language-not-supported') {
           // Fréquent sur iPhone quand l'appli est sur l'écran d'accueil.
           bouton.hidden = true;

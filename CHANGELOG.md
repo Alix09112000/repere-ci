@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## v119 — Contenus signalés, et la dictée dans l'appli iPhone
+
+- Règles de publication (`regles.html`), liées depuis le Profil, la création d'un repère et la page partagée.
+- Signaler une page masque aussitôt la photo et le texte pour la personne qui signale ; un bouton permet de les revoir.
+- Vérification : on peut bloquer l'auteur d'un abus (ses pages sont masquées, il ne peut plus publier). Le serveur refuse les textes injurieux et les liens.
+- Corrigé : « Créer mon repère » depuis une page reçue ouvrait un écran dont les boutons ne répondaient pas.
+- Appli iPhone : le bouton micro de la recherche marche (module natif `Dicter.swift`, service vocal d'Apple).
+
 ## v118 — Page de tournée
 
 - `tournee.html` : une tournée de livraison (25 arrêts au plus) se calcule en direct sur la carte, à moto ou en voiture : ordre de passage, kilomètres et temps comparés à l'ordre de la liste, heure d'arrivée à chaque arrêt, suivi animé, envoi au livreur par WhatsApp. On glisse un arrêt pour le corriger, la tournée se recalcule.

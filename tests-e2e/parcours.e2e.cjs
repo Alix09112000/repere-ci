@@ -1384,10 +1384,11 @@ test('page partagée : signaler en deux touches, sans courriel ni compte',async(
   const CODE='CI-ABI-B6Q637',recus=[];
   const b=await ouvrir({chemin:'lieu.html?c='+CODE,pret:'!!document.getElementById("titre")',api:{
     ['/geocode/decoder/'+CODE]:{succes:true,geocode:CODE,lat:5.3461,lng:-4.0203,quartier:'Adjamé',ville:'Abidjan'},
-    ['/geocode/'+CODE+'/details']:{succes:true,geocode:CODE,indication:null,photo:null},
+    ['/geocode/'+CODE+'/details']:{succes:true,geocode:CODE,indication:'Texte signalé',photo:null},
     '/propositions':(req)=>{recus.push(JSON.parse(req.postData()));return {succes:true};}}});
   try{
     const p=b.page;
+    await p.waitForSelector('#livreur:visible');
     await p.click('#signaler');
     assert.equal(await p.isDisabled('#abusEnvoyer'),true);
     assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#abus label')].every((x)=>x.getBoundingClientRect().height<=52)),'un motif par ligne');
@@ -1399,6 +1400,11 @@ test('page partagée : signaler en deux touches, sans courriel ni compte',async(
     assert.equal(recus[0].description,'Photo ou texte choquant');
     await p.click('#abusFermer');
     assert.equal(await p.evaluate(()=>document.getElementById('abus').open),false);
+    // Masqué aussitôt pour la personne qui signale, et encore à la visite suivante.
+    assert.equal(await p.isVisible('#livreur'),false);
+    await p.reload();await p.waitForSelector('#cachee:visible');
+    assert.equal(await p.textContent('#livreurTexte'),'');
+    await p.click('#revoir');await p.waitForSelector('#livreur:visible');
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
@@ -1709,6 +1715,43 @@ test('assistant visible dès l’accueil ; « Abidjan » mène à Abidjan, pas a
     assert.equal(await p.$$eval('#suggest .repere-result-item',(x)=>x.length),2,'la ville une seule fois, puis le hameau');
     await p.click('#suggest .repere-result-item');
     await p.waitForFunction(()=>Math.abs(map.getCenter().lat-5.36)<.2&&Math.abs(map.getCenter().lng+4.0083)<.2);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('page partagée : « Créer mon repère » ouvre un écran dont les boutons répondent',async()=>{
+  const CODE='CI-ABI-B6Q637';
+  const b=await ouvrir({position:DEPART,chemin:'lieu.html?c='+CODE,pret:'!!document.getElementById("titre")',api:{
+    ['/geocode/decoder/'+CODE]:{succes:true,geocode:CODE,lat:5.3461,lng:-4.0203,quartier:'Adjamé',ville:'Abidjan'}}});
+  try{
+    const p=b.page;
+    await p.click('#btnApp');
+    await p.click('#btnCapturer');
+    await p.waitForSelector('#mr-intro',{state:'hidden'});
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('micro de l’appli iPhone : le module natif donne les mots, le refus renvoie aux Réglages',async()=>{
+  const b=await ouvrir({position:DEPART,api:{'/lieux/proches':{lieux:[{nom:'Pharmacie du Test',categorie:'pharmacie',libelle:'Pharmacie',lat:5.3262,lng:-4.0205,distance_m:120}]}}});
+  try{
+    const p=b.page;
+    await p.addInitScript(()=>{window.__appels=[];window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',PluginHeaders:[{name:'Dicter',methods:[]}],
+      nativeCallback:(m,f,o,cb)=>{window.__appels.push([m,f,o.langue]);window.__cb=cb;},nativePromise:async(m,f)=>{window.__appels.push([m,f]);}};});
+    await p.reload();
+    await p.click('#btnDicter');
+    assert.deepEqual(await p.evaluate(()=>window.__appels),[['Dicter','demarrer','fr-FR']]);
+    await p.evaluate(()=>window.__cb({texte:'une pharmacie près de moi'}));
+    assert.equal(await p.inputValue('#qDest'),'une pharmacie près de moi');
+    await p.click('#btnDicter');
+    assert.deepEqual(await p.evaluate(()=>window.__appels[1]),['Dicter','arreter']);
+    await p.evaluate(()=>window.__cb({fin:true}));
+    await p.waitForSelector('#suggest .repere-results-heading:has-text("Pharmacies près de vous")');
+    assert.equal(await p.getAttribute('#btnDicter','aria-pressed'),'false');
+    await p.click('#btnClearSearch');
+    await p.click('#btnDicter');
+    await p.evaluate(()=>window.__cb({fin:true,erreur:'not-allowed'}));
+    assert.match(await p.textContent('#toast'),/Réglages/);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

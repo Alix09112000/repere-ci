@@ -50,7 +50,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="icon" href="logo-icon.svg"/>
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css"/>
-<link rel="stylesheet" href="repere.css?v=118"/>
+<link rel="stylesheet" href="repere.css?v=119"/>
 <style>
 /* Page web ouverte depuis WhatsApp par quelqu'un qui ne connaît pas l'appli :
    la porte d'abord, puis les deux boutons, sans rien à installer. */
@@ -76,6 +76,9 @@ html,body{overflow:auto;height:auto;background:#fff}
 .invite p{margin:0 0 16px;font-size:15px;line-height:1.45;color:var(--encre2)}
 .invite a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:#D3ECE9;color:var(--vert2);font-weight:700;text-decoration:none}
 .signaler{display:inline-flex;align-items:center;min-height:44px;margin:14px 20px 0;padding:0;border:0;background:none;font:inherit;font-size:14px;color:var(--encre2);text-decoration:underline;cursor:pointer}
+.bas{display:flex;flex-wrap:wrap;margin:0}
+.cachee{margin:16px 20px 0;padding:14px 17px;border-radius:18px;background:var(--doux);font-size:16px;line-height:1.4;color:var(--encre2)}
+.cachee button{padding:0;border:0;background:none;font:inherit;font-weight:700;color:var(--vert2);text-decoration:underline;cursor:pointer}
 #abus{margin:auto;width:min(420px,calc(100% - 32px));padding:22px;border:0;border-radius:22px;color:var(--encre);box-sizing:border-box}
 #abus::backdrop{background:rgba(10,25,30,.5)}
 #abus h2{margin:0 0 10px;font-size:20px;line-height:1.25}
@@ -100,6 +103,7 @@ html,body{overflow:auto;height:auto;background:#fff}
   <img id="livreurPhoto" alt="Photo de la porte" hidden/>
   <div class="tete"><h1 id="titre">Chargement…</h1><p id="quartier"></p></div>
   <div id="livreur" hidden><span id="livreurTexte"></span></div>
+  <p id="cachee" class="cachee" hidden>Photo et texte masqués : vous avez signalé cette page. <button type="button" id="revoir">Afficher</button></p>
   <p id="phrase" hidden></p>
   <div id="lieuMap" hidden></div>
   <p class="credit" id="credit" hidden><a href="https://protomaps.com">Protomaps</a> · © <a href="https://www.openstreetmap.org/copyright">les contributeurs OpenStreetMap</a></p>
@@ -109,7 +113,7 @@ html,body{overflow:auto;height:auto;background:#fff}
     <p>Créez votre lien en une minute. Plus besoin d’expliquer le chemin au téléphone.</p>
     <a id="btnApp" href="./?creer=repere">Créer mon repère</a>
   </section>
-  <button type="button" class="signaler" id="signaler" hidden>Signaler cette page</button>
+  <p class="bas"><button type="button" class="signaler" id="signaler" hidden>Signaler cette page</button><a class="signaler" href="regles.html">Règles de publication</a></p>
 </main>
 <dialog id="abus" aria-labelledby="abusTitre">
   <h2 id="abusTitre">Quel est le problème ?</h2>
@@ -128,8 +132,8 @@ html,body{overflow:auto;height:auto;background:#fff}
 </div>
 
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="repere-horsligne.js?v=118"></script>
-<script src="repere-api.js?v=118"></script>
+<script src="repere-horsligne.js?v=119"></script>
+<script src="repere-api.js?v=119"></script>
 <script>
 /* Le code voyage dans l'URL et se décode côté serveur sans clé : il porte déjà
    sa position. La page ne dit ni à qui il appartient, ni aucun numéro. Tout ce
@@ -154,8 +158,22 @@ function dessinerCarte(d) {
   } catch (e) { $('lieuMap').hidden = true; $('credit').hidden = true; }
 }
 
-/* Signaler la page : un motif, un envoi. Rien n'est masqué automatiquement,
-   sinon une personne malveillante pourrait effacer la photo d'une autre. */
+/* Signaler la page : un motif, un envoi. La photo et le texte disparaissent
+   aussitôt pour la personne qui signale, sur son téléphone. Pour les autres,
+   rien n'est masqué avant vérification : une personne malveillante pourrait
+   sinon effacer la photo d'une autre. */
+const CACHEES = 'repere-pages-cachees';
+function pagesCachees() { try { return JSON.parse(localStorage.getItem(CACHEES)) || []; } catch (e) { return []; } }
+function cacherContenu() {
+  $('livreurPhoto').hidden = $('livreur').hidden = true;
+  $('livreurPhoto').removeAttribute('src'); $('livreurTexte').textContent = '';
+  $('cachee').hidden = false;
+}
+function cacherPourMoi() {
+  const c = code.toUpperCase();
+  try { localStorage.setItem(CACHEES, JSON.stringify(pagesCachees().filter((x) => x !== c).concat(c).slice(-200))); } catch (e) { /* navigation privée */ }
+  cacherContenu();
+}
 function preparerSignalement(d) {
   const boite = $('abus'), envoyer = $('abusEnvoyer'), etat = $('abusEtat');
   const choix = () => boite.querySelector('input[name="motif"]:checked');
@@ -175,9 +193,10 @@ function preparerSignalement(d) {
     try {
       await Api.poster('/propositions', { genre: 'abus', lat: d.lat, lng: d.lng, lieu_ref: code.toUpperCase(),
         description: m.value, appareil: appareilSignalement(), consentement: true });
+      if (m.value !== 'Le point est au mauvais endroit') cacherPourMoi();
       $('abusChoix').hidden = envoyer.hidden = true;
       $('abusFermer').textContent = 'Fermer';
-      dire('Merci. Nous allons vérifier cette page.');
+      dire('Merci. Nous vérifions cette page sous 24 heures.');
     } catch (e) {
       envoyer.disabled = false;
       dire(navigator.onLine === false ? 'Pas de connexion Internet.' : e.message || 'L’envoi a échoué. Réessayez.');
@@ -220,11 +239,16 @@ async function charger() {
   $('btnGoogle').href = 'https://www.google.com/maps/dir/?api=1&destination=' + point;
   $('actions').hidden = false;
   preparerSignalement(d);
+  $('revoir').onclick = () => {
+    try { localStorage.setItem(CACHEES, JSON.stringify(pagesCachees().filter((x) => x !== code.toUpperCase()))); } catch (e) { /* navigation privée */ }
+    location.reload();
+  };
   dessinerCarte(d);
 
   // Détail et photo laissés par la personne ; facultatifs.
   let detail = false;
-  try {
+  if (pagesCachees().includes(code.toUpperCase())) cacherContenu();
+  else try {
     const x = await Api.detailsGeocode(code);
     if (x && x.photo) { $('livreurPhoto').onerror = () => { $('livreurPhoto').hidden = true; }; $('livreurPhoto').src = Api.photoGeocode(code); $('livreurPhoto').hidden = false; }
     if (x && x.indication) { $('livreurTexte').textContent = x.indication; $('livreur').hidden = false; detail = true; }

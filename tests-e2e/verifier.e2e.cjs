@@ -48,6 +48,23 @@ test('vérification : clé refusée, puis accepter et refuser avec motif',async(
   }finally{await b.fermer();}
 });
 
+test('vérification : refuser et bloquer l’auteur, après confirmation',async()=>{
+  const decisions=[];
+  const b=await ouvrir({chemin:'admin/verifier.html',api:api(decisions),pret:()=>typeof L!=='undefined'&&document.getElementById('cle')});
+  try{
+    const p=b.page;
+    await p.fill('#cle',CLE);await p.click('#entrer');await p.waitForSelector('#p2');
+    p.once('dialog',(d)=>d.dismiss());
+    await p.click('#p2 button:has-text("bloquer")');
+    assert.equal(decisions.length,0);
+    p.once('dialog',(d)=>d.accept());
+    await p.click('#p2 button:has-text("bloquer")');
+    await p.waitForSelector('#p2',{state:'detached'});
+    assert.deepEqual(decisions,[{id:2,statut:'refusee',motif:null,bloquer:true}]);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('vérification : onglet des erreurs de l’appli',async()=>{
   const resolues=[];
   const b=await ouvrir({chemin:'admin/verifier.html',pret:()=>typeof L!=='undefined'&&document.getElementById('cle'),api:{
