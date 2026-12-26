@@ -22,6 +22,7 @@
             android:name="com.google.androidbrowserhelper.trusted.LauncherActivity"
             android:exported="true"
             android:launchMode="singleTop">
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/raccourcis" />
             <meta-data android:name="android.support.customtabs.trusted.DEFAULT_URL" android:value="@string/adresse_depart" />
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR" android:resource="@color/fond" />
             <meta-data android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR_DARK" android:resource="@color/fond_nuit" />

@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## v123 — Prêt pour Google Play
+
+- Page « Effacer mon compte » (`effacer.html`) : effacer son compte et ses données depuis le site, sans l'appli.
+- Appui long sur l'icône aussi sur Android et dans l'appli web installée : rechercher un lieu, envoyer son repère, signaler.
+- Compilation Android : paquet signé si la clé d'envoi est dans les secrets du dépôt.
+
 ## v122 — Finitions
 
 - Règles et confidentialité : apparence de nuit et bouton Retour en haut.

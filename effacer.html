@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#F5F8F9"/>
+<meta name="description" content="Effacer votre compte RepèreMaps et vos données : dans l'appli, sur le site ou par courriel."/>
+<title>Effacer mon compte — RepèreMaps</title>
+<link rel="icon" href="logo-icon.svg"/>
+<link rel="stylesheet" href="repere.css?v=123"/>
+<style>
+/* Page web autonome : elle défile normalement. */
+html,body{overflow:auto;height:auto}
+main{max-width:680px;margin:0 auto;padding:28px 20px 60px;background:var(--bg);line-height:1.6;font-size:15px;color:var(--ink-70)}
+h1{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--ink);margin:0 0 6px}
+h2{font-size:18px;font-weight:700;color:var(--ink);margin:30px 0 8px}
+p,li{text-wrap:pretty}
+ul{padding-left:20px;margin:8px 0}
+li{margin:4px 0}
+.date{font-size:13px;color:var(--ink-55)}
+.encart{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:18px 0}
+a{color:inherit}
+.retour{position:sticky;top:0;z-index:2;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px;background:var(--bg)}
+.retour a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;font-size:16px;font-weight:700;color:var(--ink);text-decoration:none}
+.retour svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+main{padding-top:10px !important}
+html.repere-nuit{color-scheme:dark;--bg:#1E2730;--surface:#151C23;--line:#3B454F;--ink:#E7EEF5;--ink-70:#C3CBD3;--ink-55:#9FA8B1}
+html.repere-nuit body{background:var(--bg)}
+.bouton{display:block;text-align:center;background:#0F766E;color:#fff;text-decoration:none;font-weight:700;font-size:16px;border-radius:999px;padding:14px 18px;margin:16px 0}
+</style>
+<script>/* Même apparence que l'appli, avant le premier affichage. */
+(function(){try{var c=localStorage.getItem("repere-nuit")||"auto",h=new Date().getHours();if(c==="1"||(c!=="0"&&(h>=19||h<6))){document.documentElement.classList.add("repere-nuit");document.querySelector('meta[name="theme-color"]').content="#1E2730";}}catch(e){}})();</script>
+</head>
+<body>
+<nav class="retour"><a href="./" id="retour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Retour</a></nav>
+<main>
+  <h1>Effacer mon compte</h1>
+  <p class="date">RepèreMaps — compte, repères et données</p>
+
+  <p style="margin-top:14px">Vous pouvez effacer votre compte et vos données vous-même, ici, sans installer
+    l'appli. C'est immédiat et définitif.</p>
+
+  <a class="bouton" href="./?faire=effacer">Effacer mes données</a>
+
+  <h2>Avec un compte</h2>
+  <p>Touchez le bouton ci-dessus. Si vous n'êtes pas connecté, connectez-vous d'abord dans Profil, puis
+    ouvrez « Mes données et effacement » et touchez « Effacer mon compte et mes adresses ».</p>
+
+  <h2>Sans compte</h2>
+  <p>Ouvrez cette page sur le téléphone qui a créé le repère, avec la même appli ou le même navigateur,
+    puis touchez « Tout effacer sur cet appareil ».</p>
+
+  <h2>Par courriel</h2>
+  <p>Vous n'avez plus accès à votre compte ou à votre téléphone ? Écrivez à
+    <a href="mailto:contact@reperemaps.com?subject=Effacer%20mon%20compte">contact@reperemaps.com</a>
+    depuis l'adresse de votre compte, ou donnez le code de votre repère. Nous pouvons vous poser une question
+    pour vérifier que le compte ou le repère est bien à vous.</p>
+
+  <h2>Ce qui est effacé</h2>
+  <ul>
+    <li>Votre nom, votre adresse e-mail et votre numéro de téléphone.</li>
+    <li>Vos repères, avec leur photo et leur détail.</li>
+    <li>Vos lieux enregistrés et vos points.</li>
+  </ul>
+
+  <h2>Ce qui reste</h2>
+  <ul>
+    <li>Les signalements de la route : ils ne sont pas liés à votre compte et disparaissent d'eux-mêmes, au plus tard après 30 jours.</li>
+    <li>Un lieu public que vous avez proposé et que nous avons accepté, sans votre nom.</li>
+    <li>Si un compte a été bloqué pour abus, une empreinte qui sert à le reconnaître, sans le numéro lui-même.</li>
+  </ul>
+  <p>Le détail est dans la <a href="confidentialite.html">politique de confidentialité</a>.</p>
+
+  <p style="margin-top:34px"><a href="./">← Retour à RepèreMaps</a></p>
+</main>
+<script>
+// Venu de l'appli : on y retourne, à l'écran que l'on a quitté.
+document.getElementById('retour').addEventListener('click', function (e) {
+  if (history.length > 1 && document.referrer.indexOf(location.origin) === 0) { e.preventDefault(); history.back(); }
+});
+</script>
+</body>
+</html>

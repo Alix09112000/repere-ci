@@ -21,9 +21,22 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: gradle
+      - name: Clé d'envoi (secrets du dépôt, sur main seulement)
+        if: github.ref == 'refs/heads/main'
+        env:
+          CLE: ${{ secrets.ANDROID_CLE_BASE64 }}
+          MDP: ${{ secrets.ANDROID_CLE_MOT_DE_PASSE }}
+        run: |
+          if [ -z "$CLE" ] || [ -z "$MDP" ]; then echo "::notice::Pas de clé d'envoi : le paquet .aab ne sera pas signé."; exit 0; fi
+          printf '%s' "$CLE" | base64 -d > android/envoi.jks
+          printf 'fichier=envoi.jks\nalias=envoi\nmotDePasse=%s\nmotDePasseCle=%s\n' "$MDP" "$MDP" > android/signature.properties
       - name: Contrôler et compiler
         working-directory: android
         run: ./gradlew --no-daemon lintRelease assembleDebug bundleRelease
+      - name: Le paquet est-il signé ?
+        run: |
+          rm -f android/envoi.jks android/signature.properties
+          jarsigner -verify android/app/build/outputs/bundle/release/app-release.aab | head -3
       - uses: actions/upload-artifact@v4
         with:
           name: RepereMaps-Android
@@ -67,6 +80,8 @@ jobs:
             adb exec-out screencap -p > ecran1.png
             sleep 20
             adb exec-out screencap -p > ecran2.png
+            adb shell dumpsys shortcut com.reperemaps.app | grep -o "id=[a-z]*" | sort -u | tee raccourcis.txt
+            grep -q "id=repere" raccourcis.txt
             adb shell dumpsys activity activities | grep -E "topResumedActivity|ResumedActivity" | tee actif.txt
             adb logcat -d -s AndroidRuntime:E TWALauncherActivity TWAClient TWAConnectionPool OriginVerifier > journal.txt
             adb shell uiautomator dump /sdcard/ecran.xml && adb pull /sdcard/ecran.xml ecran.xml

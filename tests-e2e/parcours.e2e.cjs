@@ -1978,3 +1978,25 @@ test('continuer avec Google : chargé à l’ouverture seulement, compte ouvert,
     assert.equal(await p.isVisible('#fCorps input[type="email"]'),true);
   }finally{await b.fermer();}
 });
+
+test('raccourcis Android et effacement depuis le site : « ?faire= » ouvre le bon écran, une seule fois',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page,base=await p.evaluate(()=>location.origin);
+    const m=await p.evaluate(async()=>(await fetch('manifest.json')).json());
+    const attendus={'index.html?faire=rechercher':'#qDest','index.html?faire=repere':'#btnCapturer','index.html?faire=signaler':'#grilleTypes .typ'};
+    assert.deepEqual(m.shortcuts.map((s)=>s.url).sort(),Object.keys(attendus).sort());
+    for(const [url,sel] of Object.entries(attendus)){
+      await p.goto(base+'/'+url+'&de=android');
+      await p.waitForSelector(sel,{state:'visible'});
+      assert.equal(await p.evaluate(()=>new URLSearchParams(location.search).get('faire')),null);
+    }
+    await p.goto(base+'/effacer.html');
+    await p.click('.bouton');
+    await p.getByText('Tout effacer sur cet appareil').waitFor();
+    // Un nom inconnu ne fait rien.
+    await p.goto(base+'/?faire=autre');
+    await p.waitForFunction(()=>!location.search);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Appui long sur l'icône. Le site lit « ?faire= » (repere-app.js). -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="rechercher"
+        android:icon="@drawable/rac_rechercher"
+        android:shortcutShortLabel="@string/rac_rechercher_court"
+        android:shortcutLongLabel="@string/rac_rechercher">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.reperemaps.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://reperemaps.com/?faire=rechercher&amp;de=android" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="repere"
+        android:icon="@drawable/rac_repere"
+        android:shortcutShortLabel="@string/rac_repere_court"
+        android:shortcutLongLabel="@string/rac_repere">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.reperemaps.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://reperemaps.com/?faire=repere&amp;de=android" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="signaler"
+        android:icon="@drawable/rac_signaler"
+        android:shortcutShortLabel="@string/rac_signaler_court"
+        android:shortcutLongLabel="@string/rac_signaler">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.reperemaps.app"
+            android:targetClass="com.google.androidbrowserhelper.trusted.LauncherActivity"
+            android:data="https://reperemaps.com/?faire=signaler&amp;de=android" />
+    </shortcut>
+</shortcuts>
