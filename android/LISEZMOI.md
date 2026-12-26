@@ -10,9 +10,11 @@ Le workflow « Appli Android (compilation) » produit `app-debug.apk` (essais) e
 `app-release.aab` (Google Play, non signé). Localement : `./gradlew assembleDebug`.
 
 ## Avant l'envoi à Google Play
-1. Créer la clé d'envoi (`keytool -genkeypair -v -keystore envoi.jks -alias envoi -keyalg RSA -keysize 4096 -validity 10000`)
-   et `android/signature.properties` (`fichier`, `motDePasse`, `alias`, `motDePasseCle`). Ni l'un ni l'autre ne va dans le dépôt.
-   **Garder une copie de la clé et des mots de passe en lieu sûr.**
+1. Créer la clé d'envoi (`keytool -genkeypair -v -keystore envoi.jks -alias envoi -keyalg RSA -keysize 4096 -validity 10000`, même mot
+   de passe pour la clé et le fichier), puis deux secrets du dépôt : `ANDROID_CLE_BASE64` (le fichier en base64, sur une ligne) et
+   `ANDROID_CLE_MOT_DE_PASSE`. Le workflow lancé sur `main` rend alors un `.aab` signé. Pour signer sur un ordinateur :
+   `android/signature.properties` (`fichier`, `motDePasse`, `alias`, `motDePasseCle`). Rien de cela ne va dans le dépôt.
+   **Garder une copie de la clé et du mot de passe en lieu sûr.**
 2. Dans Play Console, Intégrité de l'appli : copier l'empreinte SHA-256 de la clé de signature.
 3. Publier `.well-known/assetlinks.json` à la racine du site avec cette empreinte, et `_config.yml`
    contenant `include: [".well-known"]` (GitHub Pages ignore sinon ce dossier).

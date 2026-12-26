@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="nom_appli" translatable="false">RepèreMaps</string>
+    <string name="rac_rechercher" translatable="false">Rechercher un lieu</string>
+    <string name="rac_rechercher_court" translatable="false">Rechercher</string>
+    <string name="rac_repere" translatable="false">Envoyer mon repère</string>
+    <string name="rac_repere_court" translatable="false">Mon repère</string>
+    <string name="rac_signaler" translatable="false">Signaler sur la route</string>
+    <string name="rac_signaler_court" translatable="false">Signaler</string>
     <color name="fond">#F5F8F9</color>
     <color name="fond_nuit">#121B24</color>
     <color name="blanc">#FFFFFF</color>

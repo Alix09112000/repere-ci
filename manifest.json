@@ -46,5 +46,43 @@
     "navigation",
     "travel",
     "utilities"
+  ],
+  "shortcuts": [
+    {
+      "name": "Rechercher un lieu",
+      "short_name": "Rechercher",
+      "url": "index.html?faire=rechercher",
+      "icons": [
+        {
+          "src": "icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Envoyer mon repère",
+      "short_name": "Mon repère",
+      "url": "index.html?faire=repere",
+      "icons": [
+        {
+          "src": "icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Signaler sur la route",
+      "short_name": "Signaler",
+      "url": "index.html?faire=signaler",
+      "icons": [
+        {
+          "src": "icone-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

@@ -3714,15 +3714,27 @@ $('btnEffacer').addEventListener('click', () => {
   if ((iOS || android) && !ignoree()) setTimeout(() => { if (!invite && !ignoree()) montrerConsigne(); }, 4000);
 })();
 
-/* ═══ RACCOURCIS DE L'ICÔNE (appli iPhone, appui long) ═══ */
-// Une fois tous les fichiers chargés : ces écrans en dépendent.
-window.addEventListener('load', () => Appareil.raccourcis((nom) => {
+/* ═══ RACCOURCIS DE L'ICÔNE (appui long) ═══
+   iPhone : par le module natif. Android et appli web installée : par l'adresse
+   « ?faire=repere ». « effacer » vient de la page effacer.html. */
+function faireRaccourci(nom) {
   // Pendant un trajet guidé, seul le signalement a un sens : le reste couperait le guidage.
   if (Nav.actif) { if (nom === 'signaler') Vigilance.panneau(); return; }
   if (nom === 'repere') allerA('scrPartager');
   else if (nom === 'signaler') allerA('scrSignaler');
   else if (nom === 'rechercher') { allerA('scrCarte'); $('qDest').focus(); }
-}));
+  else if (nom === 'effacer') { allerA('scrProfil'); $('btnEffacer').click(); }
+}
+// Une fois tous les fichiers chargés : ces écrans en dépendent.
+window.addEventListener('load', () => {
+  Appareil.raccourcis(faireRaccourci);
+  const q = new URLSearchParams(location.search), nom = q.get('faire');
+  if (!nom) return;
+  // Retiré de l'adresse : recharger la page ne rouvre pas l'écran.
+  q.delete('faire');
+  history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '') + location.hash);
+  faireRaccourci(nom);
+});
 
 /* ═══ DÉMARRAGE ═══ */
 majLieux();
