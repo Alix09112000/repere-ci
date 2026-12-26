@@ -99,6 +99,11 @@ async function ouvrir(options={}){
       const statut=rep&&rep.__statut||200;
       return route.fulfill({status:statut,headers:entete,body:JSON.stringify(rep)});
     }
+    // options.valhalla(service, corps) : réponse calculée (matrice, trajets successifs) ; {__statut} pour une erreur.
+    if(u.hostname==='valhalla-2-production.up.railway.app'&&options.valhalla){
+      const rep=options.valhalla(u.pathname,JSON.parse(u.searchParams.get('json')));
+      return route.fulfill({status:rep.__statut||200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},body:JSON.stringify(rep)});
+    }
     if((u.hostname==='valhalla1.openstreetmap.de'||u.hostname==='valhalla-2-production.up.railway.app')&&options.route){
       return route.fulfill({status:200,headers:{'Content-Type':'application/json','Access-Control-Allow-Origin':'*'},
         body:JSON.stringify(options.route)});
@@ -147,7 +152,9 @@ async function ouvrir(options={}){
   // MOTEUR=maplibre : toute la suite rejoue avec le moteur MapLibre.
   const chemin=options.chemin||'index.html';
   const moteur=options.moteur||process.env.MOTEUR;
-  await page.goto(base+'/'+chemin+(moteur?(chemin.includes('?')?'&':'?')+'moteur='+moteur:''));
+  // Le réglage se place avant le « # » : après, il ferait partie des données de la page.
+  const [avantDiese,...apresDiese]=chemin.split('#');
+  await page.goto(base+'/'+avantDiese+(moteur?(avantDiese.includes('?')?'&':'?')+'moteur='+moteur:'')+(apresDiese.length?'#'+apresDiese.join('#'):''));
   // options.pret : autre page que l'appli (ex. admin), avec sa propre condition.
   // En cas d'échec ici, le navigateur est fermé : sinon toute la suite resterait bloquée.
   try{
