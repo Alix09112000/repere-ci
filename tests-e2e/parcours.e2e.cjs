@@ -1775,6 +1775,21 @@ test('appli iPhone : écran allumé pendant le guidage seulement, vibration, rac
   }finally{await b.fermer();}
 });
 
+test('règles et confidentialité : nuit respectée, Retour ramène à l’écran quitté',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{localStorage.setItem('repere-nuit','1');allerA('scrProfil');});
+    for(const page of ['#pRegles','#pConfid']){
+      await p.evaluate(()=>allerA('scrProfil'));
+      await p.click(page);await p.waitForSelector('#retour');
+      assert.equal(await p.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(30, 39, 48)');
+      await p.click('#retour');await p.waitForSelector('#map');
+    }
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('message envoyé : un seul lieu cité, bien accordé',async()=>{
   const b=await ouvrir();
   try{

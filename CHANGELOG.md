@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## v122 — Finitions
+
+- Règles et confidentialité : apparence de nuit et bouton Retour en haut.
+- L'appli dit « vous » partout. Étiquette d'itinéraire sur une ligne.
+- Guidage de nuit : boutons mieux visibles, « Signaler » en orange.
+
 ## v121 — Une vraie appli de téléphone
 
 - L'écran reste allumé pendant le guidage, dans l'appli iPhone et dans le navigateur quand il le permet.
