@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## v120 — Signaler au bon endroit
+
+- Écran « Que se passe-t-il ? » : la marque se place là où l'on a ouvert l'écran, et non là où l'on a fini de choisir.
+
 ## v119 — Contenus signalés, et la dictée dans l'appli iPhone
 
 - Règles de publication (`regles.html`), liées depuis le Profil, la création d'un repère et la page partagée.
