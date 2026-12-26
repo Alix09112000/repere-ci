@@ -297,6 +297,14 @@ function afficher(props) {
       non.addEventListener('click', () => { motif.classList.add('on'); champ.focus(); });
       annuler.addEventListener('click', () => motif.classList.remove('on'));
       ok.addEventListener('click', () => decider(p, 'acceptee', null, [ok, non]));
+      const bloc = el('button', 'bouton refuser', p.genre === 'abus' ? 'Masquer et bloquer l’auteur' : 'Refuser et bloquer l’auteur');
+      bloc.type = 'button';
+      actions.insertBefore(bloc, ok);
+      bloc.addEventListener('click', () => {
+        if (!confirm(p.genre === 'abus' ? 'Bloquer cette personne ? Toutes ses pages seront masquées et elle ne pourra plus publier.'
+          : 'Refuser, et bloquer cette personne ? Elle ne pourra plus proposer de lieux.')) return;
+        decider(p, p.genre === 'abus' ? 'acceptee' : 'refusee', null, [ok, non, bloc], true);
+      });
       confirmer.addEventListener('click', () => decider(p, 'refusee', champ.value.trim() || null, [ok, non, confirmer]));
     } else {
       c.appendChild(actions);
@@ -307,14 +315,14 @@ function afficher(props) {
   else carte.fitBounds(points, { padding: [30, 30], maxZoom: 17 });
 }
 
-async function decider(p, choix, motif, boutons) {
+async function decider(p, choix, motif, boutons, bloquer) {
   boutons.forEach((b) => { b.disabled = true; });
   try {
     const d = await appel('/propositions/' + p.id + '/decision', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ statut: choix, motif })
+      body: JSON.stringify(bloquer ? { statut: choix, motif, bloquer: true } : { statut: choix, motif })
     });
-    toast(choix === 'acceptee' ? (d.publie ? 'Acceptée et publiée sur la carte.' : d.masque ? 'Photo et texte masqués.' : 'Acceptée.') : 'Refusée.');
+    toast(d.bloque ? 'Auteur bloqué.' : choix === 'acceptee' ? (d.publie ? 'Acceptée et publiée sur la carte.' : d.masque ? 'Photo et texte masqués.' : 'Acceptée.') : 'Refusée.');
     const c = $('p' + p.id); if (c) c.remove();
     if (marqueurs[p.id]) couche.removeLayer(marqueurs[p.id]);
     const n = $('liste').querySelectorAll('.prop').length;

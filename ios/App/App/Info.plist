@@ -10,6 +10,10 @@
 	<string>Pour prendre la photo de votre portail et aider votre visiteur ou votre livreur à le reconnaître.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Pour choisir une photo de votre portail déjà présente sur votre téléphone.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Pour dicter une destination au lieu de l'écrire. Le micro s'ouvre seulement quand vous touchez le bouton, et RepèreMaps ne reçoit jamais le son.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Pour transformer votre voix en texte dans la recherche. Votre voix est traitée par le service d'Apple, pas par RepèreMaps.</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>CFBundleDisplayName</key>

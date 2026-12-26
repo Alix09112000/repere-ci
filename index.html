@@ -57,17 +57,17 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="stylesheet" href="vendor/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous"/>
 <link rel="stylesheet" href="vendor/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous"/>
-<link rel="stylesheet" href="repere.css?v=118"/>
-<link rel="stylesheet" href="repere-maps.css?v=118"/>
-<link rel="stylesheet" href="repere-v8.css?v=118"/>
-<link rel="stylesheet" href="repere-v8-2.css?v=118"/>
-<link rel="stylesheet" href="repere-refonte.css?v=118"/>
+<link rel="stylesheet" href="repere.css?v=119"/>
+<link rel="stylesheet" href="repere-maps.css?v=119"/>
+<link rel="stylesheet" href="repere-v8.css?v=119"/>
+<link rel="stylesheet" href="repere-v8-2.css?v=119"/>
+<link rel="stylesheet" href="repere-refonte.css?v=119"/>
 <style>#app .tabs>a.repere-contribuer-tab{display:flex;flex:1;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-decoration:none;color:#6f8188;font:inherit;font-weight:650;font-size:12px;cursor:pointer}#app .tabs>a.repere-contribuer-tab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#app .tabs>a.repere-contribuer-tab:focus-visible{outline:2px solid #087b58;outline-offset:-3px}</style><style>
 #scrContribution{background:#f3f7f6;overflow-y:auto}
 #tabs button[data-scr="scrContribution"] svg,#tabs button[data-scr="scrLieux"] svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-</style><link rel="stylesheet" href="repere-west-africa.css?v=118">
-<link rel="stylesheet" href="repere-design.css?v=118"/>
-<link rel="stylesheet" href="repere-sombre.css?v=118"/>
+</style><link rel="stylesheet" href="repere-west-africa.css?v=119">
+<link rel="stylesheet" href="repere-design.css?v=119"/>
+<link rel="stylesheet" href="repere-sombre.css?v=119"/>
 <script>/* Avant le premier affichage : pas d'éclair blanc la nuit. */
 (function(){try{var c=localStorage.getItem("repere-nuit")||"auto",h=new Date().getHours();if(c==="1"||(c!=="0"&&(h>=19||h<6))){document.documentElement.classList.add("repere-nuit");document.querySelector('meta[name="theme-color"]').content="#121B24";}}catch(e){}})();</script>
 </head>
@@ -304,6 +304,7 @@
         <ol class="repere-mr-etapes"><li><span class="repere-icone" data-icone="map-pin" data-taille="22" aria-hidden="true"></span><span><b>Placez votre porte</b><small>Sur la carte ou vue du ciel</small></span></li><li><span class="repere-icone" data-icone="appareil-photo" data-taille="22" aria-hidden="true"></span><span><b>Montrez-la</b><small>Une photo du portail</small></span></li><li><span class="repere-icone" data-icone="partager" data-taille="22" aria-hidden="true"></span><span><b>Envoyez le lien</b><small>Au livreur, à un ami, au taxi</small></span></li></ol>
         <button type="button" class="cta repere-mr-cta" id="btnCapturer"><span>Placer ma porte</span></button>
         <p class="repere-mr-aide">Sans compte, effaçable à tout moment.</p>
+        <p class="repere-mr-aide">En continuant, vous acceptez les <a href="regles.html">règles de publication</a>.</p>
       </div>
 
       <div id="mr-habiller" hidden>
@@ -452,6 +453,7 @@
         <a class="repere-pf-ligne" id="pAvis" href="mailto:contact@reperemaps.com?subject=Avis%20sur%20Rep%C3%A8reMaps"><span class="repere-icone" data-icone="message" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Donner votre avis</span><span class="sub">Écrire à contact@reperemaps.com</span></span><span class="repere-icone" data-icone="chevron-droite" data-taille="18" aria-hidden="true"></span></a>
         <button class="repere-pf-ligne" id="btnEffacer" type="button"><span class="repere-icone" data-icone="bouclier" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Mes données et effacement</span><span class="sub">Tout ce que cet appareil garde de vous</span></span><span class="repere-icone" data-icone="chevron-droite" data-taille="18" aria-hidden="true"></span></button>
         <a class="repere-pf-ligne" id="pConfid" href="confidentialite.html"><span class="repere-icone" data-icone="info" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Confidentialité</span><span class="sub">Ce que RepèreMaps enregistre, et pourquoi</span></span><span class="repere-icone" data-icone="chevron-droite" data-taille="18" aria-hidden="true"></span></a>
+        <a class="repere-pf-ligne" id="pRegles" href="regles.html"><span class="repere-icone" data-icone="bouclier" data-taille="20" aria-hidden="true"></span><span class="grow"><span class="nm">Règles de publication</span><span class="sub">Ce qui est interdit, et comment signaler</span></span><span class="repere-icone" data-icone="chevron-droite" data-taille="18" aria-hidden="true"></span></a>
       </div>
       <p class="repere-pf-pied">RepèreMaps version <span id="pVersion"></span><br/>Repères et fond de carte : © les contributeurs OpenStreetMap, licence ODbL.</p>
     </div>
@@ -722,35 +724,35 @@
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css" integrity="sha384-Nq6PQ+9vJPvw7U/VfDELyrWoGQMsy0gi6QShhaSrGzkpF5KkM40csg2leky+YMTd" crossorigin="anonymous"/>
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js" integrity="sha384-GfxBM9x46BaAFxtCq39Fxir8fNZ4VDnwgfi6Kzi5/F1tAFsm0amuuV8kd+Pxzuf/" crossorigin="anonymous"></script>
 <script src="vendor/@maplibre/maplibre-gl-leaflet@0.1.4/leaflet-maplibre-gl.js" integrity="sha384-tXYNKOHx4T02jMP7YYCtBxPIv1B5gaA5mcVPBzqMp6d7VzWzxJgI2aWF/nJLrQdS" crossorigin="anonymous"></script>
-<script src="version.js?v=118"></script>
-<script src="repere-erreurs.js?v=118"></script>
-<script src="repere-icones.js?v=118"></script>
-<script src="repere-api.js?v=118"></script>
+<script src="version.js?v=119"></script>
+<script src="repere-erreurs.js?v=119"></script>
+<script src="repere-icones.js?v=119"></script>
+<script src="repere-api.js?v=119"></script>
 <script src="vendor/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
-<script src="repere-horsligne.js?v=118"></script>
-<script src="repere-recherche-locale.js?v=118"></script>
-<script src="repere-demander.js?v=118"></script>
-<script src="repere-dicter.js?v=118"></script>
-<script src="repere-carte.js?v=118"></script>
-<script src="repere-lieux-gl.js?v=118"></script>
-<script src="repere-routing.js?v=118"></script>
-<script src="repere-voies.js?v=118"></script>
-<script src="repere-poi.js?v=118"></script>
-<script src="repere-satellite-config.js?v=118"></script>
-    <script src="repere-google.js?v=118"></script>
-<script src="repere-app.js?v=118"></script>
-<script src="repere-vigilance.js?v=118"></script>
-<script src="repere-meteo.js?v=118"></script>
-<script src="repere-transit.js?v=118"></script>
-<script src="repere-trajets.js?v=118"></script>
-<script src="repere-fiche.js?v=118"></script>
-<script src="repere-contribuer.js?v=118"></script>
-<script src="repere-mesure.js?v=118"></script>
-<script src="repere-mon-repere.js?v=118"></script>
-<script src="repere-simulation.js?v=118"></script>
-<script src="repere-maps.js?v=118"></script>
-<script src="repere-3d.js?v=118"></script>
-    <script src="repere-satellite.js?v=118"></script>
+<script src="repere-horsligne.js?v=119"></script>
+<script src="repere-recherche-locale.js?v=119"></script>
+<script src="repere-demander.js?v=119"></script>
+<script src="repere-dicter.js?v=119"></script>
+<script src="repere-carte.js?v=119"></script>
+<script src="repere-lieux-gl.js?v=119"></script>
+<script src="repere-routing.js?v=119"></script>
+<script src="repere-voies.js?v=119"></script>
+<script src="repere-poi.js?v=119"></script>
+<script src="repere-satellite-config.js?v=119"></script>
+    <script src="repere-google.js?v=119"></script>
+<script src="repere-app.js?v=119"></script>
+<script src="repere-vigilance.js?v=119"></script>
+<script src="repere-meteo.js?v=119"></script>
+<script src="repere-transit.js?v=119"></script>
+<script src="repere-trajets.js?v=119"></script>
+<script src="repere-fiche.js?v=119"></script>
+<script src="repere-contribuer.js?v=119"></script>
+<script src="repere-mesure.js?v=119"></script>
+<script src="repere-mon-repere.js?v=119"></script>
+<script src="repere-simulation.js?v=119"></script>
+<script src="repere-maps.js?v=119"></script>
+<script src="repere-3d.js?v=119"></script>
+    <script src="repere-satellite.js?v=119"></script>
 <script>
   // Coque hors-ligne / installation sur l'écran d'accueil. N'importe jamais
   // les réponses de l'API — voir sw.js.
@@ -813,6 +815,6 @@ if(tabs[1])tabs[1].addEventListener('click',(event)=>{event.preventDefault();eve
  setState('compact');
 })();
 </script>
-<script src="repere-west-africa.js?v=118"></script>
+<script src="repere-west-africa.js?v=119"></script>
 </body>
 </html>

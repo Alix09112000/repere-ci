@@ -332,7 +332,8 @@ const MonRepere = (() => {
     // Lien « Créer mon repère » d'une page reçue par WhatsApp.
     if (new URLSearchParams(location.search).get('creer') === 'repere') {
       history.replaceState(null, '', location.pathname);
-      allerA('scrPartager');
+      // Après ce fichier : allerA a besoin de MonRepere, qui n'existe pas encore ici.
+      setTimeout(() => allerA('scrPartager'));
     }
   }
   /* Sur l'accueil : créer, ou renvoyer le repère déjà créé sur ce téléphone. */
