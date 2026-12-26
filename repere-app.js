@@ -3002,7 +3002,7 @@ $('btnEnvoyerSignal').addEventListener('click', () => {
       allerA('scrCarte');
     } catch (e) { toast(e.message || 'Envoi impossible.'); }
     b.disabled = true;
-  }, (m) => { toast(m); b.disabled = false; });
+  }, (m) => { toast(/16 pays/.test(m) ? 'On signale sur place, dans l’un des 16 pays couverts.' : m); b.disabled = false; });
 });
 
 /* ═══ APPORTS D'ADRESSE ═══ */

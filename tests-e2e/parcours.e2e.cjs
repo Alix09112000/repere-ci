@@ -1772,6 +1772,15 @@ test('micro de l’appli iPhone : le module natif donne les mots, le refus renvo
     await p.click('#btnDicter');
     await p.evaluate(()=>window.__cb({fin:true,erreur:'not-allowed'}));
     assert.match(await p.textContent('#toast'),/Réglages/);
+    await p.click('#btnDicter');
+    await p.evaluate(()=>window.__cb({fin:true,erreur:'audio-capture'}));
+    assert.match(await p.textContent('#toast'),/Micro occupé/);
+    // Dans l'appli iPhone, rien ne propose de l'installer.
+    await p.click('#tabs button[data-scr="scrProfil"]');
+    assert.equal(await p.isVisible('#pInstaller'),false);
+    // « Envoyer » se voit sans défiler dès qu'un type est choisi.
+    await p.evaluate(()=>allerA('scrSignaler'));await p.click('#grilleTypes .typ');
+    assert.ok(await p.evaluate(()=>document.getElementById('btnEnvoyerSignal').getBoundingClientRect().bottom<=document.getElementById('tabs').getBoundingClientRect().top+2));
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

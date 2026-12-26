@@ -758,6 +758,10 @@ html.repere-nuit #scrCarte .chercher .repere-dicter{border:0;background:none;col
 html.repere-nuit #scrCarte .chercher .repere-dicter[aria-pressed="true"]{background:#d3342b;color:#fff}
 html.repere-nuit .repere-indicatif{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-size:5px 5px;background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-repeat:no-repeat}
 html.repere-nuit .repere-precision{background:rgba(15,118,110,.12);border:1px solid rgba(61,151,142,0.35)}
+@media (hover:none){
+html.repere-nuit .repere-pf-ligne,html.repere-nuit .repere-pf-ligne:hover,html.repere-nuit .repere-pf-ligne:hover .nm{color:var(--rm-ink-t)}
+}
+html.repere-nuit .scr.on:not(#scrCarte)::before{background:inherit}
 /* Retouches à la main pour la nuit (recopiées à la fin de repere-sombre.css). */
 /* Ce qui flotte sur la carte se détache du fond bleu nuit. */
 html.repere-nuit #scrCarte .chercher,html.repere-nuit #scrCarte .filtres .chip:not(.acc){background:#2A3642;border:1px solid #3F4C59}

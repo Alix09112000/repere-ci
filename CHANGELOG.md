@@ -2,7 +2,9 @@
 
 ## v120 — Signaler au bon endroit
 
-- Écran « Que se passe-t-il ? » : la marque se place là où l'on a ouvert l'écran, et non là où l'on a fini de choisir.
+- Écran « Que se passe-t-il ? » : la marque se place là où l'on a ouvert l'écran, et non là où l'on a fini de choisir. « Envoyer » reste visible dès qu'un type est choisi.
+- Profil : « Installer l'application » ne s'affiche plus dans l'appli iPhone ; le texte ne passe plus sous l'heure ; plus de lien resté vert.
+- Micro pris par un appel : le message le dit.
 
 ## v119 — Contenus signalés, et la dictée dans l'appli iPhone
 
