@@ -2975,6 +2975,22 @@ SIGNAUX.forEach((s) => {
   $('grilleTypes').appendChild(b);
 });
 
+/* Hors guidage, la voix choisit le type ; on relit, puis on touche « Envoyer ». */
+Dicter.brancher($('btnDireSignal'), {
+  texte(t, fini) {
+    $('direSignalTexte').textContent = t;
+    if (!fini) return;
+    const r = SignalVocal.lire(t), id = r && (r.pluie ? 'inondation' : r.type);
+    const b = id && $('grilleTypes').querySelector('.typ[data-type="' + id + '"]');
+    if (!b) { toast(r && r.non === 'passe' ? 'Signalez seulement ce que vous voyez maintenant.' : r && r.non ? 'Tant mieux, rien n’est signalé.' : 'Pas compris. Réessayez ou touchez un bouton.'); return; }
+    b.click();
+    b.scrollIntoView({ block: 'nearest' });
+    toast(b.querySelector('b').textContent + ' choisi. Touchez Envoyer si c’est ici.');
+  },
+  message: toast,
+  etat(actif) { $('direSignalTexte').textContent = actif ? 'Je vous écoute…' : 'Dites ce que vous voyez'; }
+});
+
 $('btnSignaler').addEventListener('click', () => { if (Nav.actif) Vigilance.panneau(); else allerA('scrSignaler'); });
 
 $('segSignal').querySelectorAll('button').forEach((b) => {

@@ -708,6 +708,8 @@ html.repere-nuit .repere-nav-alerte-boutons button{border:0;background:var(--rm-
 html.repere-nuit .repere-nav-alerte-boutons button:last-child:not(:first-child){background:var(--rm-accent-f);color:#fff}
 html.repere-nuit .repere-nav-signaler{background:#1E2730;color:var(--rm-ink-t)}
 html.repere-nuit .repere-nav-signaler .tete button{border:0;background:none;color:inherit}
+html.repere-nuit .repere-dire{border:0;background:var(--rm-accent-f);color:#fff}
+html.repere-nuit .repere-dire[aria-pressed="true"]{background:#d3342b;color:#fff}
 html.repere-nuit .repere-nav-signaler .grille button{border:0;background:var(--rm-soft-f);color:#FE9F6F}
 html.repere-nuit .repere-nav-signaler .grille span{color:var(--rm-ink-t)}
 html.repere-nuit .repere-mr-haut button{border:0;background:none;color:var(--rm-ink-t)}

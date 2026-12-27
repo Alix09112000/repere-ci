@@ -151,14 +151,15 @@ const Vigilance = (() => {
       return false;
     }
   }
-  async function signaler(genre, pos) {
+  async function signaler(genre, pos, vocal) {
     const d = await envoyer(genre, pos);
-    if (!d) return;
-    const t = type(genre);
-    if (d.fusionne) { toast('Déjà signalé, c’est confirmé.'); return; }
-    montrer({ icone: t.icone, titre: t.nom + ' signalé', duree: 7000,
-      boutons: [['Annuler', () => Api.infirmer(d.id).then(() => { toast('Signalement retiré.'); chargerAlertes(); }).catch(() => toast('Annulation impossible : pas de réseau.'))]] });
+    if (!d) { if (vocal) annoncer('Signalement non envoyé.'); return; }
+    const t = type(genre), fait = DEVANT[genre] || 'Danger signalé';
     if (genre === 'embouteillage') bouchonDemande = Date.now();
+    if (d.fusionne) { toast('Déjà signalé, c’est confirmé.'); if (vocal) annoncer('Déjà signalé, merci.'); return; }
+    if (vocal) annoncer(fait + '. Merci.');
+    montrer({ icone: t.icone, titre: fait, duree: 7000,
+      boutons: [['Annuler', () => Api.infirmer(d.id).then(() => { toast('Signalement retiré.'); chargerAlertes(); }).catch(() => toast('Annulation impossible : pas de réseau.'))]] });
   }
   function panneau() {
     // Le lieu est celui où l'on a appuyé, pas celui où l'on a fini de choisir.
@@ -167,6 +168,34 @@ const Vigilance = (() => {
     $('navSignaler').hidden = false;
   }
   const fermerPanneau = () => { $('navSignaler').hidden = true; };
+
+  /* ─── Dire au lieu de toucher ───
+     Le micro ne s'ouvre qu'au toucher du bouton. Une phrase claire part tout
+     de suite, avec « Annuler » ; un autre lieu cité demande confirmation. */
+  const REFUS = { passe: 'Signalez seulement ce que vous voyez maintenant.', libre: 'Tant mieux, rien n’est signalé.' };
+  function entendu(texte) {
+    const r = SignalVocal.lire(texte), ici = pointPanneau || Nav.dernierPoint;
+    const confirmer = (id, titre) => {
+      fermerPanneau();
+      montrer({ icone: type(id).icone, titre, boutons: [['Non', () => {}], ['Oui', () => signaler(id, ici, true)]] });
+      annoncer(titre);
+    };
+    if (!r) { toast('Pas compris. Réessayez ou touchez un bouton.'); return; }
+    if (r.non) { fermerPanneau(); toast(REFUS[r.non]); return; }
+    if (r.pluie) { confirmer('inondation', 'L’eau est montée sur la route ?'); return; }
+    if (!signalVisible(r.type)) { toast('Ce signalement n’existe pas ici.'); return; }
+    if (!r.sur) { confirmer(r.type, type(r.type).nom + ' ici même ?'); return; }
+    fermerPanneau();
+    signaler(r.type, ici, true);
+  }
+  Dicter.brancher($('navDire'), {
+    texte(t, fini) { $('navDireTexte').textContent = t; if (fini) entendu(t); },
+    message: toast,
+    etat(actif) {
+      if (actif && 'speechSynthesis' in window) speechSynthesis.cancel();
+      $('navDireTexte').textContent = actif ? 'Je vous écoute…' : 'Dites ce que vous voyez';
+    }
+  });
 
   /* ─── « Ça bouchonne ? » ─── */
   function battre() {

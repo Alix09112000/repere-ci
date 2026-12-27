@@ -2000,3 +2000,45 @@ test('raccourcis Android et effacement depuis le site : « ?faire= » ouvre le b
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('signaler à la voix : phrase claire envoyée, autre lieu confirmé, phrase passée ignorée',async()=>{
+  const envois=[];
+  const b=await ouvrir({position:DEPART,permissions:['geolocation']});
+  try{
+    const p=b.page;
+    await p.addInitScript(()=>{window.webkitSpeechRecognition=window.SpeechRecognition=class{constructor(){window.__r=this;}start(){}stop(){this.onend();}abort(){this.onerror({error:'aborted'});this.onend();}};});
+    await p.reload();
+    await p.waitForFunction(()=>typeof Vigilance!=='undefined'&&typeof Nav!=='undefined');
+    await p.exposeFunction('__envoi',(x)=>{envois.push(x);});
+    await p.evaluate((q)=>{Api.signaler=async(s)=>{window.__envoi(s.type);return {id:'x'+Math.random(),fusionne:false};};Api.infirmer=async()=>{window.__envoi('annule');return {};};
+      Nav.actif=true;Nav.dernierPoint=q;Vigilance.panneau();},{lat:DEPART.latitude||DEPART.lat,lng:DEPART.longitude||DEPART.lng});
+    const dire=async(t)=>{await p.click('#navDire');assert.equal(await p.textContent('#navDireTexte'),'Je vous écoute…');
+      await p.evaluate((x)=>{window.__r.onresult({results:[[{transcript:x}]]});window.__r.onend();},t);};
+    assert.ok(await p.$eval('#navDire',(e)=>e.getBoundingClientRect().height>=60&&e.getBoundingClientRect().bottom<=innerHeight));
+    await dire('gros embouteillage ici');
+    await p.waitForSelector('#navAlerteTitre:has-text("Embouteillage signalé")');
+    assert.equal(await p.isVisible('#navSignaler'),false);
+    await p.click('#navAlerteBoutons >> text=Annuler');
+    await p.evaluate(()=>Vigilance.panneau());
+    await dire('accident à Yopougon');
+    await p.waitForSelector('#navAlerteTitre:has-text("Accident ici même ?")');
+    await p.click('#navAlerteBoutons >> text=Non');
+    await p.evaluate(()=>Vigilance.panneau());
+    await dire('hier il y avait un bouchon');
+    assert.match(await p.textContent('#toast'),/maintenant/);
+    await p.evaluate(()=>Vigilance.panneau());
+    await dire('il pleut beaucoup');
+    await p.waitForSelector('#navAlerteTitre:has-text("L’eau est montée")');
+    await p.click('#navAlerteBoutons >> text=Oui');
+    await p.waitForSelector('#navAlerteTitre:has-text("Route inondée signalée")');
+    assert.deepEqual(envois,['embouteillage','annule','inondation']);
+    // Hors guidage : la voix choisit, la personne envoie.
+    await p.evaluate(()=>{Nav.actif=false;Vigilance.arreter();allerA('scrSignaler');});
+    await p.click('#btnDireSignal');
+    await p.evaluate(()=>{window.__r.onresult({results:[[{transcript:'il y a des travaux'}]]});window.__r.onend();});
+    assert.equal(await p.getAttribute('#grilleTypes .typ.on','data-type'),'travaux');
+    assert.equal(await p.isEnabled('#btnEnvoyerSignal'),true);
+    assert.equal(envois.length,3);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
