@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## v127 — Signaler à la voix
+
+- « Dites ce que vous voyez » : pendant le guidage, on touche le micro et on dit « gros embouteillage ici » ou « la route est inondée ». Le signalement part tout de suite, avec « Annuler ».
+- Un autre lieu cité, une question ou la pluie demandent confirmation ; « hier » ou « il n'y a plus » n'envoient rien.
+
 ## v126 — La page du livreur
 
 - Le message envoyé au livreur ouvre sa propre page (`livreur.html`) : arrêts dans l'ordre, heures, bouton « Y aller » qui lance le guidage, « C'est livré » ou « Client absent », bilan à renvoyer par WhatsApp.
