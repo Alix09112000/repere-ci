@@ -25,6 +25,6 @@ for (const page of fs.readdirSync(R).filter((f) => f.endsWith('.html'))) {
   if (apres !== avant) ecrire(page, apres);
 }
 for (const page of ['admin/verifier.html', 'admin/tableau.html']) {
-  ecrire(page, lire(page).replace(/(src="(?:verifier|tableau)\.js)(?:\?v=\d+)?"/, `$1?v=${v}"`));
+  ecrire(page, lire(page).replace(/(src="(?:verifier|tableau|session)\.js)(?:\?v=\d+)?"/, `$1?v=${v}"`));
 }
 console.log('Version ' + actuelle + ' → ' + v);

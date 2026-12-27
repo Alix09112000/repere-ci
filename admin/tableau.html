@@ -29,13 +29,13 @@ table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}th{text
 details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;color:var(--doux)}
 #liens{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 32px;margin-top:6px}#liens div{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ligne)}#liens a{flex:1;padding:12px 0;color:inherit;text-decoration:none;font-weight:600}#liens small{display:block;color:var(--doux);font-weight:500;font-size:13.5px}#liens button{min-height:44px;padding:0 12px;border:0;background:none;color:var(--barre);font:600 14px Jakarta,sans-serif;cursor:pointer}
 .note{color:var(--doux);font-size:13.5px;margin:12px 0 0}.attente{opacity:.55}
-#entree{max-width:420px;margin:9vh auto 0}#entree label{display:block;font-weight:600;margin:14px 0 7px}#entree input[type=password]{width:100%;min-height:52px;padding:0 15px;font:16px Jakarta,sans-serif;border:1px solid var(--ligne);border-radius:14px;background:var(--fond);color:var(--encre)}#entree button{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;background:var(--barre);color:#fff;font:700 16px Jakarta,sans-serif;cursor:pointer}#refus{color:var(--alerte);font-weight:600;margin:12px 0 0}
+#entree{max-width:420px;margin:9vh auto 0}#entree label{display:block;font-weight:600;margin:14px 0 7px}#entree input[type=password],#entree #code{width:100%;min-height:52px;padding:0 15px;font:16px Jakarta,sans-serif;border:1px solid var(--ligne);border-radius:14px;background:var(--fond);color:var(--encre)}#entree button{width:100%;min-height:52px;margin-top:12px;border:0;border-radius:14px;background:var(--barre);color:#fff;font:700 16px Jakarta,sans-serif;cursor:pointer}#refus{color:var(--alerte);font-weight:600;margin:12px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <header><img src="../logo-icon.svg" alt="" width="26" height="26"/><h1>Tableau de bord</h1><div id="direct" hidden role="status"><i></i><span></span></div></header>
 <main>
 <form class="c" id="entree"><h2>Entrer</h2><p class="sous">C’est la valeur ADMIN_KEY du service api, dans Railway.</p>
-<input type="text" name="username" value="RepereMaps" autocomplete="username" hidden/><label for="cle">Clé d’administration</label><input type="password" id="cle" name="password" autocomplete="current-password" required/><button>Ouvrir le tableau</button><p id="refus" role="alert" hidden></p></form>
+<input type="text" name="username" value="RepereMaps" autocomplete="username" hidden/><label for="cle">Clé d’administration</label><input type="password" id="cle" name="password" autocomplete="current-password" required/><div id="zoneCode" hidden><label for="code">Code à 6 chiffres de votre application</label><input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"/></div><button>Ouvrir le tableau</button><p id="refus" role="alert" hidden></p></form>
 <div id="bord" hidden>
   <section class="c" id="aujourdhui"></section>
   <section class="c" style="margin-top:12px"><h2>Tout RepèreMaps</h2><div class="liens" id="liens"></div></section>
@@ -51,4 +51,5 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;d
   <p style="margin:16px 0 0"><button type="button" class="lien" id="sortir">Fermer la session</button></p>
   <p class="note" id="depuis"></p>
 </div></main>
-<script src="tableau.js?v=128"></script></body></html>
+<script src="session.js?v=129"></script>
+<script src="tableau.js?v=129"></script></body></html>

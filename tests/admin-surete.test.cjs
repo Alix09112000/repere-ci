@@ -16,5 +16,11 @@ test('administration : aucun texte injecté en HTML, règle CSP stricte, aucun s
     assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|document\.write|bindPopup|setContent|\beval\(|new Function/);
     for (const m of js.matchAll(/bindTooltip\((.{0,4})/g)) assert.equal(m[1], "el('", 'bindTooltip reçoit un élément, jamais une chaîne');
     assert.doesNotMatch(js, /localStorage/);
+    assert.ok(html.indexOf('session.js') < html.indexOf(n + '.js'), 'la session est chargée avant la page');
   }
+});
+
+test('administration : la session partagée ne garde rien et n’écrit pas de HTML', () => {
+  const js = fs.readFileSync(path.join(A, 'session.js'), 'utf8');
+  assert.doesNotMatch(js, /innerHTML|localStorage|sessionStorage|console\./);
 });

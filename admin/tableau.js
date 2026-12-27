@@ -67,12 +67,12 @@ async function charger(){
   if(enCours||!lire())return;enCours=true;const j=jours;
   try{const [d,r,ph]=await Promise.all([appel('/mesure/tableau?jours='+j),appel('/mesure/reperes?limite=12'),appel('/phrases?limite=20').catch(()=>null)]);
     if(j===jours){$('entree').hidden=true;$('bord').hidden=$('direct').hidden=false;const f=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.graphe');if(!f){dessiner(d,r);phrases(ph);}vu=Date.now();$('direct').classList.remove('panne');$('corps').classList.remove('attente');}
-  }catch(e){if(e.statut===403){sortir('Clé refusée. Vérifie ADMIN_KEY dans Railway.');}else if($('bord').hidden){$('refus').textContent='Le serveur ne répond pas. Réessaie.';$('refus').hidden=false;}else $('direct').classList.add('panne');}
+  }catch(e){if(e.statut===403){sortir('Clé refusée ou session terminée.');}else if($('bord').hidden){$('refus').textContent='Le serveur ne répond pas. Réessaie.';$('refus').hidden=false;}else $('direct').classList.add('panne');}
   enCours=false;fraicheur();if(j!==jours)charger();
 }
 function sortir(m){garder('');$('bord').hidden=$('direct').hidden=true;$('entree').hidden=false;$('refus').hidden=!m;$('refus').textContent=m||'';$('cle').value='';}
-$('entree').addEventListener('submit',(e)=>{e.preventDefault();garder($('cle').value.trim());$('refus').hidden=true;charger();});
-$('sortir').addEventListener('click',()=>sortir());
+$('entree').addEventListener('submit',(e)=>{e.preventDefault();SessionAdmin.entrer({cle:$('cle'),code:$('code'),zoneCode:$('zoneCode'),erreur:$('refus')}).then((v)=>{if(v){garder(v);charger();}});});
+$('sortir').addEventListener('click',()=>{SessionAdmin.fermer(lire());sortir();});
 document.querySelectorAll('.choix button').forEach((b)=>b.addEventListener('click',()=>{jours=+b.dataset.j;document.querySelectorAll('.choix button').forEach((x)=>x.setAttribute('aria-pressed',x===b));$('corps').classList.add('attente');charger();}));
 setInterval(()=>{if(!document.hidden)charger();},CADENCE);setInterval(fraicheur,1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)charger();});charger();
