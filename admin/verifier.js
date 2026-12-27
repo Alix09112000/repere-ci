@@ -78,7 +78,7 @@ async function chargerErreurs() {
       liste.appendChild(c);
     });
   } catch (e) {
-    if (e.statut === 403 || e.statut === 503) { deconnecter(e.statut === 403 ? 'Clé refusée.' : e.message); return; }
+    if (e.statut === 403 || e.statut === 503) { deconnecter(e.statut === 403 ? 'Clé refusée ou session terminée.' : e.message); return; }
     liste.replaceChildren(el('p', 'erreur', 'Chargement impossible : ' + e.message));
   }
 }
@@ -131,7 +131,7 @@ async function chargerChiffres() {
       el('p', 'note', 'Une photo, une indication ou un compte : presque sûrement une vraie porte. « Position seule » : on ne peut pas savoir. Plusieurs repères du même téléphone : souvent des essais. Heures de votre appareil.'),
       el('p', 'note', 'Une journée commence à minuit, heure d’Abidjan. Les repères sont placés à environ 1 km près, pour ne pas montrer la porte des gens.'));
   } catch (e) {
-    if (e.statut === 403 || e.statut === 503) { deconnecter(e.statut === 403 ? 'Clé refusée.' : e.message); return; }
+    if (e.statut === 403 || e.statut === 503) { deconnecter(e.statut === 403 ? 'Clé refusée ou session terminée.' : e.message); return; }
     liste.replaceChildren(el('p', 'erreur', 'Chargement impossible : ' + e.message));
   }
 }
@@ -148,7 +148,7 @@ async function charger() {
     afficher(d.propositions || []);
     if (statut === 'en_attente') $('nbAttente').textContent = '(' + (d.propositions || []).length + ')';
   } catch (e) {
-    if (e.statut === 403 || e.statut === 503) { deconnecter(e.statut === 403 ? 'Clé refusée.' : e.message); return; }
+    if (e.statut === 403 || e.statut === 503) { deconnecter(e.statut === 403 ? 'Clé refusée ou session terminée.' : e.message); return; }
     liste.replaceChildren(el('p', 'erreur', 'Chargement impossible : ' + e.message));
   }
 }
@@ -263,14 +263,16 @@ function deconnecter(message) {
   const e = $('erreurConnexion'); e.hidden = !message; e.textContent = message || '';
 }
 $('entrer').addEventListener('click', async () => {
-  const v = $('cle').value.trim();
+  const b = $('entrer'); if (b.disabled) return;
+  b.disabled = true;
+  const v = await SessionAdmin.entrer({ cle: $('cle'), code: $('code'), zoneCode: $('zoneCode'), erreur: $('erreurConnexion') });
+  b.disabled = false;
   if (!v) return;
   try { sessionStorage.setItem('repere_admin', v); } catch (e) {}
-  $('erreurConnexion').hidden = true;
   ouvrirEspace();
 });
-$('cle').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('entrer').click(); });
-$('deconnexion').addEventListener('click', () => deconnecter());
+['cle', 'code'].forEach((id) => $(id).addEventListener('keydown', (e) => { if (e.key === 'Enter') $('entrer').click(); }));
+$('deconnexion').addEventListener('click', () => { SessionAdmin.fermer(cle()); deconnecter(); });
 document.querySelectorAll('.onglets button').forEach((b) => b.addEventListener('click', () => {
   document.querySelectorAll('.onglets button').forEach((x) => x.classList.toggle('on', x === b));
   statut = b.dataset.statut; charger();

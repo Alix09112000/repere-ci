@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## v129 — Sessions d'administration
+
+- L'onglet garde un jeton de 8 heures à la place de la clé, avec un code à 6 chiffres si le propriétaire l'a mis en place sur le serveur. « Fermer la session » la ferme aussi sur le serveur.
+- Tant que le serveur ne connaît pas les sessions, la clé fonctionne comme avant.
+
 ## v128 — Page d'administration protégée
 
 - Un nom de lieu piégé pouvait faire exécuter du code dans la page « À vérifier » et lire la clé d'administration. Les textes reçus y sont maintenant toujours du texte brut.

@@ -168,3 +168,36 @@ test('administration : un nom piégé reste du texte, la clé ne sort pas',async
     assert.equal(await p.evaluate(()=>fetch('https://exemple.test/').then(()=>'parti',()=>'bloqué')),'bloqué');
   }finally{await b.fermer();}
 });
+
+for(const page of ['verifier','tableau'])test('administration ('+page+') : code à 6 chiffres, session gardée à la place de la clé, fermeture sur le serveur',async()=>{
+  const JETON='adm_'+'a'.repeat(64),vus=[],cles=new Set();let fermee=null;
+  const garde=(rep)=>(req)=>{const k=req.headers()['x-admin-key'];cles.add(k);return k===JETON?rep:{__statut:403,detail:'x'};};
+  const b=await ouvrir({chemin:'admin/'+page+'.html',pret:()=>!!document.getElementById('cle')&&typeof SessionAdmin!=='undefined',api:{
+    '/admin/session':(req)=>{
+      if(req.method()==='DELETE'){fermee=req.headers()['x-admin-key'];return {succes:true};}
+      const d=JSON.parse(req.postData());vus.push(d.code);
+      if(d.cle!==CLE)return {__statut:403,detail:'x'};
+      if(!d.code)return {succes:false,code_requis:true};
+      return d.code==='123456'?{succes:true,session:JETON,duree_s:28800}:{__statut:403,detail:'x'};},
+    '/propositions':garde({propositions:[]}),'/erreurs':garde({erreurs:[]}),
+    '/mesure/tableau':garde({}),'/mesure/reperes':garde({}),'/phrases':garde({phrases:[]})}});
+  try{
+    const p=b.page,erreur=page==='verifier'?'#erreurConnexion':'#refus',bouton=page==='verifier'?'#entrer':'#entree button';
+    const cle=()=>p.evaluate(()=>sessionStorage.getItem('repere_admin'));
+    await p.fill('#cle','mauvaise');await p.click(bouton);await p.waitForSelector(erreur+':not([hidden])');
+    assert.equal(await p.isVisible('#code'),false);assert.equal(await cle(),null);
+    await p.fill('#cle',CLE);await p.click(bouton);await p.waitForSelector('#code:visible');
+    assert.equal(await cle(),null);
+    await p.fill('#code','000000');await p.click(bouton);await p.waitForSelector(erreur+':not([hidden])');
+    assert.equal(await cle(),null);
+    await p.fill('#code','123456');await p.click(bouton);
+    await p.waitForFunction(()=>!!sessionStorage.getItem('repere_admin'));
+    assert.equal(await cle(),JETON);
+    assert.equal(await p.inputValue('#cle'),'');
+    await p.waitForTimeout(500);
+    assert.deepEqual([...cles],[JETON],'la clé elle-même ne part jamais vers les autres routes');
+    await p.evaluate((q)=>document.querySelector(q).click(),page==='verifier'?'#deconnexion':'#sortir');
+    await p.waitForTimeout(300);
+    assert.equal(fermee,JETON);assert.equal(await cle(),null);
+  }finally{await b.fermer();}
+});
