@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## v128 — Page d'administration protégée
+
+- Un nom de lieu piégé pouvait faire exécuter du code dans la page « À vérifier » et lire la clé d'administration. Les textes reçus y sont maintenant toujours du texte brut.
+- Règle CSP sur les deux pages d'administration : seuls les fichiers du site peuvent s'exécuter, et la page ne parle qu'à notre serveur.
+- Les pages d'administration refusent de s'ouvrir dans le cadre d'un autre site.
+
 ## v127 — Signaler à la voix
 
 - « Dites ce que vous voyez » : pendant le guidage, on touche le micro et on dit « gros embouteillage ici » ou « la route est inondée ». Le signalement part tout de suite, avec « Annuler ».

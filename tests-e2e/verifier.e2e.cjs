@@ -136,3 +136,35 @@ test('tableau de bord : chiffres du jour, courbes, mise à jour seule, clé refu
     assert.deepEqual(b.erreurs.filter((x)=>!/403/.test(x)),[]);
   }finally{await b.fermer();}
 });
+
+/* Attaque rejouée : chaque champ rempli par un inconnu porte du code. */
+test('administration : un nom piégé reste du texte, la clé ne sort pas',async()=>{
+  const piege=(n)=>'<img src=x onerror="window.__vole=(window.__vole||\'\')+\''+n+'\'+sessionStorage.getItem(\'repere_admin\')">';
+  const f=(genre,id)=>({id,genre,libelle:piege('lib'),nom:piege('nom'),categorie:piege('cat'),lieu_ref:piege('ref'),description:piege('desc'),motif:piege('mot'),
+    lat:5.3+id/100,lng:-4,statut:'en_attente',cree_le:'2026-12-27T00:00:00Z',decide_le:'2026-12-27T00:00:00Z'});
+  const b=await ouvrir({chemin:'admin/verifier.html',pret:()=>typeof L!=='undefined'&&document.getElementById('cle'),api:{
+    '/propositions':()=>({propositions:[f('ajout',1),f('abus',2)]}),
+    '/erreurs':()=>({erreurs:[{id:1,nombre:1,navigateur:piege('nav'),version:piege('v'),message:piege('msg'),source:piege('src'),pile:piege('pile'),moteur:piege('mo'),ecran:piege('ec')}]}),
+    '/mesure':()=>({origines:{[piege('or')]:{visite:1}}}),'/mesure/reperes':()=>({total:1,reperes:[{quartier:piege('q')}]}),
+    '/geocodes':()=>({geocodes:[{lat:5.3,lng:-4,quartier:piege('quartier')}]})}});
+  try{
+    const p=b.page;
+    await p.fill('#cle',CLE);
+    await p.click('#entrer');
+    await p.waitForSelector('#p2');
+    for(const id of ['#p1','#p2']){await p.click(id+' >> text=Voir sur la carte');await p.waitForTimeout(150);}
+    assert.match(await p.textContent('.leaflet-tooltip'),/<img src=x/,'le nom se lit tel quel');
+    for(const o of ['chiffres','erreurs']){await p.click('[data-statut="'+o+'"]');await p.waitForTimeout(400);}
+    await p.click('[data-statut="chiffres"]');await p.waitForTimeout(400);
+    await p.locator('#carte path.leaflet-interactive').first().hover({force:true});
+    await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(()=>window.__vole),undefined);
+    assert.equal(await p.locator('main img[src="x"]').count(),0);
+    // Même si un texte passait un jour en HTML, le navigateur refuse de l'exécuter.
+    await p.evaluate((h)=>{const d=document.createElement('div');d.innerHTML=h;document.body.append(d);},piege('csp'));
+    await p.evaluate(()=>{const s=document.createElement('script');s.textContent='window.__vole="script"';document.body.append(s);});
+    await p.waitForTimeout(300);
+    assert.equal(await p.evaluate(()=>window.__vole),undefined);
+    assert.equal(await p.evaluate(()=>fetch('https://exemple.test/').then(()=>'parti',()=>'bloqué')),'bloqué');
+  }finally{await b.fermer();}
+});
