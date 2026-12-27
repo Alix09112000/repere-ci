@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="robots" content="noindex"/>
+<meta name="referrer" content="no-referrer"/>
+<meta name="theme-color" content="#04211D"/>
+<meta name="description" content="Votre tournée du jour : l’ordre de passage, les heures et le guidage vers chaque arrêt."/>
+<meta property="og:title" content="Votre tournée"/>
+<meta property="og:description" content="L’ordre de passage et le guidage vers chaque arrêt."/>
+<title>Ma tournée — RepèreMaps</title>
+<link rel="icon" href="logo-icon.svg"/>
+<link rel="stylesheet" href="repere-livreur.css?v=126"/>
+</head>
+<body>
+<header>
+  <p class="marque"><img src="logo-icon.svg" alt="" width="22" height="22"/><b>Repère<i>Maps</i></b></p>
+  <h1 id="titre">Ma tournée</h1>
+  <p id="avance" role="status"></p>
+  <div id="barre" aria-hidden="true"><i id="barreFaite"></i></div>
+</header>
+<main>
+  <section id="prochain" aria-label="Prochain arrêt" hidden>
+    <p class="sur" id="pRang"></p>
+    <h2 id="pNom"></h2>
+    <p id="pDetail"></p>
+    <a id="pAller" class="grand">Y aller</a>
+    <div class="deux">
+      <button id="pLivre" type="button">C’est livré</button>
+      <button id="pAbsent" type="button">Client absent</button>
+    </div>
+  </section>
+  <section id="fini" hidden>
+    <h2>Tournée terminée</h2>
+    <p id="finiTexte"></p>
+    <a id="bilan" class="grand" target="_blank" rel="noopener">Envoyer le bilan</a>
+    <a id="retour" class="second">Retour au dépôt</a>
+  </section>
+  <section id="vide" hidden>
+    <h2>Lien incomplet</h2>
+    <p>Demandez à la personne qui prépare la tournée de vous renvoyer le lien en entier.</p>
+  </section>
+  <section id="toute" hidden>
+    <h2 class="petit">Toute la tournée</h2>
+    <ol id="liste"></ol>
+    <p id="note"></p>
+  </section>
+</main>
+<script src="repere-livreur.js?v=126"></script>
+</body>
+</html>

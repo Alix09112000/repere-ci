@@ -1,0 +1,39 @@
+/* Page du livreur (livreur.html) : lisible au soleil, gros boutons, sans carte à télécharger. */
+@font-face{font-family:Jakarta;src:url(vendor/polices/plus-jakarta-sans-latin-wght-normal.woff2) format('woff2');font-weight:200 800;font-display:swap}
+:root{color-scheme:light;--page:#fff;--texte:#04211D;--doux:#48625C;--trait:#D9E4E0;--carte:#F2F7F5;--vert:#0B6E60;--surVert:#fff;--orange:#F26A0F}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--page:#04211D;--texte:#FFF1D6;--doux:#A9C9C0;--trait:#1B4F47;--carte:#07302A;--vert:#35D0B6;--surVert:#04211D}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--page);color:var(--texte);font:17px/1.45 Jakarta,system-ui,sans-serif;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+header{background:#04211D;color:#FFF1D6;padding:calc(16px + env(safe-area-inset-top)) 20px 18px}
+header>*,main{max-width:560px;margin-left:auto;margin-right:auto}
+.marque{display:flex;align-items:center;gap:7px;margin-top:0;margin-bottom:0;font-size:15px;font-weight:800}
+.marque i{font-style:normal;color:#FF8A3D}
+h1{font-size:27px;line-height:1.12;letter-spacing:-.03em;font-weight:800;margin-top:12px;margin-bottom:4px;overflow-wrap:anywhere}
+#avance{margin-top:0;margin-bottom:12px;color:#A9C9C0}
+#barre{height:8px;border-radius:8px;background:#0E3E37;overflow:hidden}
+#barre i{display:block;height:100%;width:0;border-radius:8px;background:#35D0B6;transition:width .4s}
+main{padding:20px 20px 0}
+h2{font-size:28px;line-height:1.15;letter-spacing:-.03em;font-weight:800;margin:2px 0 4px;overflow-wrap:anywhere}
+.petit{font-size:17px;letter-spacing:0;margin:30px 0 6px}
+.sur{margin:0;color:var(--doux);font-weight:700}
+#pDetail,#finiTexte{margin:0 0 18px;color:var(--doux)}
+a,button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
+.grand{display:flex;align-items:center;justify-content:center;min-height:62px;border-radius:18px;background:var(--orange);color:#1E0B00;font-size:21px;font-weight:800;text-decoration:none}
+.deux{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.deux button,.second{min-height:56px;border-radius:16px;border:2px solid var(--trait);background:none;font-weight:700;cursor:pointer}
+.second{display:flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px}
+.deux button:first-child{background:var(--vert);border-color:var(--vert);color:var(--surVert)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+#liste{list-style:none;margin:0;padding:0}
+#liste li{display:grid;grid-template-columns:34px 1fr auto;gap:0 12px;align-items:center;padding:12px 0;border-top:1px solid var(--trait)}
+#liste b{width:34px;height:34px;border-radius:50%;background:var(--carte);display:grid;place-items:center;font-size:15px;font-variant-numeric:tabular-nums}
+#liste a{font-weight:700;text-decoration:none;overflow-wrap:anywhere}
+#liste small{display:block;font-size:14px;font-weight:400;color:var(--doux)}
+#liste time{font-weight:700;font-variant-numeric:tabular-nums}
+#liste button{min-height:44px;padding:0 6px;border:0;background:none;color:var(--doux);text-decoration:underline;cursor:pointer}
+#liste .ici b{background:var(--orange);color:#1E0B00}
+#liste .livre b{background:var(--vert);color:var(--surVert)}
+#liste .livre a,#liste .absent a{color:var(--doux)}
+#note{color:var(--doux);font-size:14px;margin:16px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
