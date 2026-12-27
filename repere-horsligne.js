@@ -145,11 +145,28 @@ const CarteHorsLigne = (() => {
       }
     }
   }
+  /* MapLibre ne redemande jamais une tuile en erreur : un raté du réseau
+     laissait un carré vide sur la carte. Trois essais, 20 s chacun au plus. */
+  const ATTENTES = [1000, 2500];
+  async function lireTuile(url, signal) {
+    for (let essai = 0; ; essai++) {
+      const a = new AbortController(), arret = () => a.abort();
+      const minuterie = setTimeout(arret, 20000);
+      if (signal) signal.addEventListener('abort', arret);
+      try { return await lire(url, a.signal); }
+      catch (e) {
+        if ((signal && signal.aborted) || e.status === 404 || essai >= ATTENTES.length
+          || (typeof navigator !== 'undefined' && navigator.onLine === false)) throw e;
+      } finally { clearTimeout(minuterie); if (signal) signal.removeEventListener('abort', arret); }
+      await new Promise((ok) => setTimeout(ok, ATTENTES[essai]));
+      if (signal && signal.aborted) throw new DOMException('Annulé', 'AbortError');
+    }
+  }
   function installer(gl) {
     if (!gl || !gl.addProtocol) return;
     gl.addProtocol(PROTOCOLE, async (params, controle) => {
       const url = 'https://' + params.url.slice(PROTOCOLE.length + 3), signal = controle && controle.signal;
-      const tampon = await (POLICE.test(url) ? lirePolice(url, signal) : lire(url, signal));
+      const tampon = await (POLICE.test(url) ? lirePolice : /\.mvt$/.test(url) ? lireTuile : lire)(url, signal);
       return { data: params.type === 'json' ? JSON.parse(new TextDecoder().decode(tampon)) : tampon };
     });
   }
