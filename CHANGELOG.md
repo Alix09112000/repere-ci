@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## v126 — La page du livreur
+
+- Le message envoyé au livreur ouvre sa propre page (`livreur.html`) : arrêts dans l'ordre, heures, bouton « Y aller » qui lance le guidage, « C'est livré » ou « Client absent », bilan à renvoyer par WhatsApp.
+
 ## v125 — Plus de carré vide sur la carte
 
 - Un morceau de carte qui échoue est redemandé, jusqu'à trois fois (appli et page de tournée).

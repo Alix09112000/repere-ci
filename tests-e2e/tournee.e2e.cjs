@@ -94,3 +94,38 @@ test('tournée : vraiment aucune route, l’arrêt est nommé',async()=>{
     assert.match(await b.page.textContent('#erreur'),/vers Près/);
   }finally{await b.fermer();}
 });
+
+test('livreur : reçoit les arrêts dans l’ordre, se fait guider, coche, envoie le bilan ; l’avancement survit au rechargement',async()=>{
+  const b=await ouvrir({chemin:lien(D),valhalla:valhalla([]),pret,viewport:{width:390,height:844}});
+  try{
+    const p=b.page;
+    await p.click('#calculer');
+    await p.waitForSelector('#resultat:not([hidden])');
+    const ordre=await p.$$eval('#arrets button',(l)=>l.map((x)=>x.textContent));
+    const wa=decodeURIComponent(await p.getAttribute('#envoyer','href')),url=wa.match(/https?:\S+livreur\.html#d=\S+/)[0];
+    assert.equal(url,await p.getAttribute('#voir','href'));
+    await p.goto(url);
+    assert.deepEqual(await p.$$eval('#liste a',(l)=>l.map((x)=>x.firstChild.textContent)),ordre);
+    assert.equal(await p.textContent('#pNom'),ordre[0]);
+    assert.match(await p.textContent('#pRang'),/Arrêt 1 sur 3/);
+    const vers=new URL(await p.getAttribute('#pAller','href'),url);
+    assert.equal(vers.searchParams.get('mode'),'moto');
+    assert.match(vers.searchParams.get('vers'),new RegExp('^5\\.\\d+,-4,'+ordre[0]+'$'));
+    await p.click('#pLivre');
+    assert.equal(await p.textContent('#pNom'),ordre[1]);
+    await p.reload();
+    assert.match(await p.textContent('#avance'),/1 sur 3 fait/);
+    await p.click('#pAbsent');
+    await p.click('#pLivre');
+    assert.match(await p.textContent('#finiTexte'),/2 arrêts livrés, 1 client absent/);
+    assert.match(decodeURIComponent(await p.getAttribute('#bilan','href')),new RegExp(ordre[1]+' : absent à '));
+    await p.click('#liste li:nth-child(2) button');
+    assert.equal(await p.textContent('#pNom'),ordre[1]);
+    // Le bouton ouvre bien le trajet dans l'appli.
+    await p.click('#pAller');
+    await p.waitForFunction(()=>typeof derniereDestination!=='undefined'&&derniereDestination);
+    await p.goto(url.split('#')[0]+'#d=abc');
+    await p.waitForSelector('#vide:not([hidden])');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

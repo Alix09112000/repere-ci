@@ -32,6 +32,15 @@
     history.replaceState(null, '', '#d=' + btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''));
   }
 
+  // La page du livreur : les arrêts déjà dans le bon ordre, avec les heures (livreur.html).
+  function lienLivreur(R) {
+    const r = (v) => Math.round(v * 1e5) / 1e5, D = E.depart;
+    const j = { t: E.titre, m: E.mode === 'auto' ? 'voiture' : 'moto', d: [D.nom, r(D.lat), r(D.lng)],
+      s: R.ordre.map((k, i) => { const a = E.arrets[k - 1]; return [a.nom, a.commune, r(a.lat), r(a.lng), Math.round(DEPART_H * 60 + R.arrivee[i]), a.precis ? 1 : 0]; }) };
+    let b = ''; new TextEncoder().encode(JSON.stringify(j)).forEach((o) => { b += String.fromCharCode(o); });
+    return new URL('livreur.html', location.href).href + '#d=' + btoa(b).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
   // ── Calcul ─────────────────────────────────────────────────────────
   async function demander(service, corps) {
     // Requête simple : pas de pré-vol CORS.
@@ -230,7 +239,8 @@
     $('vMieux').textContent = NB.format(R.km) + ' km, ' + duree(R.min);
     const h = Math.max(R.kmListe, R.km) || 1;
     requestAnimationFrame(() => { $('bListe').style.width = R.kmListe / h * 100 + '%'; $('bMieux').style.width = R.km / h * 100 + '%'; });
-    const texte = (E.titre || 'Tournée') + '\n' + R.ordre.map((k, i) => (i + 1) + '. ' + E.arrets[k - 1].nom + ' (' + heure(R.arrivee[i]) + ')').join('\n') + '\n\nCarte : ' + location.href;
+    const texte = (E.titre || 'Tournée') + '\n' + R.ordre.map((k, i) => (i + 1) + '. ' + E.arrets[k - 1].nom + ' (' + heure(R.arrivee[i]) + ')').join('\n') + '\n\nOuvrir la tournée et se faire guider :\n' + lienLivreur(R);
+    $('voir').href = lienLivreur(R);
     $('envoyer').href = 'https://wa.me/?text=' + encodeURIComponent(texte);
   }
 
