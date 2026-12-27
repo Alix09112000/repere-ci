@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## v125 — Plus de carré vide sur la carte
+
+- Un morceau de carte qui échoue est redemandé, jusqu'à trois fois (appli et page de tournée).
+- La page de tournée utilise la même réserve de carte que l'appli.
+
 ## v124 — Tournée : plus d'arrêt « sans route » par erreur
 
 - Page de tournée : un trajet absent ou absurde dans le calcul groupé est redemandé avec le calcul d'itinéraire habituel.

@@ -22,7 +22,7 @@ function monde() {
       return new Response('tuile ' + url);
     } };
   ctx.self = ctx;
-  return { C: vm.runInNewContext(src + '\nCarteHorsLigne', ctx), reseau, magasins };
+  return { C: vm.runInNewContext(src + '\nCarteHorsLigne', ctx), reseau, magasins, ctx };
 }
 const T = 'https://tuiles-production.up.railway.app/afrique-ouest/14/8009/7948.mvt';
 const lu = (b) => new TextDecoder().decode(b);
@@ -103,4 +103,17 @@ test('au moins une ville par pays couvert, et la plus proche est la bonne', () =
   assert.equal(C.VILLES.length, 19);
   assert.equal(C.plusProche({ lat: 6.36, lng: 2.40 }).nom, 'Cotonou');
   assert.equal(C.plusProche({ lat: 5.35, lng: -4.0 }).nom, 'Abidjan');
+});
+
+test('une tuile ratée est redemandée ; une tuile absente (404) ne l’est pas', async () => {
+  const { C, ctx } = monde();
+  let gere; C.installer({ addProtocol: (n, f) => { gere = f; } });
+  const demander = (u) => gere({ url: 'repere-carte://' + u.slice(8), type: 'arrayBuffer' }, new AbortController());
+  let n = 0;
+  ctx.fetch = async () => { if (++n === 1) throw new TypeError('réseau'); return new Response('tuile revenue'); };
+  assert.match(lu((await demander(T)).data), /revenue/);
+  assert.equal(n, 2);
+  n = 0; ctx.fetch = async () => { n++; return new Response('', { status: 404 }); };
+  await assert.rejects(demander(T.replace('7948', '7949')));
+  assert.equal(n, 1);
 });

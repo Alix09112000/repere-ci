@@ -108,7 +108,9 @@
   // ── État et carte ──────────────────────────────────────────────────
   const E = Object.assign(lireAdresse(), { mode: 'motorcycle', res: null, pose: null, course: 0, tour: 0 });
   const marques = []; let marqueDepart = null, engin = null;
-  const carte = new maplibregl.Map({ container: 'carte', style: 'cartes/reperemaps-nuit.json', center: [-3.99, 5.34], zoom: 10.6, attributionControl: false, dragRotate: false, pitchWithRotate: false });
+  const carte = new maplibregl.Map({ container: 'carte', style: 'cartes/reperemaps-nuit.json', center: [-3.99, 5.34], zoom: 10.6, attributionControl: false, dragRotate: false, pitchWithRotate: false,
+    // Même réserve que l'appli : une tuile ou une police ratée est redemandée, pas de carré vide.
+    transformRequest: (url) => CarteHorsLigne.versProtocole(url) });
   carte.touchZoomRotate.disableRotation();
   carte.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-right');
   window.tourneeCarte = carte;
