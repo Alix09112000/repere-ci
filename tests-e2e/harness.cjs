@@ -69,7 +69,7 @@ async function ouvrir(options={}){
   // iphone:true fait croire à l'appli installée depuis l'App Store.
   if(options.iphone) await contexte.addInitScript(()=>{window.Capacitor={getPlatform:()=>'ios',isNativePlatform:()=>true};});
   // Écran de bienvenue déjà vu, sauf pour les essais qui le demandent.
-  if(!options.bienvenue) await contexte.addInitScript(()=>{try{localStorage.setItem('rc_bienvenue','1');}catch(e){}});
+  if(!options.bienvenue) await contexte.addInitScript(()=>{try{if(!location.pathname.startsWith('/admin/'))localStorage.setItem('rc_bienvenue','1');}catch(e){}});
   const appels=[];
   const erreurs=[];
   const exterieurs=[];
