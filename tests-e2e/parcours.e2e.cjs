@@ -1167,6 +1167,31 @@ test('lien d’un partenaire : une visite par jour, sans identifiant, adresse ne
   }finally{await b.fermer();}
 });
 
+test('installation : comptée une seule fois par appareil, depuis l’icône seulement, et retentée si le serveur ne la connaît pas encore',async()=>{
+  let refuse=true;
+  const b=await ouvrir({api:{'/mesure':(r)=>/inst-/.test(r.postData()||'')&&refuse?{__statut:422,detail:'x'}:{}}});
+  try{
+    const p=b.page,inst=()=>b.appels.filter((a)=>a.chemin==='/mesure').map((a)=>JSON.parse(a.corps).genre).filter((g)=>/^inst-/.test(g));
+    await p.addInitScript(()=>{window.REPERE_MESURE_TEST=true;
+      const vrai=window.matchMedia.bind(window);
+      window.matchMedia=(q)=>localStorage.getItem('essai-icone')&&/standalone/.test(q)?{matches:true,media:q,addEventListener(){},addListener(){},removeEventListener(){}}:vrai(q);});
+    const recharger=async()=>{await p.reload();await p.waitForFunction(()=>typeof Mesure!=='undefined');await p.waitForTimeout(500);};
+    await recharger();
+    assert.deepEqual(inst(),[],'dans le navigateur, rien n’est compté');
+    await p.evaluate(()=>localStorage.setItem('essai-icone','1'));
+    await recharger();await recharger();
+    assert.equal(inst().length,1,'refusée : un seul essai par jour');
+    assert.match(inst()[0],/^inst-(android|ios|ordi)$/);
+    refuse=false;
+    await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('rc_mesure'));m.inst='2000-01-01';localStorage.setItem('rc_mesure',JSON.stringify(m));});
+    await recharger();
+    assert.equal(inst().length,2);
+    await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('rc_mesure'));m.jour='2000-01-01';localStorage.setItem('rc_mesure',JSON.stringify(m));});
+    await recharger();
+    assert.equal(inst().length,2,'acceptée : plus jamais comptée');
+  }finally{await b.fermer();}
+});
+
 test('créer un repère, GPS lent : carte ouverte tout de suite, validation bloquée, puis la main garde la priorité',async()=>{
   const b=await ouvrir();
   try{
