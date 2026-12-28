@@ -3680,10 +3680,12 @@ $('btnEffacer').addEventListener('click', () => {
   const fermer = () => { banniere.classList.remove('on'); Store.ecrire('installIgnoree', true); };
   $('btnFermerInstall').addEventListener('click', fermer);
 
+  // Publiée le 28 décembre 2026. Le lien marche aussi depuis WhatsApp ou Instagram.
+  const APP_STORE = 'https://apps.apple.com/app/id6851786857';
   let invite = null;
   const consigne = () => {
-    if (dansUneAppli) return iOS ? 'Ouvrez d’abord cette page dans Safari.' : 'Ouvrez d’abord cette page dans Chrome.';
-    if (iOS) return 'Appuyez sur Partager, puis « Sur l’écran d’accueil ».';
+    if (iOS) return 'Gratuite, sur l’App Store.';
+    if (dansUneAppli) return 'Ouvrez d’abord cette page dans Chrome.';
     if (/Firefox/i.test(ua)) return 'Ouvrez le menu de Firefox, puis « Installer » ou « Ajouter à l’écran d’accueil ».';
     if (/SamsungBrowser/i.test(ua)) return 'Ouvrez le menu, puis « Ajouter la page à », puis « Écran d’accueil ».';
     return 'Ouvrez le menu du navigateur, puis « Installer » ou « Ajouter à l’écran d’accueil ».';
@@ -3697,6 +3699,7 @@ $('btnEffacer').addEventListener('click', () => {
       banniere.classList.remove('on');
       return;
     }
+    if (iOS) { location.href = APP_STORE; return; }
     if (dansUneAppli && android) {
       // Rouvre la même page dans Chrome ; sans Chrome, dans le navigateur habituel.
       const url = location.host + location.pathname;
@@ -3708,8 +3711,8 @@ $('btnEffacer').addEventListener('click', () => {
   };
   const montrerConsigne = () => {
     $('installTexte').textContent = consigne();
-    $('btnInstaller').textContent = 'Ouvrir Chrome';
-    $('btnInstaller').style.display = dansUneAppli && android ? '' : 'none';
+    $('btnInstaller').textContent = iOS ? 'Installer' : 'Ouvrir Chrome';
+    $('btnInstaller').style.display = iOS || (dansUneAppli && android) ? '' : 'none';
     banniere.classList.add('on');
   };
   window.addEventListener('beforeinstallprompt', (e) => {
