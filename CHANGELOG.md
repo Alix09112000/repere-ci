@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## v133 — Sur l'App Store
+
+- Sur iPhone, « Installer » ouvre l'App Store, dans l'appli web comme sur la page des codes QR.
+
 ## v132 — Codes QR
 
 - `reperemaps.com/installer` : une seule adresse pour les codes QR imprimés, qui propose la bonne installation selon l'appareil.
