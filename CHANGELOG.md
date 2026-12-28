@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## v132 — Codes QR
+
+- `reperemaps.com/installer` : une seule adresse pour les codes QR imprimés, qui propose la bonne installation selon l'appareil.
+
 ## v131 — Compteur d'installations
 
 - Les installations sont comptées une fois par appareil (Android, iPhone, ordinateur) et visibles dans le tableau de bord. Aucun identifiant n'est envoyé.
