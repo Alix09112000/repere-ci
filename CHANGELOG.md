@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## v130 — Administration : la clé seule n'ouvre plus rien
+
+- Sans session de 8 heures donnée par le serveur, les pages d'administration restent fermées. À mettre en ligne après le serveur (geodeliver-ci #58).
+
 ## v129 — Sessions d'administration
 
 - L'onglet garde un jeton de 8 heures à la place de la clé, avec un code à 6 chiffres si le propriétaire l'a mis en place sur le serveur. « Fermer la session » la ferme aussi sur le serveur.
