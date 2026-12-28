@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## v134 — Comptes Apple d'un autre pays
+
+- Quand l'App Store répond « non disponible dans votre pays », la page d'installation et le bandeau expliquent comment installer depuis Safari.
+
 ## v133 — Sur l'App Store
 
 - Sur iPhone, « Installer » ouvre l'App Store, dans l'appli web comme sur la page des codes QR.
