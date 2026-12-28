@@ -7,7 +7,7 @@ if (window.top !== window.self) { document.documentElement.hidden = true; throw 
 const API='https://api-production-0a0674ae.up.railway.app',PUB='rc_pub_SY5jcNHPayDaZhaPEIsVUpJJBfG098Qd',CADENCE=20000;
 const $=(i)=>document.getElementById(i),N=(n)=>n==null?'?':Number(n).toLocaleString('fr-FR');
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
-const ORIGINES={direct:'Lien normal',whatsapp:'WhatsApp',instagram:'Instagram',tiktok:'TikTok',x:'X',linkedin:'LinkedIn',facebook:'Facebook',android:'Appli Android',decouvrir:'Page animée',ghotica:'Ghotica',jumia:'Jumia',kal:'KAL',autre:'Autres'};
+const ORIGINES={direct:'Lien normal',whatsapp:'WhatsApp',instagram:'Instagram',tiktok:'TikTok',x:'X',linkedin:'LinkedIn',facebook:'Facebook',android:'Appli Android',decouvrir:'Page animée',qr:'Code QR',statut:'Statuts',groupes:'Groupes',reseaupodcast:'Le Réseau Podcast',ghotica:'Ghotica',jumia:'Jumia',kal:'KAL',autre:'Autres'};
 let jours=7,vu=0,enCours=false;
 const lire=()=>{try{return sessionStorage.getItem('repere_admin')||'';}catch(e){return lire.m||'';}};
 const garder=(v)=>{lire.m=v;try{v?sessionStorage.setItem('repere_admin',v):sessionStorage.removeItem('repere_admin');}catch(e){}};
