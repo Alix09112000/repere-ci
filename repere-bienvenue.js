@@ -8,7 +8,7 @@
   const CLE = 'rc_bienvenue';
   const lire = () => { try { return localStorage.getItem(CLE); } catch (e) { return '1'; } };   // sans mémoire, elle reviendrait toujours
   const q = new URLSearchParams(location.search);
-  q.delete('de');
+  ['de', 'moteur', 'nuit'].forEach((k) => q.delete(k));   // d'où l'on vient, réglages d'affichage : pas un but
   if (lire() || [...q.keys()].some((k) => !/^(utm_|fbclid|gclid|v$)/.test(k)) || location.hash.length > 1) return;
   if ((S.code && lieu(S.code)) || Store.lire('attente', []).length) return;
 
