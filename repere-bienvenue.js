@@ -10,7 +10,7 @@
   const q = new URLSearchParams(location.search);
   ['de', 'moteur', 'nuit'].forEach((k) => q.delete(k));   // d'où l'on vient, réglages d'affichage : pas un but
   if (lire() || [...q.keys()].some((k) => !/^(utm_|fbclid|gclid|v$)/.test(k)) || location.hash.length > 1) return;
-  if ((S.code && lieu(S.code)) || Store.lire('attente', []).length) return;
+  if ((S.code && Lieux.liste().some((x) => x.geocode === S.code)) || Store.lire('attente', []).length) return;
 
   const d = document.createElement('dialog');
   d.className = 'repere-bienvenue';

@@ -2091,6 +2091,12 @@ test('première ouverture : une seule question, une seule fois, jamais sur un li
     await p.waitForSelector(sel);
     await p.click('[data-b="lieu"]');
     await p.waitForFunction(()=>!document.querySelector('.repere-bienvenue')&&!document.getElementById('scrCarte').classList.contains('on')||!document.getElementById('ctPointage').hidden);
+    // Quelqu'un qui a déjà placé sa porte ne la revoit pas, et rien ne casse.
+    await p.evaluate(()=>{localStorage.removeItem('rc_bienvenue');Store.ecrire('code','CI-ESSAI-1');Store.ecrire('lieux',[{geocode:'CI-ESSAI-1',nom:'Chez moi',lat:5.35,lng:-4.0}]);});
+    await p.goto(new URL('/index.html',p.url()).href);
+    await p.waitForFunction(()=>typeof MonRepere!=='undefined');await p.waitForTimeout(1800);
+    assert.equal(await p.evaluate(()=>S.code&&Lieux.liste().some((x)=>x.geocode===S.code)),true);
+    assert.equal(await p.locator('.repere-bienvenue').count(),0);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
