@@ -1368,15 +1368,17 @@ test('réseau faible : un fichier manquant relance la page, puis propose de rée
     let pannes=1,essais=0;
     await p.route('**/repere-api.js*',(r)=>{essais++;return pannes-->0?r.abort():r.continue();});
     await p.reload({waitUntil:'commit'});
-    // Une panne : la page se relance seule et l'appli démarre.
+    // Une panne : le fichier est redemandé sur place, sans recharger la page.
     await p.waitForFunction(()=>{try{return !!MonRepere&&!!Api&&!window.REPERE_INCOMPLET;}catch(e){return false;}},null,{timeout:15000});
     assert.equal(essais,2);
+    assert.equal(await p.evaluate(()=>performance.getEntriesByType('navigation')[0].type),'reload');
+    assert.equal(await p.evaluate(()=>document.querySelectorAll('script[data-essai="1"]').length),1,'redemandé une fois');
     await p.waitForFunction(()=>sessionStorage.getItem('repere-recharges')===null); // remis à zéro une fois la page complète
     // Panne durable : deux relances, pas davantage, puis un message clair.
     pannes=99;essais=0;
     await p.reload({waitUntil:'commit'});
     await p.waitForSelector('#repereSecours',{timeout:15000});
-    assert.equal(essais,3);
+    assert.equal(essais,12,'quatre demandes par page, trois pages');
     assert.match(await p.textContent('#repereSecours'),/Connexion trop faible/);
     pannes=0;
     await p.click('#repereSecours button');
@@ -2039,6 +2041,31 @@ test('signaler à la voix : phrase claire envoyée, autre lieu confirmé, phrase
     assert.equal(await p.getAttribute('#grilleTypes .typ.on','data-type'),'travaux');
     assert.equal(await p.isEnabled('#btnEnvoyerSignal'),true);
     assert.equal(envois.length,3);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('première ouverture : une seule question, une seule fois, jamais sur un lien reçu',async()=>{
+  const b=await ouvrir({bienvenue:true});
+  try{
+    const p=b.page,sel='.repere-bienvenue[open]';
+    await p.waitForSelector(sel);
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.repere-bienvenue button,.repere-bienvenue h2')].every((e)=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height<62)),'rien ne passe sur deux lignes');
+    await p.click('[data-b="porte"]');
+    await p.waitForSelector('#ctPointage:not([hidden])');
+    assert.equal(await p.locator('.repere-bienvenue').count(),0);
+    await p.reload();await p.waitForFunction(()=>typeof MonRepere!=='undefined');await p.waitForTimeout(1800);
+    assert.equal(await p.locator('.repere-bienvenue').count(),0,'pas deux fois');
+    // Un lien vers un lieu : la personne vient pour autre chose.
+    await p.evaluate(()=>localStorage.removeItem('rc_bienvenue'));
+    await p.goto(new URL('/index.html?faire=rechercher',p.url()).href);
+    await p.waitForFunction(()=>typeof MonRepere!=='undefined');await p.waitForTimeout(1800);
+    assert.equal(await p.locator('.repere-bienvenue').count(),0);
+    // Un lien de partenaire, lui, la montre. Le lieu public est la deuxième réponse.
+    await p.goto(new URL('/index.html?de=statut',p.url()).href);
+    await p.waitForSelector(sel);
+    await p.click('[data-b="lieu"]');
+    await p.waitForFunction(()=>!document.querySelector('.repere-bienvenue')&&!document.getElementById('scrCarte').classList.contains('on')||!document.getElementById('ctPointage').hidden);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
