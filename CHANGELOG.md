@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## v130 — Le premier pas
+
+- Réseau faible : un fichier qui manque est redemandé sur place au lieu de recharger toute la page ; les fichiers déjà reçus s'ouvrent sans attendre le réseau.
+- Première ouverture : une seule question, « Où est votre porte ? », avec « Ajouter un commerce du quartier » en deuxième choix.
+- Écran final d'un repère : « Ajouter une photo du portail » quand il n'y en a pas, et un accès pour ajouter un commerce du quartier.
+
 ## v129 — Sessions d'administration
 
 - L'onglet garde un jeton de 8 heures à la place de la clé, avec un code à 6 chiffres si le propriétaire l'a mis en place sur le serveur. « Fermer la session » la ferme aussi sur le serveur.

@@ -793,3 +793,15 @@ html.repere-trajets-ouvert .toast{z-index:3100;bottom:auto;top:calc(env(safe-are
 .scr.on:not(#scrCarte)::before{content:"";position:fixed;z-index:6;top:0;left:0;right:0;height:env(safe-area-inset-top);background:inherit;pointer-events:none}
 /* Dès qu'un type est choisi, « Envoyer » reste sous les yeux. */
 #scrSignaler #btnEnvoyerSignal:not(:disabled){position:sticky;bottom:-20px;z-index:5}
+
+/* Première ouverture : une question, trois réponses. */
+.repere-bienvenue{width:min(100% - 24px,420px);margin:auto auto calc(12px + env(safe-area-inset-bottom));padding:26px 22px 14px;border:0;border-radius:28px;background:#fff;color:#0f2f2c;text-align:center;box-shadow:0 24px 70px rgba(6,40,36,.32)}
+.repere-bienvenue:focus{outline:none}
+.repere-bienvenue::backdrop{background:rgba(6,40,36,.42)}
+.repere-bienvenue img{display:block;margin:0 auto 12px}
+.repere-bienvenue h2{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+.repere-bienvenue p{margin:10px 0 20px;font-size:16px;line-height:1.5;color:#46605d}
+.repere-bienvenue button{display:block;width:100%;min-height:52px;margin-top:10px;padding:0 12px;border:0;border-radius:99px;background:#e2f2ef;color:#0b5e56;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
+.repere-bienvenue button.principal{min-height:58px;background:#c94f00;color:#fff;font-size:18px}
+.repere-bienvenue button.discret{background:none;color:#46605d;font-weight:600}
+.repere-bienvenue button:focus-visible{outline:3px solid #0f766e;outline-offset:3px}
