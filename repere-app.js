@@ -3699,7 +3699,12 @@ $('btnEffacer').addEventListener('click', () => {
       banniere.classList.remove('on');
       return;
     }
-    if (iOS) { location.href = APP_STORE; return; }
+    if (iOS) {
+      // Compte Apple réglé sur un pays où l'appli n'est pas encore : l'App Store refuse, on donne l'autre chemin.
+      $('installTexte').textContent = 'Non disponible chez vous ? Partager, puis « Sur l’écran d’accueil ».';
+      location.href = APP_STORE;
+      return;
+    }
     if (dansUneAppli && android) {
       // Rouvre la même page dans Chrome ; sans Chrome, dans le navigateur habituel.
       const url = location.host + location.pathname;
