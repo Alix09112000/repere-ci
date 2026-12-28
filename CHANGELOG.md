@@ -1,5 +1,9 @@
 # Journal des modifications
 
+## v131 — Compteur d'installations
+
+- Les installations sont comptées une fois par appareil (Android, iPhone, ordinateur) et visibles dans le tableau de bord. Aucun identifiant n'est envoyé.
+
 ## v130 — Le premier pas
 
 - Réseau faible : un fichier qui manque est redemandé sur place au lieu de recharger toute la page ; les fichiers déjà reçus s'ouvrent sans attendre le réseau.
