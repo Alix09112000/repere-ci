@@ -12,11 +12,8 @@ on:
             'scripts/construire-www.cjs', 'package*.json', '.github/workflows/ios.yml']
 jobs:
   simulateur:
-    strategy:
-      fail-fast: false
-      matrix:
-        machine: [macos-15, macos-26, macos-15-intel]
-    runs-on: ${{ matrix.machine }}
+    # macos-latest n’obtenait plus aucune machine depuis le 27/12/2026.
+    runs-on: macos-26
     permissions:
       contents: read
     steps:
@@ -48,6 +45,6 @@ jobs:
       - name: Garder l'appli compilée
         uses: actions/upload-artifact@v4
         with:
-          name: RepereMaps-simulateur-${{ matrix.machine }}
+          name: RepereMaps-simulateur
           path: build/Build/Products/Debug-iphonesimulator/App.app
           retention-days: 14
