@@ -1,21 +1,21 @@
 # Backlog — RepèreMaps Afrique de l'Ouest
 
-Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères d'acceptation, pas en pourcentages.
+Mis à jour le 28 décembre 2026 (v129). L'avancement se mesure en tâches et critères d'acceptation, pas en pourcentages.
 
 **Statuts** : À faire · En cours · Bloqué · Implémenté mais non testé · Testé · Déployé · Validé en conditions réelles.
 **Priorités** : P0 critique · P1 important · P2 après stabilisation · P3 commercialisation.
 
-## Infrastructure en place (vérifiée le 13/12/2026)
+## Infrastructure en place (vérifiée le 28/12/2026, sauf mention contraire)
 
 | Élément | Adresse ou emplacement | État |
 | --- | --- | --- |
-| Application (GitHub Pages) | https://alix09112000.github.io/repere-ci/ | Déployé depuis `main` ; appelle encore l'API Render (suspendue) jusqu'à la fusion de la PR #25 |
-| API GeoDeliver (FastAPI) | https://api-production-0a0674ae.up.railway.app — dépôt privé `geodeliver-ci` | Déployé sur Railway (Hobby), `/docs` vérifié, 72 routes |
-| Site + copie de Repère | https://site-production-ec479983.up.railway.app/repere/ | Déployé sur Railway, branche `migration-railway` |
-| Base | Neon `geodeliver-ci` (Francfort), PostgreSQL 18, PostGIS 3.6.4 | 136 946 lieux OSM, 4 GeoCodes |
+| Application (GitHub Pages) | https://reperemaps.com | v129, déployée depuis `main` ; appelle l'API Railway |
+| API GeoDeliver (FastAPI) | https://api-production-0a0674ae.up.railway.app — dépôt privé `geodeliver-ci` | Déployé sur Railway depuis `main` (0c1ac6c, 26/12) ; aussi sur https://api.reperemaps.com |
+| Site + copie de Repère | https://site-production-ec479983.up.railway.app/repere/ | Déployé sur Railway depuis `main` |
+| Base | Neon `geodeliver-ci` (Francfort), PostgreSQL 18, PostGIS 3.6.4 | 136 946 lieux OSM, 4 GeoCodes (chiffres du 13/12) |
 | Ancienne API Render | https://geodeliver-ci.onrender.com | Suspendue (facturation) depuis le 01/12/2026 |
-| Tests | `node --test tests/*.test.cjs` + `node scripts/export-arcgis-geojson.cjs --check` | 140/140 sur `main` (13/12/2026) |
-| CI | `.github/workflows/routing-tests.yml` | Verte sur `main` depuis le run 81 (13/12/2026) ; en échec du 25/11 au 05/12 (runs 75 à 78) |
+| Tests | `node --test tests/*.test.cjs` + `node scripts/export-arcgis-geojson.cjs --check` | 241/241 sur `main` (28/12/2026) |
+| CI | `routing-tests.yml`, `e2e-tests.yml`, `ios.yml` | Routage et navigateur verts sur la v129. iOS v129 : échec sans rapport avec le code, GitHub n'a pas attribué de machine macOS ; relancé le 28/12. Dernière compilation iOS réussie : v128 |
 
 ## Tâches
 
@@ -27,7 +27,7 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 | FIA-02 | `validateCatalog()` : chaque pays doit avoir au moins une ville | P0 | Déployé | Un pays sans ville est refusé et nommé ; données réelles acceptées | `arcgis-country-city-coverage.test.cjs` (4 tests, 2 échouent sans le correctif) | — | 73fcceb (PR #26) |
 | FIA-03 | Tests navigateur Playwright des parcours (recherche, capture, signalement, itinéraire) | P0 | En place le 13/12 (7 parcours ; itinéraire et guidage restent à couvrir) | Parcours joués en CI avec API simulée | Playwright | — | — |
 | FIA-04 | Environnement de développement distinct de la production | P1 | À faire | Branche + service Railway « staging » + base Neon de branche | Déploiement de test | INF-02 | — |
-| FIA-05 | Journalisation des erreurs côté client | P1 | À faire | Erreurs JS remontées sans données personnelles | Test unitaire | FIA-04 | — |
+| FIA-05 | Journalisation des erreurs côté client | P1 | Implémenté (`repere-erreurs.js`, onglet « erreurs » de `admin/verifier.html`) | Erreurs JS remontées sans données personnelles | Test unitaire | FIA-04 | — |
 | FIA-06 | Fermer la PR #24 (cache v21) devenue sans objet | P2 | À faire (décision fondateur) | `main` contient déjà les 4 fichiers qu'elle ajoutait | — | — | — |
 
 ### Chantier 12 — Sécurité
@@ -38,8 +38,11 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 | SEC-02 | Contrôle d'intégrité (SRI) des bibliothèques CDN | P0 | Testé | Empreinte faussée = chargement bloqué | Vérification Chrome | — | PR #25 |
 | SEC-03 | Quota par appareil et par IP sur la clé publique, côté API | P0 | Déployé (par IP ; geodeliver-ci #3) | Au-delà du seuil : 429 | Test API | — | — |
 | SEC-04 | Vérifier la restriction de domaine de la clé MapTiler | P1 | Bloqué (accès compte MapTiler) | Clé refusée hors domaines autorisés | Manuel | — | — |
-| SEC-05 | Route d'effacement réel des données (obligation ARTCI) | P1 | À faire | `DELETE /citoyens/moi` efface positions et contributions | Test API | — | — |
-| SEC-06 | Politique de confidentialité publiée | P1 | À faire | Page accessible depuis l'application | — | SEC-05 | — |
+| SEC-05 | Route d'effacement réel des données (obligation ARTCI) | P1 | Implémenté mais non testé : `DELETE /citoyens/moi` est en ligne et efface compte, points et GeoCodes ; les propositions et signalements, liés à l'appareil, restent | `DELETE /citoyens/moi` efface positions et contributions | Test API à écrire | — | — |
+| SEC-06 | Politique de confidentialité publiée | P1 | Déployé (`confidentialite.html`, `effacer.html`) | Page accessible depuis l'application | — | SEC-05 | — |
+| SEC-07 | Pages d'administration : XSS par nom de lieu piégé, règle CSP | P0 | Déployé (v128) | Un nom piégé reste du texte | `admin-surete.test.cjs`, `verifier.e2e.cjs` | — | ef38a05 |
+| SEC-08 | Administration : sessions de 8 h, code à 6 chiffres, essais limités, journal | P1 | Pages déployées (v129) ; serveur testé (219/219) mais PAS en ligne, en attente de la réponse d'Apple | `/admin/session` répond en production et `ADMIN_TOTP` est défini | `test_administration.py` | — | repere-ci #136, geodeliver-ci #58 |
+| SEC-09 | Retirer l'ancienne authentification par clé seule | P1 | Testé, à fusionner après SEC-08 | Sans session du serveur, on n'entre pas | `verifier.e2e.cjs` | SEC-08 | branche `admin-session-stricte` |
 
 ### Chantier 7 — Infrastructure
 
@@ -50,7 +53,7 @@ Mis à jour le 13 décembre 2026. L'avancement se mesure en tâches et critères
 | INF-03 | Basculer les services Railway de `migration-railway` vers `main` | P0 | Déployé | Déploiements depuis `main` | Healthcheck | INF-01 | — |
 | INF-04 | Décider du sort des services Render suspendus | P2 | À faire (décision fondateur) | — | — | INF-03 | — |
 | INF-05 | Remplacer les serveurs publics de démonstration (Valhalla FOSSGIS, OSRM démo, tuiles OSM) par des services sous contrat ou auto-hébergés | P1 | Étude faite le 13/12 (`docs/SERVICES-EXTERNES.md`) ; Nominatim mis en conformité (geodeliver-ci #9) ; étapes 1 et 2 en attente d'accord | Aucun service de démonstration en production | Charge | — | — |
-| INF-06 | Domaine personnalisé | P2 | Bloqué (achat du domaine) | HTTPS valide sur le domaine | — | — | — |
+| INF-06 | Domaine personnalisé | P2 | Déployé (reperemaps.com, api.reperemaps.com) | HTTPS valide sur le domaine | — | — | — |
 
 ### Chantier 4 et 8 — Recherche et adressage
 
