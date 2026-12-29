@@ -10,7 +10,7 @@ const source = lire('repere-app.js');
 const configStart = source.indexOf('const STYLES_PAR_MODE =');
 const configEnd = source.indexOf('/* Dessine le tracé réel', configStart);
 if (configStart < 0 || configEnd < 0) throw Error('Profils de tracés introuvables');
-const styles = vm.runInNewContext(source.slice(configStart, configEnd) + '\nSTYLES_PAR_MODE');
+const styles = vm.runInNewContext(source.slice(configStart, configEnd) + '\nSTYLES_PAR_MODE', { Pays: { trait: () => '#087F68' } });
 const affichageStart = source.indexOf('function afficherAlternatives(routes, dest, nom) {');
 const affichageEnd = source.indexOf('\nfunction replierEtapes()', affichageStart);
 if (affichageStart < 0 || affichageEnd < 0) throw Error('Comparateur introuvable');
