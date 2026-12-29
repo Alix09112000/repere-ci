@@ -45,8 +45,8 @@ function vraieCarte(){
 }
 
 const API_PAR_DEFAUT={
-  // Le serveur actuel ne connaît pas encore les sessions d'administration.
-  '/admin/session':{__statut:404,detail:'Not Found'},
+  '/admin/session':(req)=>req.method()==='DELETE'?{succes:true}:JSON.parse(req.postData()).cle==='mauvaise'
+    ?{__statut:403,detail:'x'}:{succes:true,session:'adm_'+'b'.repeat(64),duree_s:28800},
   '/signalements/stats':{},
   '/signalements/proches':{signalements:[]},
   '/lieux/proches':{lieux:[]},

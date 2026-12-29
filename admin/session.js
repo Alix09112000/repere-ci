@@ -1,7 +1,6 @@
 /* Ouverture d'une session d'administration, partagée par les deux pages.
    Le serveur échange la clé (et le code à 6 chiffres s'il est en place) contre un jeton
-   de 8 h : c'est lui que l'onglet garde, pas la clé. Un serveur qui ne connaît pas
-   encore les sessions répond 404 : la clé sert alors comme avant. */
+   de 8 h : c'est lui que l'onglet garde, jamais la clé. Sans session du serveur, on n'entre pas. */
 'use strict';
 const SessionAdmin = (() => {
   const API = 'https://api-production-0a0674ae.up.railway.app';
@@ -12,7 +11,6 @@ const SessionAdmin = (() => {
       r = await fetch(API + '/admin/session', { method: 'POST', cache: 'no-store',
         headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ cle, code: code || null }) });
     } catch (e) { throw new Error('Le serveur ne répond pas. Réessayez.'); }
-    if (r.status === 404 || r.status === 405) return { jeton: cle };
     if (!r.ok) throw new Error(MESSAGES[r.status] || 'Le serveur ne répond pas. Réessayez.');
     const d = await r.json();
     if (!d.code_requis && !/^adm_/.test(d.session || '')) throw new Error('Réponse inattendue du serveur.');

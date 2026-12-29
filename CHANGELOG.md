@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## v137 — Administration : une session, toujours
+
+- Les pages d'administration n'envoient la clé qu'à l'ouverture de la session. Si le serveur ne donne pas de session, elles restent fermées ; avant, elles gardaient la clé dans l'onglet.
+- Côté serveur, la clé seule est encore acceptée tant que le code à 6 chiffres (`ADMIN_TOTP`) n'est pas mis en place.
+
 ## v136 — Les couleurs du pays
 
 - Dans l'application, le logo, les boutons, le tracé du trajet et une légère teinte de la carte prennent la couleur du pays où l'on se trouve, pour les 16 pays. Le pays est trouvé sur le téléphone, rien n'est envoyé. Réglage dans Profil, « Couleurs ».
