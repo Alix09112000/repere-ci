@@ -203,6 +203,7 @@ function appliquerJourNuit() {
   map._styleFond = voulu;
   g.setStyle(voulu);
 }
+if (map.estMapLibre) Pays.suivreCarte(map.getMaplibreMap());
 // Dès le départ, la carte se charge directement dans les bonnes couleurs.
 if (map.estMapLibre && fondPlan.options && FOND_VECTORIEL.styleNuit && estNuit()) {
   fondPlan.options.style = FOND_VECTORIEL.styleNuit;
@@ -740,6 +741,7 @@ async function chargerLieux() {
     serveurEstReveille();
     if (chargeEnCours !== cle) return;   // une requête plus récente a pris la main
     const lieux = (d.lieux || []).filter(ReperePoi.valide);
+    if (typeof Nouveaux !== 'undefined') Nouveaux.publics(lieux);
     if (lieuxGL) {
       // Une seule mise à jour de la couche : la carte dessine et fait de la place.
       coucheLieux.setLieux(lieux, { profil: ReperePoi.profil, priorite: (l, i) => (ReperePoi.utilite(l) + 10) * 1000 + i });
@@ -1099,6 +1101,7 @@ const Position = {
     if (this.active) this.suivre();
   },
   recevoir(p) {
+    Pays.situer(p.lat, p.lng);
     if (this.veille === null || Nav.actif || !dansZoneCouverte(p.lat, p.lng)) return;
     // Un point très imprécis juste après un bon ferait sauter la personne de rue en rue.
     const avant = Geo.derniere;
@@ -1393,12 +1396,12 @@ function etatSignalGPS(message, quality) {
    Les couleurs et pointillés ne prétendent pas mesurer le trafic. */
 const STYLES_PAR_MODE = Object.freeze({
   voiture: Object.freeze({
-    couleur: '#087F68', epaisseur: 8, cap: 'round', dash: null,
+    get couleur() { return Pays.trait(); }, epaisseur: 8, cap: 'round', dash: null,
     parcoure: '#58756C', halo: 13, animation: true
   }),
   // La moto roule sur les mêmes routes que la voiture : même tracé continu.
   moto: Object.freeze({
-    couleur: '#087F68', epaisseur: 8, cap: 'round', dash: null,
+    get couleur() { return Pays.trait(); }, epaisseur: 8, cap: 'round', dash: null,
     parcoure: '#58756C', halo: 13, animation: true
   }),
   velo: Object.freeze({
@@ -2456,6 +2459,7 @@ const Nav = {
 
   avancer(pos) {
     if (!Nav.actif || !Nav.route) return;
+    Pays.situer(pos.lat, pos.lng);
     // Même contrôle géographique que Geo.obtenir : watchPosition renvoie
     // directement les coordonnées, y compris une simulation Chrome hors CI.
     // Ne jamais déplacer la carte ou publier le suivi vers l'océan.
@@ -3680,10 +3684,12 @@ $('btnEffacer').addEventListener('click', () => {
   const fermer = () => { banniere.classList.remove('on'); Store.ecrire('installIgnoree', true); };
   $('btnFermerInstall').addEventListener('click', fermer);
 
+  // Publiée le 28 décembre 2026. Le lien marche aussi depuis WhatsApp ou Instagram.
+  const APP_STORE = 'https://apps.apple.com/app/id6851786857';
   let invite = null;
   const consigne = () => {
-    if (dansUneAppli) return iOS ? 'Ouvrez d’abord cette page dans Safari.' : 'Ouvrez d’abord cette page dans Chrome.';
-    if (iOS) return 'Appuyez sur Partager, puis « Sur l’écran d’accueil ».';
+    if (iOS) return 'Gratuite, sur l’App Store.';
+    if (dansUneAppli) return 'Ouvrez d’abord cette page dans Chrome.';
     if (/Firefox/i.test(ua)) return 'Ouvrez le menu de Firefox, puis « Installer » ou « Ajouter à l’écran d’accueil ».';
     if (/SamsungBrowser/i.test(ua)) return 'Ouvrez le menu, puis « Ajouter la page à », puis « Écran d’accueil ».';
     return 'Ouvrez le menu du navigateur, puis « Installer » ou « Ajouter à l’écran d’accueil ».';
@@ -3697,6 +3703,12 @@ $('btnEffacer').addEventListener('click', () => {
       banniere.classList.remove('on');
       return;
     }
+    if (iOS) {
+      // Compte Apple réglé sur un pays où l'appli n'est pas encore : l'App Store refuse, on donne l'autre chemin.
+      $('installTexte').textContent = 'Non disponible chez vous ? Partager, puis « Sur l’écran d’accueil ».';
+      location.href = APP_STORE;
+      return;
+    }
     if (dansUneAppli && android) {
       // Rouvre la même page dans Chrome ; sans Chrome, dans le navigateur habituel.
       const url = location.host + location.pathname;
@@ -3708,8 +3720,8 @@ $('btnEffacer').addEventListener('click', () => {
   };
   const montrerConsigne = () => {
     $('installTexte').textContent = consigne();
-    $('btnInstaller').textContent = 'Ouvrir Chrome';
-    $('btnInstaller').style.display = dansUneAppli && android ? '' : 'none';
+    $('btnInstaller').textContent = iOS ? 'Installer' : 'Ouvrir Chrome';
+    $('btnInstaller').style.display = iOS || (dansUneAppli && android) ? '' : 'none';
     banniere.classList.add('on');
   };
   window.addEventListener('beforeinstallprompt', (e) => {

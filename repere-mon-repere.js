@@ -267,6 +267,7 @@ const MonRepere = (() => {
     $('mrAttente').hidden = !x;
     if (x) $('mrAttenteTexte').textContent = x.erreur ? 'Non envoyé : ' + x.erreur
       : code ? 'Le détail ou la photo partira avec le réseau.' : 'Gardé sur ce téléphone. Rouvrez l’appli avec du réseau : le lien sera prêt.';
+    $('mrModifierTexte').textContent = photoVue ? 'Modifier la photo ou le détail' : 'Ajouter une photo du portail';
     if (code) $('mrVoir').href = Partage.lien(code, courant.nom);
     $('mrSupprimer').hidden = !courant.anonyme && !(x && !code);
     montrer('pret');

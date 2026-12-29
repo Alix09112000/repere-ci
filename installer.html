@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<!-- Adresse des codes QR imprimés : reperemaps.com/installer. Elle ne doit jamais changer.
+     Quand Google Play sera prêt : mettre son adresse dans PLAY, rien d'autre. -->
+<title>Installer RepèreMaps</title>
+<meta name="description" content="Installez RepèreMaps gratuitement, sur iPhone ou Android.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b5e56">
+<link rel="canonical" href="https://reperemaps.com/installer">
+<link rel="icon" href="logo-icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="icone-180.png">
+<meta property="og:title" content="Installer RepèreMaps"><meta property="og:description" content="Un lien qui mène à votre porte. Gratuit."><meta property="og:image" content="https://reperemaps.com/partage-appli.png"><meta property="og:url" content="https://reperemaps.com/installer">
+<style>
+@font-face{font-family:Jakarta;src:url(vendor/polices/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;background:#0b5e56;color:#0f2f2c;font:17px/1.5 Jakarta,system-ui,sans-serif;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:430px;background:#fff;border-radius:32px;padding:34px 24px 26px;text-align:center}
+main>img{display:block;margin:0 auto 18px;width:92px;height:92px;border-radius:22px}
+h1{margin:0;font-size:31px;font-weight:800;letter-spacing:-.03em;line-height:1.15}
+p{margin:10px 0 0;color:#46605d}
+.b{display:flex;align-items:center;justify-content:center;min-height:60px;margin-top:22px;border-radius:99px;background:#c94f00;color:#fff;font-size:18px;font-weight:800;text-decoration:none;white-space:nowrap}
+.b.clair{margin-top:12px;min-height:54px;background:#e2f2ef;color:#0b5e56;font-size:16px}
+a:focus-visible{outline:3px solid #0f766e;outline-offset:3px}
+ol{margin:24px 0 0;padding:0;list-style:none;text-align:left;counter-reset:n}
+li{counter-increment:n;white-space:nowrap;font-size:16px;display:flex;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #e6eeec;font-weight:600}
+li:before{content:counter(n);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e2f2ef;color:#0b5e56;font-weight:800}
+.aide{margin-top:20px;padding:14px 16px;border-radius:18px;background:#fdf3e4;color:#4a3a1e;font-size:15px;line-height:1.45}
+small{display:block;margin-top:18px;color:#5b6f6c;font-size:14px}
+</style></head><body>
+<main>
+  <img src="icone-192.png" alt="" width="92" height="92">
+  <h1>Jusqu’à votre porte</h1>
+  <p>RepèreMaps, la carte de chez nous. Gratuite et sans compte.</p>
+  <section id="iphone" hidden>
+    <a class="b" id="store" href="https://apps.apple.com/app/id6851786857">Installer sur iPhone</a>
+    <a class="b clair" data-site href="./">Ouvrir sans l’App Store</a>
+    <p class="aide"><b>« Non disponible dans votre pays&nbsp;»&nbsp;?</b><br>Votre compte Apple est réglé sur un autre pays. Ouvrez sans l’App Store, puis touchez Partager et « Sur l’écran d’accueil ».</p>
+  </section>
+  <section id="android" hidden>
+    <a class="b" id="play" href="./">Ouvrir RepèreMaps</a>
+    <ol id="etapes"><li>Touchez les trois points en haut</li><li>Puis « Installer l’application »</li><li>L’icône est sur votre écran</li></ol>
+  </section>
+  <section id="autre" hidden>
+    <a class="b" data-site href="./">Ouvrir RepèreMaps</a>
+    <a class="b clair" href="https://apps.apple.com/app/id6851786857">Voir sur l’App Store</a>
+  </section>
+  <noscript><a class="b" href="./">Ouvrir RepèreMaps</a></noscript>
+  <small>Côte d’Ivoire et Afrique de l’Ouest</small>
+</main>
+<script>
+(function(){
+  var STORE_PRET=true;    // publiée le 28 décembre 2026
+  var PLAY='';
+  var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/mac/i.test(ua)&&navigator.maxTouchPoints>1),android=/android/i.test(ua);
+  var de=(new URLSearchParams(location.search).get('de')||'qr').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,30)||'qr';
+  document.querySelectorAll('[data-site],#play').forEach(function(a){a.href='./?de='+de;});
+  if(PLAY){document.getElementById('play').href=PLAY;document.getElementById('play').textContent='Installer sur Android';document.getElementById('etapes').hidden=true;}
+  if(!STORE_PRET){
+    var s=document.getElementById('store'),n=document.querySelector('#autre .clair');n.hidden=true;
+    s.href='./?de='+de;s.textContent='Ouvrir RepèreMaps';document.querySelector('#iphone .clair').hidden=true;
+  }
+  document.getElementById(ios?'iphone':android?'android':'autre').hidden=false;
+  // Un seul compte par jour et par appareil, sans identifiant.
+  try{
+    var j=new Date().toISOString().slice(0,10);
+    if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&localStorage.getItem('rc_installer')!==j)
+      fetch('https://api-production-0a0674ae.up.railway.app/mesure',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({genre:'page',origine:de})})
+        .then(function(r){if(r.ok)localStorage.setItem('rc_installer',j);}).catch(function(){});
+  }catch(e){}
+})();
+</script>
+</body></html>

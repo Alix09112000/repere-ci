@@ -19,6 +19,22 @@
   --font:"Plus Jakarta Sans",system-ui,sans-serif;
   --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
   /* Rétro-compatibilité : des styles en ligne de l'app lisent encore --surface et --accent. */
+  /* Teintes de la marque, une par nuance : repere-pays.css les remplace selon le pays. */
+  --m-076b56:#076B56; --m-086e59:#086E59; --m-08775c:#08775C; --m-087b58:#087B58; --m-087d60:#087D60;
+  --m-087f68:#087F68; --m-087f68-12:rgba(8,127,104,.12); --m-087f68-13:rgba(8,127,104,.13); --m-087f68-15:rgba(8,127,104,.15); --m-087f68-16:rgba(8,127,104,.16);
+  --m-087f68-18:rgba(8,127,104,.18); --m-087f68-25:rgba(8,127,104,.25); --m-087f68-6:rgba(8,127,104,.06); --m-087f68-9:rgba(8,127,104,.09); --m-0b5e56:#0B5E56;
+  --m-0b6f55:#0B6F55; --m-0e4d48:#0E4D48; --m-0f766e:#0F766E; --m-0f766e-12:rgba(15,118,110,.12); --m-0f766e-18:rgba(15,118,110,.18);
+  --m-0f766e-25:rgba(15,118,110,.25); --m-0f766e-35:rgba(15,118,110,.35); --m-0f766e-4:rgba(15,118,110,.04); --m-174d3e:#174D3E; --m-1e9d7a:#1E9D7A;
+  --m-236951:#236951; --m-b9e2ce:#B9E2CE; --m-bce9d8:#BCE9D8; --m-c4d7cc:#C4D7CC; --m-c4e4e1:#C4E4E1;
+  --m-c8e8d4:#C8E8D4; --m-c9d9d2:#C9D9D2; --m-cadbd3:#CADBD3; --m-cde9db:#CDE9DB; --m-ceede1:#CEEDE1;
+  --m-d3ece9:#D3ECE9; --m-d5e6dd:#D5E6DD; --m-d5f5e9:#D5F5E9; --m-d6e6df:#D6E6DF; --m-d6e6e0:#D6E6E0;
+  --m-d6eae8:#D6EAE8; --m-d7ebe0:#D7EBE0; --m-d7ede2:#D7EDE2; --m-d8eeec:#D8EEEC; --m-d9e7e0:#D9E7E0;
+  --m-d9e9e0:#D9E9E0; --m-d9eae2:#D9EAE2; --m-daeae1:#DAEAE1; --m-daf6eb:#DAF6EB; --m-dcebe3:#DCEBE3;
+  --m-dcebe4:#DCEBE4; --m-dcece9:#DCECE9; --m-dcf4e9:#DCF4E9; --m-ddebe4:#DDEBE4; --m-ddebe5:#DDEBE5;
+  --m-ddece3-92:rgba(221,236,227,.92); --m-ddece3-94:rgba(221,236,227,.94); --m-ddece5:#DDECE5; --m-dfece4-92:rgba(223,236,228,.92); --m-dff3e8:#DFF3E8;
+  --m-e0eee5:#E0EEE5; --m-e1eee7:#E1EEE7; --m-e1f5ea:#E1F5EA; --m-e1f6eb:#E1F6EB; --m-e2f2ef:#E2F2EF;
+  --m-e6f5ed:#E6F5ED; --m-e7f4ec:#E7F4EC; --m-e7f5ee:#E7F5EE; --m-e7f6f0:#E7F6F0; --m-e8f5ed:#E8F5ED;
+  --m-e8f7ee:#E8F7EE; --m-e8f7f0:#E8F7F0; --m-eaf8f0:#EAF8F0; --m-ebf8f1:#EBF8F1;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -27,7 +43,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16p
 button,input,textarea,select{font-family:var(--font);color:var(--ink);font-size:16px}
 button{cursor:pointer;background:none;border:0}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-::selection{background:rgba(15,118,110,.18)}
+::selection{background:var(--m-0f766e-18)}
 img{display:block;max-width:100%}
 a{color:var(--accent)}a:hover{color:var(--accent-600)}
 .mn{font-family:var(--mono);font-variant-numeric:tabular-nums}
@@ -85,7 +101,7 @@ a{color:var(--accent)}a:hover{color:var(--accent-600)}
 /* ── champs ──────────────────────────────────────────── */
 .fld{width:100%;border:1.5px solid var(--line);background:var(--surface);padding:14px 16px;
   min-height:54px;border-radius:var(--r-sm);transition:border-color .15s}
-.fld:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(15,118,110,.12)}
+.fld:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px var(--m-0f766e-12)}
 .fld::placeholder{color:var(--ink-40)}
 textarea.fld{min-height:92px;resize:vertical;line-height:1.45}
 .grp{display:flex;flex-direction:column;gap:7px}
@@ -104,7 +120,7 @@ textarea.fld{min-height:92px;resize:vertical;line-height:1.45}
   letter-spacing:.01em;line-height:1.1;word-break:break-all;color:var(--accent)}
 .item{display:flex;gap:13px;align-items:center;padding:14px 4px;width:100%;text-align:left;
   border-bottom:1px solid var(--line);min-height:64px;border-radius:0}
-.item:hover,.item:active{background:rgba(15,118,110,.04)}
+.item:hover,.item:active{background:var(--m-0f766e-4)}
 .item .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .cells3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:4px 16px 12px}
 .cells3>div{padding:14px;display:flex;flex-direction:column;gap:5px;min-width:0;
@@ -173,7 +189,7 @@ textarea.fld{min-height:92px;resize:vertical;line-height:1.45}
   border-radius:var(--r);background:var(--accent-50);color:var(--accent-600)}
 .duo button svg{width:21px;height:21px;flex:none;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .duo button b{font-size:15px;font-weight:700;line-height:1.2}
-.duo button:hover{background:#D6EAE8}
+.duo button:hover{background:var(--m-d6eae8)}
 .duo .p{background:var(--accent);color:#fff}
 .duo .p:hover,.duo .p:active{background:var(--accent-600)}
 

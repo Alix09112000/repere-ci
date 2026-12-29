@@ -1167,6 +1167,31 @@ test('lien d’un partenaire : une visite par jour, sans identifiant, adresse ne
   }finally{await b.fermer();}
 });
 
+test('installation : comptée une seule fois par appareil, depuis l’icône seulement, et retentée si le serveur ne la connaît pas encore',async()=>{
+  let refuse=true;
+  const b=await ouvrir({api:{'/mesure':(r)=>/inst-/.test(r.postData()||'')&&refuse?{__statut:422,detail:'x'}:{}}});
+  try{
+    const p=b.page,inst=()=>b.appels.filter((a)=>a.chemin==='/mesure').map((a)=>JSON.parse(a.corps).genre).filter((g)=>/^inst-/.test(g));
+    await p.addInitScript(()=>{window.REPERE_MESURE_TEST=true;
+      const vrai=window.matchMedia.bind(window);
+      window.matchMedia=(q)=>localStorage.getItem('essai-icone')&&/standalone/.test(q)?{matches:true,media:q,addEventListener(){},addListener(){},removeEventListener(){}}:vrai(q);});
+    const recharger=async()=>{await p.reload();await p.waitForFunction(()=>typeof Mesure!=='undefined');await p.waitForTimeout(500);};
+    await recharger();
+    assert.deepEqual(inst(),[],'dans le navigateur, rien n’est compté');
+    await p.evaluate(()=>localStorage.setItem('essai-icone','1'));
+    await recharger();await recharger();
+    assert.equal(inst().length,1,'refusée : un seul essai par jour');
+    assert.match(inst()[0],/^inst-(android|ios|ordi)$/);
+    refuse=false;
+    await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('rc_mesure'));m.inst='2000-01-01';localStorage.setItem('rc_mesure',JSON.stringify(m));});
+    await recharger();
+    assert.equal(inst().length,2);
+    await p.evaluate(()=>{const m=JSON.parse(localStorage.getItem('rc_mesure'));m.jour='2000-01-01';localStorage.setItem('rc_mesure',JSON.stringify(m));});
+    await recharger();
+    assert.equal(inst().length,2,'acceptée : plus jamais comptée');
+  }finally{await b.fermer();}
+});
+
 test('créer un repère, GPS lent : carte ouverte tout de suite, validation bloquée, puis la main garde la priorité',async()=>{
   const b=await ouvrir();
   try{
@@ -1368,15 +1393,17 @@ test('réseau faible : un fichier manquant relance la page, puis propose de rée
     let pannes=1,essais=0;
     await p.route('**/repere-api.js*',(r)=>{essais++;return pannes-->0?r.abort():r.continue();});
     await p.reload({waitUntil:'commit'});
-    // Une panne : la page se relance seule et l'appli démarre.
+    // Une panne : le fichier est redemandé sur place, sans recharger la page.
     await p.waitForFunction(()=>{try{return !!MonRepere&&!!Api&&!window.REPERE_INCOMPLET;}catch(e){return false;}},null,{timeout:15000});
     assert.equal(essais,2);
+    assert.equal(await p.evaluate(()=>performance.getEntriesByType('navigation')[0].type),'reload');
+    assert.equal(await p.evaluate(()=>document.querySelectorAll('script[data-essai="1"]').length),1,'redemandé une fois');
     await p.waitForFunction(()=>sessionStorage.getItem('repere-recharges')===null); // remis à zéro une fois la page complète
     // Panne durable : deux relances, pas davantage, puis un message clair.
     pannes=99;essais=0;
     await p.reload({waitUntil:'commit'});
     await p.waitForSelector('#repereSecours',{timeout:15000});
-    assert.equal(essais,3);
+    assert.equal(essais,12,'quatre demandes par page, trois pages');
     assert.match(await p.textContent('#repereSecours'),/Connexion trop faible/);
     pannes=0;
     await p.click('#repereSecours button');
@@ -2039,6 +2066,90 @@ test('signaler à la voix : phrase claire envoyée, autre lieu confirmé, phrase
     assert.equal(await p.getAttribute('#grilleTypes .typ.on','data-type'),'travaux');
     assert.equal(await p.isEnabled('#btnEnvoyerSignal'),true);
     assert.equal(envois.length,3);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('première ouverture : une seule question, une seule fois, jamais sur un lien reçu',async()=>{
+  const b=await ouvrir({bienvenue:true});
+  try{
+    const p=b.page,sel='.repere-bienvenue[open]';
+    await p.waitForSelector(sel);
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.repere-bienvenue button,.repere-bienvenue h2')].every((e)=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height<62)),'rien ne passe sur deux lignes');
+    await p.click('[data-b="porte"]');
+    await p.waitForSelector('#ctPointage:not([hidden])');
+    assert.equal(await p.locator('.repere-bienvenue').count(),0);
+    await p.reload();await p.waitForFunction(()=>typeof MonRepere!=='undefined');await p.waitForTimeout(1800);
+    assert.equal(await p.locator('.repere-bienvenue').count(),0,'pas deux fois');
+    // Un lien vers un lieu : la personne vient pour autre chose.
+    await p.evaluate(()=>localStorage.removeItem('rc_bienvenue'));
+    await p.goto(new URL('/index.html?faire=rechercher',p.url()).href);
+    await p.waitForFunction(()=>typeof MonRepere!=='undefined');await p.waitForTimeout(1800);
+    assert.equal(await p.locator('.repere-bienvenue').count(),0);
+    // Un lien de partenaire, lui, la montre. Le lieu public est la deuxième réponse.
+    await p.goto(new URL('/index.html?de=statut',p.url()).href);
+    await p.waitForSelector(sel);
+    await p.click('[data-b="lieu"]');
+    await p.waitForFunction(()=>!document.querySelector('.repere-bienvenue')&&!document.getElementById('scrCarte').classList.contains('on')||!document.getElementById('ctPointage').hidden);
+    // Quelqu'un qui a déjà placé sa porte ne la revoit pas, et rien ne casse.
+    await p.evaluate(()=>{localStorage.removeItem('rc_bienvenue');Store.ecrire('code','CI-ESSAI-1');Store.ecrire('lieux',[{geocode:'CI-ESSAI-1',nom:'Chez moi',lat:5.35,lng:-4.0}]);});
+    await p.goto(new URL('/index.html',p.url()).href);
+    await p.waitForFunction(()=>typeof MonRepere!=='undefined');await p.waitForTimeout(1800);
+    assert.equal(await p.evaluate(()=>S.code&&Lieux.liste().some((x)=>x.geocode===S.code)),true);
+    assert.equal(await p.locator('.repere-bienvenue').count(),0);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('couleurs du pays : trouvées sur le téléphone, gardées au retour, réglables, jamais un trajet rouge',async()=>{
+  const lire=(p)=>p.evaluate(()=>({pays:document.documentElement.dataset.pays||'',accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+    logo:decodeURIComponent(document.querySelector('.repere-brand-icon img').src),trait:Pays.trait(),
+    terre:map.estMapLibre&&map.getMaplibreMap().getLayer&&map.getMaplibreMap().getLayer('earth')?map.getMaplibreMap().getPaintProperty('earth','fill-color'):null}));
+  const b=await ouvrir({position:{latitude:12.3714,longitude:-1.5197,accuracy:8}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>localStorage.setItem('repere-nuit','0'));await p.reload();
+    await p.waitForFunction(()=>typeof MonRepere!=='undefined');
+    await p.click('#btnRecentrer');
+    await p.waitForFunction(()=>document.documentElement.dataset.pays==='BF');
+    let e=await lire(p);
+    if(await p.evaluate(()=>!!map.estMapLibre)){
+      await p.waitForFunction(()=>map.getMaplibreMap().getLayer('earth')&&map.getMaplibreMap().getPaintProperty('earth','fill-color')==='#F8EFED');
+      assert.equal(await p.evaluate(()=>map.getMaplibreMap().getPaintProperty('water','fill-color')),'#8FD0EC');
+    }
+    assert.match(e.logo,/#D4202F/);assert.equal(e.trait,'#087F68');assert.notEqual(e.accent,'#087F68');
+    // Au retour, les couleurs sont là avant même la position.
+    await p.reload();await p.waitForFunction(()=>typeof MonRepere!=='undefined');
+    assert.equal((await lire(p)).pays,'BF');
+    // Le choix fait dans le profil l'emporte sur la position.
+    await p.evaluate(()=>allerA('scrProfil'));
+    await p.selectOption('#pPays','CI');
+    e=await lire(p);assert.equal(e.pays,'CI');assert.match(e.logo,/#E85D04/);
+    await p.selectOption('#pPays','origine');
+    e=await lire(p);assert.equal(e.pays,'');assert.match(e.logo,/logo-icon\.svg$/);assert.equal(e.trait,'#087F68');
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#scrProfil .repere-pf-ligne .nm')].every((x)=>x.getBoundingClientRect().height<30)),'rien sur deux lignes');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('nouveautés : lieux publics récents entourés, mes repères visibles, jamais ceux des autres',async()=>{
+  const b=await ouvrir({api:{'/lieux/proches':{lieux:[
+    {nom:'Boutique Awa',categorie:'commerce',lat:6.1322,lng:1.2231,geocode:'TG-LOM-AAAAAA',nouveau:true},
+    {nom:'Pharmacie du Port',categorie:'pharmacie',lat:6.1312,lng:1.2220,geocode:'TG-LOM-BBBBBB'}]}}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{map.setView([6.1319,1.2228],17);Store.ecrire('lieux',[]);
+      Lieux.ajouter({nom:'Ma <b>maison</b>',geocode:'TG-LOM-CCCCCC',lat:6.1317,lng:1.2226});
+      Lieux.ajouter({nom:'Lieu public enregistré',geocode:'TG-LOM-DDDDDD',public:true,lat:6.1316,lng:1.2229});});
+    await p.waitForSelector('.repere-neuf',{state:'attached'});
+    assert.equal(await p.locator('.repere-neuf').count(),1);
+    assert.equal(await p.locator('.repere-mien').count(),1);
+    assert.equal(await p.locator('.repere-mien.neuf').count(),1);
+    await p.evaluate(()=>document.querySelector('.repere-mien').click());
+    await p.waitForFunction(()=>document.body.innerText.includes('Visible par vous seul'));
+    assert.ok(await p.evaluate(()=>document.body.innerText.includes('Ma <b>maison</b>')),'nom affiché tel quel');
+    await p.evaluate(()=>Lieux.retirer('TG-LOM-CCCCCC'));
+    assert.equal(await p.locator('.repere-mien').count(),0);
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
