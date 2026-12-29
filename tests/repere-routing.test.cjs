@@ -268,3 +268,10 @@ test('moto : préférences routières transmises, comme en voiture', () => {
   assert.equal(r.costing_options.motorcycle.use_tolls,0);
   assert.equal(m.requeteValhalla(origine,destination,{mode:'velo',autoroutes:'eviter'}).costing_options.bicycle.use_highways,undefined);
 });
+
+test('transports : aucune ligne entre deux points, message clair ; une vraie panne reste une panne', async () => {
+  const reponse = (status, code) => async () => ({ ok: false, status, json: async () => ({ error_code: code, error: 'No path could be found for input' }) });
+  await assert.rejects(moteur(reponse(400, 442)).calculer(origine, destination, { mode: 'transport' }), /Aucune ligne de transport connue/);
+  await assert.rejects(moteur(reponse(400, 130)).calculer(origine, destination, { mode: 'transport' }), /HTTP 400/);
+  await assert.rejects(moteur(reponse(502, undefined)).calculer(origine, destination, { mode: 'transport' }), /HTTP 502/);
+});

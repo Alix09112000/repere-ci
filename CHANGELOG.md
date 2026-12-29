@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## v139 — Transports et plan du site
+
+- Transports : quand aucune ligne ne relie deux points, l'appli le dit clairement, au lieu de « HTTP 400 ».
+- Plan du site : date de la dernière vraie modification de chaque page. Adresse officielle ajoutée à trois pages.
+
 ## v138 — Stabilisation
 
 - Compteurs de fréquentation : le jeton de connexion n'est plus joint à la demande. Le serveur ne l'enregistrait pas, mais il le recevait pour les personnes connectées.
