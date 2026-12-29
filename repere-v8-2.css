@@ -17,7 +17,7 @@
 #scrCarte .repere-brand{min-width:0;display:flex;align-items:center;gap:10px}
 #scrCarte .repere-brand-icon{
   flex:none;width:42px;height:42px;display:grid;place-items:center;
-  border-radius:13px;background:linear-gradient(135deg,#087F68,#1E9D7A)
+  border-radius:13px;background:linear-gradient(135deg,var(--m-087f68),var(--m-1e9d7a))
 }
 #scrCarte .repere-brand-icon img{
   width:29px;height:29px;object-fit:contain;
@@ -34,9 +34,9 @@
 #scrCarte .repere-topbar .repere-layers-trigger{
   position:static;inset:auto;display:flex;align-items:center;gap:7px;
   flex:none;height:43px;min-height:43px;padding:0 12px;
-  border:1px solid #DAEAE1;border-radius:13px;
+  border:1px solid var(--m-daeae1);border-radius:13px;
   background:#F3FAF6;box-shadow:none;
-  font-size:12px;color:#087F68
+  font-size:12px;color:var(--m-087f68)
 }
 #scrCarte .repere-topbar .repere-layers-trigger svg{width:19px;height:19px}
 /* 2. Recherche sous la marque et catégories en défilement simple. */
@@ -76,7 +76,7 @@
   scroll-snap-align:start
 }
 #scrCarte .filtres .chip.acc{
-  background:#087F68;color:white;border-color:#087F68
+  background:var(--m-087f68);color:white;border-color:var(--m-087f68)
 }
 /* 3. L'utilisateur voit la ville : carte et commandes libérées. */
 #scrCarte .repere-map-context{
@@ -84,11 +84,11 @@
   bottom:calc(var(--repere-sheet-h) + 100px + env(safe-area-inset-bottom));
   display:flex;gap:8px;align-items:center;max-width:calc(100% - 151px);
   min-height:38px;padding:7px 11px;border-radius:100px;
-  border:1px solid rgba(223,236,228,.92);
+  border:1px solid var(--m-dfece4-92);
   box-shadow:0 5px 20px rgba(10,42,32,.15);
   background:rgba(255,255,255,.96);color:#225247
 }
-#scrCarte .repere-map-context svg{width:16px;height:16px;flex:none;stroke:#087F68}
+#scrCarte .repere-map-context svg{width:16px;height:16px;flex:none;stroke:var(--m-087f68)}
 #scrCarte .repere-map-context span:nth-child(2){
   min-width:0;overflow:hidden;text-overflow:ellipsis;
   white-space:nowrap;font-size:11px;font-weight:800
@@ -114,13 +114,13 @@
   left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));
   max-height:min(58dvh,530px);margin:0;
   padding:14px 16px 16px;
-  border:1px solid #E0EEE5;
+  border:1px solid var(--m-e0eee5);
   border-radius:23px;background:rgba(255,255,255,.97);
   box-shadow:0 9px 37px rgba(9,53,37,.15);
   backdrop-filter:blur(17px);
 }
 #scrCarte .feuille-bas::before{
-  width:37px;height:4px;margin:-6px 0 11px;background:#C4D7CC
+  width:37px;height:4px;margin:-6px 0 11px;background:var(--m-c4d7cc)
 }
 #scrCarte .repere-sheet-head{gap:10px}
 #scrCarte .repere-sheet-heading h2{font-size:19px;font-weight:850}
@@ -138,7 +138,7 @@
 }
 #scrCarte .repere-explore-shortcut-icon{
   display:grid;place-items:center;flex:none;
-  width:24px;height:24px;color:#087F68
+  width:24px;height:24px;color:var(--m-087f68)
 }
 #scrCarte .repere-explore-shortcut-icon svg{width:21px;height:21px}
 #scrCarte .repere-shortcut-arrow{margin-left:auto;flex:none;width:17px;height:17px}

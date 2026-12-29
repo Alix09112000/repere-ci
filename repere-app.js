@@ -203,6 +203,7 @@ function appliquerJourNuit() {
   map._styleFond = voulu;
   g.setStyle(voulu);
 }
+if (map.estMapLibre) Pays.suivreCarte(map.getMaplibreMap());
 // Dès le départ, la carte se charge directement dans les bonnes couleurs.
 if (map.estMapLibre && fondPlan.options && FOND_VECTORIEL.styleNuit && estNuit()) {
   fondPlan.options.style = FOND_VECTORIEL.styleNuit;
@@ -740,6 +741,7 @@ async function chargerLieux() {
     serveurEstReveille();
     if (chargeEnCours !== cle) return;   // une requête plus récente a pris la main
     const lieux = (d.lieux || []).filter(ReperePoi.valide);
+    if (typeof Nouveaux !== 'undefined') Nouveaux.publics(lieux);
     if (lieuxGL) {
       // Une seule mise à jour de la couche : la carte dessine et fait de la place.
       coucheLieux.setLieux(lieux, { profil: ReperePoi.profil, priorite: (l, i) => (ReperePoi.utilite(l) + 10) * 1000 + i });
@@ -1099,6 +1101,7 @@ const Position = {
     if (this.active) this.suivre();
   },
   recevoir(p) {
+    Pays.situer(p.lat, p.lng);
     if (this.veille === null || Nav.actif || !dansZoneCouverte(p.lat, p.lng)) return;
     // Un point très imprécis juste après un bon ferait sauter la personne de rue en rue.
     const avant = Geo.derniere;
@@ -1393,12 +1396,12 @@ function etatSignalGPS(message, quality) {
    Les couleurs et pointillés ne prétendent pas mesurer le trafic. */
 const STYLES_PAR_MODE = Object.freeze({
   voiture: Object.freeze({
-    couleur: '#087F68', epaisseur: 8, cap: 'round', dash: null,
+    get couleur() { return Pays.trait(); }, epaisseur: 8, cap: 'round', dash: null,
     parcoure: '#58756C', halo: 13, animation: true
   }),
   // La moto roule sur les mêmes routes que la voiture : même tracé continu.
   moto: Object.freeze({
-    couleur: '#087F68', epaisseur: 8, cap: 'round', dash: null,
+    get couleur() { return Pays.trait(); }, epaisseur: 8, cap: 'round', dash: null,
     parcoure: '#58756C', halo: 13, animation: true
   }),
   velo: Object.freeze({
@@ -2456,6 +2459,7 @@ const Nav = {
 
   avancer(pos) {
     if (!Nav.actif || !Nav.route) return;
+    Pays.situer(pos.lat, pos.lng);
     // Même contrôle géographique que Geo.obtenir : watchPosition renvoie
     // directement les coordonnées, y compris une simulation Chrome hors CI.
     // Ne jamais déplacer la carte ou publier le suivi vers l'océan.

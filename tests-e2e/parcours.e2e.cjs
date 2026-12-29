@@ -2100,3 +2100,56 @@ test('première ouverture : une seule question, une seule fois, jamais sur un li
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
+
+test('couleurs du pays : trouvées sur le téléphone, gardées au retour, réglables, jamais un trajet rouge',async()=>{
+  const lire=(p)=>p.evaluate(()=>({pays:document.documentElement.dataset.pays||'',accent:getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+    logo:decodeURIComponent(document.querySelector('.repere-brand-icon img').src),trait:Pays.trait(),
+    terre:map.estMapLibre&&map.getMaplibreMap().getLayer&&map.getMaplibreMap().getLayer('earth')?map.getMaplibreMap().getPaintProperty('earth','fill-color'):null}));
+  const b=await ouvrir({position:{latitude:12.3714,longitude:-1.5197,accuracy:8}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>localStorage.setItem('repere-nuit','0'));await p.reload();
+    await p.waitForFunction(()=>typeof MonRepere!=='undefined');
+    await p.click('#btnRecentrer');
+    await p.waitForFunction(()=>document.documentElement.dataset.pays==='BF');
+    let e=await lire(p);
+    if(await p.evaluate(()=>!!map.estMapLibre)){
+      await p.waitForFunction(()=>map.getMaplibreMap().getLayer('earth')&&map.getMaplibreMap().getPaintProperty('earth','fill-color')==='#F8EFED');
+      assert.equal(await p.evaluate(()=>map.getMaplibreMap().getPaintProperty('water','fill-color')),'#8FD0EC');
+    }
+    assert.match(e.logo,/#D4202F/);assert.equal(e.trait,'#087F68');assert.notEqual(e.accent,'#087F68');
+    // Au retour, les couleurs sont là avant même la position.
+    await p.reload();await p.waitForFunction(()=>typeof MonRepere!=='undefined');
+    assert.equal((await lire(p)).pays,'BF');
+    // Le choix fait dans le profil l'emporte sur la position.
+    await p.evaluate(()=>allerA('scrProfil'));
+    await p.selectOption('#pPays','CI');
+    e=await lire(p);assert.equal(e.pays,'CI');assert.match(e.logo,/#E85D04/);
+    await p.selectOption('#pPays','origine');
+    e=await lire(p);assert.equal(e.pays,'');assert.match(e.logo,/logo-icon\.svg$/);assert.equal(e.trait,'#087F68');
+    assert.ok(await p.evaluate(()=>[...document.querySelectorAll('#scrProfil .repere-pf-ligne .nm')].every((x)=>x.getBoundingClientRect().height<30)),'rien sur deux lignes');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('nouveautés : lieux publics récents entourés, mes repères visibles, jamais ceux des autres',async()=>{
+  const b=await ouvrir({api:{'/lieux/proches':{lieux:[
+    {nom:'Boutique Awa',categorie:'commerce',lat:6.1322,lng:1.2231,geocode:'TG-LOM-AAAAAA',nouveau:true},
+    {nom:'Pharmacie du Port',categorie:'pharmacie',lat:6.1312,lng:1.2220,geocode:'TG-LOM-BBBBBB'}]}}});
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{map.setView([6.1319,1.2228],17);Store.ecrire('lieux',[]);
+      Lieux.ajouter({nom:'Ma <b>maison</b>',geocode:'TG-LOM-CCCCCC',lat:6.1317,lng:1.2226});
+      Lieux.ajouter({nom:'Lieu public enregistré',geocode:'TG-LOM-DDDDDD',public:true,lat:6.1316,lng:1.2229});});
+    await p.waitForSelector('.repere-neuf',{state:'attached'});
+    assert.equal(await p.locator('.repere-neuf').count(),1);
+    assert.equal(await p.locator('.repere-mien').count(),1);
+    assert.equal(await p.locator('.repere-mien.neuf').count(),1);
+    await p.evaluate(()=>document.querySelector('.repere-mien').click());
+    await p.waitForFunction(()=>document.body.innerText.includes('Visible par vous seul'));
+    assert.ok(await p.evaluate(()=>document.body.innerText.includes('Ma <b>maison</b>')),'nom affiché tel quel');
+    await p.evaluate(()=>Lieux.retirer('TG-LOM-CCCCCC'));
+    assert.equal(await p.locator('.repere-mien').count(),0);
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});

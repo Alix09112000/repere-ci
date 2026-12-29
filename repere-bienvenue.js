@@ -37,6 +37,7 @@
   setTimeout(() => {
     if (touche || document.getElementById('repereSecours') || !$('scrCarte').classList.contains('on') || document.querySelector('dialog[open]')) return;
     document.body.appendChild(d);
+    Pays.teindreLogos();
     d.tabIndex = -1;
     d.showModal();
     d.focus();   // pas d'anneau sur le bouton dès l'ouverture
