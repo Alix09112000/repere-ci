@@ -42,7 +42,7 @@
 
 /* V9 : repères lisibles et feuille compacte — iPhone */
 #map .repere-cluster{background:transparent;border:0}
-#map .repere-cluster span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#087f68;color:white;font-size:12px;font-weight:800;border:3px solid #fff;box-shadow:0 3px 12px #123e3240}
+#map .repere-cluster span{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--m-087f68);color:white;font-size:12px;font-weight:800;border:3px solid #fff;box-shadow:0 3px 12px #123e3240}
 #map .repere-place-marker{width:29px;height:29px;font-size:13px}
 @media(max-width:899px){
  #scrCarte.sheet-collapsed .feuille-bas{padding:9px 14px 10px;max-height:82px;overflow:hidden}
@@ -75,7 +75,7 @@
 /* Mobile map refinement for iOS and Android */
 @media(max-width:899px){
 #scrCarte .repere-topbar{background:rgba(255,255,255,.97);box-shadow:0 12px 34px rgba(12,49,39,.15);backdrop-filter:blur(18px)}
-#scrCarte .chercher{background:#fff;border:1px solid #d9eae2;box-shadow:0 10px 32px rgba(12,49,39,.12)}
+#scrCarte .chercher{background:#fff;border:1px solid var(--m-d9eae2);box-shadow:0 10px 32px rgba(12,49,39,.12)}
 #scrCarte .chercher input{font-size:16px!important}
 #scrCarte .feuille-bas{background:#fff;box-shadow:0 -10px 40px rgba(16,59,46,.13);-webkit-overflow-scrolling:touch}
 #scrCarte .repere-contribution-entry a{min-height:44px;display:inline-flex!important;align-items:center;touch-action:manipulation}
@@ -92,12 +92,12 @@
 #scrCarte .feuille-bas{border-radius:25px 25px 0 0}
 #scrCarte .repere-sheet-heading h2{font-size:22px}
 #scrCarte .repere-preview-actions{display:flex;gap:8px;margin:10px 0 12px}
-#scrCarte .repere-preview-actions button{flex:1;min-height:45px;border:0;border-radius:13px;background:#e7f4ec;color:#087d60;font-weight:750;font-size:14px}
-#scrCarte .repere-preview-actions button:first-child{background:#087d60;color:white}
-#scrCarte .repere-preview-contribution{background:#e8f7ee;border:1px solid #c8e8d4;border-radius:16px;padding:13px;margin:10px 0 13px}
+#scrCarte .repere-preview-actions button{flex:1;min-height:45px;border:0;border-radius:13px;background:var(--m-e7f4ec);color:var(--m-087d60);font-weight:750;font-size:14px}
+#scrCarte .repere-preview-actions button:first-child{background:var(--m-087d60);color:white}
+#scrCarte .repere-preview-contribution{background:var(--m-e8f7ee);border:1px solid var(--m-c8e8d4);border-radius:16px;padding:13px;margin:10px 0 13px}
 #scrCarte .repere-preview-contribution strong{display:block;font-size:14px}
 #scrCarte .repere-preview-contribution p{font-size:13px;color:#637c70;line-height:1.5;margin:7px 0}
-#scrCarte .repere-preview-contribution a{display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:12px;padding:11px 13px;background:#087d60;color:white;text-decoration:none;font-weight:700}
+#scrCarte .repere-preview-contribution a{display:inline-flex;align-items:center;min-height:44px;border:0;border-radius:12px;padding:11px 13px;background:var(--m-087d60);color:white;text-decoration:none;font-weight:700}
 #scrCarte .repere-preview-contribution small{display:block;color:#637c70;font-size:11px;margin-top:6px}
 #scrCarte .repere-contribution-legacy{display:none!important}
 #app .tabs button span{font-size:12px}
@@ -188,12 +188,12 @@ html.repere-simulation #consigne{margin-top:30px}
 .repere-maj button{border:0;border-radius:999px;background:#6EE7B7;color:#0B1F3A;font:inherit;font-weight:800;padding:6px 12px;cursor:pointer}
 
 /* Guidage : rue actuelle sous la flèche, flèche et bulle au virage */
-.repere-rue-actuelle{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#0F766E;color:#fff;font-size:12px;font-weight:700;line-height:1.3;padding:3px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
+.repere-rue-actuelle{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--m-0f766e);color:#fff;font-size:12px;font-weight:700;line-height:1.3;padding:3px 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.25);pointer-events:none}
 .repere-manoeuvre-pointe{background:none;border:0;pointer-events:none}
 .repere-manoeuvre-pointe svg{display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.3))}
 .repere-bulle-manoeuvre{background:none;border:0;pointer-events:none}
 .repere-bulle-manoeuvre{overflow:visible}
-.repere-bulle-manoeuvre span{position:absolute;top:12px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;background:#E6FFFA;color:#0B3B33;border:2px solid #0F766E;font-size:12px;font-weight:700;line-height:1.3;padding:3px 9px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.repere-bulle-manoeuvre span{position:absolute;top:12px;white-space:nowrap;max-width:200px;overflow:hidden;text-overflow:ellipsis;background:#E6FFFA;color:#0B3B33;border:2px solid var(--m-0f766e);font-size:12px;font-weight:700;line-height:1.3;padding:3px 9px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 .repere-bulle-gauche span{right:14px}
 .repere-bulle-droite span{left:14px}
 .repere-simu strong{white-space:nowrap}
@@ -214,8 +214,8 @@ html.repere-simulation #consigne{margin-top:30px}
 #scrCarte .repere-layers-basemaps > *{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border:0;background:none;font-size:13px;font-weight:700;color:var(--ink,#13232A);min-height:0}
 #scrCarte .repere-layers-basemaps small{font-size:11px;font-weight:600;color:#6B7C80}
 #scrCarte .repere-layer-preview{display:block;width:100%;aspect-ratio:1/1;max-width:96px;border-radius:14px;border:2px solid transparent;box-shadow:0 1px 4px rgba(0,0,0,.15);overflow:hidden}
-#scrCarte .repere-layers-basemaps button[aria-pressed="true"]{color:#0F766E;background:none;box-shadow:none}
-#scrCarte .repere-layers-basemaps button[aria-pressed="true"] .repere-layer-preview{border-color:#0F766E;box-shadow:0 0 0 2px rgba(15,118,110,.25)}
+#scrCarte .repere-layers-basemaps button[aria-pressed="true"]{color:var(--m-0f766e);background:none;box-shadow:none}
+#scrCarte .repere-layers-basemaps button[aria-pressed="true"] .repere-layer-preview{border-color:var(--m-0f766e);box-shadow:0 0 0 2px var(--m-0f766e-25)}
 #scrCarte .repere-layer-plan{background:
   linear-gradient(35deg,transparent 44%,#fff 44% 50%,transparent 50%),
   linear-gradient(-55deg,transparent 60%,#fff 60% 65%,transparent 65%),
@@ -242,7 +242,7 @@ html.repere-simulation #consigne{margin-top:30px}
 #scrCarte .repere-nearby-head strong{font-size:15px;font-weight:800}
 #scrCarte .repere-nearby-head span{font-size:12px;color:#6B7C80}
 #scrCarte .repere-ajout-lieu{display:block;margin:10px 2px 4px;font-size:13px;color:#4A5E62;text-decoration:none}
-#scrCarte .repere-ajout-lieu b{color:#0F766E}
+#scrCarte .repere-ajout-lieu b{color:var(--m-0f766e)}
 /* Chevron dans le bon sens : vers le haut pour ouvrir, vers le bas pour réduire. */
 #scrCarte .repere-sheet-toggle svg{transform:rotate(180deg)}
 #scrCarte.sheet-collapsed .repere-sheet-toggle svg{transform:none}
@@ -334,10 +334,10 @@ html.repere-trajets-ouvert #tabs{display:none}
 .repere-ct-actions{display:flex;gap:6px;overflow-x:auto;padding:18px 2px 6px;scrollbar-width:none}
 .repere-ct-actions::-webkit-scrollbar{display:none}
 .repere-ct-actions button{flex:none;width:84px;border:0;background:none;display:flex;flex-direction:column;
-  align-items:center;gap:8px;font:inherit;font-size:13px;font-weight:600;color:#0e4d48;text-align:center;
+  align-items:center;gap:8px;font:inherit;font-size:13px;font-weight:600;color:var(--m-0e4d48);text-align:center;
   line-height:1.2;cursor:pointer}
-.repere-ct-rond{width:64px;height:64px;border-radius:50%;background:#d8eeec;color:var(--accent);display:grid;place-items:center}
-.repere-ct-actions button:active .repere-ct-rond{background:#c4e4e1}
+.repere-ct-rond{width:64px;height:64px;border-radius:50%;background:var(--m-d8eeec);color:var(--accent);display:grid;place-items:center}
+.repere-ct-actions button:active .repere-ct-rond{background:var(--m-c4e4e1)}
 .repere-ct-section{font-size:18px;font-weight:700;margin:18px 0 8px}
 .repere-ct-vide{color:#667F75;font-size:14px;line-height:1.45;margin:6px 0}
 .repere-ct-prop{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:12px 14px;margin-bottom:8px}

@@ -140,7 +140,7 @@ function fabriquer() {
   return '/* Fichier fabriqué par scripts/sombre.cjs : ne pas modifier à la main. */\n' + NUIT + '{\n  color-scheme:dark;\n' + v + '}\n' +
     sources.map(rendre).join('') + (fs.existsSync(main) ? fs.readFileSync(main, 'utf8') : '');
 }
-module.exports = { fabriquer, convertir, lire, versLch };
+module.exports = { fabriquer, convertir, lire, versLch, versHex, VARS, parDefaut };
 if (require.main === module) {
   fs.writeFileSync(path.join(R, 'repere-sombre.css'), fabriquer());
   console.log('repere-sombre.css', fs.statSync(path.join(R, 'repere-sombre.css')).size + ' octets');

@@ -19,7 +19,10 @@ const Mesure = (() => {
     if (!permis() || navigator.onLine === false) return Promise.resolve(false);
     const m = lire();
     const origine = m.de && Date.now() - m.depuis < DUREE ? m.de : null;
-    return fetch(API + '/mesure', { method: 'POST', keepalive: true, headers: Api.entetes({ 'Content-Type': 'application/json' }),
+    /* La clé publique de l'appli seulement : jamais Api.entetes(), qui joindrait le
+       jeton de connexion et dirait au serveur QUI est compté. */
+    return fetch(API + '/mesure', { method: 'POST', keepalive: true, credentials: 'omit',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': CLE_PUBLIQUE },
       body: JSON.stringify({ genre, origine }) }).then((r) => r.ok).catch(() => false);
   }
   /* Une seule fois par jour et par téléphone : des personnes, pas des appuis. */
@@ -27,6 +30,17 @@ const Mesure = (() => {
     const jour = new Date().toISOString().slice(0, 10), m = lire();
     if (m[genre] === jour || !permis() || !ecrire(Object.assign(m, { [genre]: jour }))) return;
     compter(genre);
+  }
+  /* Ouverte depuis l'icône de l'écran d'accueil : l'appli est installée. Compté une
+     seule fois par appareil ; en cas d'échec, un nouvel essai par jour au plus. */
+  async function installee() {
+    if (window.Capacitor || !(matchMedia('(display-mode: standalone)').matches || navigator.standalone === true)) return;
+    const jour = new Date().toISOString().slice(0, 10), m = lire();
+    if (m.inst === 'oui' || m.inst === jour || !permis() || !ecrire(Object.assign(m, { inst: jour }))) return;
+    const ua = navigator.userAgent;
+    // Un iPad récent se présente comme un Mac : l'écran tactile le trahit.
+    const ou = /android/i.test(ua) ? 'android' : /iphone|ipad|ipod/i.test(ua) || (/mac/i.test(ua) && navigator.maxTouchPoints > 1) ? 'ios' : 'ordi';
+    if (await compter('inst-' + ou)) ecrire(Object.assign(lire(), { inst: 'oui' }));
   }
   async function ouvrir() {
     const q = new URLSearchParams(location.search), de = propre(q.get('de'));
@@ -45,6 +59,6 @@ const Mesure = (() => {
     if (!await compter('visite')) { ecrire(Object.assign(lire(), { jour: nouveau ? undefined : '-' })); return; }
     if (nouveau) compter('nouveau');
   }
-  ouvrir();
+  ouvrir().then(installee);
   return Object.freeze({ compter, compterDuJour, permis });
 })();

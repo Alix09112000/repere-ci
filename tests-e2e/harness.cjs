@@ -45,8 +45,8 @@ function vraieCarte(){
 }
 
 const API_PAR_DEFAUT={
-  // Le serveur actuel ne connaît pas encore les sessions d'administration.
-  '/admin/session':{__statut:404,detail:'Not Found'},
+  '/admin/session':(req)=>req.method()==='DELETE'?{succes:true}:JSON.parse(req.postData()).cle==='mauvaise'
+    ?{__statut:403,detail:'x'}:{succes:true,session:'adm_'+'b'.repeat(64),duree_s:28800},
   '/signalements/stats':{},
   '/signalements/proches':{signalements:[]},
   '/lieux/proches':{lieux:[]},
@@ -68,6 +68,8 @@ async function ouvrir(options={}){
     deviceScaleFactor:options.echelle||1});
   // iphone:true fait croire à l'appli installée depuis l'App Store.
   if(options.iphone) await contexte.addInitScript(()=>{window.Capacitor={getPlatform:()=>'ios',isNativePlatform:()=>true};});
+  // Écran de bienvenue déjà vu, sauf pour les essais qui le demandent.
+  if(!options.bienvenue) await contexte.addInitScript(()=>{try{if(!location.pathname.startsWith('/admin/'))localStorage.setItem('rc_bienvenue','1');}catch(e){}});
   const appels=[];
   const erreurs=[];
   const exterieurs=[];
@@ -92,7 +94,7 @@ async function ouvrir(options={}){
       const entete={'Content-Type':'application/json','Access-Control-Allow-Origin':'*',
         'Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'};
       if(req.method()==='OPTIONS') return route.fulfill({status:204,headers:entete});
-      appels.push({methode:req.method(),chemin:u.pathname,requete:u.search,corps:req.postData()});
+      appels.push({methode:req.method(),chemin:u.pathname,requete:u.search,corps:req.postData(),entetes:req.headers()});
       const table=Object.assign({},API_PAR_DEFAUT,options.api||{});
       let rep=table[u.pathname];
       if(typeof rep==='function') rep=rep(req,u);

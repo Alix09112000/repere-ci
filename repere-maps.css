@@ -17,13 +17,13 @@ body,#app,.scr{background:var(--bg)}
 #scrCarte #map{inset:0}
 #scrCarte .chercher{
   z-index:550;top:calc(env(safe-area-inset-top) + 16px);
-  left:16px;right:16px;height:62px;border:1px solid rgba(8,127,104,.09);
+  left:16px;right:16px;height:62px;border:1px solid var(--m-087f68-9);
   border-radius:19px;box-shadow:0 8px 32px rgba(19,53,47,.16);
 }
 #scrCarte .chercher .mark{width:52px}
 #scrCarte .chercher .mark img{width:29px;height:29px}
 #scrCarte .chercher input{height:60px;font-size:15px;font-weight:600;letter-spacing:-.015em}
-#scrCarte .chercher:focus-within{outline:3px solid rgba(8,127,104,.18);outline-offset:2px}
+#scrCarte .chercher:focus-within{outline:3px solid var(--m-087f68-18);outline-offset:2px}
 #scrCarte .chercher button{width:44px;height:44px;border-radius:14px;margin-right:8px}
 #scrCarte .suggest{
   z-index:555;top:calc(env(safe-area-inset-top) + 87px);
@@ -36,7 +36,7 @@ body,#app,.scr{background:var(--bg)}
   left:0;right:0;padding:5px 16px 14px;gap:8px;
 }
 #scrCarte .filtres .chip{
-  min-height:43px;padding:9px 15px;background:#fff;border:1px solid rgba(8,127,104,.09);
+  min-height:43px;padding:9px 15px;background:#fff;border:1px solid var(--m-087f68-9);
   box-shadow:0 3px 10px rgba(15,65,51,.08);font-weight:700;
 }
 #scrCarte .filtres .chip.acc{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -50,7 +50,7 @@ body,#app,.scr{background:var(--bg)}
 }
 #scrCarte .feuille-bas::before{
   content:"";height:4px;width:38px;border-radius:9px;
-  background:#CADBD3;align-self:center;flex:none;margin:-9px 0 14px;
+  background:var(--m-cadbd3);align-self:center;flex:none;margin:-9px 0 14px;
 }
 .repere-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .repere-sheet-heading{flex:1;min-width:0}
@@ -60,7 +60,7 @@ body,#app,.scr{background:var(--bg)}
 .repere-sheet-toggle{
   min-height:42px;min-width:42px;display:grid;place-items:center;
   border-radius:15px;background:var(--accent-50);color:var(--accent);
-  border:1px solid #CEEDE1;
+  border:1px solid var(--m-ceede1);
 }
 .repere-sheet-toggle svg{width:22px;height:22px;transition:transform .2s}
 .repere-sheet-content{display:flex;flex-direction:column;gap:15px;padding-top:18px}
@@ -78,13 +78,13 @@ body,#app,.scr{background:var(--bg)}
   display:grid;place-items:center;width:34px;height:34px;border-radius:12px;
   font-size:20px;background:#FEF0DE;
 }
-.repere-quick-actions button:nth-child(2) span{background:#DAF6EB}
+.repere-quick-actions button:nth-child(2) span{background:var(--m-daf6eb)}
 .repere-quick-actions button:nth-child(3) span{background:#E4F1FF}
 .repere-quick-actions button:nth-child(4) span{background:#EEE7FC}
 .repere-quick-actions button b{font-size:11px;font-weight:800;line-height:1.1;white-space:nowrap}
 .repere-quick-actions button:active{transform:scale(.97)}
 .repere-quick-actions button.is-selected{
-  border-color:var(--accent);background:#E7F6F0;box-shadow:inset 0 0 0 1px var(--accent)
+  border-color:var(--accent);background:var(--m-e7f6f0);box-shadow:inset 0 0 0 1px var(--accent)
 }
 #scrCarte .duo{gap:9px}
 #scrCarte .duo button{min-height:58px;border-radius:16px;box-shadow:none}
@@ -111,10 +111,10 @@ body,#app,.scr{background:var(--bg)}
 #scrCarte.repere-guiding #map .leaflet-bottom{bottom:8px}
 .tabs{z-index:700;border-top:1px solid var(--line);box-shadow:0 -5px 20px rgba(15,65,51,.07)}
 .tabs button{min-height:66px;transition:color .16s,background .16s}
-.tabs button.on{color:var(--accent);background:linear-gradient(180deg,rgba(8,127,104,.06),transparent)}
+.tabs button.on{color:var(--accent);background:linear-gradient(180deg,var(--m-087f68-6),transparent)}
 .tabs button.on::after{width:22px;height:3px;margin-left:-11px;bottom:6px}
-.fld:focus{box-shadow:0 0 0 4px rgba(8,127,104,.12)}
-.cta{box-shadow:0 6px 14px rgba(8,127,104,.13)}
+.fld:focus{box-shadow:0 0 0 4px var(--m-087f68-12)}
+.cta{box-shadow:0 6px 14px var(--m-087f68-13)}
 .cta:disabled{box-shadow:none}
 .feuille .in{border-radius:28px 28px 0 0}
 :where(.repere-sheet-toggle,.repere-quick-actions button,.tabs button):focus-visible{
@@ -125,7 +125,7 @@ body,#app,.scr{background:var(--bg)}
 .repere-cluster span{
   display:grid;place-items:center;width:42px;height:42px;border:3px solid #fff;
   border-radius:50%;background:var(--accent);color:#fff;font-weight:800;font-size:13px;
-  box-shadow:0 3px 14px rgba(2,67,51,.34),0 0 0 5px rgba(8,127,104,.15)
+  box-shadow:0 3px 14px rgba(2,67,51,.34),0 0 0 5px var(--m-087f68-15)
 }
 @media(min-width:900px){
   #scrCarte .chercher{
@@ -176,11 +176,11 @@ body,#app,.scr{background:var(--bg)}
 /* Zone couverte : préciser la limite des données sans cacher la carte OSM. */
 .repere-coverage-note{
   display:flex;gap:11px;align-items:flex-start;border-radius:17px;
-  border:1px solid #BCE9D8;background:#EFFAF5;padding:14px;
+  border:1px solid var(--m-bce9d8);background:#EFFAF5;padding:14px;
 }
 .repere-coverage-note[hidden]{display:none!important}
 .repere-coverage-icon{
-  width:34px;height:34px;border-radius:11px;background:#DCF4E9;
+  width:34px;height:34px;border-radius:11px;background:var(--m-dcf4e9);
   display:grid;place-items:center;flex:none;font-size:20px;
 }
 .repere-coverage-copy{display:flex;flex-direction:column;gap:7px;min-width:0}
@@ -208,7 +208,7 @@ body,#app,.scr{background:var(--bg)}
   line-height:1;box-shadow:none;
 }
 #scrCarte .chercher .repere-search-clear[hidden]{display:none!important}
-#scrCarte .chercher .repere-search-clear:hover{background:#DCEBE4}
+#scrCarte .chercher .repere-search-clear:hover{background:var(--m-dcebe4)}
 .repere-results-heading{
   padding:9px 13px 7px;font-size:11px;font-weight:800;
   color:#61766F;text-transform:uppercase;letter-spacing:.06em;
@@ -226,8 +226,8 @@ body,#app,.scr{background:var(--bg)}
   background:#EEF9F3;outline:none;
 }
 .repere-result-icon{
-  width:38px;height:38px;border-radius:12px;background:#E6F5ED;
-  color:#087F68;display:grid;place-items:center;flex:none;
+  width:38px;height:38px;border-radius:12px;background:var(--m-e6f5ed);
+  color:var(--m-087f68);display:grid;place-items:center;flex:none;
   font-size:27px;font-weight:800;line-height:1;
 }
 .repere-result-arrow{font-size:28px;color:#78948A;line-height:1}
@@ -251,18 +251,18 @@ body,#app,.scr{background:var(--bg)}
 .repere-map-popup button{align-self:flex-start;margin-top:6px}
 .repere-place-card{
   display:flex;flex-direction:column;gap:12px;
-  padding:18px;border:1px solid #DDECE5;background:#F6FAF8;
+  padding:18px;border:1px solid var(--m-ddece5);background:#F6FAF8;
   border-radius:19px;
 }
 .repere-place-type{
   display:inline-flex;align-self:flex-start;border-radius:999px;
   padding:7px 12px;font-size:12px;font-weight:800;
-  color:var(--accent);background:#DFF3E8;
+  color:var(--accent);background:var(--m-dff3e8);
 }
 .repere-place-description{font-size:14px;line-height:1.6;color:var(--ink-70)}
 .repere-place-code{
   display:flex;flex-direction:column;gap:4px;
-  border-top:1px solid #D9E9E0;padding-top:13px;
+  border-top:1px solid var(--m-d9e9e0);padding-top:13px;
 }
 .repere-place-code span{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-55)}
 .repere-place-code strong{font:700 20px var(--mono);letter-spacing:.01em;word-break:break-word;color:var(--accent)}
@@ -270,14 +270,14 @@ body,#app,.scr{background:var(--bg)}
 .repere-place-action{
   border-radius:15px;min-height:52px;padding:12px;
   font-size:13px;font-weight:800;text-align:center;
-  background:#E6F3ED;color:#087F68;
+  background:#E6F3ED;color:var(--m-087f68);
 }
 .repere-place-action.primaire{
-  background:#087F68;color:#fff;grid-column:1/-1;
+  background:var(--m-087f68);color:#fff;grid-column:1/-1;
 }
 .repere-place-action:hover{filter:brightness(.96)}
 .repere-place-action:disabled{opacity:.4;cursor:not-allowed}
-.repere-place-action:focus-visible{outline:3px solid #087F68;outline-offset:3px}
+.repere-place-action:focus-visible{outline:3px solid var(--m-087f68);outline-offset:3px}
 @media(max-width:370px){
   #scrCarte .chercher .repere-search-clear{width:27px;height:27px;min-width:27px}
   .repere-place-actions{grid-template-columns:1fr}
@@ -299,7 +299,7 @@ body,#app,.scr{background:var(--bg)}
 }
 #trajet.trajet.on{display:flex}
 #trajet .repere-route-grip{
-  width:42px;height:4px;border-radius:99px;background:#CADBD3;
+  width:42px;height:4px;border-radius:99px;background:var(--m-cadbd3);
   margin:11px auto 0;flex:none;
 }
 #trajet .tete{
@@ -340,7 +340,7 @@ body,#app,.scr{background:var(--bg)}
   border-radius:16px;text-align:center
 }
 #trajet .repere-route-metric strong{
-  color:#086E59;font-size:clamp(14px,3.5vw,20px);
+  color:var(--m-086e59);font-size:clamp(14px,3.5vw,20px);
   font-weight:800;letter-spacing:-.04em;overflow-wrap:anywhere
 }
 #trajet .repere-route-metric span{
@@ -358,11 +358,11 @@ body,#app,.scr{background:var(--bg)}
 #trajet .repere-route-option{
   display:flex;min-width:0;flex-direction:column;gap:4px;
   text-align:left;padding:12px;border-radius:16px;
-  border:1.5px solid #DCEBE3;background:#F9FBFA;
+  border:1.5px solid var(--m-dcebe3);background:#F9FBFA;
   box-shadow:none;transition:border-color .14s,background .14s
 }
 #trajet .repere-route-option.is-selected{
-  border-color:var(--accent);background:#EAF8F0;
+  border-color:var(--accent);background:var(--m-eaf8f0);
   box-shadow:inset 0 0 0 .5px var(--accent)
 }
 #trajet .repere-route-option-name{
@@ -379,14 +379,14 @@ body,#app,.scr{background:var(--bg)}
   min-height:53px;border-radius:15px;padding:0 17px
 }
 #trajet .repere-route-actions .cta.out{
-  background:#EAF5EF;color:var(--accent);border:1px solid #D7EBE0
+  background:#EAF5EF;color:var(--accent);border:1px solid var(--m-d7ebe0)
 }
-#trajet .repere-route-actions .cta.out:hover{background:#D7EDE2}
+#trajet .repere-route-actions .cta.out:hover{background:var(--m-d7ede2)}
 #trajet .repere-route-steps-toggle{
   display:flex;align-items:center;justify-content:space-between;gap:8px;
   width:calc(100% - 40px);margin:0 20px 9px;padding:12px 3px;
   text-align:left;color:var(--accent);font-size:13px;
-  font-weight:750;border-top:1px solid #E1EEE7;
+  font-weight:750;border-top:1px solid var(--m-e1eee7);
 }
 #trajet .repere-route-steps-toggle:disabled{opacity:.45;cursor:not-allowed}
 #trajet .repere-steps-chevron{font-size:24px;line-height:1;transition:transform .16s}
@@ -398,7 +398,7 @@ body,#app,.scr{background:var(--bg)}
 #trajet .etape{align-items:center;border-bottom:1px solid #EFF3F0;gap:12px}
 #trajet .etape .n{
   width:34px;height:34px;flex:none;border-radius:11px;
-  display:grid;place-items:center;background:#E8F5ED;color:var(--accent);
+  display:grid;place-items:center;background:var(--m-e8f5ed);color:var(--accent);
   font-size:12px;font-family:var(--font)
 }
 #trajet .repere-step-text{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -415,7 +415,7 @@ body,#app,.scr{background:var(--bg)}
   #trajet.trajet{
     left:26px;right:auto;top:108px;bottom:auto;width:392px;max-width:392px;
     max-height:calc(100vh - 220px);max-height:calc(100dvh - 220px);
-    border-radius:24px;border:1px solid #DDEBE5;
+    border-radius:24px;border:1px solid var(--m-ddebe5);
     box-shadow:0 16px 44px rgba(9,58,46,.19)
   }
   #trajet .repere-route-grip{display:none}
@@ -465,7 +465,7 @@ body,#app,.scr{background:var(--bg)}
     left:24px;right:auto;top:104px;bottom:auto;
     width:392px;max-width:min(392px,calc(100vw - 48px));
     max-height:calc(100vh - 205px);max-height:calc(100dvh - 205px);
-    border-radius:23px;border:1px solid #DDEBE5;
+    border-radius:23px;border:1px solid var(--m-ddebe5);
     box-shadow:0 16px 44px rgba(9,58,46,.19)
   }
   #trajet .repere-route-grip{display:none}
@@ -483,7 +483,7 @@ body,#app,.scr{background:var(--bg)}
 #scrCarte.repere-guiding .leaflet-overlay-pane path.repere-route-flow{animation:none;opacity:0}
 #scrCarte .repere-gps-status{
   display:block;font-size:11px;font-weight:700;
-  color:#D5F5E9;line-height:1.3;margin-top:5px
+  color:var(--m-d5f5e9);line-height:1.3;margin-top:5px
 }
 #scrCarte .repere-gps-status[data-quality="waiting"]{color:#FFECC0}
 #scrCarte .repere-gps-status[data-quality="weak"]{color:#FFE5A4}
@@ -512,14 +512,14 @@ body,#app,.scr{background:var(--bg)}
 #trajet .repere-mode-options span{
   display:flex;justify-content:center;align-items:center;min-height:47px;
   border-radius:13px;padding:9px 4px;background:#F3F8F5;
-  border:1.5px solid #DAEAE1;font-weight:800;font-size:12px;
+  border:1.5px solid var(--m-daeae1);font-weight:800;font-size:12px;
   color:#435B52;white-space:nowrap;
 }
 #trajet .repere-mode-options input:checked+span{
-  background:#E1F6EB;border-color:#087F68;color:#076B56;
+  background:var(--m-e1f6eb);border-color:var(--m-087f68);color:var(--m-076b56);
 }
 #trajet .repere-mode-options input:focus-visible+span{
-  outline:3px solid #087F68;outline-offset:2px
+  outline:3px solid var(--m-087f68);outline-offset:2px
 }
 #trajet .repere-route-parameters{display:flex;flex-direction:column;gap:10px}
 #trajet .repere-route-parameters label:not(.repere-toll-option){
@@ -528,11 +528,11 @@ body,#app,.scr{background:var(--bg)}
 }
 #trajet .repere-route-parameters select{
   display:block;width:100%;min-height:46px;border-radius:12px;
-  border:1.5px solid #D5E6DD;background:#FFF;padding:0 12px;
+  border:1.5px solid var(--m-d5e6dd);background:#FFF;padding:0 12px;
   color:#14372A;font-weight:700;font-size:13px;
 }
 #trajet .repere-route-parameters select:focus-visible{
-  outline:3px solid rgba(8,127,104,.25);outline-offset:2px
+  outline:3px solid var(--m-087f68-25);outline-offset:2px
 }
 #trajet .repere-road-options{
   display:flex;flex-direction:column;gap:10px;padding:10px;
@@ -544,7 +544,7 @@ body,#app,.scr{background:var(--bg)}
   font-size:12px;font-weight:650;color:#3C5A4D;cursor:pointer;
 }
 #trajet .repere-toll-option input{
-  width:18px;height:18px;accent-color:#087F68;flex:none;
+  width:18px;height:18px;accent-color:var(--m-087f68);flex:none;
 }
 #trajet .repere-route-mode-info{
   padding:10px 12px;border-radius:12px;background:#F4F8F5;
@@ -564,11 +564,11 @@ body,#app,.scr{background:var(--bg)}
 
 #trajet .repere-route-retry{
   display:block;align-self:flex-start;padding:7px 10px;
-  font-size:12px;font-weight:750;color:#087F68;
-  border:1px solid #CDE9DB;border-radius:10px;background:#F4FBF7;
+  font-size:12px;font-weight:750;color:var(--m-087f68);
+  border:1px solid var(--m-cde9db);border-radius:10px;background:#F4FBF7;
 }
 #trajet .repere-route-retry:focus-visible{
-  outline:3px solid #087F68;outline-offset:3px;
+  outline:3px solid var(--m-087f68);outline-offset:3px;
 }
 
 
@@ -580,11 +580,11 @@ body,#app,.scr{background:var(--bg)}
 }
 #trajet .repere-route-legend-line {
   width:46px;height:6px;border-radius:999px;flex:none;
-  background:#087F68;box-shadow:0 0 0 2px #fff;
+  background:var(--m-087f68);box-shadow:0 0 0 2px #fff;
 }
 #trajet .repere-route-auto-pill {
   margin-left:auto;padding:4px 8px;border-radius:999px;
-  font-size:10px;font-weight:800;color:#087F68;background:#E1F5EA;
+  font-size:10px;font-weight:800;color:var(--m-087f68);background:var(--m-e1f5ea);
 }
 #trajet[data-mode="velo"] .repere-route-legend-line {
   background:repeating-linear-gradient(90deg,#1877D2 0px,#1877D2 14px,transparent 14px,transparent 22px)
@@ -619,7 +619,7 @@ body,#app,.scr{background:var(--bg)}
   font-size:12px
 }
 #trajet .repere-road-options summary:focus-visible {
-  outline:3px solid #087F68;outline-offset:3px;border-radius:5px
+  outline:3px solid var(--m-087f68);outline-offset:3px;border-radius:5px
 }
 #trajet .repere-road-options:not([open]) > :not(summary) {display:none!important}
 #trajet .repere-road-options[open] {
@@ -652,17 +652,17 @@ body,#app,.scr{background:var(--bg)}
   font-size:12px;font-weight:800;color:#557168;background:transparent
 }
 #scrCarte .repere-map-style-switch button[aria-pressed="true"] {
-  color:#fff;background:#087F68
+  color:#fff;background:var(--m-087f68)
 }
 #scrCarte .repere-map-style-switch button:focus-visible{
-  outline:3px solid #087F68;outline-offset:2px
+  outline:3px solid var(--m-087f68);outline-offset:2px
 }
 #scrCarte.repere-guiding .repere-map-style-switch{display:none}
 .repere-marker-icon{background:none;border:0}
 .repere-place-marker{
   position:relative;display:grid;place-items:center;width:34px;height:34px;
   font-size:16px;font-weight:900;color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.1);
-  background:var(--poi-color,#087F68);border:2px solid #fff;
+  background:var(--poi-color,var(--m-087f68));border:2px solid #fff;
   border-radius:15px 15px 15px 4px;transform:rotate(-45deg);
   box-shadow:0 4px 14px rgba(11,50,42,.26)
 }
@@ -670,7 +670,7 @@ body,#app,.scr{background:var(--bg)}
    appliquée à l'élément interne lors de l'ajout du marqueur. */
 .repere-place-marker-inner{display:block;transform:rotate(45deg);line-height:1}
 #map .leaflet-tooltip.repere-place-label{
-  border:1px solid #D6E6E0;border-radius:10px;padding:5px 9px;
+  border:1px solid var(--m-d6e6e0);border-radius:10px;padding:5px 9px;
   color:#193D32;background:#fff;box-shadow:0 4px 15px rgba(10,50,40,.15);
   font-size:11px;font-weight:800;line-height:1.25;white-space:nowrap;
   max-width:190px;text-overflow:ellipsis;overflow:hidden
@@ -699,13 +699,13 @@ body,#app,.scr{background:var(--bg)}
   border-radius:13px;padding:8px 10px;background:#F3F9F5;
   border:1px solid #E7F1EB;text-align:left;cursor:pointer
 }
-#scrCarte .repere-nearby-item:hover{background:#E6F5ED}
+#scrCarte .repere-nearby-item:hover{background:var(--m-e6f5ed)}
 #scrCarte .repere-nearby-item:focus-visible{
-  outline:3px solid #087F68;outline-offset:-3px
+  outline:3px solid var(--m-087f68);outline-offset:-3px
 }
 #scrCarte .repere-nearby-icon{
   width:32px;height:32px;display:grid;place-items:center;border-radius:10px;
-  color:#fff;background:var(--poi-color,#087F68);
+  color:#fff;background:var(--poi-color,var(--m-087f68));
   font-size:16px;font-weight:800;flex:none
 }
 #scrCarte .repere-nearby-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
@@ -744,18 +744,18 @@ body,#app,.scr{background:var(--bg)}
 #scrCarte .repere-3d-controls[hidden]{display:none!important}
 #scrCarte .repere-3d-controls button{
   display:grid;place-items:center;min-width:46px;min-height:46px;
-  background:#fff;color:#087F68;border:1px solid #DDEBE4;
+  background:#fff;color:var(--m-087f68);border:1px solid var(--m-ddebe4);
   border-radius:15px;box-shadow:0 5px 22px rgba(12,56,42,.15);
   font-size:23px;font-weight:700
 }
 #scrCarte .repere-3d-controls button:focus-visible{
-  outline:3px solid #087F68;outline-offset:2px
+  outline:3px solid var(--m-087f68);outline-offset:2px
 }
 #scrCarte .repere-3d-status{
   position:absolute;z-index:525;left:15px;
   bottom:calc(var(--repere-sheet-h) + 15px);
   max-width:min(340px,calc(100% - 105px));
-  border:1px solid rgba(8,127,104,.16);border-radius:13px;
+  border:1px solid var(--m-087f68-16);border-radius:13px;
   padding:8px 12px;background:rgba(255,255,255,.94);
   font-size:11px;font-weight:650;line-height:1.45;
   color:#30594B;box-shadow:0 5px 22px rgba(12,56,42,.11);

@@ -3,7 +3,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {ouvrir}=require('./harness.cjs');
 
-const CLE='bonne-cle-admin-0123456789';
+const CLE='bonne-cle-admin-0123456789',SESSION='adm_'+'b'.repeat(64);
 function api(decisions){
   const file=[
     {id:1,genre:'ajout',libelle:'Lieu à ajouter',nom:'Boutique Awa',categorie:'commerce',lat:6.133,lng:1.224,
@@ -12,7 +12,7 @@ function api(decisions){
      lat:6.13,lng:1.22,statut:'en_attente',cree_le:'2026-12-14T11:00:00'}];
   const refuse=()=>({__statut:403,detail:'Clé d’administration invalide.'});
   return {
-    '/propositions':(req)=>req.headers()['x-admin-key']!==CLE?refuse():{propositions:file.filter(p=>!decisions.some(d=>d.id===p.id))},
+    '/propositions':(req)=>req.headers()['x-admin-key']!==SESSION?refuse():{propositions:file.filter(p=>!decisions.some(d=>d.id===p.id))},
     '/propositions/1/decision':(req)=>{decisions.push(Object.assign({id:1},JSON.parse(req.postData())));return {succes:true,publie:true};},
     '/propositions/2/decision':(req)=>{decisions.push(Object.assign({id:2},JSON.parse(req.postData())));return {succes:true,publie:false};}
   };
@@ -26,7 +26,7 @@ test('vérification : clé refusée, puis accepter et refuser avec motif',async(
     await p.fill('#cle','mauvaise');
     await p.click('#entrer');
     await p.waitForSelector('#erreurConnexion:not([hidden])');
-    assert.match(await p.textContent('#erreurConnexion'),/Clé refusée/);
+    assert.match(await p.textContent('#erreurConnexion'),/Clé ou code incorrect/);
     assert.equal(await p.evaluate(()=>sessionStorage.getItem('repere_admin')),null);
     await p.fill('#cle',CLE);
     await p.click('#entrer');
@@ -199,5 +199,17 @@ for(const page of ['verifier','tableau'])test('administration ('+page+') : code 
     await p.evaluate((q)=>document.querySelector(q).click(),page==='verifier'?'#deconnexion':'#sortir');
     await p.waitForTimeout(300);
     assert.equal(fermee,JETON);assert.equal(await cle(),null);
+  }finally{await b.fermer();}
+});
+
+for(const page of ['verifier','tableau'])test('administration ('+page+') : sans session du serveur, on n’entre pas et la clé ne part nulle part',async()=>{
+  let parties=0;const compte=()=>{parties++;return {propositions:[],phrases:[]};};
+  const b=await ouvrir({chemin:'admin/'+page+'.html',pret:()=>!!document.getElementById('cle')&&typeof SessionAdmin!=='undefined',api:{
+    '/admin/session':{__statut:404,detail:'Not Found'},'/propositions':compte,'/mesure/tableau':compte,'/mesure/reperes':compte,'/phrases':compte}});
+  try{
+    const p=b.page,erreur=page==='verifier'?'#erreurConnexion':'#refus',bouton=page==='verifier'?'#entrer':'#entree button';
+    await p.fill('#cle',CLE);await p.click(bouton);await p.waitForSelector(erreur+':not([hidden])');
+    assert.equal(await p.evaluate(()=>sessionStorage.getItem('repere_admin')),null);
+    assert.equal(parties,0);
   }finally{await b.fermer();}
 });

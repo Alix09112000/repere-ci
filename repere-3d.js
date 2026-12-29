@@ -119,7 +119,7 @@ const Repere3D = (() => {
       paint:{'line-color':'#FFFFFF','line-width':13,'line-opacity':0.95}});
     instance.addLayer({id:'repere-3d-route',type:'line',source:'repere-3d-parcours',
       layout:{'line-cap':'round','line-join':'round'},
-      paint:{'line-color':'#087F68','line-width':8}});
+      paint:{'line-color':Pays.trait(),'line-width':8}});
     addSource('repere-3d-points',VIDE);
     instance.addLayer({id:'repere-3d-places',type:'circle',source:'repere-3d-points',
       paint:{
@@ -213,7 +213,7 @@ const Repere3D = (() => {
       geometry:{type:'LineString',coordinates:lastRoute.ligne.map(x=>[x[1],x[0]])}
     }] : [];
     setGeo('repere-3d-parcours',geojson(features));
-    const style={voiture:['#087F68',[1,0]],velo:['#1877D2',[2,1]],pied:['#F07A28',[0.5,1.5]]};
+    const style={voiture:[Pays.trait(),[1,0]],velo:['#1877D2',[2,1]],pied:['#F07A28',[0.5,1.5]]};
     const [color,dashes]=style[lastRoute?.mode]||style.voiture;
     instance.setPaintProperty('repere-3d-route','line-color',color);
     instance.setPaintProperty('repere-3d-route','line-dasharray',dashes);

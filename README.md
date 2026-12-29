@@ -1,7 +1,11 @@
-# Repère CI
+# RepèreMaps — Afrique de l’Ouest
 
-Application mobile grand public : partager sa position en langage local,
-naviguer jusqu'à un repère, signaler la route.
+RepèreMaps (Repère Maps, RepereMaps) est une application de cartographie et de navigation destinée à l’Afrique de l’Ouest. Elle permet de rechercher des lieux, de partager un repère et de naviguer vers une adresse décrite en langage local.
+
+- [Application officielle RepèreMaps](https://reperemaps.com/)
+- [Découvrir RepèreMaps](https://reperemaps.com/decouvrir)
+- [Portail développeurs et entreprises](https://developers.reperemaps.com/)
+- [Documentation de l’API RepèreMaps](https://developers.reperemaps.com/docs.html)
 
 ## Les fichiers
 

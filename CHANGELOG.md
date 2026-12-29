@@ -1,5 +1,44 @@
 # Journal des modifications
 
+## v138 — Stabilisation
+
+- Compteurs de fréquentation : le jeton de connexion n'est plus joint à la demande. Le serveur ne l'enregistrait pas, mais il le recevait pour les personnes connectées.
+- Hors ligne : une nouvelle version ne range plus dans son cache un fichier de la version précédente, resté dix minutes dans le navigateur.
+- Le vrai service worker est maintenant essayé : installation, coupure du réseau, redémarrage, mise à jour.
+
+## v137 — Administration : une session, toujours
+
+- Les pages d'administration n'envoient la clé qu'à l'ouverture de la session. Si le serveur ne donne pas de session, elles restent fermées ; avant, elles gardaient la clé dans l'onglet.
+- Côté serveur, la clé seule est encore acceptée tant que le code à 6 chiffres (`ADMIN_TOTP`) n'est pas mis en place.
+
+## v136 — Les couleurs du pays
+
+- Dans l'application, le logo, les boutons, le tracé du trajet et une légère teinte de la carte prennent la couleur du pays où l'on se trouve, pour les 16 pays. Le pays est trouvé sur le téléphone, rien n'est envoyé. Réglage dans Profil, « Couleurs ».
+- Là où la couleur est rouge (Burkina Faso, Ghana, Guinée, Guinée-Bissau), le trajet reste vert. L'eau, les parcs et les alertes ne changent pas.
+- Mes repères apparaissent sur la carte, visibles par moi seul. Les lieux publics ajoutés et vérifiés depuis moins de 30 jours sont entourés d'un anneau de couleur.
+
+## v134 — Comptes Apple d'un autre pays
+
+- Quand l'App Store répond « non disponible dans votre pays », la page d'installation et le bandeau expliquent comment installer depuis Safari.
+
+## v133 — Sur l'App Store
+
+- Sur iPhone, « Installer » ouvre l'App Store, dans l'appli web comme sur la page des codes QR.
+
+## v132 — Codes QR
+
+- `reperemaps.com/installer` : une seule adresse pour les codes QR imprimés, qui propose la bonne installation selon l'appareil.
+
+## v131 — Compteur d'installations
+
+- Les installations sont comptées une fois par appareil (Android, iPhone, ordinateur) et visibles dans le tableau de bord. Aucun identifiant n'est envoyé.
+
+## v130 — Le premier pas
+
+- Réseau faible : un fichier qui manque est redemandé sur place au lieu de recharger toute la page ; les fichiers déjà reçus s'ouvrent sans attendre le réseau.
+- Première ouverture : une seule question, « Où est votre porte ? », avec « Ajouter un commerce du quartier » en deuxième choix.
+- Écran final d'un repère : « Ajouter une photo du portail » quand il n'y en a pas, et un accès pour ajouter un commerce du quartier.
+
 ## v129 — Sessions d'administration
 
 - L'onglet garde un jeton de 8 heures à la place de la clé, avec un code à 6 chiffres si le propriétaire l'a mis en place sur le serveur. « Fermer la session » la ferme aussi sur le serveur.

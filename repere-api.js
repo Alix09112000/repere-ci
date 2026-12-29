@@ -269,6 +269,7 @@ const Geo = {
       (p) => {
         fin();
         const { latitude: lat, longitude: lng, accuracy: precision } = p.coords;
+        if (typeof Pays !== 'undefined') Pays.situer(lat, lng);
         if (!dansZoneCouverte(lat, lng))
           return onErr && onErr('Vous êtes hors des 16 pays couverts.');
         Geo.derniere = { lat, lng, precision };
@@ -656,10 +657,12 @@ const Lieux = {
     const l = Lieux.liste().filter((x) => x.geocode !== lieu.geocode);
     l.unshift(Object.assign({ ajoute: Date.now() }, lieu));
     Store.ecrire('lieux', l.slice(0, 30));
+    if (typeof dispatchEvent === 'function') dispatchEvent(new Event('repere-lieux'));
     Compte.syncLieux();
   },
   retirer(geocode) {
     Store.ecrire('lieux', Lieux.liste().filter((x) => x.geocode !== geocode));
+    if (typeof dispatchEvent === 'function') dispatchEvent(new Event('repere-lieux'));
     Compte.syncLieux();
   },
   partages() { return Store.lire('partages', []); },

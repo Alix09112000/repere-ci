@@ -2,14 +2,22 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8"/>
-<script>/* Garde-fou : si un fichier du site ne se charge pas (réseau faible), la page
-   se recharge seule, deux fois au plus, puis propose de réessayer. Même texte
+<script>/* Garde-fou : si un fichier du site ne se charge pas (réseau faible), il est
+   redemandé sur place, trois fois au plus et dans le même ordre. Si rien n'y fait, la
+   page se recharge seule, deux fois au plus, puis propose de réessayer. Même texte
    dans index.html, lieu.html et suivi.html (vérifié par un test). */
 (function(){
   var CLE='repere-recharges',manque='',styles=[],fini=false;
   addEventListener('error',function(e){
     var t=e.target,css=t&&t.tagName==='LINK'&&t.rel==='stylesheet',u=t&&(css?t.href:t.tagName==='SCRIPT'?t.src:'');
     if(fini||!u||u.indexOf(location.origin+'/')!==0)return;
+    var n=css?9:+t.getAttribute('data-essai')||0;
+    if(n<3&&document.readyState==='loading'&&!t.async&&!t.defer){
+      // Écrit à la place du fichier manquant : les suivants attendent qu'il soit là.
+      var c=t.cloneNode(false);c.setAttribute('data-essai',n+1);
+      c.setAttribute('src',u.replace(/[?&]essai=\d/,'')+(u.replace(/[?&]essai=\d/,'').indexOf('?')<0?'?':'&')+'essai='+(n+1));
+      document.write(c.outerHTML);return;
+    }
     if(css)styles.push(t);else manque=manque||u;
     if(manque)window.REPERE_INCOMPLET=manque;
   },true);
@@ -50,7 +58,7 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="icon" href="logo-icon.svg"/>
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css"/>
-<link rel="stylesheet" href="repere.css?v=129"/>
+<link rel="stylesheet" href="repere.css?v=138"/>
 <style>
 /* Page web ouverte depuis WhatsApp par quelqu'un qui ne connaît pas l'appli :
    la porte d'abord, puis les deux boutons, sans rien à installer. */
@@ -132,8 +140,8 @@ html,body{overflow:auto;height:auto;background:#fff}
 </div>
 
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="repere-horsligne.js?v=129"></script>
-<script src="repere-api.js?v=129"></script>
+<script src="repere-horsligne.js?v=138"></script>
+<script src="repere-api.js?v=138"></script>
 <script>
 /* Le code voyage dans l'URL et se décode côté serveur sans clé : il porte déjà
    sa position. La page ne dit ni à qui il appartient, ni aucun numéro. Tout ce

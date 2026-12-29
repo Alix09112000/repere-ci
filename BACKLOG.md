@@ -1,21 +1,21 @@
 # Backlog — RepèreMaps Afrique de l'Ouest
 
-Mis à jour le 28 décembre 2026 (v129). L'avancement se mesure en tâches et critères d'acceptation, pas en pourcentages.
+Mis à jour le 29 décembre 2026 (v138, `30958e4`). L'avancement se mesure en tâches et critères d'acceptation, pas en pourcentages.
 
 **Statuts** : À faire · En cours · Bloqué · Implémenté mais non testé · Testé · Déployé · Validé en conditions réelles.
 **Priorités** : P0 critique · P1 important · P2 après stabilisation · P3 commercialisation.
 
-## Infrastructure en place (vérifiée le 28/12/2026, sauf mention contraire)
+## Infrastructure en place (vérifiée le 29/12/2026, sauf mention contraire)
 
 | Élément | Adresse ou emplacement | État |
 | --- | --- | --- |
-| Application (GitHub Pages) | https://reperemaps.com | v129, déployée depuis `main` ; appelle l'API Railway |
-| API GeoDeliver (FastAPI) | https://api-production-0a0674ae.up.railway.app — dépôt privé `geodeliver-ci` | Déployé sur Railway depuis `main` (0c1ac6c, 26/12) ; aussi sur https://api.reperemaps.com |
+| Application (GitHub Pages) | https://reperemaps.com | Déployée depuis `main` ; appelle l'API Railway |
+| API GeoDeliver (FastAPI) | https://api-production-0a0674ae.up.railway.app — dépôt privé `geodeliver-ci` | Déploiement réussi de `dbc22b9` (#59) le 29/12 ; aussi sur https://api.reperemaps.com |
 | Site + copie de Repère | https://site-production-ec479983.up.railway.app/repere/ | Déployé sur Railway depuis `main` |
-| Base | Neon `geodeliver-ci` (Francfort), PostgreSQL 18, PostGIS 3.6.4 | 136 946 lieux OSM, 4 GeoCodes (chiffres du 13/12) |
+| Base | Neon `geodeliver-ci` (Francfort), PostgreSQL 18.7 | 258 789 lieux, 22 repères (comptés le 29/12). Copie quotidienne gardée 7 jours ; restauration réelle jamais essayée |
 | Ancienne API Render | https://geodeliver-ci.onrender.com | Suspendue (facturation) depuis le 01/12/2026 |
-| Tests | `node --test tests/*.test.cjs` + `node scripts/export-arcgis-geojson.cjs --check` | 241/241 sur `main` (28/12/2026) |
-| CI | `routing-tests.yml`, `e2e-tests.yml`, `ios.yml` | Routage et navigateur verts sur la v129. iOS v129 : échec sans rapport avec le code, GitHub n'a pas attribué de machine macOS ; relancé le 28/12. Dernière compilation iOS réussie : v128 |
+| Tests | `npm test`, `npm run test:e2e`, `pytest` (geodeliver-ci) | Unitaires 248/248 ; navigateur 107/107 avec MapLibre et 107/107 avec Leaflet ; serveur 220/220 (29/12) |
+| CI | `routing-tests.yml`, `e2e-tests.yml`, `ios.yml`, `android.yml` | Routage, Chromium et WebKit verts sur la PR #147. Android vert sur la v136 (compilation et ouverture sur téléphone virtuel). iOS vert sur V134 (`68d1949`), V135 (relancée), V137 (`503f6ba`) et V138 (`30958e4`), qui contiennent tout le code de V136. V136 seule (`2084b85`) : aucun Mac attribué, jamais compilée |
 
 ## Tâches
 
@@ -25,10 +25,13 @@ Mis à jour le 28 décembre 2026 (v129). L'avancement se mesure en tâches et cr
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | FIA-01 | Réparer le test `arcgis-name-types` cassé par 74c7dc7 (codes fictifs) | P0 | Déployé | CI verte sur `main` | Suite complète | — | 3f43d3d |
 | FIA-02 | `validateCatalog()` : chaque pays doit avoir au moins une ville | P0 | Déployé | Un pays sans ville est refusé et nommé ; données réelles acceptées | `arcgis-country-city-coverage.test.cjs` (4 tests, 2 échouent sans le correctif) | — | 73fcceb (PR #26) |
-| FIA-03 | Tests navigateur Playwright des parcours (recherche, capture, signalement, itinéraire) | P0 | En place le 13/12 (7 parcours ; itinéraire et guidage restent à couvrir) | Parcours joués en CI avec API simulée | Playwright | — | — |
+| FIA-03 | Tests navigateur Playwright des parcours (recherche, capture, signalement, itinéraire) | P0 | Testé : 107 parcours, itinéraire et guidage compris, avec API simulée | Parcours joués en CI avec API simulée | `tests-e2e/` (Chromium, WebKit, Leaflet) | — | — |
 | FIA-04 | Environnement de développement distinct de la production | P1 | À faire | Branche + service Railway « staging » + base Neon de branche | Déploiement de test | INF-02 | — |
 | FIA-05 | Journalisation des erreurs côté client | P1 | Implémenté (`repere-erreurs.js`, onglet « erreurs » de `admin/verifier.html`) | Erreurs JS remontées sans données personnelles | Test unitaire | FIA-04 | — |
-| FIA-06 | Fermer la PR #24 (cache v21) devenue sans objet | P2 | À faire (décision fondateur) | `main` contient déjà les 4 fichiers qu'elle ajoutait | — | — | — |
+| FIA-06 | Fermer la PR #24 (cache v21) devenue sans objet | P2 | À faire (décision fondateur). Vérifié : ses 4 fichiers sont dans `sw.js` de `main` ; la fusionner ramènerait le cache de v138 à v21 | PR fermée sans fusion | Comparaison du 29/12 | — | — |
+| FIA-07 | Mode hors ligne essayé avec le vrai service worker | P0 | Testé sur Chromium ; pas sur un vrai téléphone | L'appli redémarre sans réseau ; aucune réponse de l'API dans le cache | `horsligne.e2e.cjs` | — | PR #147 |
+| FIA-08 | Une mise à jour rangeait un fichier de l'ancienne version dans le nouveau cache | P1 | Déployé (v138) | L'essai de mise à jour échoue sans le correctif | `horsligne.e2e.cjs` | — | PR #147 |
+| FIA-09 | Compilation iPhone : GitHub n'attribue pas toujours de Mac | P1 | Surveillé. Échecs V131, V132, V133, V135, V136 : 0 étape exécutée, « The job was not acquired by Runner ». V135 réussit une fois relancée, sans changer le code | Chaque version publiée a une compilation réussie | `ios.yml` | — | PR #139 (macos-26, même échec : à fermer) |
 
 ### Chantier 12 — Sécurité
 
@@ -41,8 +44,17 @@ Mis à jour le 28 décembre 2026 (v129). L'avancement se mesure en tâches et cr
 | SEC-05 | Route d'effacement réel des données (obligation ARTCI) | P1 | Implémenté mais non testé : `DELETE /citoyens/moi` est en ligne et efface compte, points et GeoCodes ; les propositions et signalements, liés à l'appareil, restent | `DELETE /citoyens/moi` efface positions et contributions | Test API à écrire | — | — |
 | SEC-06 | Politique de confidentialité publiée | P1 | Déployé (`confidentialite.html`, `effacer.html`) | Page accessible depuis l'application | — | SEC-05 | — |
 | SEC-07 | Pages d'administration : XSS par nom de lieu piégé, règle CSP | P0 | Déployé (v128) | Un nom piégé reste du texte | `admin-surete.test.cjs`, `verifier.e2e.cjs` | — | ef38a05 |
-| SEC-08 | Administration : sessions de 8 h, code à 6 chiffres, essais limités, journal | P1 | Pages déployées (v129) ; serveur testé (219/219) mais PAS en ligne, en attente de la réponse d'Apple | `/admin/session` répond en production et `ADMIN_TOTP` est défini | `test_administration.py` | — | repere-ci #136, geodeliver-ci #58 |
-| SEC-09 | Retirer l'ancienne authentification par clé seule | P1 | Testé, à fusionner après SEC-08 | Sans session du serveur, on n'entre pas | `verifier.e2e.cjs` | SEC-08 | branche `admin-session-stricte` |
+| SEC-08 | Administration : sessions de 8 h, code à 6 chiffres, essais limités, journal | P1 | Déployé (serveur `21d1b29`). Sessions utilisées en production : 2 ouvertures réussies au journal. Code à 6 chiffres NON prouvé actif : aucun code consommé en base | `ADMIN_TOTP` défini et une ouverture avec code au journal | `test_administration.py` | Fondateur | repere-ci #136, geodeliver-ci #58 |
+| SEC-09 | Pages d'administration : ne plus jamais garder la clé | P1 | Déployé (v137) | Sans session du serveur, on n'entre pas | `verifier.e2e.cjs` (2 essais, en échec avec l'ancien code) | SEC-08 | PR #138, 503f6ba |
+| SEC-10 | Le serveur accepte encore la clé seule dans `X-Admin-Key` tant que `ADMIN_TOTP` est absent | P1 | À faire : activer `ADMIN_TOTP` | La clé seule reçoit 403 | `test_administration.py` | SEC-08 | — |
+| SEC-11 | Ancienne page `admin.html` de geodeliver-ci : garde la clé dans localStorage | P1 | À faire (la retirer ou la passer aux sessions) | Aucune clé dans le navigateur | — | SEC-10 | — |
+| SEC-12 | Compteurs : le jeton du compte partait avec la demande pour les personnes connectées | P0 | Déployé (v138). Le serveur ne l'enregistrait pas ; la table n'a que jour, origine, genre, nombre | Aucun en-tête Authorization vers `/mesure` | `parcours.e2e.cjs`, en échec avec l'ancien code | — | PR #147 |
+
+### Mesure de fréquentation
+
+| ID | Tâche | Prio | Statut | Limites connues |
+| --- | --- | --- | --- | --- |
+| MES-01 | Compteur d'installations (site installé) | P2 | Testé : une fois par appareil, essai par jour en cas d'échec | Ordre de grandeur, pas un nombre exact. Recompte si la personne efface ses données ou change de navigateur, ou si la réponse du serveur se perd. Le serveur ne déduplique pas : une demande fabriquée compte aussi. L'appli de l'App Store n'est pas comptée. La date est celle de la première ouverture depuis le 28/12 |
 
 ### Chantier 7 — Infrastructure
 
@@ -80,7 +92,7 @@ Mis à jour le 28 décembre 2026 (v129). L'avancement se mesure en tâches et cr
 | ID | Tâche | Prio | Statut | Critères d'acceptation | Tests | Dépend de | Commit / PR |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | CAR-01 | Remplacer le fond CARTO (« API KEY REQUIRED ») | P0 | Déployé | Plus aucune tuile CARTO | Vérifié visuellement par le fondateur | — | PR #25 |
-| CAR-02 | Tuiles vectorielles auto-hébergées (PMTiles, style RepèreMaps), Côte d'Ivoire d'abord | P1 | Déployé le 13/12 (16 pays ; polices et icônes encore servies par protomaps.github.io) | Fond servi depuis notre stockage | Test navigateur | INF-05 | — |
+| CAR-02 | Tuiles vectorielles auto-hébergées (PMTiles, style RepèreMaps), Côte d'Ivoire d'abord | P1 | Déployé le 13/12 (16 pays ; polices et icônes servies par le site) | Fond servi depuis notre stockage | Test navigateur | INF-05 | — |
 | CAR-03 | Satellite : aligner code, test et README (code MapTiler actif, README le dit désactivé, test trompeur) | P1 | À faire (décision : activer ou non) | Test qui vérifie réellement l'état voulu | Test | SEC-04 | — |
 | CAR-04 | Limites administratives (geoBoundaries / Natural Earth, licences vérifiées) | P1 | À faire | Couche affichable, source documentée | Test données | — | — |
 
@@ -105,6 +117,6 @@ Mis à jour le 28 décembre 2026 (v129). L'avancement se mesure en tâches et cr
 
 | ID | Tâche | Prio | Statut |
 | --- | --- | --- | --- |
-| DOC-01 | Réécrire le README pour RepèreMaps (il décrit encore « Repère CI, six écrans ») | P2 | À faire |
+| DOC-01 | Réécrire le README pour RepèreMaps (il décrit encore « Repère CI, six écrans ») | P2 | Fait en partie : le README présente RepèreMaps |
 | DOC-02 | Consolider les six feuilles de style superposées et la copie `preview/repere-refonte.css` | P2 | À faire |
-| DOC-03 | Découper `repere-app.js` (2 116 lignes) en modules | P2 | À faire |
+| DOC-03 | Découper `repere-app.js` (3 818 lignes) en modules | P2 | À faire |
