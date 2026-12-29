@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## v138 — Stabilisation
+
+- Compteurs de fréquentation : le jeton de connexion n'est plus joint à la demande. Le serveur ne l'enregistrait pas, mais il le recevait pour les personnes connectées.
+- Hors ligne : une nouvelle version ne range plus dans son cache un fichier de la version précédente, resté dix minutes dans le navigateur.
+- Le vrai service worker est maintenant essayé : installation, coupure du réseau, redémarrage, mise à jour.
+
 ## v137 — Administration : une session, toujours
 
 - Les pages d'administration n'envoient la clé qu'à l'ouverture de la session. Si le serveur ne donne pas de session, elles restent fermées ; avant, elles gardaient la clé dans l'onglet.

@@ -19,7 +19,10 @@ const Mesure = (() => {
     if (!permis() || navigator.onLine === false) return Promise.resolve(false);
     const m = lire();
     const origine = m.de && Date.now() - m.depuis < DUREE ? m.de : null;
-    return fetch(API + '/mesure', { method: 'POST', keepalive: true, headers: Api.entetes({ 'Content-Type': 'application/json' }),
+    /* La clé publique de l'appli seulement : jamais Api.entetes(), qui joindrait le
+       jeton de connexion et dirait au serveur QUI est compté. */
+    return fetch(API + '/mesure', { method: 'POST', keepalive: true, credentials: 'omit',
+      headers: { 'Content-Type': 'application/json', 'X-API-Key': CLE_PUBLIQUE },
       body: JSON.stringify({ genre, origine }) }).then((r) => r.ok).catch(() => false);
   }
   /* Une seule fois par jour et par téléphone : des personnes, pas des appuis. */
