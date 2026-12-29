@@ -2,7 +2,7 @@
    Objectif : afficher les mises à jour dès qu'une connexion est disponible,
    et conserver un secours hors ligne pour les seuls fichiers statiques.
    Ni les appels API ni les données personnelles ne sont stockés ici. */
-const CACHE = 'repere-ci-coque-v137';
+const CACHE = 'repere-ci-coque-v138';
 const PREFIXE_CACHE = 'repere-ci-coque-';
 const FICHIERS_COQUE = [
   './',
@@ -83,7 +83,10 @@ const CHEMINS_COQUE = new Set(
 );
 self.addEventListener('install', (evt) => {
   evt.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(FICHIERS_COQUE))
+    /* « no-cache » : le navigateur redemande si le fichier a changé (réponse 304, presque
+       vide, sinon). Sans cela, il pouvait ranger dans le nouveau cache un fichier de
+       l'ancienne version, encore en mémoire pendant dix minutes. */
+    caches.open(CACHE).then((cache) => cache.addAll(FICHIERS_COQUE.map((f) => new Request(f, { cache: 'no-cache' }))))
   );
   self.skipWaiting();
 });

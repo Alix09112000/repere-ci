@@ -94,7 +94,7 @@ async function ouvrir(options={}){
       const entete={'Content-Type':'application/json','Access-Control-Allow-Origin':'*',
         'Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'};
       if(req.method()==='OPTIONS') return route.fulfill({status:204,headers:entete});
-      appels.push({methode:req.method(),chemin:u.pathname,requete:u.search,corps:req.postData()});
+      appels.push({methode:req.method(),chemin:u.pathname,requete:u.search,corps:req.postData(),entetes:req.headers()});
       const table=Object.assign({},API_PAR_DEFAUT,options.api||{});
       let rep=table[u.pathname];
       if(typeof rep==='function') rep=rep(req,u);

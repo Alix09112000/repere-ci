@@ -1192,6 +1192,25 @@ test('installation : comptée une seule fois par appareil, depuis l’icône seu
   }finally{await b.fermer();}
 });
 
+test('compteurs : même connecté, le jeton du compte ne part jamais avec une visite',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.addInitScript(()=>{window.REPERE_MESURE_TEST=true;localStorage.setItem('rc_jeton',JSON.stringify('jeton-secret-awa'));});
+    await p.goto(new URL('/index.html',p.url()).href);
+    await p.waitForFunction(()=>typeof Mesure!=='undefined'&&Store.lire('jeton',null)==='jeton-secret-awa');
+    await p.evaluate(()=>Mesure.compter('repere'));
+    await p.waitForTimeout(500);
+    const m=b.appels.filter((a)=>a.chemin==='/mesure');
+    assert.ok(m.length>=2);
+    for(const a of m){
+      assert.equal(a.entetes.authorization,undefined);
+      assert.ok(!JSON.stringify([a.entetes,a.corps,a.requete]).includes('jeton-secret-awa'));
+      assert.deepEqual(Object.keys(JSON.parse(a.corps)).sort(),['genre','origine']);
+    }
+  }finally{await b.fermer();}
+});
+
 test('créer un repère, GPS lent : carte ouverte tout de suite, validation bloquée, puis la main garde la priorité',async()=>{
   const b=await ouvrir();
   try{
