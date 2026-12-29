@@ -212,7 +212,10 @@ const RepereRouting = (() => {
     const reponse = await fetch(url, Object.assign({ signal }, init || {}));
     if (!reponse.ok) {
       if (reponse.status === 429) throw Error('Service de routage temporairement surchargé. Réessayez plus tard.');
-      throw Error('Calcul indisponible pour ce mode (HTTP ' + reponse.status + ').');
+      const erreur = Error('Calcul indisponible pour ce mode (HTTP ' + reponse.status + ').');
+      // 442 : la demande est bonne, mais aucun chemin n'existe pour ce mode.
+      try { erreur.sansChemin = (await reponse.json()).error_code === 442; } catch (e) { /* corps illisible */ }
+      throw erreur;
     }
     return reponse.json();
   }
@@ -373,13 +376,13 @@ const RepereRouting = (() => {
         return route;
       } catch (e) {
         if (signal && signal.aborted) throw e;
-        if (v.cle === 'recommande') throw e;
+        if (v.cle === 'recommande' && !e.sansChemin) throw e;
         return null;
       }
     }));
     const vues = new Set(), routes = [];
     essais.forEach((r) => { if (r && !vues.has(signatureTransport(r))) { vues.add(signatureTransport(r)); routes.push(r); } });
-    if (!routes.length) throw Error('Aucune ligne de transport utile pour ce trajet : mieux vaut y aller à pied.');
+    if (!routes.length) throw Error('Aucune ligne de transport connue pour ce trajet. Essayez un autre mode.');
     /* Le calculateur évite les correspondances au point de proposer 1 h 06 en
        direct avant 45 min avec un changement. On classe comme un voyageur : le
        temps, plus 5 min par changement et une demi-minute par minute à pied. */
