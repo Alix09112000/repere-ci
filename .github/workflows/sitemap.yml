@@ -1,0 +1,25 @@
+name: RepèreMaps - Plan du site (adresses en ligne)
+# Interroge le site publié : chaque adresse de sitemap.xml doit répondre 200, sans redirection.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 6 * * 1'
+  pull_request:
+    paths: ['.github/workflows/sitemap.yml']
+permissions:
+  contents: read
+jobs:
+  adresses:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Codes HTTP
+        run: |
+          code() { curl -sS -o /dev/null --max-time 20 -w '%{http_code}' "$1"; }
+          curl -sSf --max-time 20 https://reperemaps.com/sitemap.xml -o plan.xml
+          ko=0
+          for u in https://reperemaps.com/robots.txt https://reperemaps.com/sitemap.xml $(grep -oE '<loc>[^<]+' plan.xml | cut -c6-); do
+            c=$(code "$u"); echo "$c $u"; [ "$c" = 200 ] || ko=1
+          done
+          grep -c '<loc>' plan.xml; grep -o '<lastmod>[^<]*' plan.xml
+          exit $ko
