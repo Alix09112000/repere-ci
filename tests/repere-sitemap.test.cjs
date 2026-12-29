@@ -11,6 +11,6 @@ test('plan du site : chaque adresse a sa page, publique, avec la même adresse o
   }
 });
 test('robots.txt : exploration permise, plan du site déclaré', () => {
-  assert.ok(!/^Disallow:\s*\S/m.test(lire('robots.txt')));
+  assert.ok(!/^Disallow:[ \t]*\S/m.test(lire('robots.txt')));
   assert.match(lire('robots.txt'), /^Sitemap: https:\/\/reperemaps\.com\/sitemap\.xml$/m);
 });
