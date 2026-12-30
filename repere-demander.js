@@ -250,5 +250,5 @@ const Demander = (() => {
   }
   function choisir(oui) { Store.ecrire('phrases', !!oui); }
 
-  return Object.freeze({ lire, repondre, accord, choisir, envoyer, nettoyer });
+  return Object.freeze({ lire, repondre, genre: (q) => categorie(simple(q)), accord, choisir, envoyer, nettoyer });
 })();

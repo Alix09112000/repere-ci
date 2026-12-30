@@ -37,6 +37,7 @@ const VILLES_AVEC_LIEUX = {
   banjul: [13.2303, 13.6795, -16.8099, -16.3481],
   freetown: [8.2411, 8.6903, -13.4588, -13.0046],
   monrovia: [6.091, 6.5402, -11.0333, -10.5815],
+  abuja: [8.8519, 9.3011, 7.1712, 7.626],
   accra: [5.3791, 5.8283, -0.4127, 0.0387],
   lagos: [6.2998, 6.749, 3.1532, 3.6052]
 };
@@ -301,12 +302,37 @@ function avecAeroport(d, q, pos) {
 
 /* « Abidjan » est aussi un hameau près de Niamey : la grande ville passe devant,
    où que l'on regarde sur la carte. */
-function avecVille(d, q) {
-  const n = normaliserRecherche(q), v = ((window.RepereWestAfrica || {}).cities || []).find((x) => normaliserRecherche(x.name) === n);
+function avecVille(d, q, pos) {
+  const n = normaliserRecherche(q), meme = (x) => normaliserRecherche(x.name) === n;
+  const grande = ((window.RepereWestAfrica || {}).cities || []).find(meme);
+  const v = grande || (window.RepereVilles || []).find(meme);
   if (!v) return d;
+  /* Ville secondaire : un quartier du même nom, près de la personne, garde sa place.
+     Un nom de deux ou trois lettres (« Bo », « Wa », « Man ») est peut-être le début
+     d'un autre mot : la ville ne passe devant que pour quelqu'un du même pays. */
+  if (!grande && pos) {
+    const km = (l) => Math.hypot((l.lat - pos.lat) * 110.574, (l.lng - pos.lng) * 110.85);
+    if (n.length < 4 && km(v) > 300) return d;
+    if (((d && d.lieux) || []).some((l) => l.categorie === 'localite' && normaliserRecherche(l.nom) === n && km(l) < 80)) return d;
+  }
   const loin = (l) => Math.hypot((l.lat - v.lat) * 110574, (l.lng - v.lng) * 110850) > 40000;
   return Object.assign({}, d, { lieux: [{ nom: v.name, libelle: 'Ville', categorie: 'localite', lat: v.lat, lng: v.lng, centreIndicatif: true }]
     .concat(((d && d.lieux) || []).filter((l) => normaliserRecherche(l.nom) !== n || loin(l))) });
+}
+
+/* « pharmacie » ne se lit pas dans « Farmácia Central » ni dans « Santa Isabel ».
+   Pour un genre de lieu écrit seul, si la recherche par nom en rend peu dans les
+   environs, on ajoute les plus proches de ce genre. */
+async function avecGenre(d, q, limite, pos) {
+  const cat = pos && typeof Demander !== 'undefined' ? Demander.genre(q) : null;
+  if (!cat) return d;
+  const l = (d && d.lieux) || [], pres = l.filter((x) => x.categorie === cat && x.distance_m != null && x.distance_m <= 5000);
+  if (pres.length >= 5) return d;
+  const plus = await Api.lieuxPlusProches(pos.lat, pos.lng, 5000, cat, 12).then((r) => r.lieux || []).catch(() => []);
+  const cle = (x) => normaliserRecherche(x.nom) + Number(x.lat).toFixed(4) + Number(x.lng).toFixed(4), vus = new Set(pres.map(cle));
+  const proches = pres.concat(plus.filter((x) => !vus.has(cle(x)))).sort((a, b) => (a.distance_m || 0) - (b.distance_m || 0));
+  const deja = new Set(proches.map(cle));
+  return Object.assign({}, d, { lieux: proches.concat(l.filter((x) => !deja.has(cle(x)))).slice(0, limite || 12) });
 }
 
 /* « d'Orange Money », « du Plateau », « de Tina Goodluck ». */
@@ -349,7 +375,7 @@ const Api = {
   lieux(q, limite, pos) {
     let u = '/lieux?q=' + encodeURIComponent(q) + '&limite=' + (limite || 12);
     if (pos) u += '&lat=' + pos.lat.toFixed(5) + '&lng=' + pos.lng.toFixed(5);
-    return Api.json(u).catch((e) => RechercheLocale.lieux(e, q, limite, pos)).then((d) => avecVille(avecAeroport(d, q, pos), q));
+    return Api.json(u).catch((e) => RechercheLocale.lieux(e, q, limite, pos)).then((d) => avecVille(avecAeroport(d, q, pos), q, pos)).then((d) => avecGenre(d, q, limite, pos));
   },
   lieuxProches(lat, lng, rayon, categorie) {
     return Api.json('/lieux/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) +

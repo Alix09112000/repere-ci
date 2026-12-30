@@ -1,5 +1,12 @@
 # Journal des modifications
 
+## v140 — Validation pays par pays
+
+- Recherche : les villes secondaires des 16 pays se trouvent par leur nom (Parakou, Thiès, Ségou, Nouadhibou…). Une validation sur les services réels montrait qu'elles manquaient dans 12 pays. Source : Natural Earth, domaine public. Ce sont des centres indicatifs, sans itinéraire proposé.
+- « Pharmacie » écrit seul trouve aussi les lieux dont le nom ne contient pas le mot, comme les « Farmácia » de Bissau et de Praia.
+- Conakry : le centre indicatif était à 18 km du centre réel. Corrigé dans l'appli et dans les exports ArcGIS.
+- Essais ajoutés : données de référence indépendantes pour les 16 pays, et validation hebdomadaire des services réels, en lecture seule.
+
 ## v139 — Transports et plan du site
 
 - Transports : quand aucune ligne ne relie deux points, l'appli le dit clairement, au lieu de « HTTP 400 ».

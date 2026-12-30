@@ -12,6 +12,8 @@ const API = lire('repere-api.js').match(/https:\/\/api-production[^'"]+/)[0].rep
 const CLE = lire('repere-api.js').match(/const CLE_PUBLIQUE = '([^']+)'/)[1];
 const km = (a, b) => { const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 const nu = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+/* La recherche passe par les vrais fichiers de l'application (repere-api.js). */
+const A = require('../tests/outils-appli.cjs')((u, o) => fetch(u, Object.assign({ signal: AbortSignal.timeout(25000) }, o))).Api;
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const moteur = vm.runInNewContext(lire('repere-routing.js') + '\nRepereRouting', {
   encodeURIComponent, setTimeout, clearTimeout, AbortController, URLSearchParams,
@@ -46,13 +48,13 @@ function jugerTrajet(route, a, b, vmin, vmax) {
     const { capitale: a, ville: b, route } = REF[c];
     let but = null;
     await essai(c, 'recherche « ' + b.nom + ' »', async () => {
-      const l = (await api('/lieux?q=' + encodeURIComponent(b.nom) + '&limite=10')).lieux || [];
+      const l = (await A.lieux(b.nom, 10, a)).lieux || [];
       const x = l.find((y) => nu(y.nom).includes(nu(b.nom)) && km(b, y) < 40);
       if (!x) throw Error(l.length + ' résultats, aucun à moins de 40 km' + (l[0] ? ' (premier : ' + l[0].nom + ', ' + Math.round(km(b, l[0])) + ' km)' : ''));
-      return x.nom + ', à ' + km(b, x).toFixed(1) + ' km de la référence';
+      return x.nom + ', à ' + km(b, x).toFixed(1) + ' km de la référence' + (x.centreIndicatif ? ' (centre indicatif de l’appli)' : ' (base des lieux)');
     });
     await essai(c, 'pharmacie près de ' + a.nom, async () => {
-      const l = (await api('/lieux?q=pharma&categorie=pharmacie&limite=10&lat=' + a.lat + '&lng=' + a.lng)).lieux || [];
+      const l = ((await A.lieux('pharmacie', 10, a)).lieux || []).filter((y) => y.categorie === 'pharmacie');
       const x = l.filter((y) => km(a, y) < 30);
       if (!x.length) throw Error(l.length + ' résultats, aucun à moins de 30 km');
       if (P.trouver(x[0].lat, x[0].lng, F) !== c) throw Error(x[0].nom + ' est dans un autre pays');

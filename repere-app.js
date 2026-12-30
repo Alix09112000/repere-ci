@@ -2714,7 +2714,7 @@ function villesRegionales(query) {
   const paysDe = (ville) => (catalogue.countries || []).find((p) => p.code === ville.country);
   /* Tolérance aux fautes (ADR-05) : « yamousoukro » trouve Yamoussoukro.
      Les correspondances exactes passent devant les approchées. */
-  return catalogue.cities.map((ville) => {
+  return catalogue.cities.concat(window.RepereVilles || []).map((ville) => {
     const pays = paysDe(ville);
     const scores = [scoreNom(query, ville.name),
       scoreNom(query, ville.name + ' ' + (pays ? pays.name : ville.country))].filter((x) => x !== null);
