@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## v142 — Voir un pays
+
+- Le bouton globe montre le pays en entier, au-dessus du panneau du bas, avec ses couleurs. Le sud du Bénin était caché.
+- Dans le profil, choisir la couleur d'un pays amène la carte sur ce pays quand on est hors des 16 pays.
+- Le message « Repères disponibles en Côte d'Ivoire, à Lomé et à Dakar » était périmé : il dit maintenant de se rapprocher d'une ville.
+
 ## v141 — Compteur de visites
 
 - Le téléphone virtuel qui vérifie l'appli Android comptait une visite à chaque passage. Il n'est plus compté.

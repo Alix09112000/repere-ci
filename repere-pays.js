@@ -77,7 +77,8 @@ const Pays = (() => {
   const lire = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
   const ecrire = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* stockage refusé */ } };
   const reglage = () => { const c = lire('repere-pays-choix'); return PAYS[c] || c === 'origine' ? c : 'auto'; };
-  const actuel = () => { const c = reglage(); return PAYS[c] ? c : c === 'auto' && PAYS[lire('repere-pays-vu')] ? lire('repere-pays-vu') : ''; };
+  let visite = '';                         // pays regardé avec le bouton globe, le temps de la visite
+  const actuel = () => { const c = reglage(); return PAYS[c] ? c : c === 'auto' && visite ? visite : c === 'auto' && PAYS[lire('repere-pays-vu')] ? lire('repere-pays-vu') : ''; };
   const logo = () => (PAYS[actuel()] || { logo: '#E85D04' }).logo;
   const trait = () => { const p = PAYS[actuel()]; return p ? p.trait || p.logo : VERT; };
 
@@ -125,19 +126,27 @@ const Pays = (() => {
   }
 
   let frontieres = null, dernier = null;
+  const tracer = () => (frontieres = frontieres || fetch('cartes/pays.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(deplier)
+    .catch((e) => { frontieres = null; throw e; }));
+  /* Le rectangle du pays, pour le montrer en entier : [[sud, ouest], [nord, est]]. */
+  async function cadre(code) {
+    const p = (await tracer())[code].flat(), la = p.map((x) => x[1]), lo = p.map((x) => x[0]);
+    return [[Math.min(...la), Math.min(...lo)], [Math.max(...la), Math.max(...lo)]];
+  }
+  /* Couleurs du pays regardé ; '' : retour à celles du pays où l'on est. */
+  function visiter(code) { const v = PAYS[code] ? code : ''; if (v !== visite) { visite = v; appliquer(); } }
   async function situer(lat, lng) {
     if (reglage() !== 'auto' || !Number.isFinite(lat) || !Number.isFinite(lng)) return;
     if (dernier && Math.abs(dernier[0] - lat) + Math.abs(dernier[1] - lng) < 0.004) return;
     dernier = [lat, lng];
     try {
-      frontieres = frontieres || fetch('cartes/pays.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(deplier);
-      const c = trouver(lat, lng, await frontieres);
+      const c = trouver(lat, lng, await tracer());
       if (c === lire('repere-pays-vu')) return;
       ecrire('repere-pays-vu', c);
       appliquer();
     } catch (e) { frontieres = null; dernier = null; }        // sans réseau : on réessaiera
   }
-  function choisir(v) { ecrire('repere-pays-choix', v); dernier = null; appliquer(); }
+  function choisir(v) { visite = ''; ecrire('repere-pays-choix', v); dernier = null; appliquer(); }
 
   function brancher() {
     appliquer();
@@ -147,10 +156,12 @@ const Pays = (() => {
     s.value = reglage();
     s.addEventListener('change', () => {
       choisir(s.value);
+      // Hors des 16 pays, la carte ne montrerait rien du pays choisi : on l'y amène.
+      if (PAYS[s.value] && !lire('repere-pays-vu') && window.RepereWestAfrica) { allerA('scrCarte'); setTimeout(() => window.RepereWestAfrica.montrer(s.value), 120); }   // le temps que la carte retrouve sa taille
       if (s.value === 'auto' && typeof Geo !== 'undefined' && Geo.derniere) situer(Geo.derniere.lat, Geo.derniere.lng);
     });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', brancher); else brancher();
-  return { PAYS, situer, choisir, actuel, logo, trait, suivreCarte, teindreLogos };
+  return { PAYS, situer, choisir, cadre, visiter, actuel, logo, trait, suivreCarte, teindreLogos };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Pays;
