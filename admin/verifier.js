@@ -277,4 +277,9 @@ document.querySelectorAll('.onglets button').forEach((b) => b.addEventListener('
   document.querySelectorAll('.onglets button').forEach((x) => x.classList.toggle('on', x === b));
   statut = b.dataset.statut; charger();
 }));
+// Venu de la tuile « pannes » du tableau de bord : on ouvre directement cette liste.
+if (location.hash === '#erreurs') {
+  statut = 'erreurs';
+  document.querySelectorAll('.onglets button').forEach((x) => x.classList.toggle('on', x.dataset.statut === 'erreurs'));
+}
 if (cle()) ouvrirEspace();

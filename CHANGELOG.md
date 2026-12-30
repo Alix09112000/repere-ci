@@ -3,6 +3,7 @@
 ## v141 — Compteur de visites
 
 - Le téléphone virtuel qui vérifie l'appli Android comptait une visite à chaque passage. Il n'est plus compté.
+- Tableau de bord : les tuiles « pannes » et « lieux proposés » mènent à leur liste. Le texte ne déborde plus de la tuile de la page animée.
 
 ## v140 — Validation pays par pays
 

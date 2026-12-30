@@ -108,7 +108,8 @@ test('tableau de bord : chiffres du jour, courbes, mise à jour seule, clé refu
   const jour=(i)=>new Date(Date.UTC(2026,11,23)-i*864e5).toISOString().slice(0,10);let visites=81,cle=true;
   const b=await ouvrir({viewport:{width:390,height:900},chemin:'admin/tableau.html',pret:()=>!!document.getElementById('cle'),api:{
     '/mesure/tableau':(req,u)=>{if(!cle)return {__statut:403};const n=+u.searchParams.get('jours');return {mesure_depuis:'2026-12-22',jours:Array.from({length:n},(_,k)=>{const i=n-1-k;return {jour:jour(i),visites:i===0?visites:i===1?3:0,nouveaux:i===0?79:0,partages:i===0?1:0,reperes:i===0?3:i===10?1:0};}),
-      origines:{direct:{visite:83,repere:2,debut:5},linkedin:{visite:3},'<img src=x onerror=alert(1)>':{visite:1},whatsapp:{repere:1}},quartiers:[],totaux:{reperes:8,reperes_photo:0,visites:91,comptes:1,comptes_attente:1,entreprises:1,appels_api:12,propositions:0,erreurs:0,signalements:null}};},
+      origines:{direct:{visite:83,repere:2,debut:5},linkedin:{visite:3},'<img src=x onerror=alert(1)>':{visite:1},whatsapp:{repere:1}},quartiers:[],totaux:{reperes:8,reperes_photo:0,visites:91,comptes:1,comptes_attente:1,entreprises:1,appels_api:12,propositions:0,erreurs:36,signalements:null}};},
+    '/erreurs':{erreurs:[{id:1,message:'panne de l’essai',nombre:1}]},
     '/phrases':{total:2,phrases:[{texte:'<b>yop</b> selmer',but:'aucun',resultats:0,jour:'2026-12-24',source:'page',situation:'expliquer',juste:null},{texte:'=1+1',but:'proche',resultats:2,jour:'2026-12-24',source:'recherche',situation:null,juste:false}]},
     '/mesure/reperes':{total:8,reperes:[{quartier:'Adjamé',cree_le:'2026-12-23T17:46:00Z',photo:false,indication:false,compte:false,meme_appareil:1}]}}});
   try{
@@ -117,6 +118,9 @@ test('tableau de bord : chiffres du jour, courbes, mise à jour seule, clé refu
     await p.waitForSelector('#bord:not([hidden])');
     assert.deepEqual(await p.$$eval('#aujourdhui b',(x)=>x.map((e)=>e.textContent)),['81','79','3']);
     assert.equal(await p.$$eval('#gVisites .jour',(x)=>x.length),7);
+    // La tuile des pannes mène à leur liste ; aucun texte ne sort de sa tuile.
+    assert.match(await p.textContent('#petits a[href="verifier.html#erreurs"]'),/36pannes notées/);
+    assert.equal(await p.$$eval('#petits .c',(x)=>x.every((e)=>e.scrollWidth<=e.clientWidth)),true);
     await p.click('.choix [data-j="30"]');await p.waitForFunction(()=>document.querySelectorAll('#gVisites .jour').length===30);
     assert.match(await p.textContent('#parcours'),/Visites84Créations commencées5 \(dès le 24 déc\.\)Repères créés3 \(3,6 %\)Liens envoyés1/);
     assert.deepEqual(await p.$$eval('#liens a',(x)=>x.slice(0,5).map((e)=>e.getAttribute('href'))),['https://reperemaps.com','https://reperemaps.com/?vue=3d','https://reperemaps.com/decouvrir','https://reperemaps.com/parler','https://developers.reperemaps.com']);
@@ -131,6 +135,10 @@ test('tableau de bord : chiffres du jour, courbes, mise à jour seule, clé refu
     assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     await p.focus('#gVisites .jour:last-child');assert.match(await p.textContent('.bulle'),/8223 déc/);
     await p.evaluate(()=>document.activeElement.blur());
+    await p.click('#petits a[href="verifier.html#erreurs"]');
+    await p.waitForFunction(()=>/panne de l’essai/.test(document.getElementById('liste')?.textContent||''));
+    assert.equal(await p.getAttribute('.onglets button.on','data-statut'),'erreurs');
+    await p.goBack();await p.waitForSelector('#bord:not([hidden])');
     cle=false;await p.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
     await p.waitForSelector('#entree:not([hidden])');assert.match(await p.textContent('#refus'),/Clé refusée/);
     assert.deepEqual(b.erreurs.filter((x)=>!/403/.test(x)),[]);
