@@ -1,0 +1,218 @@
+{
+ "source": "Natural Earth, ne_10m_populated_places_simple, version 5.1.2",
+ "url": "https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_10m_populated_places_simple.geojson",
+ "sha256": "fd3fa867a320cbd5c5b6bb5bc550afeec2939fb2cef688e508007282a55ac42f",
+ "licence": "Domaine public",
+ "precision": "Centre de ville, à quelques kilomètres près : contrôle de pays et de service, pas de position exacte.",
+ "note": "« capitale » : grande ville de référence (Abidjan et Cotonou, sièges du gouvernement, sont classées capitales par la source). Deux erreurs de la source ne sont pas reprises : une « Saint-Louis » classée en Mauritanie et un second « Niamey » à la place de Maradi. Cap-Vert : les deux villes sont sur deux îles, aucun trajet routier attendu.",
+ "pays": {
+  "BJ": {
+   "capitale": {
+    "nom": "Cotonou",
+    "lat": 6.40195,
+    "lng": 2.51804
+   },
+   "ville": {
+    "nom": "Parakou",
+    "lat": 9.34001,
+    "lng": 2.62004
+   },
+   "route": true
+  },
+  "BF": {
+   "capitale": {
+    "nom": "Ouagadougou",
+    "lat": 12.37226,
+    "lng": -1.52667
+   },
+   "ville": {
+    "nom": "Bobo Dioulasso",
+    "lat": 11.17998,
+    "lng": -4.28998
+   },
+   "route": true
+  },
+  "CV": {
+   "capitale": {
+    "nom": "Praia",
+    "lat": 14.9167,
+    "lng": -23.51669
+   },
+   "ville": {
+    "nom": "Mindelo",
+    "lat": 16.88376,
+    "lng": -25.00001
+   },
+   "route": false
+  },
+  "CI": {
+   "capitale": {
+    "nom": "Abidjan",
+    "lat": 5.32194,
+    "lng": -4.04199
+   },
+   "ville": {
+    "nom": "Bouaké",
+    "lat": 7.68998,
+    "lng": -5.03001
+   },
+   "route": true
+  },
+  "GM": {
+   "capitale": {
+    "nom": "Banjul",
+    "lat": 13.45388,
+    "lng": -16.5917
+   },
+   "ville": {
+    "nom": "Brikama",
+    "lat": 13.28036,
+    "lng": -16.65995
+   },
+   "route": true
+  },
+  "GH": {
+   "capitale": {
+    "nom": "Accra",
+    "lat": 5.55198,
+    "lng": -0.21866
+   },
+   "ville": {
+    "nom": "Kumasi",
+    "lat": 6.69194,
+    "lng": -1.63196
+   },
+   "route": true
+  },
+  "GN": {
+   "capitale": {
+    "nom": "Conakry",
+    "lat": 9.53347,
+    "lng": -13.68218
+   },
+   "ville": {
+    "nom": "Kindia",
+    "lat": 10.06002,
+    "lng": -12.86997
+   },
+   "route": true
+  },
+  "GW": {
+   "capitale": {
+    "nom": "Bissau",
+    "lat": 11.86502,
+    "lng": -15.59836
+   },
+   "ville": {
+    "nom": "Bafatá",
+    "lat": 12.167,
+    "lng": -14.66601
+   },
+   "route": true
+  },
+  "LR": {
+   "capitale": {
+    "nom": "Monrovia",
+    "lat": 6.31458,
+    "lng": -10.79966
+   },
+   "ville": {
+    "nom": "Gbarnga",
+    "lat": 7.01041,
+    "lng": -9.49
+   },
+   "route": true
+  },
+  "ML": {
+   "capitale": {
+    "nom": "Bamako",
+    "lat": 12.65196,
+    "lng": -8.00198
+   },
+   "ville": {
+    "nom": "Ségou",
+    "lat": 13.43999,
+    "lng": -6.26002
+   },
+   "route": true
+  },
+  "MR": {
+   "capitale": {
+    "nom": "Nouakchott",
+    "lat": 18.08643,
+    "lng": -15.97534
+   },
+   "ville": {
+    "nom": "Nouadhibou",
+    "lat": 20.9,
+    "lng": -17.05602
+   },
+   "route": true
+  },
+  "NE": {
+   "capitale": {
+    "nom": "Niamey",
+    "lat": 13.51865,
+    "lng": 2.11471
+   },
+   "ville": {
+    "nom": "Tahoua",
+    "lat": 14.89998,
+    "lng": 5.25993
+   },
+   "route": true
+  },
+  "NG": {
+   "capitale": {
+    "nom": "Abuja",
+    "lat": 9.08528,
+    "lng": 7.53138
+   },
+   "ville": {
+    "nom": "Kaduna",
+    "lat": 10.52196,
+    "lng": 7.43806
+   },
+   "route": true
+  },
+  "SN": {
+   "capitale": {
+    "nom": "Dakar",
+    "lat": 14.71778,
+    "lng": -17.47508
+   },
+   "ville": {
+    "nom": "Thiès",
+    "lat": 14.8104,
+    "lng": -16.93001
+   },
+   "route": true
+  },
+  "SL": {
+   "capitale": {
+    "nom": "Freetown",
+    "lat": 8.47196,
+    "lng": -13.23616
+   },
+   "ville": {
+    "nom": "Bo",
+    "lat": 7.97002,
+    "lng": -11.74002
+   },
+   "route": true
+  },
+  "TG": {
+   "capitale": {
+    "nom": "Lomé",
+    "lat": 6.13388,
+    "lng": 1.22081
+   },
+   "ville": {
+    "nom": "Atakpamé",
+    "lat": 7.53004,
+    "lng": 1.12002
+   },
+   "route": true
+  }
+ }
+}
