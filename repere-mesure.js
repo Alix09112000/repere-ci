@@ -11,8 +11,9 @@ const Mesure = (() => {
   const ecrire = (v) => { try { localStorage.setItem(CLE, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const propre = (v) => String(v || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 30);
   // Ni banc d'essai, ni simulation : on ne compte que de vraies visites.
+  // « ?simulation=1 » se lit aussi dans l'adresse : ce fichier est lu avant celui de la simulation.
   const permis = () => {
-    try { return window.REPERE_MESURE_TEST || (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && localStorage.getItem('repere-simulation') !== '1'); }
+    try { return window.REPERE_MESURE_TEST || (!/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]simulation=1(&|$)/.test(location.search) && localStorage.getItem('repere-simulation') !== '1'); }
     catch (e) { return false; }
   };
   function compter(genre) {
