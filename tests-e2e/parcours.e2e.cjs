@@ -2151,6 +2151,28 @@ test('couleurs du pays : trouvées sur le téléphone, gardées au retour, régl
   }finally{await b.fermer();}
 });
 
+test('voir un pays : montré en entier au-dessus du panneau, avec ses couleurs, depuis le globe comme depuis le profil',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    // Le nord et le sud du pays, et sa grande ville du sud, sont dans la partie libre de l'écran.
+    const visible=(pts)=>p.evaluate((l)=>{const bas=document.getElementById('feuilleBas').getBoundingClientRect().top;
+      return l.every(([a,o])=>{const q=map.latLngToContainerPoint([a,o]);return q.x>0&&q.x<innerWidth&&q.y>100&&q.y<bas;});},pts);
+    const attendre=async(pts)=>{for(let i=0;i<40;i++){if(await visible(pts))return true;await p.waitForTimeout(150);}return false;};
+    await p.evaluate(()=>allerA('scrCarte'));
+    await p.click('#repereCountryButton');await p.selectOption('#repereCountryPanel select','BJ');await p.click('#repereCountryPanel select + button');
+    assert.ok(await attendre([[12.3,2.8],[6.37,2.39]]),'Bénin entier');
+    assert.equal(await p.evaluate(()=>document.documentElement.dataset.pays),'BJ');
+    assert.equal(await p.evaluate(()=>localStorage.getItem('repere-pays-choix')),null,'une visite ne change pas le réglage');
+    await p.waitForFunction(()=>/Rapprochez-vous d’une ville/.test(document.getElementById('carteEtat').textContent));
+    await p.evaluate(()=>{localStorage.removeItem('repere-pays-vu');allerA('scrProfil');});
+    await p.selectOption('#pPays','SL');
+    assert.ok(await attendre([[9.9,-11.5],[7.0,-11.6],[8.48,-13.23]]),'Sierra Leone entière');
+    assert.equal(await p.evaluate(()=>document.documentElement.dataset.pays),'SL');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('nouveautés : lieux publics récents entourés, mes repères visibles, jamais ceux des autres',async()=>{
   const b=await ouvrir({api:{'/lieux/proches':{lieux:[
     {nom:'Boutique Awa',categorie:'commerce',lat:6.1322,lng:1.2231,geocode:'TG-LOM-AAAAAA',nouveau:true},

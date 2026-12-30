@@ -1012,7 +1012,7 @@ window.infirmerAlerte = async (id) => {
    droite, portée par Leaflet : la licence ODbL l'exige. */
 function majEtat() {
   const horsCI = !carteDansCI();
-  const bouts = [horsCI ? 'Repères disponibles en Côte d’Ivoire, à Lomé et à Dakar'
+  const bouts = [horsCI ? (!carteDansZoneCouverte() ? 'Disponible dans 16 pays d’Afrique' : map.getZoom() < 11 ? 'Rapprochez-vous d’une ville' : 'Pas encore de lieux ici')
     : (S.nbLieux === null ? 'Repères indisponibles — toucher pour réessayer' : S.nbLieux + (S.nbLieux > 1 ? ' repères' : ' repère'))];
   if (S.alertes.length) bouts.push(S.alertes.length + ' alerte' + (S.alertes.length > 1 ? 's' : ''));
   const el = $('carteEtat');
@@ -1125,6 +1125,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 $('btnRecentrer').addEventListener('click', () => {
+  Pays.visiter('');
   localiser((p) => { Position.colle = true; map.setView([p.lat, p.lng], 17); }, (m) => toast(m));
 });
 

@@ -45,7 +45,19 @@ function chercherVilles(recherche,limite=7){
      code.toLowerCase()===terme;
  }).slice(0,maximum).map(([name,country,lat,lng])=>({name,country,lat,lng}));
 }
-window.RepereWestAfrica={cities:CITIES.map(([name,country,lat,lng])=>({name,country,lat,lng})),countries:COUNTRIES.map(([code,name,lat,lng,zoom])=>({code,name,lat,lng,zoom})),searchCities:chercherVilles};
+/* Montrer un pays entier dans la partie visible de la carte : entre la recherche et
+   le panneau du bas. Sans cela, le sud du Bénin (Cotonou) était caché par le panneau. */
+async function montrer(code){
+ const item=COUNTRIES.find(c=>c[0]===code);if(!item||typeof map==='undefined')return;
+ const [,name,lat,lng,zoom]=item,b=document.querySelector('#repereCountryButton span');if(b)b.textContent=name;
+ if(typeof Pays!=='undefined')Pays.visiter(code);
+ try{
+  const cadre=await Pays.cadre(code),bureau=matchMedia('(min-width:720px)').matches,f=document.getElementById('feuilleBas')?.getBoundingClientRect();
+  const bas=!bureau&&f&&f.height?Math.min(innerHeight*.55,innerHeight-f.top+20):60;
+  map.fitBounds(L.latLngBounds(cadre),{paddingTopLeft:bureau?[450,85]:[24,150],paddingBottomRight:bureau?[65,65]:[70,bas]});
+ }catch(e){map.setView([lat,lng],zoom,{animate:true})}
+}
+window.RepereWestAfrica={montrer,cities:CITIES.map(([name,country,lat,lng])=>({name,country,lat,lng})),countries:COUNTRIES.map(([code,name,lat,lng,zoom])=>({code,name,lat,lng,zoom})),searchCities:chercherVilles};
 function init(){
  const mapRoot=document.getElementById('scrCarte');
  if(!mapRoot||document.getElementById('repereCountryButton'))return;
@@ -87,9 +99,8 @@ function init(){
  });
  select.addEventListener('change',()=>{go.disabled=!select.value});
  go.addEventListener('click',()=>{
-  const item=COUNTRIES.find(c=>c[0]===select.value);if(!item)return;
-  const [,name,lat,lng,zoom]=item;
-  moveTo(lat,lng,zoom,name);
+  panel.hidden=true;button.setAttribute('aria-expanded','false');
+  montrer(select.value);
  });
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){panel.hidden=true;button.setAttribute('aria-expanded','false')}});
 }

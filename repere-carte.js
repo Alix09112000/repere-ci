@@ -256,7 +256,7 @@
       const sw = b.getSouthWest(), ne = b.getNorthEast();
       this._gl.fitBounds([[sw.lng, sw.lat], [ne.lng, ne.lat]], {
         padding: { left: tl.x * kx, top: tl.y * ky, right: br.x * kx, bottom: br.y * ky },
-        maxZoom: o.maxZoom !== undefined ? mz(o.maxZoom) : undefined,
+        maxZoom: o.maxZoom !== undefined ? mz(o.maxZoom) : 21,        // « undefined » donnerait NaN
         duration: o.animate === false ? 0 : 450, bearing: 0, pitch: 0
       });
       return this;
