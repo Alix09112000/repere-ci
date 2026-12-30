@@ -328,7 +328,9 @@ async function avecGenre(d, q, limite, pos) {
   if (!cat) return d;
   const l = (d && d.lieux) || [], pres = l.filter((x) => x.categorie === cat && x.distance_m != null && x.distance_m <= 5000);
   if (pres.length >= 5) return d;
-  const plus = await Api.lieuxPlusProches(pos.lat, pos.lng, 5000, cat, 12).then((r) => r.lieux || []).catch(() => []);
+  const autour = (rayon) => Api.lieuxPlusProches(pos.lat, pos.lng, rayon, cat, 12).then((r) => r.lieux || []).catch(() => []);
+  let plus = await autour(5000);
+  if (!plus.length && !pres.length) plus = await autour(30000);   // Banjul : la première pharmacie est à 9 km
   const cle = (x) => normaliserRecherche(x.nom) + Number(x.lat).toFixed(4) + Number(x.lng).toFixed(4), vus = new Set(pres.map(cle));
   const proches = pres.concat(plus.filter((x) => !vus.has(cle(x)))).sort((a, b) => (a.distance_m || 0) - (b.distance_m || 0));
   const deja = new Set(proches.map(cle));

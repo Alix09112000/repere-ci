@@ -36,6 +36,9 @@ test('« pharmacie » à Bissau : les « Farmácia » proches s’ajoutent, sans
   const pos = { lat: 11.86, lng: -15.6 };
   assert.deepEqual([...(await a.Api.lieux('Pharmacie', 10, pos)).lieux.map((x) => x.nom)], ['Farmácia Central', 'Farmácia Salah-Din', 'Pharmacie de Dakar']);
   assert.ok(vus.some((u) => u.includes('categorie=pharmacie')));
+  // Rien à 5 km : on regarde jusqu'à 30 km.
+  const b = appli(async (u) => rep({ lieux: String(u).includes('rayon=30000') ? [f('Banjul Pharmacy', 9000)] : String(u).includes('/lieux/proches') ? [] : [loin] }));
+  assert.equal((await b.Api.lieux('pharmacie', 10, pos)).lieux[0].nom, 'Banjul Pharmacy');
   vus.length = 0; await a.Api.lieux('Pharmacie Koro', 10, pos);
   assert.equal(vus.length, 1);   // un nom précis reste un nom
 });

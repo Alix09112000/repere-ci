@@ -3,7 +3,8 @@
 ## v140 — Validation pays par pays
 
 - Recherche : les villes secondaires des 16 pays se trouvent par leur nom (Parakou, Thiès, Ségou, Nouadhibou…). Une validation sur les services réels montrait qu'elles manquaient dans 12 pays. Source : Natural Earth, domaine public. Ce sont des centres indicatifs, sans itinéraire proposé.
-- « Pharmacie » écrit seul trouve aussi les lieux dont le nom ne contient pas le mot, comme les « Farmácia » de Bissau et de Praia.
+- « Pharmacie » écrit seul trouve aussi les lieux dont le nom ne contient pas le mot, comme les « Farmácia » de Bissau et de Praia. S'il n'y en a pas à 5 km, la recherche va jusqu'à 30 km.
+- Abuja : les lieux OpenStreetMap de la ville sont maintenant dans la base (elle était vide).
 - Conakry : le centre indicatif était à 18 km du centre réel. Corrigé dans l'appli et dans les exports ArcGIS.
 - Essais ajoutés : données de référence indépendantes pour les 16 pays, et validation hebdomadaire des services réels, en lecture seule.
 
