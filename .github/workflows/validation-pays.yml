@@ -1,0 +1,20 @@
+name: RepèreMaps - Validation des 16 pays (services réels)
+# Recherche, lieux, adresse et itinéraires sur les serveurs en ligne. Lecture seule.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '43 5 * * 1'
+  pull_request:
+    paths: ['validation/**', 'tests/reference/**', 'repere-routing.js', '.github/workflows/validation-pays.yml']
+permissions:
+  contents: read
+jobs:
+  pays:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node validation/pays-en-ligne.cjs
