@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## v141 — Compteur de visites
+
+- Le téléphone virtuel qui vérifie l'appli Android comptait une visite à chaque passage. Il n'est plus compté.
+- Tableau de bord : les tuiles « pannes » et « lieux proposés » mènent à leur liste. Le texte ne déborde plus de la tuile de la page animée.
+
 ## v140 — Validation pays par pays
 
 - Recherche : les villes secondaires des 16 pays se trouvent par leur nom (Parakou, Thiès, Ségou, Nouadhibou…). Une validation sur les services réels montrait qu'elles manquaient dans 12 pays. Source : Natural Earth, domaine public. Ce sont des centres indicatifs, sans itinéraire proposé.
