@@ -12,12 +12,13 @@ const API = lire('repere-api.js').match(/https:\/\/api-production[^'"]+/)[0].rep
 const CLE = lire('repere-api.js').match(/const CLE_PUBLIQUE = '([^']+)'/)[1];
 const km = (a, b) => { const r = Math.PI / 180, h = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lng - a.lng) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
 const nu = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+let reponse = '';                 // dernier refus de notre serveur d'itinéraires, pour comprendre un échec
 /* La recherche passe par les vrais fichiers de l'application (repere-api.js). */
 const A = require('../tests/outils-appli.cjs')((u, o) => fetch(u, Object.assign({ signal: AbortSignal.timeout(25000) }, o))).Api;
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const moteur = vm.runInNewContext(lire('repere-routing.js') + '\nRepereRouting', {
   encodeURIComponent, setTimeout, clearTimeout, AbortController, URLSearchParams,
-  fetch: (u, o) => new URL(u).host.startsWith('valhalla-2-') ? fetch(u, o) : Promise.reject(Error('service public refusé : ' + new URL(u).host))
+  fetch: (u, o) => new URL(u).host.startsWith('valhalla-2-') ? fetch(u, o).then(async (x) => { if (!x.ok) reponse = 'HTTP ' + x.status + ' ' + (await x.clone().text()).slice(0, 140); return x; }) : Promise.reject(Error('service public refusé : ' + new URL(u).host))
 });
 async function api(chemin) {
   const r = await fetch(API + chemin, { headers: { 'X-API-Key': CLE }, signal: AbortSignal.timeout(25000) });
@@ -39,7 +40,8 @@ function jugerTrajet(route, a, b, vmin, vmax) {
   const lignes = []; let echecs = 0;
   const essai = async (pays, nom, f) => {
     let ok = true, detail;
-    try { detail = await f(); } catch (e) { ok = false; echecs++; detail = e.message; }
+    reponse = '';
+    try { detail = await f(); } catch (e) { ok = false; echecs++; detail = e.message + (reponse ? ' ; notre serveur : ' + reponse : ''); }
     lignes.push([pays, nom, ok ? 'OK' : 'ÉCHEC', detail]);
     console.log((ok ? 'OK    ' : 'ECHEC ') + pays + ' | ' + nom + ' | ' + detail);
     await pause(250);
@@ -63,8 +65,22 @@ function jugerTrajet(route, a, b, vmin, vmax) {
     await essai(c, 'lieux autour de ' + a.nom, async () => {
       const l = (await api('/lieux/proches?lat=' + a.lat + '&lng=' + a.lng + '&rayon=5000&limite=200&repartis=true')).lieux || [];
       if (l.length < 5) throw Error(l.length + ' lieux dans 5 km');
-      but = l.filter((x) => km(a, x) > 1.5 && km(a, x) < 5 && P.trouver(x.lat, x.lng, F) === c).pop() || null;
+      // Un « lieu connu » peut être le milieu d'une réserve ou un port fermé, sans accès à pied.
+      but = l.filter((x) => x.categorie !== 'connu' && km(a, x) > 1.5 && km(a, x) < 5 && P.trouver(x.lat, x.lng, F) === c).pop() || null;
       return l.length + ' lieux dans 5 km';
+    });
+    await essai(c, 'lieux connus du pays', async () => {
+      const p = F[c].flat(), la = p.map((x) => x[1]), lo = p.map((x) => x[0]);
+      const cadre = { getSouth: () => Math.min(...la), getNorth: () => Math.max(...la), getWest: () => Math.min(...lo), getEast: () => Math.max(...lo) };
+      const l = ((await A.lieuxConnus(cadre)).lieux || []).filter((x) => P.trouver(x.lat, x.lng, F) === c);
+      if (l.length < 5) throw Error(l.length + ' lieux connus dans le pays');
+      return l.length + ' lieux connus, dont ' + l.slice(0, 3).map((x) => x.nom).join(', ');
+    });
+    await essai(c, 'marchés et pharmacies près de ' + b.nom, async () => {
+      const n = async (cat) => ((await A.lieuxPlusProches(b.lat, b.lng, 30000, cat, 50)).lieux || []).length;
+      const m = await n('marche'), ph = await n('pharmacie'), h = await n('hotel');
+      if (!(m + ph + h)) throw Error('aucun marché, pharmacie ni hôtel à moins de 30 km');
+      return m + ' marchés, ' + ph + ' pharmacies, ' + h + ' hôtels à moins de 30 km (50 au plus)';
     });
     await essai(c, 'adresse de ' + a.nom, async () => {
       const d = await api('/reverse?lat=' + a.lat + '&lng=' + a.lng);
@@ -74,8 +90,8 @@ function jugerTrajet(route, a, b, vmin, vmax) {
     for (const [mode, vmin, vmax] of [['voiture', 5, 110], ['moto', 5, 110], ['velo', 5, 35], ['pied', 2, 8]]) {
       await essai(c, mode + ' dans ' + a.nom, async () => {
         if (!but) throw Error('pas de destination connue entre 1,5 et 5 km');
-        const r = await moteur.calculer(a, but, { mode });
-        return jugerTrajet(r.routes[0], a, but, vmin, vmax);
+        const r = await moteur.calculer(a, but, { mode }).catch((e) => { throw Error('vers ' + but.nom + ' (' + but.lat + ', ' + but.lng + ') : ' + e.message); });
+        return 'vers ' + but.nom + ' : ' + jugerTrajet(r.routes[0], a, but, vmin, vmax);
       });
     }
     await essai(c, 'voiture ' + a.nom + ' › ' + b.nom, async () => {

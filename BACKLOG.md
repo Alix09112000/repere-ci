@@ -104,7 +104,8 @@ Mis à jour le 30 décembre 2026 (v140, `e0ebd84`). L'avancement se mesure en t�
 | ADR-08 | Villes secondaires introuvables dans 12 pays | P1 | Validé sur les services réels (v140) | La seconde ville de référence est trouvée | `repere-villes.test.cjs` | — | PR #151 |
 | ADR-09 | « Pharmacie » ne trouvait pas les « Farmácia », ni rien au-delà de 5 km (Banjul : 9 km) | P1 | Validé sur les services réels (v140) | Une pharmacie à moins de 30 km dans les 16 grandes villes | `repere-villes.test.cjs`, `test_recherche_lieux.py` | — | PR #151, geodeliver-ci #62 |
 | ADR-10 | Abuja sans aucun lieu | P1 | Validé sur les services réels | Au moins 5 lieux dans 5 km | `test_reference_pays.py` | — | geodeliver-ci #61 |
-| ADR-11 | Importer les lieux d'autres villes (Kumasi, Bobo-Dioulasso, Kano, Saint-Louis) | P2 | À faire | — | — | — | — |
+| ADR-11 | Repères dans les 16 pays entiers, lieux connus, et 4 villes de plus (Kumasi, Bobo-Dioulasso, Kano, Saint-Louis) | P1 | En ligne (v143) ; lieux connus validés dans les 16 pays, dernières catégories en cours de chargement | 5 lieux connus par pays | `validation/pays-en-ligne.cjs`, `test_osm_villes.py` | — | PR #155, geodeliver-ci #63 à #65 |
+| ADR-14 | Certains lieux connus n'ont pas d'accès à vélo ou à pied sur notre serveur (port de Conakry, réserve de Banjul) | P2 | À faire | Message clair, ou point d'arrivée à l'entrée | — | — | — |
 | ADR-12 | `POST /v1/geocodes` avec « repere », `/apprendre` et `/intelligence/stats` rendaient 500 : table absente en production | P0 | Testé, déployé. Pas rejoué en production, pour ne pas y créer de code | 200, 503 clair, zéro | `test_apprentissage.py`, `test_confidentialite_reperes.py` | — | geodeliver-ci #61 |
 | ADR-13 | Distances des lieux proches calculées à la latitude d'Abidjan : jusqu'à 5 % d'écart est-ouest à Nouakchott | P2 | À faire | Moins de 1 % | — | — | — |
 
