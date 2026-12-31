@@ -202,7 +202,7 @@ const RaccourcisTrajet = (() => {
       if (n !== numero) return;
       zone.replaceChildren();
       if (!items.length) {
-        attente.textContent = 'Aucun lieu trouvé. Essayez un quartier, un nom de lieu ou un GeoCode.';
+        attente.textContent = 'Aucun lieu trouvé. Essayez un quartier, un nom de lieu ou un code de repère.';
         zone.appendChild(attente);
         return;
       }

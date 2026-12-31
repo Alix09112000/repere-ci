@@ -57,7 +57,7 @@ test('un code mal saisi affiche un message clair',async()=>{
   const b=await ouvrir({api:{'/geocode/decoder/TG-LOM-BXKX38':{__statut:400,detail:'Clé de contrôle invalide'}}});
   try{
     await chercher(b.page,'TG-LOM-BXKX38');
-    await b.page.waitForFunction(()=>/GeoCode non reconnu/.test(document.querySelector('#suggest').textContent));
+    await b.page.waitForFunction(()=>/Code non reconnu/.test(document.querySelector('#suggest').textContent));
     assert.ok(!b.appels.some(a=>a.chemin==='/lieux'));
   }finally{await b.fermer();}
 });
@@ -74,6 +74,9 @@ test('mon repère à Lomé : porte validée sur la carte, photo, lien, suppressi
     await p.click('#btnCapturer');
     await p.waitForSelector('#ctPointage:not([hidden])');
     assert.ok(!b.appels.some(a=>a.chemin==='/geocode'),'rien n’est envoyé avant validation');
+    // On place sa porte vue du ciel ; la carte d'avant revient ensuite.
+    const ciel=await p.evaluate(()=>!!fondsCarte.satellite);
+    if(ciel) assert.equal(await p.evaluate(()=>fondActif+' '+document.getElementById('ctPointageSatellite').textContent.trim()),'satellite Plan');
     await p.click('#ctPointageValider');
     await p.waitForSelector('#mr-habiller:not([hidden])');
     const corps=JSON.parse(b.appels.find(a=>a.chemin==='/geocode'&&a.methode==='POST').corps);
@@ -90,6 +93,13 @@ test('mon repère à Lomé : porte validée sur la carte, photo, lien, suppressi
     assert.equal(put.indication,'Portail noir');
     assert.equal(put.telephone,corps.telephone,'même preuve que la création');
     assert.match(put.photo,/^data:image\/jpeg/);
+    assert.equal(await p.evaluate(()=>fondActif),'plan');
+    // À qui ? Une boutique écrit à un client ; le message change et se lit avant l'envoi.
+    assert.equal(await p.textContent('#mrDestinataires [aria-pressed="true"]'),'Un client');
+    await p.click('#mrDestinataires >> text=Un livreur');
+    assert.match(await p.textContent('#mrMessage'),/pour la livraison\.\s*Portail noir/);
+    const envoye=await p.evaluate(()=>{let u='';window.open=(x)=>{u=x;return null;};document.getElementById('btnWhatsApp').click();return decodeURIComponent(u);});
+    assert.match(envoye,/^https:\/\/wa\.me\/\?text=Bonjour, voici l’adresse pour la livraison\.\nPortail noir\nhttp.*lieu\.html\?c=TG-LOM-BXKX83/);
     assert.equal(await p.textContent('#monCode'),C);
     assert.match(await p.getAttribute('#mrVoir','href'),/lieu\.html\?c=TG-LOM-BXKX83&n=Ma%20boutique/);
     p.once('dialog',(d)=>d.accept());
@@ -2106,6 +2116,11 @@ test('première ouverture : une seule question, une seule fois, jamais sur un li
     const p=b.page,sel='.repere-bienvenue[open]';
     await p.waitForSelector(sel);
     assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.repere-bienvenue button,.repere-bienvenue h2')].every((e)=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().height<62)),'rien ne passe sur deux lignes');
+    // L'exemple se lit d'un coup, et tout tient même sur un petit téléphone.
+    assert.match(await p.textContent(sel+' .exemple'),/Chez Awa.*Portail bleu.*Y aller/);
+    await p.setViewportSize({width:320,height:568});
+    assert.ok(await p.evaluate((q)=>{const d=document.querySelector(q),r=d.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&d.scrollHeight<=d.clientHeight+1;},sel),'tout est visible sur 320 × 568');
+    await p.setViewportSize({width:390,height:844});
     await p.click('[data-b="porte"]');
     await p.waitForSelector('#ctPointage:not([hidden])');
     assert.equal(await p.locator('.repere-bienvenue').count(),0);

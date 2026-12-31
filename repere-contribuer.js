@@ -136,6 +136,12 @@ const Contribuer = (() => {
     document.documentElement.classList.add('repere-pointage');
     $('ctPointage').hidden = false;
     pointage = suite;
+    // On reconnaît son toit mieux qu'une rue sans nom. Pas en 2G ni en économie de données : les photos pèsent.
+    const reseau = navigator.connection || {};
+    if (options.vueDuCiel && options.satellite && fondsCarte.satellite && fondActif !== 'satellite' && !reseau.saveData && !/2g/.test(reseau.effectiveType || '')) {
+      choisirFondCarte('satellite');
+      majSatellite();
+    }
   }
   function finirPointage(valider) {
     // De trop loin, on ne vise pas une porte : la carte s'approche d'abord.

@@ -707,7 +707,9 @@ function listeRepereAutour(lieux, message, horsZone) {
     const titre = document.createElement('strong');
     titre.textContent = String(l.nom || p.nom);
     const sous = document.createElement('small');
-    sous.textContent = p.nom + ' · ' + fmt.distance(entree.distance) + ' du centre';
+    // Les distances partent du milieu de l'écran : on ne le dit que s'il n'est pas où est la personne.
+    const ici = Geo.derniere && Nav.distanceM(Geo.derniere, map.getCenter()) < 100;
+    sous.textContent = p.nom + ' · ' + (ici ? 'à ' + fmt.distance(entree.distance) : fmt.distance(entree.distance) + ' du centre de la carte');
     bloc.append(titre, sous);
     const fleche = document.createElement('span');
     fleche.textContent = '›';
@@ -2663,7 +2665,7 @@ function proposer(items, o) {
   const s = $('suggest');
   s.replaceChildren();
   if (!items.length) {
-    etatRecherche('Aucun lieu trouvé. Essayez un nom de quartier ou un GeoCode.');
+    etatRecherche('Aucun lieu trouvé. Essayez un nom de quartier ou un code de repère.');
     return;
   }
   const entete = document.createElement('div');
@@ -2892,7 +2894,7 @@ async function chercherDestination(ouvrir, exact) {
       // d'un code sans tirets : dans ce cas, on cherche le lieu. Un texte avec
       // tiret, espace ou chiffre est bien un code mal saisi.
       if (/[-\s\d]/.test(q)) {
-        etatRecherche('GeoCode non reconnu. Vérifiez le code et réessayez.');
+        etatRecherche('Code non reconnu. Vérifiez-le et réessayez.');
         return;
       }
     }
@@ -3252,6 +3254,7 @@ function majLieux() {
     s.textContent = 'Partager';
     s.addEventListener('click', () => {
       const t = Partage.texte(x.geocode, x.phrase, x.note, S.user && S.user.nom, x.nom);
+      Mesure.compter('partage');
       Lieux.noterPartage({ geocode: x.geocode, phrase: x.phrase, canal: 'WhatsApp' });
       window.open(Partage.whatsapp(t), '_blank');
     });
