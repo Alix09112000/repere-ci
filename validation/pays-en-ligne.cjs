@@ -65,7 +65,8 @@ function jugerTrajet(route, a, b, vmin, vmax) {
     await essai(c, 'lieux autour de ' + a.nom, async () => {
       const l = (await api('/lieux/proches?lat=' + a.lat + '&lng=' + a.lng + '&rayon=5000&limite=200&repartis=true')).lieux || [];
       if (l.length < 5) throw Error(l.length + ' lieux dans 5 km');
-      but = l.filter((x) => km(a, x) > 1.5 && km(a, x) < 5 && P.trouver(x.lat, x.lng, F) === c).pop() || null;
+      // Un « lieu connu » peut être le milieu d'une réserve ou un port fermé, sans accès à pied.
+      but = l.filter((x) => x.categorie !== 'connu' && km(a, x) > 1.5 && km(a, x) < 5 && P.trouver(x.lat, x.lng, F) === c).pop() || null;
       return l.length + ' lieux dans 5 km';
     });
     await essai(c, 'lieux connus du pays', async () => {
