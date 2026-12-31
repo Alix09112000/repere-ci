@@ -1,0 +1,13 @@
+name: essai avant
+on:
+  push:
+    branches: [essai-avant]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node validation/tmp-avant.cjs
