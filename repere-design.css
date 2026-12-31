@@ -775,8 +775,8 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 @keyframes repere-ecoute{50%{box-shadow:0 0 0 7px rgba(211,52,43,.22)}}
 @media (prefers-reduced-motion:reduce){#scrCarte .chercher .repere-dicter[aria-pressed="true"]{animation:none}}
 #scrCarte.sheet-collapsed .feuille-bas{max-height:166px}
+#scrCarte.sheet-collapsed .feuille-bas:has(.installBanniere.on){max-height:240px}
 /* L'invitation à installer se pose au-dessus du panneau, sans cacher le bouton. */
-@media (max-width:899px){body:has(#scrCarte.on.sheet-collapsed):not(:has(#trajet.on)) .installBanniere{bottom:calc(var(--repere-sheet-h) + 78px + env(safe-area-inset-bottom))}}
 
 /* Inscription : pays et numéro sur une ligne. */
 .repere-tel{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:8px}
@@ -821,3 +821,10 @@ html.repere-trajets-ouvert .toast{z-index:3100;bottom:auto;top:calc(env(safe-are
 .repere-neuf i{display:block;width:38px;height:38px;border-radius:50%;border:2.5px solid;box-sizing:border-box;opacity:.75}
 .repere-mien svg{display:block}
 .repere-mien.neuf::after{content:"";position:absolute;left:50%;top:27px;width:22px;height:8px;margin-left:-11px;border-radius:50%;background:var(--accent);opacity:.3;z-index:-1}
+
+/* Fiche d'un lieu : horaires et téléphone, quand OpenStreetMap les donne. */
+.repere-lieu-pratique{display:flex;align-items:flex-start;gap:10px;margin:8px 0 0;font-size:14.5px;line-height:1.4;color:var(--ink-70);text-decoration:none}
+.repere-lieu-pratique svg{flex:none;margin-top:2px}
+a.repere-lieu-pratique{align-items:center;min-height:44px;margin-top:0;color:var(--rm-accent-2);font-weight:600}
+/* Petits téléphones (320 px) : les noms des onglets se touchaient. */
+@media (max-width:350px){#app .tabs button span{font-size:10.5px;letter-spacing:-.01em}.repere-creer-texte small{font-size:12px}}

@@ -219,7 +219,7 @@ const Store = {
 
 /* ═══ FORMATS ═══ */
 const fmt = {
-  distance(m) { return m >= 1000 ? (m / 1000).toFixed(1) + ' km' : Math.round(m) + ' m'; },
+  distance(m) { return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(m) + ' m'; },
   duree(s) {
     const min = Math.round(s / 60);
     return min >= 60 ? Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') : min + ' min';
@@ -232,9 +232,10 @@ const fmt = {
 /* ═══ POSITION ═══ */
 const Geo = {
   derniere: null,
+  refusee: false,        // la personne a dit non : on ne propose plus « Votre position »
   /* Un seul chemin pour obtenir la position : il valide les bornes du pays et
      conserve l'incertitude, que les écrans doivent pouvoir montrer. */
-  obtenir(onOk, onErr) {
+  obtenir(onOk, onErr, delai) {
     if (!('geolocation' in navigator)) return onErr && onErr('Ce téléphone ne donne pas la position.');
     /* Un suivi déjà en cours, téléphone immobile, laisse cette demande sans
        réponse : on le suspend le temps de l'obtenir. */
@@ -248,14 +249,28 @@ const Geo = {
         if (typeof Pays !== 'undefined') Pays.situer(lat, lng);
         if (!dansZoneCouverte(lat, lng))
           return onErr && onErr('Vous êtes hors des 16 pays couverts.');
+        Geo.refusee = false;
         Geo.derniere = { lat, lng, precision };
         onOk(Geo.derniere);
       },
-      () => { fin(); if (onErr) onErr('Position refusée. Autorisez la localisation pour continuer.'); },
-      { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
+      (e) => {
+        fin();
+        Geo.refusee = !!e && e.code === 1;
+        if (onErr) onErr(Geo.refusee ? 'Position refusée. Cherchez un lieu.' : 'Position introuvable. Cherchez un lieu.');
+      },
+      { enableHighAccuracy: true, timeout: delai || 9000, maximumAge: 0 }
     );
   }
 };
+
+/* Refus déjà donné lors d'une visite précédente : on le sait sans redemander. */
+if (typeof navigator !== 'undefined' && navigator.permissions && navigator.permissions.query) {
+  navigator.permissions.query({ name: 'geolocation' }).then((p) => {
+    const lire = () => { Geo.refusee = p.state === 'denied'; };
+    lire();
+    p.onchange = lire;
+  }).catch(() => { /* Safari ancien : on l'apprendra à la première demande */ });
+}
 
 /* Où chercher d'abord : autour de la personne, sinon là où elle regarde. */
 function positionRecherche() {
@@ -272,7 +287,10 @@ function avecAeroport(d, q, pos) {
   if (!/^(?:l )?aeroport(?: (?:d )?abidjan| fhb| international| felix.*)?$/.test(normaliserRecherche(q))) return d;
   const m = pos ? Math.round(Math.hypot((pos.lat - AEROPORT.lat) * 110574, (pos.lng - AEROPORT.lng) * 110850)) : null;
   if (m !== null && m > 80000 && dansZoneCouverte(pos.lat, pos.lng)) return d;   // Lomé, Dakar… ont le leur
-  return Object.assign({}, d, { lieux: [Object.assign({}, AEROPORT, m !== null && m <= 80000 ? { distance_m: m } : {})].concat((d && d.lieux) || []) });
+  // Le même aéroport, vu depuis le milieu des pistes : une seule ligne suffit.
+  const autres = ((d && d.lieux) || []).filter((l) => !(/^aeroport/.test(normaliserRecherche(l.nom)) && l.categorie === 'connu' &&
+    Math.hypot((l.lat - AEROPORT.lat) * 110574, (l.lng - AEROPORT.lng) * 110850) < 4000));
+  return Object.assign({}, d, { lieux: [Object.assign({}, AEROPORT, m !== null && m <= 80000 ? { distance_m: m } : {})].concat(autres) });
 }
 
 /* « Abidjan » est aussi un hameau près de Niamey : la grande ville passe devant,
@@ -437,7 +455,8 @@ const Api = {
     // Repère créé avant d'ouvrir le compte : il appartient encore au téléphone.
     return envoyer('/citoyens/moi/geocodes/' + encodeURIComponent(code) + '/details', corps).catch((e) => sansCompte().catch(() => { throw e; }));
   },
-  supprimerRepere(code) {
+  supprimerRepere(code, compte) {
+    if (compte) return Api.json('/citoyens/moi/geocodes/' + encodeURIComponent(code), { method: 'DELETE' });
     return Api.poster('/geocode/' + encodeURIComponent(code) + '/supprimer', { telephone: Store.telephoneAnonyme() });
   }
 };
@@ -641,6 +660,16 @@ const BAREME = {
 };
 
 const Points = {
+  // Une seule échelle, dans Profil comme dans Contribuer : seuils en points.
+  NIVEAUX: Object.freeze([0, 15, 75, 250, 500, 1500, 5000]),
+  niveau(points) {
+    const N = Points.NIVEAUX;
+    let n = 0;
+    while (n + 1 < N.length && points >= N[n + 1]) n++;
+    const suivant = N[n + 1];
+    return { numero: n + 1, prochain: suivant === undefined ? null : suivant - points,
+      progression: suivant === undefined ? 1 : (points - N[n]) / (suivant - N[n]) };
+  },
   total() { return Store.lire('points', 0); },
   apports() { return Store.lire('apports', 0); },
   crediter(genre) {

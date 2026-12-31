@@ -1,5 +1,18 @@
 # Journal des modifications
 
+## v146 — Retours d'un testeur
+
+- Mon repère : rien n'est créé avant « Créer mon lien ». Revenir en arrière ramène à la carte et garde ce qui est écrit.
+- Supprimer un repère coupe vraiment son lien : la page répond « Ce lien n'existe plus ». Possible aussi pour un repère de compte.
+- GPS refusé : message utile, aucun « Votre position » inventé, « Itinéraire » demande tout de suite d'où partir.
+- Placer sa porte sans GPS : la carte part de la ville la plus proche au lieu de rester au large.
+- Un quartier s'ouvre de plus haut qu'une boutique ; distances avec une virgule ; l'aéroport n'apparaît qu'une fois.
+- Accueil : « Chargement des repères… » pendant le chargement, « Pas de connexion » sans réseau.
+- L'invitation à installer est dans le panneau du bas, elle ne recouvre plus rien. /installer montre aussi les étapes de l'autre téléphone.
+- Fiche d'un lieu : horaires et téléphone quand OpenStreetMap les donne.
+- Points : les mêmes niveaux dans Profil et dans Contribuer. Petits écrans : les onglets ne se touchent plus.
+- /decouvrir : plus de passage sans texte, et « Créer mon repère » dès le premier écran.
+
 ## v145 — Comprendre, placer, envoyer
 
 - Première ouverture : un exemple de repère montre à quoi il sert, avant de demander de placer sa porte.

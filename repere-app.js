@@ -16,6 +16,7 @@ const S = {
   reperes: [],
   alertes: [],
   nbLieux: null,
+  echecLieux: false,     // vrai seulement après un échec : pendant le premier chargement, on charge
   filtre: '',
   user: Store.lire('user', null),
   signalChoisi: null
@@ -784,8 +785,9 @@ async function chargerLieux() {
   } catch (e) {
     if (chargeEnCours !== cle) return;
     S.nbLieux = null;
+    S.echecLieux = true;
     if (typeof Repere3D !== 'undefined') Repere3D.updatePlaces([]);
-    listeRepereAutour(null, 'Impossible de charger les lieux. Vérifiez la connexion ou réessayez.');
+    listeRepereAutour(null, navigator.onLine === false ? 'Pas de connexion. Les lieux reviendront avec le réseau.' : 'Les lieux n’ont pas pu être chargés. Réessayez.');
   }
   majEtat();
 }
@@ -793,7 +795,7 @@ async function chargerLieux() {
 /* Toucher le bandeau d'état relance le chargement quand il affiche l'échec :
    plus besoin de rebouger la carte pour réessayer. */
 $('carteEtat').addEventListener('click', () => {
-  if (!carteDansCI() || S.nbLieux !== null) return;
+  if (!carteDansCI() || S.nbLieux !== null || !S.echecLieux) return;
   toast('Nouvelle tentative…');
   chargerLieux();
   chargerAlertes();
@@ -838,7 +840,8 @@ function ouvrirFicheLieu(l, depuisCarte) {
   const corps = ouvrirFeuille(nom);
   if (coord) {
     feuille.classList.add('lieu');
-    montrerLieu(coord, centreIndicatif ? 12 : 17, depuisCarte);
+    // Un quartier se regarde de plus haut qu'une boutique.
+    montrerLieu(coord, centreIndicatif ? 12 : l.categorie === 'localite' ? 14 : 17, depuisCarte);
   }
   const details = [l.libelle || l.etiquette || 'Repère local', l.commune, l.quartier, l.ville]
     .filter(Boolean).map(String).filter((v, i, all) => all.indexOf(v) === i);
@@ -855,6 +858,25 @@ function ouvrirFicheLieu(l, depuisCarte) {
   texte.textContent = details.join(' · ');
   info.append(picto, texte);
   corps.appendChild(info);
+  if (l.horaires) {
+    const h = document.createElement('p');
+    h.className = 'repere-lieu-pratique';
+    h.innerHTML = Icones.svg('clock', 16);
+    const t = document.createElement('span');
+    t.textContent = String(l.horaires);
+    h.appendChild(t);
+    corps.appendChild(h);
+  }
+  if (l.telephone && /^\+[\d ]{8,20}$/.test(l.telephone)) {
+    const a = document.createElement('a');
+    a.className = 'repere-lieu-pratique';
+    a.href = 'tel:' + String(l.telephone).replace(/ /g, '');
+    a.innerHTML = Icones.svg('telephone', 16);
+    const t = document.createElement('span');
+    t.textContent = String(l.telephone);
+    a.appendChild(t);
+    corps.appendChild(a);
+  }
   if (centreIndicatif) {
     const avertissement = document.createElement('p');
     avertissement.className = 'repere-place-description';
@@ -1019,15 +1041,15 @@ window.infirmerAlerte = async (id) => {
 function majEtat() {
   const horsCI = !carteDansCI(), vide = !horsCI && S.nbLieux === 0, large = map.getZoom() < VUE_LARGE;
   const bouts = [horsCI ? 'Disponible dans 16 pays d’Afrique' : vide ? (large ? 'Rapprochez-vous d’une ville' : 'Pas encore de lieux ici')
-    : (S.nbLieux === null ? 'Repères indisponibles — toucher pour réessayer' : S.nbLieux + (S.nbLieux > 1 ? ' repères' : ' repère'))];
+    : (S.nbLieux === null ? (!S.echecLieux ? 'Chargement des repères…' : navigator.onLine === false ? 'Pas de connexion. Réessayer' : 'Repères indisponibles. Réessayer') : S.nbLieux + (S.nbLieux > 1 ? ' repères' : ' repère'))];
   if (S.alertes.length) bouts.push(S.alertes.length + ' alerte' + (S.alertes.length > 1 ? 's' : ''));
   const el = $('carteEtat');
   el.textContent = bouts.join(' · ');
   // Un simple compteur n'apporte rien sur la carte : on le cache.
   el.classList.toggle('repere-etat-compte', !horsCI && S.nbLieux > 0 && !S.alertes.length);
   el.style.color = S.alertes.length ? 'var(--accent)' : 'var(--ink-70)';
-  el.style.cursor = !horsCI && S.nbLieux === null ? 'pointer' : '';
-  el.style.textDecoration = !horsCI && S.nbLieux === null ? 'underline' : 'none';
+  el.style.cursor = !horsCI && S.nbLieux === null && S.echecLieux ? 'pointer' : '';
+  el.style.textDecoration = !horsCI && S.nbLieux === null && S.echecLieux ? 'underline' : 'none';
 }
 
 /* L'accueil ne montre qu'une alerte : la plus proche. Le reste est dans
@@ -1055,13 +1077,13 @@ map.on('moveend', () => {
 });
 
 /* ═══ MA POSITION ═══ */
-function localiser(onOk, onErr) {
+function localiser(onOk, onErr, delai) {
   Geo.obtenir((p) => {
     if (marqueurMoi) { map.removeLayer(marqueurMoi); marqueurMoi = null; }
     Position.montrer(p);
     Position.suivre();
     onOk(p);
-  }, onErr);
+  }, onErr, delai);
 }
 
 /* Le point suit la personne sans qu'elle touche à rien. Pas de suivi avant une
@@ -1925,12 +1947,16 @@ async function tracerTrajet(dest, nom, options) {
   if (controleTrajet) controleTrajet.abort();
   const departChoisi = options && options.depart && !Nav.actif ? options.depart : null;
   if (!Geo.derniere && !departChoisi) {
+    // Déjà refusée : inutile de redemander, on demande tout de suite d'où partir.
+    const demander = () => RepereTrajets.ouvrir({ champ: 'depart', arrivee: { nom, lat: dest.lat, lng: dest.lng },
+      etapes: (options && options.etapes) || [] });
+    if (Geo.refusee) return demander();
+    toast('Recherche de votre position…');
     return localiser(() => tracerTrajet(dest, nom, options), (m) => {
       toast(m);
       // Sans position (étranger, GPS refusé), on garde la destination et on demande d'où partir.
-      RepereTrajets.ouvrir({ champ: 'depart', arrivee: { nom, lat: dest.lat, lng: dest.lng },
-        etapes: (options && options.etapes) || [] });
-    });
+      demander();
+    }, 5000);
   }
   /* Pendant le guidage, un recalcul ne doit pas rouvrir le panneau ni
      recadrer la carte sur tout le trajet : on reste derrière le conducteur.
@@ -2913,7 +2939,7 @@ async function chercherDestination(ouvrir, exact) {
     const villes = villesRegionales(q);
     if (villes.length) proposer(villes);
     else etatRecherche(navigator.onLine === false ? 'Sans réseau, téléchargez d’abord votre ville : Profil, puis Hors ligne.'
-      : 'La recherche est indisponible. Vérifiez votre connexion puis réessayez.');
+      : 'La recherche ne répond pas. Réessayez dans un instant.');
   }
 }
 
@@ -3311,17 +3337,17 @@ function majProfil() {
   $('pApports').textContent = Points.apports();
   $('pRang').textContent = '—';
 
-  const pionnier = pts >= 100;
-  $('pBadge').textContent = pionnier ? 'Pionnier' : 'Vers Pionnier';
-  $('pBadgeNote').textContent = pionnier ? 'Merci : vous avez dépassé 100 points.'
-    : pts ? 'Encore ' + (100 - pts) + ' points pour devenir Pionnier.' : 'Ajoutez un lieu ou signalez un problème pour gagner vos premiers points.';
+  // Les mêmes niveaux que dans Contribuer : deux échelles pour les mêmes points, on s'y perdait.
+  const nv = Points.niveau(pts);
+  $('pBadge').textContent = 'Niveau ' + nv.numero;
+  $('pBadgeNote').textContent = pts ? 'Merci pour votre aide.' : 'Ajoutez un lieu ou signalez un problème pour gagner vos premiers points.';
   const vehicule = document.querySelector('input[name="routeMode"]:checked');
   $('pVehicule').value = vehicule && vehicule.value === 'moto' ? 'moto' : 'voiture';
   $('pTheme').value = choixNuit;
   if (!CarteHorsLigne.enCours()) majHorsLigne();
   $('pVersion').textContent = typeof REPERE_VERSION === 'string' ? REPERE_VERSION : '';
-  $('pProgres').style.width = Math.min(100, pts) + '%';
-  $('pProgresTexte').textContent = Math.min(pts, 100) + ' / 100';
+  $('pProgres').style.width = Math.round(Math.max(0.04, Math.min(1, nv.progression)) * 100) + '%';
+  $('pProgresTexte').textContent = nv.prochain === null ? 'Niveau maximal' : nv.prochain + (nv.prochain > 1 ? ' points' : ' point') + ' avant le niveau ' + (nv.numero + 1);
 
   const bc = $('btnCompte');
   if (S.user && Compte.connecte()) {
@@ -3698,9 +3724,9 @@ $('btnEffacer').addEventListener('click', () => {
   const consigne = () => {
     if (iOS) return 'Gratuite, sur l’App Store.';
     if (dansUneAppli) return 'Ouvrez d’abord cette page dans Chrome.';
-    if (/Firefox/i.test(ua)) return 'Ouvrez le menu de Firefox, puis « Installer » ou « Ajouter à l’écran d’accueil ».';
-    if (/SamsungBrowser/i.test(ua)) return 'Ouvrez le menu, puis « Ajouter la page à », puis « Écran d’accueil ».';
-    return 'Ouvrez le menu du navigateur, puis « Installer » ou « Ajouter à l’écran d’accueil ».';
+    if (/Firefox/i.test(ua)) return 'Menu de Firefox, puis « Installer ».';
+    if (/SamsungBrowser/i.test(ua)) return 'Menu, « Ajouter la page à », « Écran d’accueil ».';
+    return 'Menu du navigateur, puis « Installer ».';
   };
   const installer = async () => {
     if (invite) {
@@ -3724,7 +3750,7 @@ $('btnEffacer').addEventListener('click', () => {
         encodeURIComponent('https://' + url) + ';end';
       return;
     }
-    montrerConsigne();
+    location.href = 'installer.html?de=app';      // les étapes, en grand
   };
   const montrerConsigne = () => {
     $('installTexte').textContent = consigne();
@@ -3735,7 +3761,7 @@ $('btnEffacer').addEventListener('click', () => {
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     invite = e;
-    $('installTexte').textContent = 'Ouverture plus rapide, icône sur votre écran d’accueil.';
+    $('installTexte').textContent = 'L’icône sur votre écran d’accueil.';
     $('btnInstaller').textContent = 'Installer';
     $('btnInstaller').style.display = '';
     if (!ignoree()) banniere.classList.add('on');

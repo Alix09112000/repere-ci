@@ -74,21 +74,31 @@ test('mon repère à Lomé : porte validée sur la carte, photo, lien, suppressi
     await p.click('#btnCapturer');
     await p.waitForSelector('#ctPointage:not([hidden])');
     assert.ok(!b.appels.some(a=>a.chemin==='/geocode'),'rien n’est envoyé avant validation');
+    assert.equal(await p.isVisible('#mr-habiller'),false);
     // On place sa porte vue du ciel ; la carte d'avant revient ensuite.
     const ciel=await p.evaluate(()=>!!fondsCarte.satellite);
     if(ciel) assert.equal(await p.evaluate(()=>fondActif+' '+document.getElementById('ctPointageSatellite').textContent.trim()),'satellite Plan');
     await p.click('#ctPointageValider');
     await p.waitForSelector('#mr-habiller:not([hidden])');
-    const corps=JSON.parse(b.appels.find(a=>a.chemin==='/geocode'&&a.methode==='POST').corps);
-    assert.ok(Math.abs(corps.lat-6.1319)<1e-4&&Math.abs(corps.lng-1.2228)<1e-4);
-    assert.equal(corps.precision_m,8);
-    assert.match(corps.telephone,/^000\d{12}$/);
+    // Retour à la carte puis de nouveau « C'est ma porte » : toujours rien d'enregistré.
+    assert.equal(await p.textContent('#mrContinuer'),'Créer mon lien');
+    await p.fill('#mrNom','Chez Awa');
+    await p.click('#mrRetour');
+    await p.waitForSelector('#ctPointage:not([hidden])');
+    await p.click('#ctPointageValider');
+    await p.waitForSelector('#mr-habiller:not([hidden])');
+    assert.equal(await p.inputValue('#mrNom'),'Chez Awa','ce qui est écrit reste');
+    assert.ok(!b.appels.some(a=>a.chemin==='/geocode'),'aucun code avant « Créer mon lien »');
+    assert.equal(await p.evaluate(()=>Lieux.liste().length+Store.lire('attente',[]).length),0);
     await p.setInputFiles('#mrPhoto',{name:'p.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')});
     await p.waitForSelector('#mrPhotoVue:not([hidden])');
     await p.click('#mrDetails >> text=Portail noir');
     await p.click('#mrNoms >> text=Ma boutique');
     await p.click('#mrContinuer');
     await p.waitForSelector('#mr-pret:not([hidden])');
+    const corps=JSON.parse(b.appels.find(a=>a.chemin==='/geocode'&&a.methode==='POST').corps);
+    assert.ok(Math.abs(corps.lat-6.1319)<1e-4&&Math.abs(corps.lng-1.2228)<1e-4);
+    assert.match(corps.telephone,/^000\d{12}$/);
     const put=JSON.parse(b.appels.find(a=>a.methode==='PUT').corps);
     assert.equal(put.indication,'Portail noir');
     assert.equal(put.telephone,corps.telephone,'même preuve que la création');
@@ -102,7 +112,7 @@ test('mon repère à Lomé : porte validée sur la carte, photo, lien, suppressi
     assert.match(envoye,/^https:\/\/wa\.me\/\?text=Bonjour, voici l’adresse pour la livraison\.\nPortail noir\nhttp.*lieu\.html\?c=TG-LOM-BXKX83/);
     assert.equal(await p.textContent('#monCode'),C);
     assert.match(await p.getAttribute('#mrVoir','href'),/lieu\.html\?c=TG-LOM-BXKX83&n=Ma%20boutique/);
-    p.once('dialog',(d)=>d.accept());
+    p.once('dialog',(d)=>{assert.match(d.message(),/ne marchera plus/);d.accept();});
     await p.click('#mrSupprimer');
     await p.waitForSelector('#mr-intro:not([hidden])');
     assert.equal(await p.evaluate(()=>Lieux.liste().length),0);
@@ -126,6 +136,8 @@ test('mon repère hors des 16 pays : la porte se place à la main, sans fausse p
     await p.evaluate(()=>map.setView([5.3461,-4.0203],18,{animate:false}));
     await p.click('#ctPointageValider');
     await p.waitForSelector('#mr-habiller:not([hidden])');
+    await p.click('#mrContinuer');
+    await p.waitForSelector('#mr-pret:not([hidden])');
     assert.ok(!('precision_m' in JSON.parse(b.appels.find(a=>a.chemin==='/geocode').corps)));
   }finally{await b.fermer();}
 });
@@ -1346,15 +1358,18 @@ test('installation : consigne adaptée, toujours disponible dans Profil, icônes
     await p.waitForSelector('#installBanniere.on',{timeout:15000});
     assert.match(await p.textContent('#installTexte'),/Écran d’accueil/);
     await p.click('#btnFermerInstall');
-    // Bandeau refusé : il ne revient pas tout seul, mais la ligne du Profil le rouvre.
-    await p.evaluate(()=>allerA('scrProfil'));
-    await p.click('#pInstaller');
-    await p.waitForSelector('#installBanniere.on');
+    // Bandeau refusé : il ne revient pas tout seul, mais la ligne du Profil mène aux étapes.
     const tailles=await p.evaluate(async()=>{
       const m=await (await fetch('manifest.json')).json();
       return Promise.all(m.icons.filter((i)=>i.type==='image/png').map(async(i)=>{const x=new Image();x.src=i.src;await x.decode();return x.naturalWidth+'x'+x.naturalHeight===i.sizes;}));});
     assert.equal(tailles.length,4);
     assert.ok(tailles.every(Boolean));
+    await p.evaluate(()=>allerA('scrProfil'));
+    await p.click('#pInstaller');
+    await p.waitForURL(/installer\.html/);
+    assert.ok(await p.isVisible('text=Ajouter à l’écran d’accueil'));
+    await p.click('#autreTel button');
+    assert.ok(await p.isVisible('#store'),'les étapes de l’autre téléphone aussi');
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });
@@ -1396,6 +1411,7 @@ test('accueil : « Créer mon repère » visible d’emblée, puis « Envoyer mo
     assert.deepEqual(await etat(),{touchable:true,dansPanneau:true,commandes:true,titre:'Créer mon repère',banniere:false});
     // L'invitation à installer ne doit pas recouvrir le bouton.
     await p.evaluate(()=>{document.getElementById('installTexte').textContent='Appuyez sur Partager, puis « Sur l’écran d’accueil ».';document.getElementById('installBanniere').classList.add('on');});
+    await p.waitForFunction(()=>btnCreerAccueil.getBoundingClientRect().bottom<=document.querySelector('#app .tabs').getBoundingClientRect().top);
     assert.equal((await etat()).touchable,true);
     await p.evaluate(()=>document.getElementById('installBanniere').classList.remove('on'));
     // Un seul appui : la carte s'ouvre sur la porte ; annuler ramène à l'accueil.
@@ -2036,6 +2052,8 @@ test('continuer avec Google : chargé à l’ouverture seulement, compte ouvert,
     await p.waitForFunction(()=>!document.getElementById('ctPointage').hidden&&!document.getElementById('ctPointageValider').disabled);
     await p.click('#ctPointageValider');
     await p.waitForSelector('#mr-habiller:not([hidden])');
+    await p.click('#mrContinuer');
+    await p.waitForSelector('#mr-pret:not([hidden])');
     assert.match(JSON.parse(b.appels.find((a)=>a.chemin==='/geocode').corps).telephone,/^000\d{12}$/);
     assert.deepEqual(await p.evaluate(()=>[Store.lire('mesCodes',[]),Lieux.liste()[0].anonyme]),[[],false]);
     // Google injoignable : le formulaire par email reste entier.
@@ -2223,5 +2241,51 @@ test('nouveautés : lieux publics récents entourés, mes repères visibles, jam
     await p.evaluate(()=>Lieux.retirer('TG-LOM-CCCCCC'));
     assert.equal(await p.locator('.repere-mien').count(),0);
     assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('GPS refusé : aucun départ inventé, itinéraire demandé tout de suite, porte jamais posée en mer',async()=>{
+  const pharmacie={nom:'Pharmacie Sainte-Marie',categorie:'pharmacie',libelle:'Pharmacie',lat:5.3262,lng:-4.0205,geocode:'CI-ABI-TEST22',
+    telephone:'+225 07 07 68 50 56',horaires:'Lundi à samedi : 8 h à 20 h'};
+  const b=await ouvrir({gpsRefuse:true,route:TROIS,api:{'/lieux/proches':{lieux:[pharmacie],__attente:1500}}});
+  try{
+    const p=b.page;
+    // Pendant le chargement, on charge ; on ne dit pas que c'est en panne.
+    assert.doesNotMatch(await p.textContent('#carteEtat'),/indisponible/i);
+    await p.click('#btnRecentrer');
+    await p.waitForFunction(()=>/Position refusée/.test(document.getElementById('toast').textContent));
+    await p.evaluate((l)=>ouvrirFicheLieu(l),pharmacie);
+    assert.equal(await p.getAttribute('a.repere-lieu-pratique','href'),'tel:+2250707685056');
+    assert.ok(await p.isVisible('text=Lundi à samedi : 8 h à 20 h'));
+    await p.click('.repere-lieu-action.primaire');
+    await p.waitForSelector('#ecranTrajets:not([hidden])',{timeout:1500});
+    assert.deepEqual(await p.evaluate(()=>[trDepart.value,trArrivee.value]),['','Pharmacie Sainte-Marie']);
+    await p.click('#trInverser');
+    assert.deepEqual(await p.evaluate(()=>[trDepart.value,trArrivee.value]),['Pharmacie Sainte-Marie','']);
+    await p.click('#trRetour');
+    await p.evaluate(()=>map.setView([5.10,-4.02],11,{animate:false}));
+    await p.click('#btnCreerAccueil');
+    await p.waitForFunction(()=>/Abidjan/.test(document.getElementById('ctPointageConsigne').textContent));
+    assert.ok(await p.evaluate(()=>map.getCenter().lat>5.25&&map.getZoom()>=14));
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
+test('lien supprimé : la page le dit et ne montre aucune position',async()=>{
+  const b=await ouvrir({chemin:'lieu.html?c=CI-ABI-B6Q637&n=Chez%20Awa',pret:'document.getElementById("titre").textContent.includes("existe plus")',
+    api:{'/geocode/decoder/CI-ABI-B6Q637':{__statut:410,detail:'Ce lien n\'existe plus.'}}});
+  try{
+    assert.equal(await b.page.isVisible('#actions'),false);
+    assert.equal(await b.page.isVisible('#blocCode'),false);
+    assert.doesNotMatch(await b.page.textContent('body main, #page'),/5\.3\d/);
+  }finally{await b.fermer();}
+});
+
+test('un quartier s’ouvre de haut, une boutique de près',async()=>{
+  const b=await ouvrir({position:DEPART});
+  try{
+    const p=b.page,z=async(l)=>{await p.evaluate(()=>map.setView([5.3,-4.0],12,{animate:false}));await p.evaluate((x)=>ouvrirFicheLieu(x),l);await p.waitForTimeout(1200);return p.evaluate(()=>Math.round(map.getZoom()));};
+    assert.equal(await z({nom:'Cocody',categorie:'localite',lat:5.36,lng:-3.98}),14);
+    assert.equal(await z({nom:'Boutique Awa',categorie:'commerce',lat:5.33,lng:-4.02}),17);
   }finally{await b.fermer();}
 });

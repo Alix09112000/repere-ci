@@ -58,14 +58,14 @@
 <meta name="twitter:card" content="summary_large_image"/>
 <link rel="icon" href="logo-icon.svg"/>
 <link rel="stylesheet" href="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.css"/>
-<link rel="stylesheet" href="repere.css?v=145"/>
+<link rel="stylesheet" href="repere.css?v=146"/>
 <style>
 /* Page web ouverte depuis WhatsApp par quelqu'un qui ne connaît pas l'appli :
    la porte d'abord, puis les deux boutons, sans rien à installer. */
 :root{--encre:#13232A;--encre2:#4A5C63;--ligne:#E4EBEE;--doux:#F3F7F8;--vert:#0F766E;--vert2:#0B5F59}
 html,body{overflow:auto;height:auto;background:#fff}
 #page{max-width:560px;margin:0 auto;padding-bottom:calc(104px + env(safe-area-inset-bottom));color:var(--encre)}
-#page [hidden],.actions [hidden]{display:none !important}
+#page [hidden],.actions [hidden],.actions[hidden]{display:none !important}
 .marque{display:inline-flex;align-items:center;gap:8px;padding:14px 20px;font-size:16px;font-weight:800;color:var(--encre);text-decoration:none}
 .marque svg{width:26px;height:26px;color:var(--vert)}
 #livreurPhoto{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--doux)}
@@ -140,8 +140,8 @@ html,body{overflow:auto;height:auto;background:#fff}
 </div>
 
 <script src="vendor/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
-<script src="repere-horsligne.js?v=145"></script>
-<script src="repere-api.js?v=145"></script>
+<script src="repere-horsligne.js?v=146"></script>
+<script src="repere-api.js?v=146"></script>
 <script>
 /* Le code voyage dans l'URL et se décode côté serveur sans clé : il porte déjà
    sa position. La page ne dit ni à qui il appartient, ni aucun numéro. Tout ce
@@ -231,8 +231,13 @@ async function charger() {
   let d;
   try { d = await Api.decoder(code); }
   catch (e) {
-    $('titre').textContent = 'Repère non reconnu';
-    $('quartier').textContent = navigator.onLine === false ? 'Pas de connexion Internet.'
+    if (e.statut === 410) {
+      $('titre').textContent = 'Ce lien n’existe plus';
+      $('quartier').textContent = 'La personne qui l’avait créé l’a supprimé. Demandez-lui un nouveau lien.';
+      return;
+    }
+    $('titre').textContent = navigator.onLine === false ? 'Pas de connexion' : 'Repère non reconnu';
+    $('quartier').textContent = navigator.onLine === false ? 'Rouvrez ce lien quand vous aurez du réseau.'
       : e.message || 'Ce code ne correspond à aucun lieu. Vérifiez qu’il a été copié en entier.';
     return;
   }

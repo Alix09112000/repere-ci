@@ -102,6 +102,21 @@ function jugerTrajet(route, a, b, vmin, vmax) {
       return jugerTrajet((await moteur.calculer(a, b, { mode: 'voiture' })).routes[0], a, b, 15, 115);
     });
   }
+  // Grands lieux d'Abidjan : en premier, sans marché d'un autre pays ni liste d'adresses (retours du 31/12/2026).
+  const plateau = { lat: 5.33, lng: -4.02 };
+  for (const [q, attendu] of [['marché de Treichville', /^Grand Marché de Treichville$/], ['marché de Treich', /^Grand Marché de Treichville$/],
+    ['aéroport', /^Aéroport/], ['stade Félix Houphouët-Boigny', /^Stade Félix Houphouët-Boigny$/], ['université Félix Houphouët-Boigny', /^Université Félix/],
+    ['plateau', /^(Le )?Plateau$/], ['cocody', /^Cocody$/], ['marché d’Adjamé', /March/]]) {
+    await essai('Abidjan', 'recherche « ' + q + ' »', async () => {
+      const l = (await A.lieux(q, 10, plateau)).lieux || [];
+      if (!l.length || !attendu.test(l[0].nom)) throw Error('premier : ' + (l[0] && l[0].nom));
+      if (l.filter((x) => x.categorie === 'adresse').length > 2) throw Error('trop de lignes « Adresse »');
+      if (l.filter((x) => /^Aéroport.*Houphou/.test(x.nom)).length > 1) throw Error('aéroport en double');
+      const fautes = l.filter((x) => /Trechville|Restaurent|Premièr |^[a-z]|\b(Ecole|Eglise|Methodiste)\b/.test(x.nom));
+      if (fautes.length) throw Error('noms à relire : ' + fautes.map((x) => x.nom).join(', '));
+      return l.slice(0, 3).map((x) => x.nom).join(', ');
+    });
+  }
   // Administration fermée sans accès : aucune vraie clé ici, seulement des demandes refusées.
   for (const [nom, entete] of [['sans clé', {}], ['avec une fausse clé', { 'X-Admin-Key': 'essai-de-refus' }]]) {
     for (const ch of ['/admin/journal', '/admin/clients', '/mesure', '/propositions']) {

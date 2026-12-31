@@ -20,8 +20,6 @@ const Contribuer = (() => {
     acceptee: ['Acceptée', 'ok'],
     refusee: ['Non retenue', 'non']
   });
-  // Niveaux de contributeur : seuils en points.
-  const NIVEAUX = Object.freeze([0, 15, 75, 250, 500, 1500, 5000]);
 
   /* Identifiant d'appareil propre aux contributions : aléatoire, long, sans
      lien avec la personne. Il sert seulement à retrouver ses propositions. */
@@ -37,16 +35,7 @@ const Contribuer = (() => {
     return a;
   }
 
-  function niveau(points) {
-    let n = 0;
-    while (n + 1 < NIVEAUX.length && points >= NIVEAUX[n + 1]) n++;
-    const suivant = NIVEAUX[n + 1];
-    return {
-      numero: n + 1,
-      prochain: suivant === undefined ? null : suivant - points,
-      progression: suivant === undefined ? 1 : (points - NIVEAUX[n]) / (suivant - NIVEAUX[n])
-    };
-  }
+  const niveau = (points) => Points.niveau(points);
 
   /* ─── En-tête : profil et progression ─── */
   function majEntete() {

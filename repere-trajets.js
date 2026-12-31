@@ -211,7 +211,7 @@ const RaccourcisTrajet = (() => {
     } catch (e) {
       if (n !== numero) return;
       attente.textContent = navigator.onLine === false ? 'Sans réseau, la recherche a besoin de la carte d’Abidjan : Profil, puis Hors ligne.'
-      : 'La recherche est indisponible. Vérifiez votre connexion.';
+      : 'La recherche ne répond pas. Réessayez dans un instant.';
       zone.replaceChildren(attente);
     }
   }
@@ -248,6 +248,7 @@ const RaccourcisTrajet = (() => {
   function lancer() {
     const a = etat.arrivee, d = etat.depart;
     if (!a) { activer('arrivee'); return; }
+    if (!d) { activer('depart'); return; }
     if (a.position && d.position) { toast('Choisissez un départ ou une destination différente.'); return; }
     const suite = (dest, nom, options) => {
       fermer();
@@ -277,7 +278,8 @@ const RaccourcisTrajet = (() => {
 
   function ouvrir(options) {
     const o = options || {};
-    etat.depart = o.depart || MA_POSITION;
+    // GPS refusé : ne pas annoncer un départ que l'on n'a pas.
+    etat.depart = o.depart || (Geo.refusee ? null : MA_POSITION);
     etat.arrivee = o.arrivee || null;
     etat.definir = o.definir || null;
     etat.choisir = o.choisir || null;
@@ -325,8 +327,9 @@ const RaccourcisTrajet = (() => {
 
   $('trInverser').addEventListener('click', () => {
     const d = etat.depart;
-    etat.depart = etat.arrivee || MA_POSITION;
-    etat.arrivee = d && d.position && !etat.arrivee ? null : d;
+    etat.depart = etat.arrivee || (Geo.refusee ? null : MA_POSITION);
+    // Position inconnue : la destination reste à choisir, au lieu de « Votre position ».
+    etat.arrivee = d && d.position && (!etat.arrivee || Geo.refusee) ? null : d;
     majChamps();
     if (etat.arrivee && etat.depart) lancer(); else activer('arrivee');
   });
@@ -395,7 +398,7 @@ const RaccourcisTrajet = (() => {
         if (!l.length) { dire('Aucun résultat à moins de 5 km.'); return; }
         zone.replaceChildren(titreSection(nom + ' près de vous'), ...l.map((x) => ligne({ icone: ic, titre: x.nom,
           sous: 'à ' + fmt.distance(x.m) + ' à vol d’oiseau', action: () => choisir(x) })));
-      } catch (e) { if (n === numero) dire('La recherche est indisponible. Vérifiez votre connexion.'); }
+      } catch (e) { if (n === numero) dire(navigator.onLine === false ? 'Pas de connexion.' : 'La recherche ne répond pas. Réessayez.'); }
     });
     $('trCategories').appendChild(b);
   });
