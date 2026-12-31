@@ -309,14 +309,19 @@
         const src = g.getSource('protomaps') ? ['protomaps', 'buildings', ['coalesce', ['get', 'height'], 6]]
           : g.getSource('openmaptiles') ? ['openmaptiles', 'building', ['coalesce', ['get', 'render_height'], 6]] : null;
         if (!src) return;
-        const premierTrait = this._couchesGL.find((c) => !(c instanceof TuileImage) && g.getLayer(c._id));
-        g.addLayer({ id, type: 'fill-extrusion', source: src[0], 'source-layer': src[1], minzoom: 14,
+        // Sous tous les noms : posés plus haut, les murs coupaient « Pharmacie… » en deux.
+        const premierNom = g.getStyle().layers.find((l) => l.type === 'symbol');
+        const nuit = document.documentElement.classList.contains('repere-nuit');
+        // Lumière douce : celle d'origine rendait les façades presque noires.
+        g.setLight({ anchor: 'map', position: [1.3, 215, 35], color: '#ffffff', intensity: nuit ? 0.22 : 0.24 });
+        g.addLayer({ id, type: 'fill-extrusion', source: src[0], 'source-layer': src[1], minzoom: 15,
           paint: {
-            // Teinte des bâtiments de RepèreMaps, un peu plus foncée selon la hauteur.
-            'fill-extrusion-color': ['interpolate', ['linear'], src[2], 0, '#DCE3E1', 30, '#C9D3D0', 100, '#B7C3C0'],
-            'fill-extrusion-opacity': 0.92,
-            'fill-extrusion-height': src[2], 'fill-extrusion-base': 0
-          } }, premierTrait ? premierTrait._id : undefined);
+            'fill-extrusion-color': ['interpolate', ['linear'], src[2]].concat(nuit ? [0, '#45525F', 30, '#526170', 100, '#637384'] : [0, '#F3EEE1', 30, '#EAE3D2', 100, '#DDD5C1']),
+            // Ils montent du sol en se rapprochant : de loin, des milliers de petits blocs brouillaient la carte.
+            'fill-extrusion-opacity': ['interpolate', ['linear'], ['zoom'], 15, 0, 15.6, 0.9],
+            'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 15, 0, 16.2, src[2]], 'fill-extrusion-base': 0,
+            'fill-extrusion-vertical-gradient': false
+          } }, premierNom ? premierNom.id : undefined);
       } catch (e) { /* style pas prêt : « style.load » le remontera */ }
     }
     /* Tout le trajet d'un coup, nord en haut. La marge laissée par la vue de

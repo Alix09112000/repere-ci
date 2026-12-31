@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## v144 — Une vue 3D plus claire
+
+- Les noms passent au-dessus des bâtiments : ils étaient coupés par les murs.
+- Le jour, bâtiments crème et façades douces au lieu de gris foncé. Ils montent du sol quand on se rapproche.
+- La nuit, les bâtiments en relief sont gris-bleu au lieu de blancs : les noms de rues et les numéros se lisent.
+- Sur téléphone, les boutons « Réorienter » et « Incliner » passent sous le globe. Ils étaient cachés derrière lui.
+- De tout près, la carte annonce les lieux à moins de 600 m au lieu de dire « Pas encore de lieux ici ».
+
 ## v143 — Des repères dans les 16 pays
 
 - Vu de loin, un pays montre ses lieux connus : monuments, musées, stades, gares, aéroports, parcs.

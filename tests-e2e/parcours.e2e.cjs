@@ -1622,6 +1622,17 @@ test('tout est relié : lien direct vers la 3D ; Profil mène à la page animée
   try{
     const p=b.page;
     if(process.env.MOTEUR!=='leaflet') await p.waitForFunction(()=>Repere3D.isActive()&&map.getMaplibreMap().getPitch()>40,null,{timeout:12000});
+    if(process.env.MOTEUR!=='leaflet'){
+      // Les deux boutons de la 3D étaient cachés derrière le globe.
+      const libres=await p.evaluate(()=>['repere3dReset','repere3dTilt'].map((id)=>{const e=document.getElementById(id),r=e.getBoundingClientRect();
+        return [[3,3],[r.width-3,3],[3,r.height-3],[r.width-3,r.height-3],[r.width/2,r.height/2]].every(([x,y])=>{const t=document.elementFromPoint(r.left+x+(x<9?6:x>r.width-9?-6:0),r.top+y+(y<9?6:y>r.height-9?-6:0));return e.contains(t);});}));
+      assert.deepEqual(libres,[true,true]);
+      const teinte=()=>p.evaluate(()=>JSON.stringify(map.getMaplibreMap().getPaintProperty('repere-batiments-3d','fill-extrusion-color')||''));
+      const jour=await p.evaluate(()=>{const m=map.getMaplibreMap();return !!m.getLayer('repere-batiments-3d');});
+      if(jour){// L'heure de l'essai décide du thème de départ : on impose les deux.
+        await p.evaluate(()=>{document.documentElement.classList.remove('repere-nuit');map.vue3D(false);map.vue3D(true);});assert.match(await teinte(),/F3EEE1/);
+        await p.evaluate(()=>{document.documentElement.classList.add('repere-nuit');map.vue3D(false);map.vue3D(true);});assert.match(await teinte(),/45525F/);}
+    }
     assert.equal(await p.getAttribute('#pDecouvrir','href'),'https://reperemaps.com/decouvrir?de=appli');
     assert.equal(await p.getAttribute('#pPro','href'),'https://developers.reperemaps.com/?de=appli');
     assert.deepEqual(b.erreurs,[]);

@@ -104,6 +104,8 @@
     box-shadow:0 4px 14px rgba(10,40,50,.16);color:var(--rm-ink);
   }
   #scrCarte .repere-country-button span{display:none}
+  /* Sous le globe : ces deux boutons étaient cachés derrière lui. */
+  #scrCarte .repere-3d-controls{top:calc(env(safe-area-inset-top) + 235px);right:12px}
   #scrCarte .chercher{top:calc(env(safe-area-inset-top) + 10px);height:52px;border-radius:26px;border:0;
     box-shadow:0 4px 16px rgba(10,40,50,.16)}
   #scrCarte .chercher input{font-size:16px}
