@@ -66,6 +66,19 @@ function jugerTrajet(route, a, b, vmin, vmax) {
       but = l.filter((x) => km(a, x) > 1.5 && km(a, x) < 5 && P.trouver(x.lat, x.lng, F) === c).pop() || null;
       return l.length + ' lieux dans 5 km';
     });
+    await essai(c, 'lieux connus du pays', async () => {
+      const p = F[c].flat(), la = p.map((x) => x[1]), lo = p.map((x) => x[0]);
+      const cadre = { getSouth: () => Math.min(...la), getNorth: () => Math.max(...la), getWest: () => Math.min(...lo), getEast: () => Math.max(...lo) };
+      const l = ((await A.lieuxConnus(cadre)).lieux || []).filter((x) => P.trouver(x.lat, x.lng, F) === c);
+      if (l.length < 5) throw Error(l.length + ' lieux connus dans le pays');
+      return l.length + ' lieux connus, dont ' + l.slice(0, 3).map((x) => x.nom).join(', ');
+    });
+    await essai(c, 'marchés et pharmacies près de ' + b.nom, async () => {
+      const n = async (cat) => ((await A.lieuxPlusProches(b.lat, b.lng, 30000, cat, 50)).lieux || []).length;
+      const m = await n('marche'), ph = await n('pharmacie'), h = await n('hotel');
+      if (!(m + ph + h)) throw Error('aucun marché, pharmacie ni hôtel à moins de 30 km');
+      return m + ' marchés, ' + ph + ' pharmacies, ' + h + ' hôtels à moins de 30 km (50 au plus)';
+    });
     await essai(c, 'adresse de ' + a.nom, async () => {
       const d = await api('/reverse?lat=' + a.lat + '&lng=' + a.lng);
       if (d.succes !== true) throw Error('réponse inattendue');
