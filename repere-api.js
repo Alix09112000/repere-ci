@@ -696,9 +696,10 @@ const Partage = {
   lien(geocode, nom) {
     return Partage.base() + 'lieu.html?c=' + encodeURIComponent(geocode) + (nom ? '&n=' + encodeURIComponent(String(nom).slice(0, 60)) : '');
   },
-  texte(geocode, phrase, note, expediteur, nom) {
+  /* accroche : première ligne choisie selon la personne à qui l'on écrit. */
+  texte(geocode, phrase, note, expediteur, nom, accroche) {
     const qui = expediteur ? expediteur + ', ' + (nom || 'mon adresse').replace(/^./, (l) => l.toLowerCase()) : (nom || 'Mon adresse');
-    return [qui + ' : voici le chemin jusqu’à la porte.', note || phrase || null,
+    return [accroche || qui + ' : voici le chemin jusqu’à la porte.', note || phrase || null,
       Partage.lien(geocode, nom), 'Rien à installer. Repère : ' + geocode].filter(Boolean).join('\n');
   },
   whatsapp(txte) { return 'https://wa.me/?text=' + encodeURIComponent(txte); },

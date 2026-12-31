@@ -13,6 +13,14 @@ const MonRepere = (() => {
   'use strict';
   const NOMS = ['Chez moi', 'Ma boutique', 'Mon bureau'];
   const DETAILS = ['Portail noir', 'Portail bleu', 'Immeuble à étage', 'Au fond de la cour', 'Appelez en arrivant'];
+  /* À qui l'on envoie : la première ligne du message change, rien d'autre. */
+  const DESTINATAIRES = [
+    ['Un livreur', 'Bonjour, voici l’adresse pour la livraison.'],
+    ['La famille', 'Voici le lien pour venir jusqu’à la porte.'],
+    ['Des invités', 'Voici le lien pour venir. Suivez-le, il mène à la porte.'],
+    ['Un client', 'Bonjour, voici comment venir jusqu’à nous.']
+  ];
+  let destinataire = 0;
   let courant = null, etape = 'intro', photo;           // photo : undefined inchangée, '' retirée, data-URL nouvelle
   const MAX_ATTENTE = 5, DELAI = 20000;
   const attente = () => Store.lire('attente', []);
@@ -61,7 +69,7 @@ const MonRepere = (() => {
     const consigne = (t) => { $('ctPointageConsigne').textContent = t; };
     Contribuer.placerPoint(null, 'Recherche de votre position…',
       (p) => { fermer(); creer(p, gps); },
-      { annuler: () => { fermer(); allerA(retour); }, valider: 'C’est ma porte', satellite: navigator.onLine !== false, zoomMin: 16 });
+      { annuler: () => { fermer(); allerA(retour); }, valider: 'C’est ma porte', satellite: navigator.onLine !== false, vueDuCiel: true, zoomMin: 16 });
     valider.disabled = true;
     map.on('dragstart', deplace);
     Mesure.compterDuJour('debut');
@@ -264,6 +272,7 @@ const MonRepere = (() => {
     if (photoVue) $('mrCartePhoto').src = photoVue;
     // Pas de code, pas de lien : on n'en montre pas un qui ne marcherait pas.
     $('mrEnvoyer').hidden = $('mrVoir').hidden = !code;
+    choisirDestinataire(/boutique|bureau|salon|magasin/i.test(courant.nom || '') ? 3 : 0);
     $('mrAttente').hidden = !x;
     if (x) $('mrAttenteTexte').textContent = x.erreur ? 'Non envoyé : ' + x.erreur
       : code ? 'Le détail ou la photo partira avec le réseau.' : 'Gardé sur ce téléphone. Rouvrez l’appli avec du réseau : le lien sera prêt.';
@@ -272,7 +281,12 @@ const MonRepere = (() => {
     $('mrSupprimer').hidden = !courant.anonyme && !(x && !code);
     montrer('pret');
   }
-  const texte = () => Partage.texte(courant.geocode, courant.phrase, courant.note, S.user && S.user.nom, courant.nom);
+  const texte = () => Partage.texte(courant.geocode, courant.phrase, courant.note, S.user && S.user.nom, courant.nom, DESTINATAIRES[destinataire][1]);
+  function choisirDestinataire(i) {
+    destinataire = i;
+    $('mrDestinataires').querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    $('mrMessage').textContent = courant && courant.geocode ? DESTINATAIRES[i][1] + '\n' + (courant.note || courant.phrase || '') : '';
+  }
   const noter = (canal) => Mesure.compter('partage') && Lieux.noterPartage({ geocode: courant.geocode, phrase: courant.note || courant.phrase, nom: courant.nom, canal });
 
   function brancher() {
@@ -282,6 +296,7 @@ const MonRepere = (() => {
       etape = 'intro';
       allerA('scrCarte');
     });
+    puces($('mrDestinataires'), DESTINATAIRES.map((x) => x[0]), (t) => choisirDestinataire(DESTINATAIRES.findIndex((x) => x[0] === t)));
     puces($('mrNoms'), NOMS, (t) => { $('mrNom').value = t; majNom(); });
     $('mrNom').addEventListener('input', majNom);
     puces($('mrDetails'), DETAILS, (t) => {
@@ -299,7 +314,7 @@ const MonRepere = (() => {
     $('btnWhatsApp').addEventListener('click', () => { noter('WhatsApp'); window.open(Partage.whatsapp(texte()), '_blank'); });
     $('btnSms').addEventListener('click', () => { noter('SMS'); location.href = Partage.sms(texte()); });
     $('btnCopier').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(Partage.lien(courant.geocode, courant.nom)); toast('Lien copié.'); }
+      try { await navigator.clipboard.writeText(Partage.lien(courant.geocode, courant.nom)); noter('Lien copié'); toast('Lien copié.'); }
       catch (e) { toast('Copie impossible sur ce téléphone.'); }
     });
     $('mrModifier').addEventListener('click', habiller);

@@ -714,6 +714,7 @@ html.repere-hors-ligne #scrCarte .etat{display:none}
 .repere-mr-puces::-webkit-scrollbar{display:none}
 .repere-mr textarea + .repere-mr-puces{margin-top:10px;margin-bottom:22px}
 .repere-mr-puces button{flex:none;min-height:40px;padding:0 15px;border:0;border-radius:999px;background:var(--rm-soft);color:var(--rm-ink);font:600 14px/1 var(--font,system-ui);white-space:nowrap;cursor:pointer}
+.repere-mr-message{margin:0 0 14px;padding:12px 14px;border-radius:16px;background:var(--rm-soft);color:var(--rm-ink);font-size:14.5px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}
 .repere-mr-puces button[aria-pressed="true"]{background:var(--m-d3ece9);color:var(--rm-accent-2)}
 #app .repere-mr .fld{width:100%;box-sizing:border-box;border:1px solid #C9D3D7;border-radius:14px;background:#fff;font-size:16px}
 .repere-mr-carte{margin-bottom:18px;border-radius:22px;overflow:hidden;background:var(--rm-soft)}
@@ -801,6 +802,13 @@ html.repere-trajets-ouvert .toast{z-index:3100;bottom:auto;top:calc(env(safe-are
 .repere-bienvenue:focus{outline:none}
 .repere-bienvenue::backdrop{background:rgba(6,40,36,.42)}
 .repere-bienvenue img{display:block;margin:0 auto 12px}
+.repere-bienvenue .exemple{display:flex;gap:14px;align-items:center;margin:0 0 18px;padding:10px;border:1px solid #dfe7e2;border-radius:18px;background:#f7f9f6;text-align:left}
+.repere-bienvenue .exemple svg{flex:none;border-radius:12px}
+.repere-bienvenue .exemple span{display:grid;gap:2px;min-width:0;justify-items:start}
+.repere-bienvenue .exemple small{font-size:12px;color:#46605d}
+.repere-bienvenue .exemple b{font-size:17px;line-height:1.2}
+.repere-bienvenue .exemple i{font-style:normal;font-size:13.5px;line-height:1.3;color:#46605d}
+.repere-bienvenue .exemple em{margin-top:5px;padding:5px 13px;border-radius:99px;background:#0f766e;color:#fff;font-style:normal;font-size:13px;font-weight:700}
 .repere-bienvenue h2{margin:0;font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
 .repere-bienvenue p{margin:10px 0 20px;font-size:16px;line-height:1.5;color:#46605d}
 .repere-bienvenue button{display:block;width:100%;min-height:52px;margin-top:10px;padding:0 12px;border:0;border-radius:99px;background:var(--m-e2f2ef);color:var(--m-0b5e56);font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}

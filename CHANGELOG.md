@@ -1,5 +1,13 @@
 # Journal des modifications
 
+## v145 — Comprendre, placer, envoyer
+
+- Première ouverture : un exemple de repère montre à quoi il sert, avant de demander de placer sa porte.
+- Placer sa porte : la carte s'ouvre en vue satellite, sauf réseau lent ou économie de données. « Plan » reste à un appui.
+- Après la création : « À qui l'envoyer ? » (livreur, famille, invités, client) écrit la première phrase du message, visible avant l'envoi.
+- Les envois par « Copier le lien » et depuis Enregistrés sont maintenant comptés comme partages.
+- Mots plus simples : « code de repère » au lieu de « GeoCode », « à 134 m » au lieu de « 134 m du centre ».
+
 ## v144 — Une vue 3D plus claire
 
 - Les noms passent au-dessus des bâtiments : ils étaient coupés par les murs.

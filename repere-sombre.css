@@ -805,6 +805,7 @@ html.repere-nuit .repere-mr-lien{border:0;background:none;color:var(--rm-accent-
 html.repere-nuit .repere-mr-lien.rouge{color:#FF998A}
 html.repere-nuit .repere-mr-titre{color:var(--rm-ink-t)}
 html.repere-nuit .repere-mr-puces button{border:0;background:var(--rm-soft-f);color:var(--rm-ink-t)}
+html.repere-nuit .repere-mr-message{background:var(--rm-soft-f);color:var(--rm-ink-t)}
 html.repere-nuit .repere-mr-puces button[aria-pressed="true"]{background:var(--m-d3ece9-f);color:var(--rm-accent-2-t)}
 html.repere-nuit #app .repere-mr .fld{border:1px solid #3B454F;background:#1E2730}
 html.repere-nuit .repere-mr-carte{background:var(--rm-soft-f)}
@@ -840,6 +841,10 @@ html.repere-nuit .repere-pf-ligne,html.repere-nuit .repere-pf-ligne:hover,html.r
 html.repere-nuit .scr.on:not(#scrCarte)::before{background:inherit}
 html.repere-nuit .repere-bienvenue{border:0;background:#1E2730;color:#E7EEF5}
 html.repere-nuit .repere-bienvenue::backdrop{background:rgba(6,40,36,.42)}
+html.repere-nuit .repere-bienvenue .exemple{border:1px solid #3B454F;background:#151C23}
+html.repere-nuit .repere-bienvenue .exemple small{color:#B8BEC5}
+html.repere-nuit .repere-bienvenue .exemple i{color:#B8BEC5}
+html.repere-nuit .repere-bienvenue .exemple em{background:#0f766e;color:#fff}
 html.repere-nuit .repere-bienvenue p{color:#B8BEC5}
 html.repere-nuit .repere-bienvenue button{border:0;background:var(--m-e2f2ef-f);color:var(--m-0b5e56-t)}
 html.repere-nuit .repere-bienvenue button.principal{background:#c94f00;color:#fff}
