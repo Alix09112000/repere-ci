@@ -1,0 +1,14 @@
+const {chromium}=require('playwright');(async()=>{const n=await chromium.launch();
+const ouvrir=async(ch,ua,w=390,h=844)=>{const c=await n.newContext({locale:'fr-FR',viewport:{width:w,height:h},userAgent:ua,permissions:[]});
+await c.addInitScript(()=>{try{localStorage.setItem('rc_bienvenue','1')}catch(e){}window.REPERE_MESURE_TEST=true;});
+const envois=[];await c.route(u=>/railway\.app$/.test(u.hostname),r=>{const q=r.request();if(q.method()!=='GET'&&q.method()!=='OPTIONS'){envois.push(q.method()+' '+new URL(q.url()).pathname);return r.abort();}return r.continue();});
+const p=await c.newPage();p.setDefaultTimeout(20000);p.envois=envois;await p.goto('https://reperemaps.com/'+ch);return p;};
+const dit=async(nom,f)=>{try{console.log('LL',nom,JSON.stringify(await f()))}catch(e){console.log('LL',nom,'ECHEC',e.message.split('\n')[0])}};
+let p=await ouvrir('');await p.waitForFunction(()=>typeof MonRepere!=='undefined');
+await dit('version',()=>p.evaluate(()=>REPERE_VERSION));
+await dit('accueil',async()=>{const v=[];for(let i=0;i<12;i++){v.push(await p.textContent('#carteEtat'));await p.waitForTimeout(400)}return[...new Set(v)]});
+for(const q of['marché de Treichville','aéroport'])await dit('recherche '+q,async()=>{const t=Date.now();await p.fill('#qDest',q);await p.waitForFunction(()=>{const e=document.querySelector('#suggest .repere-result-item');return e&&!/Exemple/.test(e.innerText)});const l=await p.$$eval('#suggest .repere-result-item',e=>e.slice(0,4).map(x=>x.innerText.replace(/\n/g,' | ')));return[Date.now()-t,l]});
+await dit('itineraire sans gps',async()=>{await p.fill('#qDest','marché de Treichville');await p.waitForFunction(()=>/Grand March/.test(document.querySelector('#suggest .repere-result-item')?.innerText||''));await p.click('#suggest .repere-result-item >> nth=0');await p.click('.repere-lieu-action.primaire');const t=Date.now();await p.waitForSelector('#ecranTrajets:not([hidden])');return[Date.now()-t,await p.evaluate(()=>[trDepart.value,trArrivee.value])]});
+await dit('inverser',async()=>{await p.click('#trInverser');const v=await p.evaluate(()=>[trDepart.value,trArrivee.value]);await p.click('#trRetour');return v});
+await dit('porte',async()=>{await p.evaluate(()=>{allerA('scrCarte');map.setView([5.1,-4.02],11,{animate:false})});await p.click('#btnCreerAccueil');await p.waitForTimeout(2500);const c=await p.textContent('#ctPointageConsigne');await p.click('#ctPointageValider');await p.waitForTimeout(1500);if(await p.isVisible('#ctPointageValider'))await p.click('#ctPointageValider');await p.waitForSelector('#mr-habiller:not([hidden])');const b=await p.textContent('#mrContinuer');await p.click('#mrRetour');await p.waitForSelector('#ctPointage:not([hidden])');return{consigne:c,bouton:b,ecrituresServeur:p.envois}});
+await n.close()})();
