@@ -23,6 +23,7 @@ a:focus-visible{outline:3px solid #0f766e;outline-offset:3px}
 ol{margin:24px 0 0;padding:0;list-style:none;text-align:left;counter-reset:n}
 li{counter-increment:n;white-space:nowrap;font-size:16px;display:flex;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #e6eeec;font-weight:600}
 li:before{content:counter(n);flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e2f2ef;color:#0b5e56;font-weight:800}
+#autreTel{margin-top:14px}#autreTel button{min-height:44px;padding:0 12px;border:0;background:none;color:#0b5e56;font:700 16px inherit;font-family:inherit;text-decoration:underline;cursor:pointer}
 .aide{margin-top:20px;padding:14px 16px;border-radius:18px;background:#fdf3e4;color:#4a3a1e;font-size:15px;line-height:1.45}
 small{display:block;margin-top:18px;color:#5b6f6c;font-size:14px}
 </style></head><body>
@@ -37,12 +38,13 @@ small{display:block;margin-top:18px;color:#5b6f6c;font-size:14px}
   </section>
   <section id="android" hidden>
     <a class="b" id="play" href="./">Ouvrir RepèreMaps</a>
-    <ol id="etapes"><li>Touchez les trois points en haut</li><li>Puis « Installer l’application »</li><li>L’icône est sur votre écran</li></ol>
+    <ol id="etapes"><li>Dans Chrome, touchez les 3 points</li><li>« Ajouter à l’écran d’accueil »</li><li>L’icône est sur votre écran</li></ol>
   </section>
   <section id="autre" hidden>
     <a class="b" data-site href="./">Ouvrir RepèreMaps</a>
     <a class="b clair" href="https://apps.apple.com/app/id6851786857">Voir sur l’App Store</a>
   </section>
+  <p id="autreTel" hidden><button type="button"></button></p>
   <noscript><a class="b" href="./">Ouvrir RepèreMaps</a></noscript>
   <small>Côte d’Ivoire et Afrique de l’Ouest</small>
 </main>
@@ -58,7 +60,12 @@ small{display:block;margin-top:18px;color:#5b6f6c;font-size:14px}
     var s=document.getElementById('store'),n=document.querySelector('#autre .clair');n.hidden=true;
     s.href='./?de='+de;s.textContent='Ouvrir RepèreMaps';document.querySelector('#iphone .clair').hidden=true;
   }
-  document.getElementById(ios?'iphone':android?'android':'autre').hidden=false;
+  var voir=function(x){['iphone','android','autre'].forEach(function(n){document.getElementById(n).hidden=n!==x;});
+    // Pour montrer à un proche : les étapes de l'autre téléphone.
+    var b=document.querySelector('#autreTel button'),y=x==='android'?'iphone':'android';
+    b.textContent=y==='android'?'Installer sur Android':'Installer sur iPhone';b.onclick=function(){voir(y);};
+    document.getElementById('autreTel').hidden=false;};
+  voir(ios?'iphone':android?'android':'autre');
   // Un seul compte par jour et par appareil, sans identifiant.
   try{
     var j=new Date().toISOString().slice(0,10);

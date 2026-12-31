@@ -196,7 +196,7 @@ html.repere-nuit .tabs button svg{stroke:currentColor;fill:none}
 html.repere-nuit .tabs button.on{color:var(--accent-t)}
 html.repere-nuit .tabs button.on::after{background:var(--accent-f)}
 html.repere-nuit .toast{background:var(--ink-f);color:#fff}
-html.repere-nuit .installBanniere{background:var(--surface-f);color:var(--ink-t)}
+html.repere-nuit .installBanniere{background:none;color:var(--ink-t)}
 html.repere-nuit .installBanniere .grow span{color:var(--ink-55-t)}
 html.repere-nuit .installBanniere button.go{background:var(--accent-f);color:#fff}
 html.repere-nuit .installBanniere button.fermer{color:var(--ink-40-t)}
@@ -851,6 +851,8 @@ html.repere-nuit .repere-bienvenue button.principal{background:#c94f00;color:#ff
 html.repere-nuit .repere-bienvenue button.discret{background:none;color:#B8BEC5}
 html.repere-nuit .repere-neuf i{border:2.5px solid}
 html.repere-nuit .repere-mien.neuf::after{background:var(--accent-f)}
+html.repere-nuit .repere-lieu-pratique{color:var(--ink-70-t)}
+html.repere-nuit a.repere-lieu-pratique{color:var(--rm-accent-2-t)}
 /* Retouches à la main pour la nuit (recopiées à la fin de repere-sombre.css). */
 /* Ce qui flotte sur la carte se détache du fond bleu nuit. */
 html.repere-nuit #scrCarte .chercher,html.repere-nuit #scrCarte .filtres .chip:not(.acc){background:#2A3642;border:1px solid #3F4C59}

@@ -1,5 +1,6 @@
 /* RepèreMaps — « Créer mon repère » en trois gestes : placer sa porte sur la
-   carte, la montrer (photo, détail), envoyer le lien. Sans compte : le
+   carte, la montrer (photo, détail), créer le lien. Rien ne part avant le
+   bouton « Créer mon lien » : revenir en arrière ne laisse aucune trace. Sans compte : le
    téléphone qui a créé le repère peut le modifier ou l'effacer.
 
    La position envoyée est celle que la personne a validée sur la carte. La
@@ -61,15 +62,16 @@ const MonRepere = (() => {
   /* ─── 1. La porte ─── */
   /* La carte s'ouvre tout de suite ; la position arrive ensuite. On ne peut pas
      valider avant elle, sauf si la personne a déjà déplacé la carte elle-même. */
-  function placer(retour) {
-    let gps = null, bouge = false, ouvert = true;
+  function placer(retour, reprise) {
+    let gps = null, bouge = !!reprise, ouvert = true;
     const valider = $('ctPointageValider');
     const deplace = () => { bouge = true; valider.disabled = false; };
     const fermer = () => { ouvert = false; valider.disabled = false; map.off('dragstart', deplace); };
     const consigne = (t) => { $('ctPointageConsigne').textContent = t; };
-    Contribuer.placerPoint(null, 'Recherche de votre position…',
-      (p) => { fermer(); creer(p, gps); },
+    Contribuer.placerPoint(reprise || null, reprise ? 'Glissez la carte jusqu’à votre porte.' : 'Recherche de votre position…',
+      (p) => { fermer(); preparer(p, gps); },
       { annuler: () => { fermer(); allerA(retour); }, valider: 'C’est ma porte', satellite: navigator.onLine !== false, vueDuCiel: true, zoomMin: 16 });
+    if (reprise) return;
     valider.disabled = true;
     map.on('dragstart', deplace);
     Mesure.compterDuJour('debut');
@@ -84,50 +86,70 @@ const MonRepere = (() => {
       // GPS refusé, ou personne à l'étranger qui prépare l'adresse d'un proche.
       if (!ouvert) return;
       valider.disabled = false;
-      toast(m);
       consigne('Glissez la carte jusqu’à votre porte.');
+      if (bouge || map.getZoom() >= 14) return;
+      // Vue trop large, peut-être en mer : on part du centre de la ville la plus proche.
+      const v = villeProche(map.getCenter());
+      if (!v) return;
+      map.setView([v.lat, v.lng], 15, { animate: false });
+      consigne('Vous êtes à ' + v.name + '. Glissez jusqu’à votre porte.');
     });
   }
+  function villeProche(c) {
+    const grandes = (window.RepereWestAfrica && RepereWestAfrica.cities) || [];
+    return grandes.concat(window.RepereVilles || []).reduce((m, v) => {
+      const d = Math.hypot(v.lat - c.lat, (v.lng - c.lng) * Math.cos(c.lat * Math.PI / 180));
+      return !m || d < m.d ? { name: v.name, lat: v.lat, lng: v.lng, d } : m;
+    }, null);
+  }
 
-  async function creer(p, gps) {
-    const mesure = gps && gps.precision <= PRECISION_MAX && Nav.distanceM(gps, p) <= 5;
+  /* La porte est choisie, rien n'est encore enregistré : ni ici, ni chez nous. */
+  function preparer(p, gps) {
+    allerA('scrPartager');
     if (!dansZoneCouverte(p.lat, p.lng)) {
-      allerA('scrPartager');
+      montrer('intro');
       return toast('Cette porte est hors des 16 pays couverts.');
     }
-    toast('Création de votre repère…');
+    const garde = courant && courant.brouillon ? courant : { nom: NOMS[0], note: '' };
+    const mesure = gps && gps.precision <= PRECISION_MAX && Nav.distanceM(gps, p) <= 5;
+    courant = { brouillon: true, nom: garde.nom, note: garde.note, photo: garde.photo, lat: p.lat, lng: p.lng };
+    if (mesure) courant.precision_m = gps.precision;
+    habiller();
+  }
+
+  /* « Créer mon lien » : le code, puis le détail et la photo. */
+  async function creer() {
+    const b = $('mrContinuer'), p = courant;
+    const garderIci = (e) => {
+      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), lat: p.lat, lng: p.lng, nom: p.nom, note: p.note };
+      if (p.precision_m) item.precision_m = p.precision_m;
+      if (p.photo) item.photo = p.photo;
+      if (sansReseau(e) && garder(item)) { toast('Pas de réseau. Gardé sur ce téléphone.'); voirAttente(item); return; }
+      toast(!sansReseau(e) ? (e.message || 'Création impossible.')
+        : attente().length >= MAX_ATTENTE ? 'Cinq repères attendent déjà le réseau.' : 'Pas de réseau, et plus de place sur ce téléphone.');
+    };
+    b.disabled = true;
+    b.textContent = 'Création de votre lien…';
     try {
       const [a, d] = await Promise.all([
         borner(Api.geocoder(Object.assign({ telephone: Store.telephoneAnonyme(), lat: p.lat, lng: p.lng },
-          mesure ? { precision_m: gps.precision } : {}))),
+          p.precision_m ? { precision_m: p.precision_m } : {}))),
         borner(Description.pour(p)).catch(() => ({ phrase: '' }))
       ]);
       // Connecté, c'est le serveur qui range le repère dans le compte, et le dit.
-      const avant = lieu(a.geocode), compte = a.compte === true;
-      courant = Object.assign({ nom: NOMS[0], note: '' }, avant, { geocode: a.geocode, phrase: d.phrase, lat: p.lat, lng: p.lng, anonyme: !compte });
+      const avant = lieu(a.geocode), compte = a.compte === true, voulu = { nom: p.nom, note: p.note, photo: p.photo };
+      courant = Object.assign({ note: '' }, avant, { geocode: a.geocode, phrase: d.phrase, nom: p.nom, lat: p.lat, lng: p.lng, anonyme: !compte });
       S.code = a.geocode; S.phrase = d.phrase;
       Store.ecrire('code', S.code); Store.ecrire('phrase', S.phrase);
       Lieux.ajouter(courant);
       // Gardé à part : l'effacement doit le retrouver même retiré d'Enregistrés.
       if (!compte) Store.ecrire('mesCodes', [...new Set([a.geocode, ...Store.lire('mesCodes', [])])]);
-      $('toast').classList.remove('on');
       Appareil.vibrer('succes');
       if (a.nouveau !== false && !avant) { Points.crediter('repere'); Mesure.compter('repere'); }
-      allerA('scrPartager');
-      habiller();
-    } catch (e) {
-      allerA('scrPartager');
-      const item = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), lat: p.lat, lng: p.lng, nom: NOMS[0], note: '' };
-      if (mesure) item.precision_m = gps.precision;
-      if (sansReseau(e) && garder(item)) {
-        courant = deAttente(item);
-        toast('Pas de réseau. Position gardée sur ce téléphone.');
-        habiller();
-        return;
-      }
-      montrer('intro');
-      toast(sansReseau(e) ? (attente().length >= MAX_ATTENTE ? 'Cinq repères attendent déjà le réseau.' : 'Pas de réseau, et plus de place sur ce téléphone.') : (e.message || 'Création impossible.'));
-    }
+      photo = voulu.photo || undefined;
+      await enregistrerDetails(voulu.note || courant.note || '');
+    } catch (e) { garderIci(e); }
+    finally { b.disabled = false; libelleSuite(); }
   }
 
   /* ─── Sans réseau ─── */
@@ -213,22 +235,27 @@ const MonRepere = (() => {
     $('mrPhotoVue').hidden = !src;
     $('mrPhotoVide').hidden = !!src;
     $('mrPhotoRetirer').hidden = !src;
-    $('mrContinuer').textContent = src ? 'Continuer' : 'Continuer sans photo';
     if (src) $('mrPhotoVue').src = src; else $('mrPhotoVue').removeAttribute('src');
   }
+  const libelleSuite = () => { $('mrContinuer').textContent = courant && !courant.brouillon ? 'Enregistrer' : 'Créer mon lien'; };
   function habiller() {
     photo = undefined;
+    libelleSuite();
     $('mrNom').value = courant.nom || '';
     $('mrDetail').value = courant.note || '';
     const x = courant.attente && enAttente(courant.attente);
-    apercuPhoto(x && x.photo !== undefined ? x.photo : courant.photo ? Api.photoGeocode(courant.geocode) + '?t=' + Date.now() : '');
+    apercuPhoto(courant.brouillon ? courant.photo || '' : x && x.photo !== undefined ? x.photo : courant.photo ? Api.photoGeocode(courant.geocode) + '?t=' + Date.now() : '');
     majNom();
     montrer('habiller');
   }
   async function continuer() {
-    const b = $('mrContinuer');
     courant.nom = $('mrNom').value.trim().slice(0, 60) || NOMS[0];
     const note = $('mrDetail').value.trim();
+    if (courant.brouillon) {
+      courant.note = note;
+      if (photo !== undefined) courant.photo = photo;
+      return creer();
+    }
     if (courant.attente && !enAttente(courant.attente)) courant = lieu(courant.geocode || S.code) || courant;
     if (courant.attente) {
       const x = Object.assign(enAttente(courant.attente), { nom: courant.nom, note });
@@ -238,7 +265,10 @@ const MonRepere = (() => {
       envoyerAttente();
       return;
     }
-    const corps = {};
+    return enregistrerDetails(note);
+  }
+  async function enregistrerDetails(note) {
+    const b = $('mrContinuer'), corps = {};
     if (note !== (courant.note || '')) corps.indication = note;
     if (photo !== undefined) corps.photo = photo;
     if (Object.keys(corps).length) {
@@ -255,7 +285,7 @@ const MonRepere = (() => {
         if (sansReseau(e) && garder(x)) { toast('Pas de réseau. Gardé sur ce téléphone.'); voirAttente(x); return; }
         toast(sansReseau(e) ? 'Pas de réseau, et plus de place sur ce téléphone.' : (e.message || 'Enregistrement impossible.'));
         return;
-      } finally { b.disabled = false; b.textContent = $('mrPhotoVue').hidden ? 'Continuer sans photo' : 'Continuer'; }
+      } finally { b.disabled = false; libelleSuite(); }
     }
     Lieux.ajouter(courant);
     afficherPret();
@@ -276,9 +306,9 @@ const MonRepere = (() => {
     $('mrAttente').hidden = !x;
     if (x) $('mrAttenteTexte').textContent = x.erreur ? 'Non envoyé : ' + x.erreur
       : code ? 'Le détail ou la photo partira avec le réseau.' : 'Gardé sur ce téléphone. Rouvrez l’appli avec du réseau : le lien sera prêt.';
+    $('mrSupprimer').hidden = !!courant.public;
     $('mrModifierTexte').textContent = photoVue ? 'Modifier la photo ou le détail' : 'Ajouter une photo du portail';
     if (code) $('mrVoir').href = Partage.lien(code, courant.nom);
-    $('mrSupprimer').hidden = !courant.anonyme && !(x && !code);
     montrer('pret');
   }
   const texte = () => Partage.texte(courant.geocode, courant.phrase, courant.note, S.user && S.user.nom, courant.nom, DESTINATAIRES[destinataire][1]);
@@ -292,6 +322,12 @@ const MonRepere = (() => {
   function brancher() {
     $('btnCapturer').addEventListener('click', () => placer('scrPartager'));
     $('mrRetour').addEventListener('click', () => {
+      if (etape === 'habiller' && courant && courant.brouillon) {
+        // Retour à la carte, sur la même porte ; ce qui est déjà écrit est gardé.
+        Object.assign(courant, { nom: $('mrNom').value.trim().slice(0, 60) || NOMS[0], note: $('mrDetail').value.trim() }, photo !== undefined ? { photo } : {});
+        placer('scrPartager', courant);
+        return;
+      }
       if (etape === 'habiller') { afficherPret(); return; }
       etape = 'intro';
       allerA('scrCarte');
@@ -335,8 +371,8 @@ const MonRepere = (() => {
         montrer('intro');
         return;
       }
-      if (!confirm('Supprimer ce repère et sa photo ? Le lien déjà envoyé ne montrera plus que la position.')) return;
-      try { await Api.supprimerRepere(courant.geocode); }
+      if (!confirm('Supprimer ce repère et sa photo ? Le lien déjà envoyé ne marchera plus.')) return;
+      try { await Api.supprimerRepere(courant.geocode, !courant.anonyme && Compte.connecte()); }
       catch (e) { toast(navigator.onLine === false ? 'Pas de connexion. Réessayez avec du réseau.' : (e.message || 'Suppression impossible.')); return; }
       Lieux.retirer(courant.geocode);
       if (courant.attente) oublier(courant.attente);

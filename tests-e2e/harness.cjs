@@ -64,7 +64,7 @@ async function ouvrir(options={}){
   const contexte=await navigateur.newContext({
     serviceWorkers:'block', locale:'fr-FR',
     geolocation:options.position||{latitude:6.1319,longitude:1.2228,accuracy:8},
-    permissions:['geolocation'], viewport:options.viewport||{width:390,height:844},
+    permissions:options.gpsRefuse?[]:['geolocation'], userAgent:options.ua, viewport:options.viewport||{width:390,height:844},
     deviceScaleFactor:options.echelle||1});
   // iphone:true fait croire à l'appli installée depuis l'App Store.
   if(options.iphone) await contexte.addInitScript(()=>{window.Capacitor={getPlatform:()=>'ios',isNativePlatform:()=>true};});
@@ -99,6 +99,8 @@ async function ouvrir(options={}){
       let rep=table[u.pathname];
       if(typeof rep==='function') rep=rep(req,u);
       if(rep===undefined) rep={};
+      // __attente : réponse lente, en millisecondes.
+      if(rep&&rep.__attente) await new Promise((ok)=>setTimeout(ok,rep.__attente));
       if(rep&&rep.__coupe) return route.abort('internetdisconnected');
       const statut=rep&&rep.__statut||200;
       return route.fulfill({status:statut,headers:entete,body:JSON.stringify(rep)});
