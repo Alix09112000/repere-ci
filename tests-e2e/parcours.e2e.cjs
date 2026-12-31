@@ -1629,7 +1629,8 @@ test('tout est relié : lien direct vers la 3D ; Profil mène à la page animée
       assert.deepEqual(libres,[true,true]);
       const teinte=()=>p.evaluate(()=>JSON.stringify(map.getMaplibreMap().getPaintProperty('repere-batiments-3d','fill-extrusion-color')||''));
       const jour=await p.evaluate(()=>{const m=map.getMaplibreMap();return !!m.getLayer('repere-batiments-3d');});
-      if(jour){assert.match(await teinte(),/F3EEE1/);
+      if(jour){// L'heure de l'essai décide du thème de départ : on impose les deux.
+        await p.evaluate(()=>{document.documentElement.classList.remove('repere-nuit');map.vue3D(false);map.vue3D(true);});assert.match(await teinte(),/F3EEE1/);
         await p.evaluate(()=>{document.documentElement.classList.add('repere-nuit');map.vue3D(false);map.vue3D(true);});assert.match(await teinte(),/45525F/);}
     }
     assert.equal(await p.getAttribute('#pDecouvrir','href'),'https://reperemaps.com/decouvrir?de=appli');
