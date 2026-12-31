@@ -13,6 +13,8 @@ const ReperePoi = (() => {
     banque: Object.freeze({ icone: 'landmark', couleur: '#6254BD', nom: 'Banque' }),
     transport: Object.freeze({ icone: 'bus', couleur: '#2F6FB2', nom: 'Transport' }),
     administration: Object.freeze({ icone: 'landmark', couleur: '#596B78', nom: 'Administration' }),
+    hotel: Object.freeze({ icone: 'lit', couleur: '#8A4B9E', nom: 'Hôtel' }),
+    connu: Object.freeze({ icone: 'etoile', couleur: '#B07A00', nom: 'Lieu connu' }),
     commerce: Object.freeze({ icone: 'shopping-bag', couleur: '#0F8B73', nom: 'Commerce' }),
     autre: Object.freeze({ icone: 'map-pin', couleur: '#087F68', nom: 'Repère local' })
   });
@@ -22,6 +24,8 @@ const ReperePoi = (() => {
   }
   function categorie(lieu) {
     const t = sansAccent([lieu?.categorie, lieu?.type, lieu?.libelle].filter(Boolean).join(' '));
+    if (/\blieu connu\b/.test(t) || lieu?.categorie === 'connu') return 'connu';
+    if (/\bhotel\b/.test(t)) return 'hotel';
     if (/arret de bus|gare routiere|bus_stop|\btransport\b/.test(t)) return 'transport';
     if (/pharma|officine/.test(t)) return 'pharmacie';
     if (/sante|hopital|clinique|dispensaire|medical/.test(t)) return 'sante';
@@ -36,7 +40,7 @@ const ReperePoi = (() => {
   }
   /* Ce qu'on montre en premier quand la place manque : là où les gens vont et
      ce qui sert de repère. Un nom long ou un simple arrêt attend. */
-  const UTILITE = { marche: 0, sante: 1, pharmacie: 1, ecole: 2, station: 2, administration: 2, banque: 3, restaurant: 4, commerce: 5, autre: 6, transport: 7 };
+  const UTILITE = { connu: 0, hotel: 3, marche: 0, sante: 1, pharmacie: 1, ecole: 2, station: 2, administration: 2, banque: 3, restaurant: 4, commerce: 5, autre: 6, transport: 7 };
   /* Un nom qui ne dit que le métier (« Kiosque », « Grossiste alimentaire »,
      « Coiffure dame ») ne permet pas de se repérer : il passe après les autres. */
   const METIER = 'boutique|kiosque|maquis|restaurant|bistrot?|bar|buvette|cave|garba|garbadrome|magasin|entrepot|superette|alimentation|coiffure|couture|tailleur|mercerie|quincaill?erie|pressing|blanchisserie|boulangerie|poissonnerie|bijouterie|librairie|imprimerie|photocopie|garage|vulcanisateur|cafe|cosmetique|multiservices|boisson|infirmerie|papeterie|salon|ecole|eglise|mosquee|marche|pharmacie';

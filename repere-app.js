@@ -562,7 +562,7 @@ let marqueurDest = null;
 const bandeFiltres = document.createElement('div');
 bandeFiltres.className = 'filtres';
 const ICONES_FILTRES = { pharmacie: 'cross', marche: 'store', ecole: 'graduation-cap', sante: 'stethoscope',
-  commerce: 'shopping-bag', restaurant: 'utensils', station: 'fuel', banque: 'landmark' };
+  commerce: 'shopping-bag', restaurant: 'utensils', station: 'fuel', banque: 'landmark', hotel: 'lit', connu: 'etoile' };
 // En premier, à côté de la recherche : on peut demander comme on parle.
 const puceAssistant = document.createElement('button');
 puceAssistant.type = 'button';
@@ -723,9 +723,12 @@ function listeRepereAutour(lieux, message, horsZone) {
   }
 }
 
+/* En dessous de ce zoom, on regarde une région ou un pays : les lieux connus. */
+const VUE_LARGE = 11;
 async function chargerLieux() {
   const c = map.getCenter();
-  const rayon = Math.min(3000, Math.round(map.getBounds().getNorthEast().distanceTo(c)));
+  const loin = map.getZoom() < VUE_LARGE && (!S.filtre || S.filtre === 'connu');
+  const rayon = loin ? Math.round(map.getZoom() * 10) : Math.min(3000, Math.round(map.getBounds().getNorthEast().distanceTo(c)));
   const cle = c.lat.toFixed(4) + c.lng.toFixed(4) + rayon + S.filtre;
   chargeEnCours = cle;
   if (!carteDansCI()) {
@@ -737,7 +740,7 @@ async function chargerLieux() {
     return;
   }
   try {
-    const d = await Api.lieuxProches(c.lat, c.lng, rayon, S.filtre);
+    const d = loin ? await Api.lieuxConnus(map.getBounds()) : await Api.lieuxProches(c.lat, c.lng, rayon, S.filtre);
     serveurEstReveille();
     if (chargeEnCours !== cle) return;   // une requête plus récente a pris la main
     const lieux = (d.lieux || []).filter(ReperePoi.valide);
@@ -1011,14 +1014,14 @@ window.infirmerAlerte = async (id) => {
 /* Une seule ligne pour les deux couches. L'attribution OpenStreetMap reste à
    droite, portée par Leaflet : la licence ODbL l'exige. */
 function majEtat() {
-  const horsCI = !carteDansCI();
-  const bouts = [horsCI ? (!carteDansZoneCouverte() ? 'Disponible dans 16 pays d’Afrique' : map.getZoom() < 11 ? 'Rapprochez-vous d’une ville' : 'Pas encore de lieux ici')
+  const horsCI = !carteDansCI(), vide = !horsCI && S.nbLieux === 0, large = map.getZoom() < VUE_LARGE;
+  const bouts = [horsCI ? 'Disponible dans 16 pays d’Afrique' : vide ? (large ? 'Rapprochez-vous d’une ville' : 'Pas encore de lieux ici')
     : (S.nbLieux === null ? 'Repères indisponibles — toucher pour réessayer' : S.nbLieux + (S.nbLieux > 1 ? ' repères' : ' repère'))];
   if (S.alertes.length) bouts.push(S.alertes.length + ' alerte' + (S.alertes.length > 1 ? 's' : ''));
   const el = $('carteEtat');
   el.textContent = bouts.join(' · ');
   // Un simple compteur n'apporte rien sur la carte : on le cache.
-  el.classList.toggle('repere-etat-compte', !horsCI && S.nbLieux !== null && !S.alertes.length);
+  el.classList.toggle('repere-etat-compte', !horsCI && S.nbLieux > 0 && !S.alertes.length);
   el.style.color = S.alertes.length ? 'var(--accent)' : 'var(--ink-70)';
   el.style.cursor = !horsCI && S.nbLieux === null ? 'pointer' : '';
   el.style.textDecoration = !horsCI && S.nbLieux === null ? 'underline' : 'none';

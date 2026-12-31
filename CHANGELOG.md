@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## v143 — Des repères dans les 16 pays
+
+- Vu de loin, un pays montre ses lieux connus : monuments, musées, stades, gares, aéroports, parcs.
+- Hors des grandes villes, l'appli affiche maintenant les lieux des 16 pays (villes, marchés, hôtels, pharmacies, santé, stations, banques).
+- Deux filtres de plus : « Hôtels » et « Lieux connus ». « Hôtel » se demande aussi à l'Assistant.
+
 ## v142 — Voir un pays
 
 - Le bouton globe montre le pays en entier, au-dessus du panneau du bas, avec ses couleurs. Le sud du Bénin était caché.

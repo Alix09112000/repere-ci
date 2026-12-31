@@ -16,38 +16,13 @@ const API = 'https://api-production-0a0674ae.up.railway.app';
    deux côtés à jour en même temps. */
 const CLE_PUBLIQUE = 'rc_pub_SY5jcNHPayDaZhaPEIsVUpJJBfG098Qd';
 
-/* Bornes de la Côte d'Ivoire : tout le pays a ses lieux référencés
-   (OpenStreetMap importé dans la base) ; ailleurs, la ville principale. */
+/* Bornes de la Côte d'Ivoire (pharmacies de garde, et pays par défaut). */
 const CI = { latMin: 4.30, latMax: 10.80, lngMin: -8.70, lngMax: -2.40 };
 
-/* Villes hors Côte d'Ivoire dont les lieux OpenStreetMap sont importés
-   (osm_lieux.VILLES_PILOTES, même carré que le cadre GeoCode de la ville). */
-const VILLES_AVEC_LIEUX = {
-  lome: [5.9073, 6.3565, 0.9969, 1.4487],
-  dakar: [14.4921, 14.9413, -17.6999, -17.2355],
-  cotonou: [6.1457, 6.5949, 2.1652, 2.6172],
-  'porto-novo': [6.2723, 6.7215, 2.4029, 2.8549],
-  ouagadougou: [12.1468, 12.596, -1.7496, -1.2898],
-  bamako: [12.4146, 12.8638, -8.2331, -7.7727],
-  niamey: [13.287, 13.7362, 1.8944, 2.3564],
-  conakry: [9.4166, 9.8658, -13.8062, -13.3506],
-  nouakchott: [17.8489, 18.2981, -16.1944, -15.722],
-  praia: [14.7085, 15.1577, -23.7457, -23.2809],
-  bissau: [11.6571, 12.1063, -15.8465, -15.3875],
-  banjul: [13.2303, 13.6795, -16.8099, -16.3481],
-  freetown: [8.2411, 8.6903, -13.4588, -13.0046],
-  monrovia: [6.091, 6.5402, -11.0333, -10.5815],
-  abuja: [8.8519, 9.3011, 7.1712, 7.626],
-  accra: [5.3791, 5.8283, -0.4127, 0.0387],
-  lagos: [6.2998, 6.749, 3.1532, 3.6052]
-};
-function lieuxDisponibles(lat, lng) {
-  if (lat >= CI.latMin && lat <= CI.latMax && lng >= CI.lngMin && lng <= CI.lngMax) return true;
-  return Object.keys(VILLES_AVEC_LIEUX).some((k) => {
-    const b = VILLES_AVEC_LIEUX[k];
-    return lat >= b[0] && lat <= b[1] && lng >= b[2] && lng <= b[3];
-  });
-}
+/* Les lieux OpenStreetMap sont importés dans les 16 pays (osm_lieux.py) : tout en
+   Côte d'Ivoire et dans une vingtaine de villes ; ailleurs, les villes, les lieux
+   connus, les hôtels, les marchés, les pharmacies et la santé. */
+function lieuxDisponibles(lat, lng) { return dansZoneCouverte(lat, lng); }
 
 /* Les 16 pays où l'API délivre des GeoCodes (v3) : cadres figés de
    geocode.CADRES_PAYS côté serveur [latMin, latMax, lngMin, lngMax].
@@ -383,6 +358,12 @@ const Api = {
     return Api.json('/lieux/proches?lat=' + lat.toFixed(5) + '&lng=' + lng.toFixed(5) +
       '&rayon=' + rayon + '&limite=200' + (rayon > 600 ? '&repartis=true' : '') + (categorie ? '&categorie=' + categorie : ''))
       .catch((e) => RechercheLocale.proches(e, lat, lng, rayon, categorie));
+  },
+  /* Vue large (un pays, une région) : les lieux que tout le monde connaît. */
+  lieuxConnus(b) {
+    const f = (v, m) => Math.max(-m, Math.min(m, v)).toFixed(3);
+    return Api.json('/lieux/connus?sud=' + f(b.getSouth(), 90) + '&ouest=' + f(b.getWest(), 180) +
+      '&nord=' + f(b.getNorth(), 90) + '&est=' + f(b.getEast(), 180) + '&limite=40');
   },
   /* Les plus proches d'abord, sans les étaler sur la carte : « près de moi ». */
   lieuxPlusProches(lat, lng, rayon, categorie, limite) {
@@ -770,7 +751,8 @@ const APPORTS = [
 const CATEGORIES = [
   { id: '', nom: 'Tout' }, { id: 'pharmacie', nom: 'Pharmacies' }, { id: 'marche', nom: 'Marchés' },
   { id: 'ecole', nom: 'Écoles' }, { id: 'sante', nom: 'Santé' }, { id: 'commerce', nom: 'Boutiques' },
-  { id: 'restaurant', nom: 'Maquis' }, { id: 'station', nom: 'Stations' }, { id: 'banque', nom: 'Banques' }
+  { id: 'restaurant', nom: 'Maquis' }, { id: 'station', nom: 'Stations' }, { id: 'banque', nom: 'Banques' },
+  { id: 'hotel', nom: 'Hôtels' }, { id: 'connu', nom: 'Lieux connus' }
 ];
 
 const ATTRIBUTION = '© les contributeurs OpenStreetMap';
