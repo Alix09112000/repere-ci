@@ -2152,7 +2152,9 @@ test('couleurs du pays : trouvées sur le téléphone, gardées au retour, régl
 });
 
 test('voir un pays : montré en entier au-dessus du panneau, avec ses couleurs, depuis le globe comme depuis le profil',async()=>{
-  const b=await ouvrir();
+  const demandes=[];
+  const b=await ouvrir({api:{'/lieux/connus':(req,u)=>{demandes.push(Object.fromEntries(u.searchParams));
+    return {lieux:+u.searchParams.get('est')>0?[{nom:'Palais royaux d’Abomey',categorie:'connu',libelle:'Lieu connu',lat:7.186,lng:1.993,geocode:'BJ-AAAAAAAA'}]:[]};}}});
   try{
     const p=b.page;
     // Le nord et le sud du pays, et sa grande ville du sud, sont dans la partie libre de l'écran.
@@ -2164,11 +2166,14 @@ test('voir un pays : montré en entier au-dessus du panneau, avec ses couleurs, 
     assert.ok(await attendre([[12.3,2.8],[6.37,2.39]]),'Bénin entier');
     assert.equal(await p.evaluate(()=>document.documentElement.dataset.pays),'BJ');
     assert.equal(await p.evaluate(()=>localStorage.getItem('repere-pays-choix')),null,'une visite ne change pas le réglage');
-    await p.waitForFunction(()=>/Rapprochez-vous d’une ville/.test(document.getElementById('carteEtat').textContent));
+    // Vu de loin, le pays montre ses lieux connus.
+    await p.waitForFunction(()=>/Abomey/.test(document.getElementById('scrCarte').textContent)&&/Lieu connu/.test(document.getElementById('scrCarte').textContent));
+    const q=demandes.at(-1);assert.ok(+q.sud<6.4&&+q.nord>12.2&&+q.ouest<0.9&&+q.est>3.7,'toute la vue est demandée');
     await p.evaluate(()=>{localStorage.removeItem('repere-pays-vu');allerA('scrProfil');});
     await p.selectOption('#pPays','SL');
     assert.ok(await attendre([[9.9,-11.5],[7.0,-11.6],[8.48,-13.23]]),'Sierra Leone entière');
     assert.equal(await p.evaluate(()=>document.documentElement.dataset.pays),'SL');
+    await p.waitForFunction(()=>/Rapprochez-vous d’une ville/.test(document.getElementById('carteEtat').textContent));
     assert.deepEqual(b.erreurs,[]);
   }finally{await b.fermer();}
 });

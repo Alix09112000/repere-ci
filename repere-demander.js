@@ -19,10 +19,11 @@ const Demander = (() => {
     station: 'station stations station service|station essence|essence|carburant|gasoil|pompe',
     banque: 'banque banques distributeur distributeurs dab guichet|guichet automatique',
     culte: 'eglise eglises mosquee mosquees temple',
+    hotel: 'hotel hotels auberge auberges',
     administration: 'mairie commissariat gendarmerie prefecture'
   };
   const PLURIEL = { pharmacie: 'Pharmacies', marche: 'Marchés', ecole: 'Écoles', sante: 'Hôpitaux et cliniques', commerce: 'Boutiques',
-    restaurant: 'Maquis et restaurants', station: 'Stations-service', banque: 'Banques', culte: 'Lieux de culte', administration: 'Administrations' };
+    restaurant: 'Maquis et restaurants', station: 'Stations-service', banque: 'Banques', culte: 'Lieux de culte', hotel: 'Hôtels', administration: 'Administrations' };
   // Les expressions de plusieurs mots, puis les mots seuls.
   const PHRASES_CAT = [['centre de sante', 'sante'], ['centre medical', 'sante'], ['centre commercial', 'commerce'], ['fast food', 'restaurant'],
     ['station service', 'station'], ['station essence', 'station'], ['station d essence', 'station'], ['guichet automatique', 'banque'],
