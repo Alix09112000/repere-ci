@@ -728,7 +728,8 @@ const VUE_LARGE = 11;
 async function chargerLieux() {
   const c = map.getCenter();
   const loin = map.getZoom() < VUE_LARGE && (!S.filtre || S.filtre === 'connu');
-  const rayon = loin ? Math.round(map.getZoom() * 10) : Math.min(3000, Math.round(map.getBounds().getNorthEast().distanceTo(c)));
+  // Au moins 600 m : de tout près, l'écran n'en couvre que 100 et semblait vide en pleine ville.
+  const rayon = loin ? Math.round(map.getZoom() * 10) : Math.min(3000, Math.max(600, Math.round(map.getBounds().getNorthEast().distanceTo(c))));
   const cle = c.lat.toFixed(4) + c.lng.toFixed(4) + rayon + S.filtre;
   chargeEnCours = cle;
   if (!carteDansCI()) {

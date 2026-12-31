@@ -310,10 +310,11 @@
           : g.getSource('openmaptiles') ? ['openmaptiles', 'building', ['coalesce', ['get', 'render_height'], 6]] : null;
         if (!src) return;
         const premierTrait = this._couchesGL.find((c) => !(c instanceof TuileImage) && g.getLayer(c._id));
+        const nuit = document.documentElement.classList.contains('repere-nuit');
         g.addLayer({ id, type: 'fill-extrusion', source: src[0], 'source-layer': src[1], minzoom: 14,
           paint: {
             // Teinte des bâtiments de RepèreMaps, un peu plus foncée selon la hauteur.
-            'fill-extrusion-color': ['interpolate', ['linear'], src[2], 0, '#DCE3E1', 30, '#C9D3D0', 100, '#B7C3C0'],
+            'fill-extrusion-color': ['interpolate', ['linear'], src[2]].concat(nuit ? [0, '#45525F', 30, '#526170', 100, '#637384'] : [0, '#DCE3E1', 30, '#C9D3D0', 100, '#B7C3C0']),
             'fill-extrusion-opacity': 0.92,
             'fill-extrusion-height': src[2], 'fill-extrusion-base': 0
           } }, premierTrait ? premierTrait._id : undefined);
