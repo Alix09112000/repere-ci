@@ -1,0 +1,13 @@
+name: essai op2
+on:
+  push:
+    branches: [essai-op2]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 essai.py
