@@ -1,5 +1,10 @@
 # Journal des modifications
 
+## v147 — Se faire connaître
+
+- Appli iPhone : la fenêtre de note d'Apple est demandée après deux moments réussis (arrivée, repère envoyé), au plus tous les 120 jours. « Noter l'application » dans Profil. Actif dès la prochaine version envoyée à Apple.
+- Trois pages pour les recherches Google : envoyer son adresse à un livreur, pharmacies et marchés d'Abidjan par quartier (OpenStreetMap). Liées depuis /decouvrir et ajoutées au plan du site.
+
 ## v146 — Retours d'un testeur
 
 - Mon repère : rien n'est créé avant « Créer mon lien ». Revenir en arrière ramène à la carte et garde ce qui est écrit.

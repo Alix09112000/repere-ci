@@ -1858,6 +1858,35 @@ test('appli iPhone : écran allumé pendant le guidage seulement, vibration, rac
   }finally{await b.fermer();}
 });
 
+test('note App Store : au deuxième moment réussi, jamais pendant un guidage ni hors de l’appli, puis plus rien',async()=>{
+  const b=await ouvrir();
+  try{
+    const p=b.page;
+    await p.evaluate(()=>{Appareil.reussite();Appareil.reussite();});
+    assert.ok(!(await p.isVisible('#pNoter')));
+    assert.equal(await p.evaluate(()=>localStorage.getItem('rc_avis')),null);
+    await p.addInitScript(()=>{window.__a=[];window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios',
+      PluginHeaders:[{name:'Telephone',methods:[{name:'veille'},{name:'avis'}]}],nativeCallback(){},addListener(){},
+      nativePromise:async(m,f)=>{window.__a.push(f);return {};}};});
+    await p.reload();
+    await p.waitForFunction(()=>typeof Nav!=='undefined'&&typeof Lieux!=='undefined');
+    const avis=()=>p.evaluate(()=>window.__a.filter((x)=>x==='avis').length);
+    assert.equal(await p.evaluate(()=>document.getElementById('pNoter').hidden),false);
+    await p.evaluate(()=>Lieux.noterPartage({geocode:'x'}));
+    await p.waitForTimeout(3000);
+    assert.equal(await avis(),0,'pas au premier');
+    await p.evaluate(()=>{Nav.actif=true;Appareil.reussite();});
+    await p.waitForTimeout(3000);
+    assert.equal(await avis(),0,'pas pendant un guidage');
+    await p.evaluate(()=>{Nav.actif=false;document.dispatchEvent(new Event('visibilitychange'));});
+    await p.waitForFunction(()=>window.__a.includes('avis'));
+    await p.evaluate(()=>{for(let i=0;i<4;i++)Appareil.reussite();});
+    await p.waitForTimeout(3000);
+    assert.equal(await avis(),1,'une seule fois en 120 jours');
+    assert.deepEqual(b.erreurs,[]);
+  }finally{await b.fermer();}
+});
+
 test('règles et confidentialité : nuit respectée, Retour ramène à l’écran quitté',async()=>{
   const b=await ouvrir();
   try{

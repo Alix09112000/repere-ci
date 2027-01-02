@@ -2600,6 +2600,7 @@ const Nav = {
       Nav.dire(aLArret ? Nav.route.nom + ' : vous y êtes.' : 'Vous êtes arrivé.');
       toast(aLArret ? 'Vous êtes à : ' + Nav.route.nom : 'Arrivé à destination.');
       finirTrajet();
+      if (!aLArret && !window.RepereSimulation?.actif) Appareil.reussite();
     }
   }
 };
@@ -3381,6 +3382,8 @@ $('pTheme').addEventListener('change', () => {
   try { localStorage.setItem('repere-nuit', choixNuit); } catch (e) { /* stockage refusé */ }
   appliquerJourNuit();
 });
+// « Noter » n'a de sens que dans l'appli venue de l'App Store.
+$('pNoter').hidden = !(Appareil.natif && window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios');
 $('pInviter').addEventListener('click', async () => {
   const texte = 'RepèreMaps : la carte faite avec ses habitants, avec les itinéraires et les repères.', url = 'https://reperemaps.com';
   if (navigator.share) {

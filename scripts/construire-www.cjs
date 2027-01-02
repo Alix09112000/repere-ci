@@ -12,7 +12,7 @@ fs.mkdirSync(www);
 
 const aLaRacine = fs.readdirSync(racine).filter((f) =>
   /\.(html|js|css|json|svg|png|webmanifest)$/.test(f) &&
-  !/^(package(-lock)?\.json|capacitor\.config\.json|decouvrir\.html|installer\.html|parler\.html|partage-decouvrir\.png)$/.test(f) &&
+  !/^(package(-lock)?\.json|capacitor\.config\.json|decouvrir\.html|installer\.html|parler\.html|envoyer-son-adresse\.html|pharmacies-abidjan\.html|marches-abidjan\.html|partage-decouvrir\.png)$/.test(f) &&
   fs.statSync(path.join(racine, f)).isFile());
 for (const f of aLaRacine) fs.copyFileSync(path.join(racine, f), path.join(www, f));
 

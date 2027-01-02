@@ -44,5 +44,32 @@ const Appareil = (() => {
     cap.addListener('Telephone', 'raccourci', prendre);
     prendre();
   }
-  return Object.freeze({ veille, vibrer, raccourcis });
+  /* Note sur l'App Store : la fenêtre d'Apple, demandée après deux moments réussis
+     (arrivé à destination, repère envoyé), au plus tous les 120 jours. Jamais pendant
+     un guidage ni par-dessus WhatsApp : on attend le retour. Aucune question avant :
+     Apple interdit de n'envoyer vers le magasin que les gens contents. */
+  const AVIS = 'rc_avis', REPOS = 120 * 86400000;
+  const note = natif && (cap.PluginHeaders || []).some((h) => h.name === 'Telephone' && (h.methods || []).some((m) => m.name === 'avis'));
+  let attend = false, minuteur = 0;
+  const lireAvis = () => { try { return JSON.parse(localStorage.getItem(AVIS)) || {}; } catch (e) { return {}; } };
+  const ecrireAvis = (v) => { try { localStorage.setItem(AVIS, JSON.stringify(v)); return true; } catch (e) { return false; } };
+  function demanderAvis() {
+    clearTimeout(minuteur);
+    minuteur = setTimeout(() => {
+      if (!attend || document.hidden || (typeof Nav !== 'undefined' && Nav.actif)) return;
+      attend = false;
+      // Sans mémoire, la question reviendrait à chaque fois : on ne la pose pas.
+      if (ecrireAvis({ n: 0, le: Date.now() })) appeler('avis');
+    }, 2500);
+  }
+  function reussite() {
+    if (!note) return;
+    const a = lireAvis(), n = (a.n || 0) + 1;
+    if (!ecrireAvis({ n, le: a.le || 0 }) || n < 2 || Date.now() - (a.le || 0) < REPOS) return;
+    attend = true;
+    demanderAvis();
+  }
+  document.addEventListener('visibilitychange', () => { if (attend && !document.hidden) demanderAvis(); });
+
+  return Object.freeze({ veille, vibrer, raccourcis, reussite, natif });
 })();
