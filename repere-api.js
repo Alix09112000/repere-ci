@@ -708,6 +708,7 @@ const Lieux = {
     const l = Lieux.partages();
     l.unshift(Object.assign({ quand: Date.now() }, p));
     Store.ecrire('partages', l.slice(0, 20));
+    if (typeof Appareil !== 'undefined') Appareil.reussite();
   }
 };
 
